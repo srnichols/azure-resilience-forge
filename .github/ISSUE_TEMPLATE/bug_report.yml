@@ -1,0 +1,42 @@
+name: Bug report
+description: Report something that isn't working.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Don't include secrets, subscription or tenant IDs, private hostnames, or customer data. Report security vulnerabilities by following SECURITY.md, not in an issue.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Dashboard or control plane
+        - Drills and pipeline
+        - Bicep and deployment
+        - Sentinel content
+        - Plug-ins
+        - Documentation or website
+        - Other
+    validations:
+      required: true

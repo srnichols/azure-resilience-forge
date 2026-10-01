@@ -1,0 +1,27 @@
+# Content gate rules: generic patterns that are safe to commit.
+# Format: RuleName|.NET regular expression (matched case-insensitively, line by line).
+#
+# Never put real identifiers in this file (subscription IDs, tenant IDs, aliases, hostnames).
+# Those belong in the private deny-list. See docs/content-policy.md.
+
+# Corporate contact details
+CorporateEmail|\b[A-Z0-9._%+-]+@microsoft\.com\b
+
+# Private network hostnames
+TailnetHostname|\b[a-z0-9-]+\.ts\.net\b
+
+# Internal program names and document markings
+InternalSubscriptionProgram|\bMCAPS\b
+InternalFundingProgram|\bECIF\b
+InternalMarking|\b(microsoft confidential|internal use only|not for external distribution)\b
+InternalDocumentName|-INTERNAL\.(docx|pptx|xlsx|pdf|md|html)\b
+
+# Real Azure identifiers (all-zero placeholder GUIDs are allowed)
+SubscriptionResourceId|/subscriptions/(?!00000000-0000-0000-0000-000000000000)[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}
+SubscriptionOrTenantIdValue|\b(subscription|tenant)Id['"]?\s*[:=]\s*['"](?!00000000-0000-0000-0000-000000000000)[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}
+SubscriptionCliArgument|--subscription\s+['"]?(?!00000000-0000-0000-0000-000000000000)[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}
+
+# Credentials (gitleaks provides broader secret coverage in CI)
+PrivateKeyBlock|-----BEGIN ([A-Z]+ )?PRIVATE KEY-----
+StorageAccountKey|AccountKey=[A-Za-z0-9+/]{40,}={0,2}
+SasSignature|[?&]sig=[A-Za-z0-9%+/=]{30,}

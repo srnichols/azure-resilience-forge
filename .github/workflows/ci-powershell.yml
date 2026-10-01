@@ -1,0 +1,77 @@
+name: CI - PowerShell
+
+on:
+  pull_request:
+    paths:
+      - '**/*.ps1'
+      - '**/*.psm1'
+      - '**/*.psd1'
+      - 'tests/**'
+      - '.github/workflows/ci-powershell.yml'
+  push:
+    branches: [main]
+    paths:
+      - '**/*.ps1'
+      - '**/*.psm1'
+      - '**/*.psd1'
+      - 'tests/**'
+      - '.github/workflows/ci-powershell.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-powershell-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  analyze-and-test:
+    name: PSScriptAnalyzer and Pester
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Ensure PSScriptAnalyzer and Pester 5
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if (-not (Get-Module -ListAvailable -Name PSScriptAnalyzer)) {
+            Install-Module -Name PSScriptAnalyzer -Force -Scope CurrentUser
+          }
+          if (-not (Get-Module -ListAvailable -Name Pester | Where-Object Version -ge ([version]'5.5.0'))) {
+            Install-Module -Name Pester -MinimumVersion 5.5.0 -Force -Scope CurrentUser -SkipPublisherCheck
+          }
+
+      - name: PSScriptAnalyzer (errors fail the build)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $results = @(Invoke-ScriptAnalyzer -Path . -Recurse -Severity Error)
+          if ($results.Count -gt 0) {
+            $results | Format-Table -AutoSize | Out-String -Width 200 | Write-Output
+            throw "PSScriptAnalyzer reported $($results.Count) error(s)."
+          }
+          Write-Output 'PSScriptAnalyzer passed.'
+
+      - name: Pester unit tests
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $configuration = New-PesterConfiguration
+          $configuration.Run.Path = './tests/unit'
+          $configuration.Run.Exit = $true
+          $configuration.TestResult.Enabled = $true
+          $configuration.TestResult.OutputPath = 'TestResults/pester.xml'
+          $configuration.Output.Verbosity = 'Detailed'
+          Invoke-Pester -Configuration $configuration
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pester-results
+          path: TestResults/pester.xml
+          retention-days: 14

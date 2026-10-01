@@ -1,0 +1,7 @@
+# Content gate allow-list: regular expressions for matches that are permitted.
+# A finding is suppressed when the matched text matches any expression below.
+# Keep this list short, and add a comment explaining every entry.
+
+# Contact address of the Microsoft Open Source Code of Conduct, used if the project
+# moves to a Microsoft-owned GitHub organization.
+^opencode@microsoft\.com$

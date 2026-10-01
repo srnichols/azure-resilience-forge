@@ -1,0 +1,37 @@
+# Build output
+bin/
+obj/
+out/
+dist/
+TestResults/
+testResults.xml
+coverage/
+*.log
+
+# IDE and OS
+.vs/
+.idea/
+*.user
+*.suo
+.DS_Store
+Thumbs.db
+.vscode/mcp.json
+
+# Node
+node_modules/
+
+# Azure Developer CLI environments (contain subscription details)
+.azure/
+
+# Local environment files and credentials
+.env
+.env.*
+!.env.example
+*.pfx
+*.p12
+*.pem
+*.key
+**/secrets/
+
+# Content gate private deny-list: never commit
+.content-gate/local-denylist.txt
