@@ -1,0 +1,103 @@
+/*
+ * Fluent 2 theme for Starlight.
+ * Brand and neutral values come from the Fluent 2 web palette. Fonts are system fonts only:
+ * Segoe UI isn't licensed for web embedding, so it's used where installed and falls back elsewhere.
+ */
+
+/* Dark mode (Starlight default). */
+:root {
+	--sl-color-accent-low: #0a2e4a; /* brand 30 */
+	--sl-color-accent: #2886de; /* brand 90 */
+	--sl-color-accent-high: #96c6fa; /* brand 130 */
+	--sl-color-white: #ffffff;
+	--sl-color-gray-1: #ebebeb;
+	--sl-color-gray-2: #d6d6d6;
+	--sl-color-gray-3: #adadad;
+	--sl-color-gray-4: #707070;
+	--sl-color-gray-5: #3d3d3d;
+	--sl-color-gray-6: #292929;
+	--sl-color-black: #1f1f1f;
+
+	--sl-font: 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto,
+		'Helvetica Neue', Arial, sans-serif;
+	--sl-font-mono: 'Cascadia Code', 'Cascadia Mono', Consolas, ui-monospace, SFMono-Regular, Menlo, monospace;
+
+	--forge-radius-medium: 4px;
+	--forge-radius-large: 8px;
+	--forge-shadow-4: 0 0 2px rgba(0, 0, 0, 0.24), 0 2px 4px rgba(0, 0, 0, 0.28);
+	--forge-shadow-8: 0 0 2px rgba(0, 0, 0, 0.24), 0 4px 8px rgba(0, 0, 0, 0.28);
+	--forge-diagram-surface: #ffffff;
+}
+
+/* Light mode. */
+:root[data-theme='light'] {
+	--sl-color-accent-low: #ebf3fc; /* brand 160 */
+	--sl-color-accent: #0f6cbd; /* brand 80 */
+	--sl-color-accent-high: #0c3b5e; /* brand 40 */
+	--sl-color-white: #242424;
+	--sl-color-gray-1: #242424;
+	--sl-color-gray-2: #424242;
+	--sl-color-gray-3: #616161;
+	--sl-color-gray-4: #707070;
+	--sl-color-gray-5: #d1d1d1;
+	--sl-color-gray-6: #ebebeb;
+	--sl-color-gray-7: #fafafa;
+	--sl-color-black: #ffffff;
+
+	--forge-shadow-4: 0 0 2px rgba(0, 0, 0, 0.12), 0 2px 4px rgba(0, 0, 0, 0.14);
+	--forge-shadow-8: 0 0 2px rgba(0, 0, 0, 0.12), 0 4px 8px rgba(0, 0, 0, 0.14);
+}
+
+/* Typography: Fluent uses semibold headings. */
+.sl-markdown-content :is(h1, h2, h3, h4, h5, h6),
+h1#_top,
+.hero h1 {
+	font-weight: 600;
+	letter-spacing: -0.01em;
+}
+
+/* Header: flat Fluent-style bar with a hairline. */
+header.header {
+	border-bottom: 1px solid var(--sl-color-hairline);
+}
+
+/* Buttons and cards: Fluent corner radii and elevation. */
+.sl-link-button {
+	border-radius: var(--forge-radius-medium);
+	font-weight: 600;
+}
+
+.card,
+.sl-link-card {
+	border-radius: var(--forge-radius-large);
+	box-shadow: var(--forge-shadow-4);
+	transition: box-shadow 150ms ease;
+}
+
+.sl-link-card:hover {
+	box-shadow: var(--forge-shadow-8);
+}
+
+/* Tables: subtle header fill like Microsoft Learn. */
+.sl-markdown-content table th {
+	background-color: var(--sl-color-gray-6);
+}
+
+/* Architecture diagrams keep a light surface in both themes so Azure icons stay legible. */
+.sl-markdown-content img[src$='.svg'] {
+	background-color: var(--forge-diagram-surface);
+	border: 1px solid var(--sl-color-hairline-light);
+	border-radius: var(--forge-radius-large);
+	padding: 0.75rem;
+}
+
+/* Home page. */
+.forge-lead {
+	font-size: var(--sl-text-lg);
+	color: var(--sl-color-gray-2);
+	max-width: 46rem;
+}
+
+[data-has-hero] .sl-markdown-content > h2 {
+	margin-top: 3.5rem;
+}

@@ -1,0 +1,160 @@
+<svg viewBox="0 0 1160 660" fill="none" xmlns="http://www.w3.org/2000/svg" style="font-family:'Segoe UI',sans-serif;">
+            <!-- Azure Platform Badge -->
+            <rect x="990" y="4" width="160" height="22" rx="4" fill="#0078d4"/>
+            <image href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MCA1MCI+DQogIDwhLS0gT2ZmaWNpYWwgQXp1cmUgYnJhbmQtc3R5bGUgbG9nbyAtLT4NCiAgPHJlY3Qgd2lkdGg9IjUwIiBoZWlnaHQ9IjUwIiByeD0iNiIgZmlsbD0iIzAwNzhkNCIvPg0KICA8cGF0aCBkPSJNMTQgMzUgTDIyIDE1IEwzMCAxNSBMMjAgMjkgTDMzIDI5IEwxNCAzNVoiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuOSIvPg0KICA8cGF0aCBkPSJNMjYgMTUgTDMzIDE1IEwzOCAzNSBMMzAgMzUgTDI2IDE1WiIgZmlsbD0iIzUwZTZmZiIgb3BhY2l0eT0iMC44NSIvPg0KPC9zdmc+DQo=" x="993" y="5" width="20" height="20"/>
+            <text x="1080" y="19" fill="#fff" font-size="10" font-weight="600" text-anchor="middle">Microsoft Azure</text>
+
+            <text x="580" y="24" text-anchor="middle" fill="#323130" font-size="16" font-weight="700">Backup Source → CELL Recovery Runtime</text>
+            <text x="580" y="42" text-anchor="middle" fill="#605e5c" font-size="11">Intended restore paths use a Forge Cell boundary; workload-specific adapters are planned</text>
+
+            <!-- ══════════ LEFT: BACKUP SOURCES ══════════ -->
+            <rect x="30" y="60" width="420" height="580" rx="12" fill="#f3f0ff" stroke="#8661c5" stroke-width="2"/>
+            <rect x="30" y="60" width="420" height="5" rx="2" fill="#8661c5"/>
+            <text x="50" y="88" fill="#8661c5" font-size="14" font-weight="700">Backup source categories</text>
+            <text x="50" y="104" fill="#605e5c" font-size="10">Customer production environment — on-prem, cloud, or SaaS</text>
+
+            <!-- 1. Virtual -->
+            <rect x="50" y="120" width="380" height="54" rx="6" fill="#fff" stroke="#1a8c1a" stroke-width="1.5"/>
+            <rect x="50" y="120" width="4" height="54" rx="2" fill="#1a8c1a"/>
+            <text x="70" y="142" fill="#1a8c1a" font-size="11" font-weight="600">Virtual Machines</text>
+            <text x="70" y="160" fill="#605e5c" font-size="9">Azure VMs • VMware • Hyper-V • other VM platforms through adapters</text>
+
+            <!-- 2. Databases -->
+            <rect x="50" y="184" width="380" height="54" rx="6" fill="#fff" stroke="#0078d4" stroke-width="1.5"/>
+            <rect x="50" y="184" width="4" height="54" rx="2" fill="#0078d4"/>
+            <text x="70" y="206" fill="#0078d4" font-size="11" font-weight="600">Databases</text>
+            <text x="70" y="224" fill="#605e5c" font-size="9">SQL Server • Oracle • MongoDB • other database engines through adapters</text>
+
+            <!-- 3. Kubernetes -->
+            <rect x="50" y="248" width="380" height="54" rx="6" fill="#fff" stroke="#986f0b" stroke-width="1.5"/>
+            <rect x="50" y="248" width="4" height="54" rx="2" fill="#986f0b"/>
+            <text x="70" y="270" fill="#986f0b" font-size="11" font-weight="600">Kubernetes &amp; Containers</text>
+            <text x="70" y="288" fill="#605e5c" font-size="9">K8s namespaces • Persistent Volumes • App-consistent snapshots • Helm chart metadata</text>
+
+            <!-- 4. SaaS / Applications -->
+            <rect x="50" y="312" width="380" height="54" rx="6" fill="#fff" stroke="#7719aa" stroke-width="1.5"/>
+            <rect x="50" y="312" width="4" height="54" rx="2" fill="#7719aa"/>
+            <text x="70" y="334" fill="#7719aa" font-size="11" font-weight="600">SaaS &amp; Enterprise Applications</text>
+            <text x="70" y="352" fill="#605e5c" font-size="9">Microsoft 365 (Exchange, OneDrive, SharePoint, Teams) • SAP S/4HANA • Epic • Exchange on-prem</text>
+
+            <!-- 5. NAS / File -->
+            <rect x="50" y="376" width="380" height="54" rx="6" fill="#fff" stroke="#107c10" stroke-width="1.5"/>
+            <rect x="50" y="376" width="4" height="54" rx="2" fill="#107c10"/>
+            <text x="70" y="398" fill="#107c10" font-size="11" font-weight="600">NAS &amp; File Shares</text>
+            <text x="70" y="416" fill="#605e5c" font-size="9">NetApp ONTAP • Pure Storage • HPE • Dell Isilon • Generic NFS/SMB</text>
+
+            <!-- 6. Physical -->
+            <rect x="50" y="440" width="380" height="54" rx="6" fill="#fff" stroke="#a4262c" stroke-width="1.5"/>
+            <rect x="50" y="440" width="4" height="54" rx="2" fill="#a4262c"/>
+            <text x="70" y="462" fill="#a4262c" font-size="11" font-weight="600">Physical Servers</text>
+            <text x="70" y="480" fill="#605e5c" font-size="9">Linux (RHEL, Ubuntu, SLES) • Windows Server • AIX • Oracle Solaris • Agent-based BMR</text>
+
+            <!-- 7. Cloud-Native -->
+            <rect x="50" y="504" width="380" height="54" rx="6" fill="#fff" stroke="#0078d4" stroke-width="1.5"/>
+            <rect x="50" y="504" width="4" height="54" rx="2" fill="#0078d4"/>
+            <text x="70" y="526" fill="#0078d4" font-size="11" font-weight="600">Cloud-Native Services</text>
+            <text x="70" y="544" fill="#605e5c" font-size="9">Azure Blob • Azure managed disks • cloud snapshots through adapters</text>
+
+            <!-- Count badge -->
+            <rect x="50" y="575" width="380" height="50" rx="6" fill="#f4ecff" stroke="#7719aa" stroke-width="1"/>
+            <text x="240" y="596" text-anchor="middle" fill="#7719aa" font-size="11" font-weight="600">Coverage depends on backup platform adapters</text>
+            <text x="240" y="612" text-anchor="middle" fill="#605e5c" font-size="9">Current status: mock plug-in exercised; real adapters are prototypes or stubs</text>
+
+            <!-- ══════════ CENTER: FLOW ARROWS ══════════ -->
+            <line x1="450" y1="147" x2="520" y2="250" stroke="#1a8c1a" stroke-width="1.5"/>
+            <line x1="450" y1="211" x2="520" y2="270" stroke="#0078d4" stroke-width="1.5"/>
+            <line x1="450" y1="275" x2="520" y2="290" stroke="#986f0b" stroke-width="1.5"/>
+            <line x1="450" y1="339" x2="520" y2="310" stroke="#7719aa" stroke-width="1.5"/>
+            <line x1="450" y1="403" x2="520" y2="330" stroke="#107c10" stroke-width="1.5"/>
+            <line x1="450" y1="467" x2="520" y2="350" stroke="#a4262c" stroke-width="1.5"/>
+            <line x1="450" y1="531" x2="520" y2="370" stroke="#0078d4" stroke-width="1.5"/>
+
+            <!-- Converge label -->
+            <rect x="460" y="280" width="60" height="44" rx="22" fill="#e6f1fb" stroke="#0078d4" stroke-width="1.5"/>
+            <text x="490" y="298" text-anchor="middle" fill="#0078d4" font-size="9" font-weight="700">Plug-in</text>
+            <text x="490" y="310" text-anchor="middle" fill="#0078d4" font-size="9" font-weight="700">Restore</text>
+
+            <!-- ══════════ RIGHT: CELL RUNTIME ══════════ -->
+            <rect x="530" y="60" width="600" height="580" rx="12" fill="#e6f9e6" stroke="#1a8c1a" stroke-width="2"/>
+            <rect x="530" y="60" width="600" height="5" rx="2" fill="#1a8c1a"/>
+            <text x="550" y="88" fill="#1a8c1a" font-size="14" font-weight="700">CELL Recovery Runtime (Azure)</text>
+            <text x="550" y="104" fill="#605e5c" font-size="10">Runtime options: Azure VMs (in development) • containers (planned) • Azure PaaS (future)</text>
+
+            <!-- Recovery VMs -->
+            <rect x="550" y="120" width="260" height="270" rx="8" fill="#fff" stroke="#1a8c1a" stroke-width="1.5"/>
+            <image href="data:image/svg+xml;base64,PHN2ZyBpZD0iZmQ0NTRmMWMtNTUwNi00NGI4LTg3NGUtODgxNGI4YjJmNzBiIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxOCIgaGVpZ2h0PSIxOCIgdmlld0JveD0iMCAwIDE4IDE4Ij48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImYzNGQ5NTY5LTJiZDAtNDAwMi04ZjE2LTNkMDFkODEwNmNiNSIgeDE9IjguODgiIHkxPSIxMi4yMSIgeDI9IjguODgiIHkyPSIwLjIxIiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMDA3OGQ0IiAvPjxzdG9wIG9mZnNldD0iMC44MiIgc3RvcC1jb2xvcj0iIzVlYTBlZiIgLz48L2xpbmVhckdyYWRpZW50PjxsaW5lYXJHcmFkaWVudCBpZD0iYmRiNDVhMGItZWI1OC00OTcwLWE2MGEtZmIyY2UzMTRmODY2IiB4MT0iOC44OCIgeTE9IjE2Ljg0IiB4Mj0iOC44OCIgeTI9IjEyLjIxIiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHN0b3Agb2Zmc2V0PSIwLjE1IiBzdG9wLWNvbG9yPSIjY2NjIiAvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzcwNzA3MCIgLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48dGl0bGU+SWNvbi1jb21wdXRlLTIxPC90aXRsZT48cmVjdCB4PSItMC4xMiIgeT0iMC4yMSIgd2lkdGg9IjE4IiBoZWlnaHQ9IjEyIiByeD0iMC42IiBmaWxsPSJ1cmwoI2YzNGQ5NTY5LTJiZDAtNDAwMi04ZjE2LTNkMDFkODEwNmNiNSkiIC8+PHBvbHlnb24gcG9pbnRzPSIxMS44OCA0LjQ2IDExLjg4IDcuOTUgOC44OCA5LjcxIDguODggNi4yMSAxMS44OCA0LjQ2IiBmaWxsPSIjNTBlNmZmIiAvPjxwb2x5Z29uIHBvaW50cz0iMTEuODggNC40NiA4Ljg4IDYuMjIgNS44OCA0LjQ2IDguODggMi43MSAxMS44OCA0LjQ2IiBmaWxsPSIjYzNmMWZmIiAvPjxwb2x5Z29uIHBvaW50cz0iOC44OCA2LjIyIDguODggOS43MSA1Ljg4IDcuOTUgNS44OCA0LjQ2IDguODggNi4yMiIgZmlsbD0iIzljZWJmZiIgLz48cG9seWdvbiBwb2ludHM9IjUuODggNy45NSA4Ljg4IDYuMjEgOC44OCA5LjcxIDUuODggNy45NSIgZmlsbD0iI2MzZjFmZiIgLz48cG9seWdvbiBwb2ludHM9IjExLjg4IDcuOTUgOC44OCA2LjIxIDguODggOS43MSAxMS44OCA3Ljk1IiBmaWxsPSIjOWNlYmZmIiAvPjxwYXRoIGQ9Ik0xMi40OSwxNS44NGMtMS43OC0uMjgtMS44NS0xLjU2LTEuODUtMy42M0g3LjExYzAsMi4wNy0uMDYsMy4zNS0xLjg0LDMuNjNhMSwxLDAsMCwwLS44OSwxaDlBMSwxLDAsMCwwLDEyLjQ5LDE1Ljg0WiIgZmlsbD0idXJsKCNiZGI0NWEwYi1lYjU4LTQ5NzAtYTYwYS1mYjJjZTMxNGY4NjYpIiAvPjwvc3ZnPg==" x="556" y="126" width="28" height="28"/>
+            <text x="600" y="144" fill="#1a8c1a" font-size="12" font-weight="600">Recovery VMs</text>
+            <text x="556" y="164" fill="#605e5c" font-size="10">All workloads restore onto Azure VMs:</text>
+
+            <rect x="562" y="176" width="236" height="28" rx="4" fill="#e6f9e6" stroke="#1a8c1a" stroke-width="0.5"/>
+            <text x="680" y="195" text-anchor="middle" fill="#323130" font-size="9"><tspan font-weight="600" fill="#1a8c1a">VM → VM:</tspan> Direct disk restore (fastest path)</text>
+
+            <rect x="562" y="210" width="236" height="28" rx="4" fill="#e6f1fb" stroke="#0078d4" stroke-width="0.5"/>
+            <text x="680" y="229" text-anchor="middle" fill="#323130" font-size="9"><tspan font-weight="600" fill="#0078d4">DB → VM:</tspan> SQL/Oracle instance on recovery VM</text>
+
+            <rect x="562" y="244" width="236" height="28" rx="4" fill="#fff8e1" stroke="#986f0b" stroke-width="0.5"/>
+            <text x="680" y="263" text-anchor="middle" fill="#323130" font-size="9"><tspan font-weight="600" fill="#986f0b">K8s → VM:</tspan> AKS or K3s cluster on VM nodes</text>
+
+            <rect x="562" y="278" width="236" height="28" rx="4" fill="#f4ecff" stroke="#7719aa" stroke-width="0.5"/>
+            <text x="680" y="297" text-anchor="middle" fill="#323130" font-size="9"><tspan font-weight="600" fill="#7719aa">SaaS → VM:</tspan> M365 data to Exchange/SP VM</text>
+
+            <rect x="562" y="312" width="236" height="28" rx="4" fill="#e6f9e6" stroke="#107c10" stroke-width="0.5"/>
+            <text x="680" y="331" text-anchor="middle" fill="#323130" font-size="9"><tspan font-weight="600" fill="#107c10">NAS → VM:</tspan> File server VM with restored shares</text>
+
+            <rect x="562" y="346" width="236" height="28" rx="4" fill="#fde7e9" stroke="#a4262c" stroke-width="0.5"/>
+            <text x="680" y="365" text-anchor="middle" fill="#323130" font-size="9"><tspan font-weight="600" fill="#a4262c">Physical → VM:</tspan> P2V conversion into Azure VM</text>
+
+            <!-- Blob Storage -->
+            <rect x="830" y="120" width="280" height="90" rx="8" fill="#fff" stroke="#0078d4" stroke-width="1.5"/>
+            <image href="data:image/svg+xml;base64,PHN2ZyBpZD0iZjJmMDQzNDktOGFlZS00NDEzLTg0YzktYTkwNTM2MTFiMzE5IiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxOCIgaGVpZ2h0PSIxOCIgdmlld0JveD0iMCAwIDE4IDE4Ij48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImFkNGM0Zjk2LTA5YWEtNGY5MS1iYTEwLTVjYjhhZDUzMGY3NCIgeDE9IjkiIHkxPSIxNS44MyIgeDI9IjkiIHkyPSI1Ljc5IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjYjNiM2IzIiAvPjxzdG9wIG9mZnNldD0iMC4yNiIgc3RvcC1jb2xvcj0iI2MxYzFjMSIgLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNlNmU2ZTYiIC8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PHRpdGxlPkljb24tc3RvcmFnZS04NjwvdGl0bGU+PHBhdGggZD0iTS41LDUuNzloMTdhMCwwLDAsMCwxLDAsMHY5LjQ4YS41Ny41NywwLDAsMS0uNTcuNTdIMS4wN2EuNTcuNTcsMCwwLDEtLjU3LS41N1Y1Ljc5QTAsMCwwLDAsMSwuNSw1Ljc5WiIgZmlsbD0idXJsKCNhZDRjNGY5Ni0wOWFhLTRmOTEtYmExMC01Y2I4YWQ1MzBmNzQpIiAvPjxwYXRoIGQ9Ik0xLjA3LDIuMTdIMTYuOTNhLjU3LjU3LDAsMCwxLC41Ny41N1Y1Ljc5YTAsMCwwLDAsMSwwLDBILjVhMCwwLDAsMCwxLDAsMFYyLjczQS41Ny41NywwLDAsMSwxLjA3LDIuMTdaIiBmaWxsPSIjMzdjMmIxIiAvPjxwYXRoIGQ9Ik0yLjgxLDYuODlIMTUuMThhLjI3LjI3LDAsMCwxLC4yNi4yN3YxLjRhLjI3LjI3LDAsMCwxLS4yNi4yN0gyLjgxYS4yNy4yNywwLDAsMS0uMjYtLjI3VjcuMTZBLjI3LjI3LDAsMCwxLDIuODEsNi44OVoiIGZpbGw9IiNmZmYiIC8+PHBhdGggZD0iTTIuODIsOS42OEgxNS4xOWEuMjcuMjcsMCwwLDEsLjI2LjI3djEuNDFhLjI3LjI3LDAsMCwxLS4yNi4yN0gyLjgyYS4yNy4yNywwLDAsMS0uMjYtLjI3VjEwQS4yNy4yNywwLDAsMSwyLjgyLDkuNjhaIiBmaWxsPSIjMzdjMmIxIiAvPjxwYXRoIGQ9Ik0yLjgyLDEyLjVIMTUuMTlhLjI3LjI3LDAsMCwxLC4yNi4yN3YxLjQxYS4yNy4yNywwLDAsMS0uMjYuMjdIMi44MmEuMjcuMjcsMCwwLDEtLjI2LS4yN1YxMi43N0EuMjcuMjcsMCwwLDEsMi44MiwxMi41WiIgZmlsbD0iIzI1ODI3NyIgLz48L3N2Zz4=" x="836" y="126" width="28" height="28"/>
+            <text x="878" y="144" fill="#0078d4" font-size="12" font-weight="600">Blob Storage (WORM)</text>
+            <text x="842" y="166" fill="#605e5c" font-size="9">Immutable backup copies • Cool/Archive tiers</text>
+            <text x="842" y="182" fill="#605e5c" font-size="9">All 7 source types land here before rehydration</text>
+            <text x="842" y="198" fill="#605e5c" font-size="9">Private Endpoint only • CMK via Key Vault</text>
+
+            <!-- Security Stack -->
+            <rect x="830" y="225" width="280" height="90" rx="8" fill="#fff" stroke="#7719aa" stroke-width="1.5"/>
+            <image href="data:image/svg+xml;base64,PHN2ZyBpZD0iYTc1ZTNmM2EtMjY2MS00MTBiLTgyZmItZDMwMGQzN2RlYTJkIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxOCIgaGVpZ2h0PSIxOCIgdmlld0JveD0iMCAwIDE4IDE4Ij48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImFmZjYwZGRmLWVlYzEtNDBiZi04YmY1LWYzZTNiNTBlODgxOCIgeDE9IjkiIHkxPSIxNi4yMSIgeDI9IjkiIHkyPSIwLjYyIiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMWI5M2ViIiAvPjxzdG9wIG9mZnNldD0iMC4yMSIgc3RvcC1jb2xvcj0iIzIwOTVlYiIgLz48c3RvcCBvZmZzZXQ9IjAuNDQiIHN0b3AtY29sb3I9IiMyZTljZWQiIC8+PHN0b3Agb2Zmc2V0PSIwLjY5IiBzdG9wLWNvbG9yPSIjNDVhN2VmIiAvPjxzdG9wIG9mZnNldD0iMC45NSIgc3RvcC1jb2xvcj0iIzY0YjZmMSIgLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM2YmI5ZjIiIC8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PHRpdGxlPkljb24tc2VjdXJpdHktMjQ4PC90aXRsZT48cGF0aCBkPSJNMTYsOC40NGMwLDQuNTctNS41Myw4LjI1LTYuNzMsOWEuNDMuNDMsMCwwLDEtLjQ2LDBDNy41NywxNi42OSwyLDEzLDIsOC40NFYyLjk0YS40NC40NCwwLDAsMSwuNDMtLjQ0QzYuNzcsMi4zOSw1Ljc4LjUsOSwuNXMyLjIzLDEuODksNi41MywyYS40NC40NCwwLDAsMSwuNDMuNDRaIiBmaWxsPSIjMWI5M2ViIiAvPjxwYXRoIGQ9Ik0xNS4zOCw4LjQ4YzAsNC4yLTUuMDcsNy41Ny02LjE3LDguMjVhLjQuNCwwLDAsMS0uNDIsMGMtMS4xLS42OC02LjE3LTQuMDUtNi4xNy04LjI1di01QS40MS40MSwwLDAsMSwzLDNjMy45NC0uMTEsMy0xLjgzLDYtMS44M1MxMS4wNSwyLjkzLDE1LDNhLjQxLjQxLDAsMCwxLC4zOS40WiIgZmlsbD0idXJsKCNhZmY2MGRkZi1lZWMxLTQwYmYtOGJmNS1mM2UzYjUwZTg4MTgpIiAvPjxwYXRoIGQ9Ik05LDYuNTNBMi44OCwyLjg4LDAsMCwxLDExLjg0LDlhLjQ5LjQ5LDAsMCwwLC40OS40aDEuNGEuNDkuNDksMCwwLDAsLjUtLjUzLDUuMjYsNS4yNiwwLDAsMC0xMC40NiwwLC40OS40OSwwLDAsMCwuNS41M2gxLjRBLjQ5LjQ5LDAsMCwwLDYuMTYsOSwyLjg4LDIuODgsMCwwLDEsOSw2LjUzWiIgZmlsbD0iI2MzZjFmZiIgLz48Y2lyY2xlIGN4PSI5IiBjeT0iOS40IiByPSIxLjkxIiBmaWxsPSIjZmZmIiAvPjwvc3ZnPg==" x="836" y="231" width="28" height="28"/>
+            <text x="878" y="249" fill="#7719aa" font-size="12" font-weight="600">Security &amp; Monitoring</text>
+            <text x="842" y="271" fill="#605e5c" font-size="9">Sentinel SIEM • Defender for Cloud</text>
+            <text x="842" y="287" fill="#605e5c" font-size="9">Monitors all restored workloads regardless of source type</text>
+            <text x="842" y="303" fill="#605e5c" font-size="9">KQL analytics • Auto-telemetry • Compliance evidence</text>
+
+            <!-- Plug-in pipeline -->
+            <rect x="830" y="330" width="280" height="60" rx="8" fill="#fff" stroke="#1a8c1a" stroke-width="1"/>
+            <image href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxOCAxOCI+DQogIDxyZWN0IHg9IjUuNSIgeT0iMC41IiB3aWR0aD0iMi41IiBoZWlnaHQ9IjUiIHJ4PSIwLjUiIGZpbGw9IiMxYThjMWEiLz4NCiAgPHJlY3QgeD0iMTAiIHk9IjAuNSIgd2lkdGg9IjIuNSIgaGVpZ2h0PSI1IiByeD0iMC41IiBmaWxsPSIjMWE4YzFhIi8+DQogIDxyZWN0IHg9IjMuNSIgeT0iNS41IiB3aWR0aD0iMTEiIGhlaWdodD0iNyIgcng9IjEuNSIgZmlsbD0iIzFhOGMxYSIvPg0KICA8cmVjdCB4PSI2LjUiIHk9IjEyLjUiIHdpZHRoPSI1IiBoZWlnaHQ9IjQiIHJ4PSIxIiBmaWxsPSIjMWE4YzFhIiBvcGFjaXR5PSIwLjciLz4NCiAgPHJlY3QgeD0iNiIgeT0iNy41IiB3aWR0aD0iMiIgaGVpZ2h0PSIzIiByeD0iMC41IiBmaWxsPSIjZmZmIi8+DQogIDxyZWN0IHg9IjEwIiB5PSI3LjUiIHdpZHRoPSIyIiBoZWlnaHQ9IjMiIHJ4PSIwLjUiIGZpbGw9IiNmZmYiLz4NCjwvc3ZnPg0K" x="836" y="336" width="28" height="28"/>
+            <text x="878" y="354" fill="#1a8c1a" font-size="11" font-weight="600">Plug-in pipeline</text>
+            <text x="842" y="374" fill="#605e5c" font-size="9">Container Apps sandbox • Scan/validate all workload types</text>
+
+            <!-- KEY INSIGHT BOX -->
+            <rect x="550" y="410" width="560" height="80" rx="8" fill="#e6f1fb" stroke="#0078d4" stroke-width="1.5"/>
+            <text x="830" y="434" text-anchor="middle" fill="#0078d4" font-size="12" font-weight="700">Key Design Insight: The CELL is the Abstraction</text>
+            <text x="830" y="454" text-anchor="middle" fill="#323130" font-size="10">Networking, identity, storage, monitoring, and governance are identical regardless of workload type.</text>
+            <text x="830" y="470" text-anchor="middle" fill="#323130" font-size="10">Only the compute layer changes: VMs, containers, or Azure PaaS services as adapters mature.</text>
+
+            <!-- RECOVERY METHOD TABLE -->
+            <rect x="550" y="505" width="560" height="120" rx="8" fill="#fff" stroke="#edebe9" stroke-width="1"/>
+            <text x="570" y="528" fill="#323130" font-size="11" font-weight="700">Recovery Method by Source Type</text>
+
+            <text x="570" y="548" fill="#605e5c" font-size="9" font-weight="600">Source</text>
+            <text x="700" y="548" fill="#605e5c" font-size="9" font-weight="600">Recovery Approach</text>
+            <text x="960" y="548" fill="#605e5c" font-size="9" font-weight="600">Validation</text>
+            <line x1="570" y1="554" x2="1095" y2="554" stroke="#edebe9" stroke-width="1"/>
+
+            <text x="570" y="568" fill="#1a8c1a" font-size="9" font-weight="600">VM</text>
+            <text x="700" y="568" fill="#605e5c" font-size="9">Direct disk attach • Full VM restore</text>
+            <text x="960" y="568" fill="#605e5c" font-size="9">Boot, app health, Defender</text>
+
+            <text x="570" y="582" fill="#0078d4" font-size="9" font-weight="600">Database</text>
+            <text x="700" y="582" fill="#605e5c" font-size="9">DB engine on recovery VM • Point-in-time restore</text>
+            <text x="960" y="582" fill="#605e5c" font-size="9">Consistency check, query test</text>
+
+            <text x="570" y="596" fill="#986f0b" font-size="9" font-weight="600">Kubernetes</text>
+            <text x="700" y="596" fill="#605e5c" font-size="9">AKS/K3s on VM nodes • PV + namespace restore</text>
+            <text x="960" y="596" fill="#605e5c" font-size="9">Pod health, service endpoints</text>
+
+            <text x="570" y="610" fill="#7719aa" font-size="9" font-weight="600">SaaS / Apps</text>
+            <text x="700" y="610" fill="#605e5c" font-size="9">Exchange/SP on recovery VM • Data import</text>
+            <text x="960" y="610" fill="#605e5c" font-size="9">Mailbox access, data integrity</text>
+
+        </svg>

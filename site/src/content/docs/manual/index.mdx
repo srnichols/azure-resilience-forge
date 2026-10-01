@@ -1,0 +1,77 @@
+---
+title: Forge Manual
+description: Practical guide to deploying, operating, and extending Azure Resilience Forge.
+---
+
+import { Aside, CardGrid, LinkCard } from '@astrojs/starlight/components';
+
+Azure Resilience Forge is a free, open-source harness and dashboard that helps Azure customers prove workloads can be recovered. Forge runs isolated validation drills, measures actual recovery time objective (RTO) and recovery point objective (RPO), checks restored data before trust, and keeps evidence in your Azure environment.
+
+The manual is for platform engineers, recovery teams, security operations, and contributors who need to understand what Forge is, deploy it safely, operate it day to day, or extend it through manifests and plug-ins.
+
+<Aside type="caution" title="Preview">
+	Forge is in active development and hasn't shipped its first release. Procedures in this manual are written from the current repository and source specifications, but deployment paths haven't been validated end to end yet.
+</Aside>
+
+## How to use this manual
+
+Read the manual in order if you're new to Forge. Start with the foundations, then move through setup and deployment before running validation drills or extending the platform.
+
+If you already know the concepts, use it as a task guide. Each page labels status honestly, keeps commands preview-safe, and links only to pages that are part of the published documentation set.
+
+## Sections
+
+<CardGrid>
+	<LinkCard
+		title="Foundations"
+		href="/azure-resilience-forge/manual/foundations/what-is-forge/"
+		description="Learn what Forge is, what it is not, the design principles, Forge Cells, twins, and the drill pipeline."
+	/>
+	<LinkCard
+		title="Get started"
+		href="/azure-resilience-forge/manual/get-started/prerequisites/"
+		description="Prepare Azure permissions, install tools, choose a deployment model, and run the preview quickstart."
+	/>
+	<LinkCard
+		title="Deploy"
+		href="/azure-resilience-forge/manual/deploy/deployment-guide/"
+		description="Deploy Forge infrastructure with Bicep, Azure Developer CLI, Deployment Stacks, upgrades, and CI/CD."
+	/>
+	<LinkCard
+		title="Operate"
+		href="/azure-resilience-forge/manual/operate/operations-portal/"
+		description="Run the operations portal, monitor drills, manage cost, and troubleshoot common issues."
+	/>
+	<LinkCard
+		title="Recovery"
+		href="/azure-resilience-forge/manual/recovery/first-validation-drill/"
+		description="Run a first validation drill, plan clean-room recovery, investigate in isolation, and understand failover patterns."
+	/>
+	<LinkCard
+		title="Extend"
+		href="/azure-resilience-forge/manual/extend/plug-ins/"
+		description="Connect backup platforms through sandboxed plug-ins and use Model Context Protocol (MCP) tools with agents."
+	/>
+	<LinkCard
+		title="Reference"
+		href="/azure-resilience-forge/manual/reference/glossary/"
+		description="Look up terms, manifest schema fields, Bicep modules, and Microsoft Sentinel content."
+	/>
+</CardGrid>
+
+## What the manual assumes
+
+- You work in an Azure subscription where you can create resource groups, role assignments, managed identities, networking, storage, and monitoring resources.
+- You understand basic Azure infrastructure as code with Bicep.
+- You know that Forge complements Microsoft services such as Resiliency in Azure, Azure Backup, Azure Site Recovery, Microsoft Defender for Cloud, and Microsoft Sentinel.
+- You want repeatable evidence, not a one-time proof of concept.
+
+## Current status
+
+Forge Cell infrastructure, the validation drill pipeline, the control plane, Microsoft Sentinel content, and the plug-in sandbox are in development. Drift detection and the recoverability dashboard are planned. The REST API, `forge` CLI, and SDKs are planned; the repository currently emphasizes Bicep, PowerShell, GraphQL, Model Context Protocol (MCP), and WebSocket interfaces.
+
+## Related
+
+- [Architecture Center](/azure-resilience-forge/architecture/)
+- [Stamps foundation](/azure-resilience-forge/architecture/foundation/stamps-foundation/)
+- [Control plane](/azure-resilience-forge/architecture/platform/control-plane/)

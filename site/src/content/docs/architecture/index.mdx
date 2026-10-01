@@ -1,0 +1,118 @@
+---
+title: Architecture Center
+description: Reference architectures, diagrams, and design decisions behind Azure Resilience Forge.
+---
+
+import { Aside, CardGrid, LinkCard } from '@astrojs/starlight/components';
+
+The Architecture Center explains how Azure Resilience Forge is built: the foundation it runs on, the recovery patterns it implements, the platform services that tie it together, and the interfaces you can automate against.
+
+<Aside type="caution" title="Preview">
+	These pages describe the target architecture of a project in active development. Each page and capability is
+	labeled **In development**, **Planned**, or **Future**. Details may change before the first release.
+</Aside>
+
+## Foundation
+
+The building blocks every Forge deployment shares.
+
+<CardGrid>
+	<LinkCard
+		title="Deployment Stamps foundation"
+		href="/azure-resilience-forge/architecture/foundation/stamps-foundation/"
+		description="How Forge applies the Deployment Stamps pattern from geography down to individual Forge Cells."
+	/>
+	<LinkCard
+		title="Forge Cell lifecycle"
+		href="/azure-resilience-forge/architecture/foundation/forge-cell-lifecycle/"
+		description="How Forge Cells are requested, provisioned, used, and torn down."
+	/>
+	<LinkCard
+		title="Identity and trust boundaries"
+		href="/azure-resilience-forge/architecture/foundation/identity-and-trust/"
+		description="Managed identities, privileged access, and the boundaries that keep recovery isolated."
+	/>
+	<LinkCard
+		title="Multi-region infrastructure"
+		href="/azure-resilience-forge/architecture/foundation/multi-region/"
+		description="How Forge spreads across regions so the recovery platform can survive a regional outage."
+	/>
+</CardGrid>
+
+## Recovery patterns
+
+The drills and recovery environments Forge creates.
+
+<CardGrid>
+	<LinkCard
+		title="Validation drill"
+		href="/azure-resilience-forge/architecture/patterns/validation-drill/"
+		description="The flagship pattern: an ephemeral Validation Twin that proves a backup restores within your targets."
+	/>
+	<LinkCard
+		title="Ephemeral Recovery Twin"
+		href="/azure-resilience-forge/architecture/patterns/recovery-twin-ephemeral/"
+		description="An on-demand, isolated recovery environment that exists only for the duration of an event."
+	/>
+	<LinkCard
+		title="Persistent Recovery Twin"
+		href="/azure-resilience-forge/architecture/patterns/recovery-twin-persistent/"
+		description="A standing, isolated recovery environment for workloads that need the fastest possible recovery."
+	/>
+	<LinkCard
+		title="Network isolation"
+		href="/azure-resilience-forge/architecture/patterns/network-isolation/"
+		description="The network topology that keeps recovery traffic away from production."
+	/>
+	<LinkCard
+		title="Workload coverage"
+		href="/azure-resilience-forge/architecture/patterns/workload-coverage/"
+		description="Which workload types Forge is designed to restore and validate, and their status."
+	/>
+</CardGrid>
+
+## Platform
+
+The services that orchestrate drills and connect Forge to Microsoft and partner tooling.
+
+<CardGrid>
+	<LinkCard
+		title="Control plane"
+		href="/azure-resilience-forge/architecture/platform/control-plane/"
+		description="How requests flow through the Forge control plane, from API call to completed drill."
+	/>
+	<LinkCard
+		title="Microsoft services"
+		href="/azure-resilience-forge/architecture/platform/microsoft-services/"
+		description="How Forge composes Resiliency in Azure, Azure Backup, Defender for Cloud, Sentinel, and more."
+	/>
+	<LinkCard
+		title="Microsoft tool matrix"
+		href="/azure-resilience-forge/architecture/platform/microsoft-tool-matrix/"
+		description="Which Microsoft tools apply at each drill station."
+	/>
+	<LinkCard
+		title="Plug-in pipeline"
+		href="/azure-resilience-forge/architecture/platform/plugin-pipeline/"
+		description="The vendor-neutral plug-in contract and the sandbox that isolates plug-in code."
+	/>
+</CardGrid>
+
+## Reference
+
+<CardGrid>
+	<LinkCard
+		title="Interfaces"
+		href="/azure-resilience-forge/architecture/reference/interfaces/"
+		description="MCP tools, GraphQL operations, and event streams exposed by the control plane."
+	/>
+	<LinkCard
+		title="Data model"
+		href="/azure-resilience-forge/architecture/reference/data-model/"
+		description="The core entities the control plane stores and exchanges."
+	/>
+</CardGrid>
+
+## Reading the diagrams
+
+Diagrams use the official Azure architecture icons and keep a light background in both themes so the icons stay legible. Select a diagram to zoom in.

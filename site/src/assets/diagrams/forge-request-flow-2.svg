@@ -1,0 +1,141 @@
+<svg viewBox="0 0 1100 500" fill="none" xmlns="http://www.w3.org/2000/svg" style="font-family:'Segoe UI',sans-serif;">
+            <!-- Azure Platform Badge -->
+            <rect x="930" y="4" width="160" height="22" rx="4" fill="#0078d4"/>
+            <image href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MCA1MCI+DQogIDwhLS0gT2ZmaWNpYWwgQXp1cmUgYnJhbmQtc3R5bGUgbG9nbyAtLT4NCiAgPHJlY3Qgd2lkdGg9IjUwIiBoZWlnaHQ9IjUwIiByeD0iNiIgZmlsbD0iIzAwNzhkNCIvPg0KICA8cGF0aCBkPSJNMTQgMzUgTDIyIDE1IEwzMCAxNSBMMjAgMjkgTDMzIDI5IEwxNCAzNVoiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuOSIvPg0KICA8cGF0aCBkPSJNMjYgMTUgTDMzIDE1IEwzOCAzNSBMMzAgMzUgTDI2IDE1WiIgZmlsbD0iIzUwZTZmZiIgb3BhY2l0eT0iMC44NSIvPg0KPC9zdmc+DQo=" x="933" y="5" width="20" height="20"/>
+            <text x="1010" y="19" fill="#fff" font-size="10" font-weight="600" text-anchor="middle">Microsoft Azure</text>
+
+            <text x="550" y="24" text-anchor="middle" fill="#323130" font-size="15" font-weight="700">Forge Runtime State Machine (Operator Troubleshooting View)</text>
+
+            <!-- State: IDLE -->
+            <rect x="30" y="50" width="140" height="80" rx="30" fill="#e6f9e6" stroke="#1a8c1a" stroke-width="2"/>
+            <text x="100" y="82" text-anchor="middle" fill="#1a8c1a" font-size="12" font-weight="700">IDLE</text>
+            <text x="100" y="98" text-anchor="middle" fill="#605e5c" font-size="9">Storage only</text>
+            <text x="100" y="112" text-anchor="middle" fill="#605e5c" font-size="9">Cost: minimal</text>
+
+            <!-- Arrow: IDLE → TRIGGERED -->
+            <line x1="170" y1="90" x2="220" y2="90" stroke="#323130" stroke-width="1.5"/>
+            <polygon points="218,86 226,90 218,94" fill="#323130"/>
+            <text x="195" y="82" text-anchor="middle" fill="#605e5c" font-size="9">Incident / Schedule</text>
+
+            <!-- State: TRIGGERED -->
+            <rect x="228" y="50" width="140" height="80" rx="30" fill="#fff8e1" stroke="#986f0b" stroke-width="2"/>
+            <text x="298" y="82" text-anchor="middle" fill="#986f0b" font-size="12" font-weight="700">TRIGGERED</text>
+            <text x="298" y="98" text-anchor="middle" fill="#605e5c" font-size="9">Cell activation begins</text>
+            <text x="298" y="112" text-anchor="middle" fill="#605e5c" font-size="9">Check: APIM, Cosmos DB</text>
+
+            <!-- Arrow: TRIGGERED → PROVISIONING -->
+            <line x1="368" y1="90" x2="418" y2="90" stroke="#323130" stroke-width="1.5"/>
+            <polygon points="416,86 424,90 416,94" fill="#323130"/>
+            <text x="393" y="82" text-anchor="middle" fill="#605e5c" font-size="9">Bicep deploy</text>
+
+            <!-- State: PROVISIONING -->
+            <rect x="426" y="50" width="150" height="80" rx="30" fill="#e6f1fb" stroke="#0078d4" stroke-width="2"/>
+            <text x="501" y="82" text-anchor="middle" fill="#0078d4" font-size="12" font-weight="700">PROVISIONING</text>
+            <text x="501" y="98" text-anchor="middle" fill="#605e5c" font-size="9">VNet, VMs, NSGs deploy</text>
+            <text x="501" y="112" text-anchor="middle" fill="#605e5c" font-size="9">Check: ARM, Resource Graph</text>
+
+            <!-- Arrow: PROVISIONING → REHYDRATING -->
+            <line x1="576" y1="90" x2="626" y2="90" stroke="#323130" stroke-width="1.5"/>
+            <polygon points="624,86 632,90 624,94" fill="#323130"/>
+            <text x="601" y="82" text-anchor="middle" fill="#605e5c" font-size="9">VMs started</text>
+
+            <!-- State: REHYDRATING -->
+            <rect x="634" y="50" width="150" height="80" rx="30" fill="#e6f9e6" stroke="#1a8c1a" stroke-width="2"/>
+            <text x="709" y="82" text-anchor="middle" fill="#1a8c1a" font-size="12" font-weight="700">REHYDRATING</text>
+            <text x="709" y="98" text-anchor="middle" fill="#605e5c" font-size="9">Backup data restoring</text>
+            <text x="709" y="112" text-anchor="middle" fill="#605e5c" font-size="9">Check: storage, plug-in</text>
+
+            <!-- Arrow: REHYDRATING → VALIDATING -->
+            <line x1="784" y1="90" x2="834" y2="90" stroke="#323130" stroke-width="1.5"/>
+            <polygon points="832,86 840,90 832,94" fill="#323130"/>
+            <text x="809" y="82" text-anchor="middle" fill="#605e5c" font-size="9">Apps booted</text>
+
+            <!-- State: VALIDATING -->
+            <rect x="842" y="50" width="140" height="80" rx="30" fill="#f4ecff" stroke="#7719aa" stroke-width="2"/>
+            <text x="912" y="82" text-anchor="middle" fill="#7719aa" font-size="12" font-weight="700">VALIDATING</text>
+            <text x="912" y="98" text-anchor="middle" fill="#605e5c" font-size="9">RTO/RPO testing</text>
+            <text x="912" y="112" text-anchor="middle" fill="#605e5c" font-size="9">Check: Sentinel, Defender</text>
+
+            <!-- Arrow: VALIDATING → ACTIVE/RECOVERED -->
+            <line x1="912" y1="130" x2="912" y2="180" stroke="#323130" stroke-width="1.5"/>
+            <polygon points="908,178 912,186 916,178" fill="#323130"/>
+            <text x="935" y="162" fill="#605e5c" font-size="9">Validated OK</text>
+
+            <!-- State: ACTIVE -->
+            <rect x="842" y="190" width="140" height="80" rx="30" fill="#e6f1fb" stroke="#0078d4" stroke-width="2"/>
+            <text x="912" y="222" text-anchor="middle" fill="#0078d4" font-size="12" font-weight="700">ACTIVE</text>
+            <text x="912" y="238" text-anchor="middle" fill="#605e5c" font-size="9">Recovery environment live</text>
+            <text x="912" y="252" text-anchor="middle" fill="#605e5c" font-size="9">Monitor: all services</text>
+
+            <!-- Arrow: ACTIVE → DESTROYING -->
+            <line x1="842" y1="230" x2="780" y2="230" stroke="#a4262c" stroke-width="1.5"/>
+            <polygon points="782,226 774,230 782,234" fill="#a4262c"/>
+
+            <!-- State: DESTROYING -->
+            <rect x="634" y="190" width="140" height="80" rx="30" fill="#fde7e9" stroke="#a4262c" stroke-width="2"/>
+            <text x="704" y="222" text-anchor="middle" fill="#a4262c" font-size="12" font-weight="700">DESTROYING</text>
+            <text x="704" y="238" text-anchor="middle" fill="#605e5c" font-size="9">az group delete / TTL</text>
+            <text x="704" y="252" text-anchor="middle" fill="#605e5c" font-size="9">Check: Resource Graph</text>
+
+            <!-- Arrow: DESTROYING → IDLE -->
+            <line x1="634" y1="230" x2="170" y2="230" stroke="#a4262c" stroke-width="1.5" stroke-dasharray="5 3"/>
+            <line x1="100" y1="130" x2="100" y2="230" stroke="#a4262c" stroke-width="1.5" stroke-dasharray="5 3"/>
+
+            <!-- FAILURE states -->
+            <rect x="228" y="170" width="140" height="60" rx="6" fill="#fde7e9" stroke="#a4262c" stroke-width="1.5"/>
+            <text x="298" y="196" text-anchor="middle" fill="#a4262c" font-size="10" font-weight="700">FAILED</text>
+            <text x="298" y="212" text-anchor="middle" fill="#605e5c" font-size="9">Deployment / restore error</text>
+            <text x="298" y="224" text-anchor="middle" fill="#605e5c" font-size="9">Retry or escalate to incident response</text>
+
+            <!-- Arrows to FAILED -->
+            <line x1="501" y1="130" x2="370" y2="185" stroke="#a4262c" stroke-width="1" stroke-dasharray="4 3"/>
+            <line x1="709" y1="130" x2="370" y2="195" stroke="#a4262c" stroke-width="1" stroke-dasharray="4 3"/>
+            <text x="450" y="160" fill="#a4262c" font-size="9">error</text>
+
+            <!-- ══════════ ARROW LABELS (z-order: rendered last to stay on top) ══════════ -->
+            <rect x="275" y="237" width="250" height="15" rx="2" fill="#fff" fill-opacity="0.85"/>
+            <text x="400" y="249" text-anchor="middle" fill="#605e5c" font-size="9">Cell fully destroyed — returns to IDLE</text>
+            <rect x="768" y="213" width="84" height="13" rx="2" fill="#fff" fill-opacity="0.85"/>
+            <text x="810" y="223" text-anchor="middle" fill="#605e5c" font-size="9">Recovery complete</text>
+
+            <!-- ══════════ TROUBLESHOOTING TABLE ══════════ -->
+            <rect x="30" y="300" width="1040" height="190" rx="8" fill="#fff" stroke="#edebe9" stroke-width="1"/>
+            <text x="50" y="326" fill="#323130" font-size="13" font-weight="700">Operator Troubleshooting Guide by State</text>
+
+            <text x="50" y="350" fill="#605e5c" font-size="9" font-weight="600">State</text>
+            <text x="200" y="350" fill="#605e5c" font-size="9" font-weight="600">Check First</text>
+            <text x="400" y="350" fill="#605e5c" font-size="9" font-weight="600">Common Issues</text>
+            <text x="700" y="350" fill="#605e5c" font-size="9" font-weight="600">Escalation</text>
+            <line x1="50" y1="356" x2="1050" y2="356" stroke="#edebe9" stroke-width="1"/>
+
+            <text x="50" y="372" fill="#986f0b" font-size="9" font-weight="600">TRIGGERED</text>
+            <text x="200" y="372" fill="#605e5c" font-size="9">APIM logs, Cosmos DB query</text>
+            <text x="400" y="372" fill="#605e5c" font-size="9">Tenant not found in routing DB, JWT expired, rate limited</text>
+            <text x="700" y="372" fill="#605e5c" font-size="9">Platform team (routing DB)</text>
+
+            <text x="50" y="392" fill="#0078d4" font-size="9" font-weight="600">PROVISIONING</text>
+            <text x="200" y="392" fill="#605e5c" font-size="9">ARM deployment logs, Resource Graph</text>
+            <text x="400" y="392" fill="#605e5c" font-size="9">Quota exceeded, SKU unavailable, Policy deny, Bicep error</text>
+            <text x="700" y="392" fill="#605e5c" font-size="9">Cloud ops (quota), DevOps (Bicep fix)</text>
+
+            <text x="50" y="412" fill="#1a8c1a" font-size="9" font-weight="600">REHYDRATING</text>
+            <text x="200" y="412" fill="#605e5c" font-size="9">Plug-in logs, Blob access</text>
+            <text x="400" y="412" fill="#605e5c" font-size="9">Storage PE unreachable, Archive rehydration timeout, WORM policy block</text>
+            <text x="700" y="412" fill="#605e5c" font-size="9">Recovery team (agent), Network (PE)</text>
+
+            <text x="50" y="432" fill="#7719aa" font-size="9" font-weight="600">VALIDATING</text>
+            <text x="200" y="432" fill="#605e5c" font-size="9">Sentinel workspace, app health checks</text>
+            <text x="400" y="432" fill="#605e5c" font-size="9">AD auth failure, SQL consistency error, Defender alert, RTO exceeded</text>
+            <text x="700" y="432" fill="#605e5c" font-size="9">Identity (AD), Recovery (restore), Security (alerts)</text>
+
+            <text x="50" y="452" fill="#0078d4" font-size="9" font-weight="600">ACTIVE</text>
+            <text x="200" y="452" fill="#605e5c" font-size="9">All: Sentinel, Defender, Monitor</text>
+            <text x="400" y="452" fill="#605e5c" font-size="9">Performance degradation, security alert, cost overrun, network issue</text>
+            <text x="700" y="452" fill="#605e5c" font-size="9">Depends on alert type</text>
+
+            <text x="50" y="472" fill="#a4262c" font-size="9" font-weight="600">DESTROYING</text>
+            <text x="200" y="472" fill="#605e5c" font-size="9">Resource Graph, Activity Log</text>
+            <text x="400" y="472" fill="#605e5c" font-size="9">Delete lock blocking, orphaned resources, identity cleanup pending</text>
+            <text x="700" y="472" fill="#605e5c" font-size="9">Cloud ops (locks), Identity (cleanup)</text>
+
+        </svg>

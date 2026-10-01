@@ -1,0 +1,179 @@
+---
+title: Prove your recovery before you need it
+description: Free, open-source harness and dashboard that proves your Azure workloads can be recovered, with isolated recovery drills, measured RTO and RPO, malware-checked restores, and signed evidence.
+template: splash
+editUrl: false
+hero:
+  title: Prove your recovery before you need it
+  tagline: Azure Resilience Forge is a free, open-source harness and dashboard for Azure. It runs isolated recovery drills against your real backups, measures your actual recovery time and recovery point, checks restores for malware, and keeps signed evidence, all on Microsoft services you already use.
+  image:
+    light: ../../assets/hero-drill-light.svg
+    dark: ../../assets/hero-drill-dark.svg
+    alt: 'The Forge drill cycle: see the gaps, isolate, restore and scan, validate, then prove the result and clean up.'
+  actions:
+    - text: Read the manual
+      link: /azure-resilience-forge/manual/
+      icon: right-arrow
+    - text: Explore the architecture
+      link: /azure-resilience-forge/architecture/
+      variant: secondary
+    - text: View on GitHub
+      link: https://github.com/srnichols/azure-resilience-forge
+      icon: external
+      variant: minimal
+---
+
+import { Aside, Badge, Card, CardGrid, LinkCard, Steps } from '@astrojs/starlight/components';
+
+<Aside type="caution" title="Preview">
+	Azure Resilience Forge is in active development and hasn't shipped its first release. Every capability on this
+	page is labeled with its status. Don't rely on it for production recovery yet.
+</Aside>
+
+## The recovery gap
+
+Backups are only half of a recovery plan. The other half is proof: that a restore actually works, fast enough, without bringing an attacker back with it.
+
+<CardGrid>
+	<Card title="Restores are rarely tested" icon="warning">
+		Restore tests are manual, slow, and expensive to staff, so they happen once a year, if at all. Gaps surface
+		during a real incident, when there's no time to fix them.
+	</Card>
+	<Card title="Recovery environments drift" icon="random">
+		Production keeps changing. The environment you'd recover into often doesn't, and nobody notices until
+		failover fails.
+	</Card>
+	<Card title="Backups are a ransomware target" icon="information">
+		Restoring a compromised backup straight into production can restart the attack. Recovery needs an isolated,
+		clean place to land first.
+	</Card>
+	<Card title="Auditors want evidence, not screenshots" icon="document">
+		Regulators, auditors, and cyber insurers increasingly ask you to prove recoverability. Often, all a team can
+		show is a runbook.
+	</Card>
+</CardGrid>
+
+<div class="forge-lead">
+
+Microsoft already provides the building blocks: Azure Backup, Azure Site Recovery, Microsoft Defender for Cloud, Microsoft Sentinel, and Resiliency in Azure. What's missing is a repeatable harness that ties them into a recovery drill and turns the result into evidence. That's the gap Azure Resilience Forge fills.
+
+</div>
+
+## How a Forge drill works
+
+<Steps>
+
+1. **See the gaps.** Forge reads your protection estate from Azure Backup, Azure Site Recovery, and Resiliency in Azure, and shows which workloads have never been proven restorable. <Badge text="Planned" variant="note" />
+
+2. **Isolate.** Forge creates an ephemeral **Forge Cell**: its own virtual network with no path to production, deny-by-default rules, dedicated managed identities, and an automatic expiry.
+
+3. **Restore and scan.** Your backup is restored into the cell, or replicated VMs are test-failed-over into it. Microsoft Defender scans the restored data before anything is trusted.
+
+4. **Validate and measure.** Your smoke tests run against the restored workload. Forge records actual recovery time and recovery point against your targets, and can inject faults with Azure Chaos Studio.
+
+5. **Prove it, then clean up.** A signed drill report and its telemetry land in your own Log Analytics or Microsoft Sentinel workspace. Then the cell is destroyed, so spending stops.
+
+</Steps>
+
+## Capabilities
+
+<CardGrid>
+	<Card title="Recoverability dashboard" icon="laptop">
+		One view of your protected workloads, when each was last proven restorable, and drill results over time.
+		<Badge text="Planned" variant="note" />
+	</Card>
+	<Card title="Isolated recovery drills" icon="rocket">
+		Scheduled or on-demand drills in ephemeral Forge Cells that tear themselves down when the drill ends.
+		<Badge text="In development" variant="caution" />
+	</Card>
+	<Card title="Clean-restore checks" icon="approve-check">
+		Malware scanning of restored data with Microsoft Defender, so you know a recovery point is safe before you use
+		it. <Badge text="In development" variant="caution" />
+	</Card>
+	<Card title="Measured RTO and RPO" icon="list-format">
+		Actual recovery time and recovery point for every drill, compared with your targets and rolled up into a
+		recovery confidence score. <Badge text="In development" variant="caution" />
+	</Card>
+	<Card title="Signed, tamper-evident evidence" icon="document">
+		Drill reports signed with keys in Azure Key Vault, with receipts recorded in Azure Confidential Ledger.
+		<Badge text="In development" variant="caution" />
+	</Card>
+	<Card title="Microsoft Sentinel content" icon="magnifier">
+		Custom tables, analytics rules, and workbooks for drill telemetry, recovery confidence, and plug-in activity.
+		<Badge text="In development" variant="caution" />
+	</Card>
+	<Card title="Configuration drift detection" icon="random">
+		Compares your recovery environment with production through Azure Resource Graph and flags meaningful
+		differences. <Badge text="Planned" variant="note" />
+	</Card>
+	<Card title="Agent-ready" icon="comment">
+		Model Context Protocol (MCP) tools let GitHub Copilot and other agents run drills and read results, with human
+		confirmation before destructive actions. <Badge text="In development" variant="caution" />
+	</Card>
+	<Card title="Backup platform plug-ins" icon="puzzle">
+		A sandboxed plug-in contract lets third-party backup platforms take part in drills alongside Azure Backup.
+		<Badge text="Future" variant="default" />
+	</Card>
+</CardGrid>
+
+## Built on Microsoft services
+
+Forge complements Microsoft's first-party services. It doesn't replace them.
+
+| Service | What the service does | How Forge uses it |
+| --- | --- | --- |
+| Resiliency in Azure | Unified BCDR posture and protection management | Source of your protection estate. Forge adds drills, results, and evidence. |
+| Azure Backup | Backup and restore | Restores recovery points into isolated Forge Cells |
+| Azure Site Recovery | Replication and test failover | Runs test failovers into isolated Forge Cells |
+| Microsoft Defender for Cloud | Threat and malware detection | Scans restored data during drills |
+| Microsoft Sentinel and Log Analytics | Security analytics and logging | Stores drill telemetry, scores, and evidence |
+| Azure Chaos Studio | Fault injection | Optional resilience checks on restored workloads |
+| Azure Key Vault and Azure Confidential Ledger | Key management and tamper-evident records | Signs drill reports and records receipts |
+| Azure Container Apps | Serverless containers | Hosts the Forge control plane and sandboxed plug-ins |
+
+## Free and open source
+
+<CardGrid>
+	<Card title="Free to use" icon="heart">
+		No license fees. You pay only for the Azure resources a drill uses, and Forge Cells are torn down as soon as
+		the drill ends.
+	</Card>
+	<Card title="Runs in your subscription" icon="setting">
+		Everything deploys into your own Azure subscription with Bicep and the Azure Developer CLI. Your data and your
+		evidence stay with you.
+	</Card>
+	<Card title="Open to every backup vendor" icon="puzzle">
+		The plug-in contract is vendor-neutral, so any backup platform can integrate with Forge drills.
+	</Card>
+	<Card title="Built in the open" icon="github">
+		Develop and discuss on GitHub. Forge is community-supported; the Azure services underneath keep their own
+		support plans and SLAs.
+	</Card>
+</CardGrid>
+
+## Who it's for
+
+- **Platform and cloud engineers** deploy and operate Forge as infrastructure as code.
+- **BCDR and recovery teams** schedule drills and track recovery confidence over time.
+- **Security operations and incident responders** confirm clean recovery points and investigate in isolation.
+- **Compliance and risk owners** get recurring, tamper-evident evidence for audits and insurers.
+
+## Get started
+
+<CardGrid>
+	<LinkCard
+		title="Read the Forge Manual"
+		href="/azure-resilience-forge/manual/"
+		description="Concepts, deployment, and running your first drill."
+	/>
+	<LinkCard
+		title="Explore the Architecture Center"
+		href="/azure-resilience-forge/architecture/"
+		description="Reference architectures, diagrams, and design decisions."
+	/>
+	<LinkCard
+		title="Contribute on GitHub"
+		href="https://github.com/srnichols/azure-resilience-forge"
+		description="Report issues, propose features, and send pull requests."
+	/>
+</CardGrid>

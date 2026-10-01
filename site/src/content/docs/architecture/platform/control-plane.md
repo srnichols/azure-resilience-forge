@@ -1,0 +1,84 @@
+---
+title: Control plane
+description: How the Forge control plane routes authenticated requests to services, Forge Cells, and event streams.
+sidebar:
+  order: 1
+  badge:
+    text: In development
+    variant: caution
+---
+
+The Azure Resilience Forge control plane is the operator-facing layer that turns portal, agent, and pipeline requests into auditable recovery workflows. It runs as a .NET service on Azure Container Apps and coordinates Forge Cells, manifests, evidence stores, and task events.
+
+:::caution[Preview]
+The control plane is in development. The portal, GraphQL API, MCP server, and WebSocket event hub exist, but some back ends are simulated and the flow hasn't been validated end to end.
+:::
+
+![Request flow from clients through Microsoft Entra ID, the control plane, Forge services, Forge Cells, and event streams](../../../../assets/diagrams/forge-request-flow-1.svg)
+
+_Figure: Control plane request flow._
+
+## Request flow
+
+1. **A client starts a workflow.** A user can use the Blazor operations portal, an agent can call the MCP server, or automation can call GraphQL. REST API, CLI, and SDK surfaces are Planned.
+2. **Microsoft Entra ID authenticates the caller.** The control plane expects authenticated requests and applies authorization before it accepts a mutation.
+3. **The API layer validates intent.** The GraphQL endpoint at `/graphql` and MCP endpoint at `/mcp` normalize requests into workflow commands. The MCP server uses Server-Sent Events transport and exposes 50 tools across Forge domains.
+4. **Application services load state.** The service layer reads customer-partitioned Azure Cosmos DB containers, checks manifest metadata, and resolves the target Forge Cell or workflow template.
+5. **The workflow creates or updates infrastructure.** Provisioning services call the Forge Cell modules that create network, identity, storage, monitoring, and compute resources.
+6. **Evidence is sealed.** Manifest signing uses Azure Key Vault. Sealed manifests are kept in Azure Blob Storage so evidence can survive cell cleanup.
+7. **Events tell operators what changed.** Every mutation emits a task event to the WebSocket event hub at `/ws/events`. Late-joining clients can replay recent events instead of polling blindly.
+
+![Activation lifecycle showing request intake, provisioning, validation, escalation, and completion states](../../../../assets/diagrams/forge-request-flow-2.svg)
+
+_Figure: Activation lifecycle and escalation path._
+
+## Runtime components
+
+| Component | Endpoint or store | Role |
+| --- | --- | --- |
+| Blazor operations portal | Web UI | Gives operators a guided view of drills, recovery workflows, evidence, and task status. |
+| GraphQL API | `/graphql` | Handles structured queries and mutations for portal and automation scenarios. |
+| MCP server | `/mcp` | Lets agents discover and call Forge tools with Microsoft Entra ID authentication. |
+| WebSocket event hub | `/ws/events` | Streams task events and supports late-join replay for clients that connect after work has started. |
+| Health endpoint | `/health` | Reports service health for platform probes and operations checks. |
+| Discovery document | `/.well-known/forge.json` | Generates a machine-readable map of Forge capabilities, interfaces, and endpoints. |
+| Azure Cosmos DB | Customer-partitioned containers | Stores control plane state, workflow records, manifests, and routing metadata. |
+| Azure Key Vault | Managed keys and secrets | Signs manifests and keeps cryptographic material out of application configuration. |
+| Azure Blob Storage | Sealed manifest storage | Retains signed evidence packages outside ephemeral Forge Cells. |
+
+## Current status
+
+| Area | Status | Notes |
+| --- | --- | --- |
+| Operations portal | In development | Blazor pages exist for operator workflows. |
+| GraphQL | In development | `/graphql` is the current structured API surface. |
+| MCP | In development | `/mcp` exposes 50 tools with Microsoft Entra ID authentication. |
+| Event hub | In development | `/ws/events` emits task events for each mutation and supports late-join replay. |
+| Discovery | In development | `/.well-known/forge.json` is generated from service capability metadata. |
+| REST API, CLI, SDKs | Planned | These are designed as future interfaces, not current entry points. |
+| Infrastructure discovery | In development | Responses are simulated in the preview. |
+| Recovery confidence inputs | In development | Some inputs are simulated in the preview. |
+| Microsoft Security Copilot responses | In development | Responses are simulated in the preview. |
+
+## How this differs from Deployment Stamps
+
+Forge uses the [Deployment Stamps pattern](https://learn.microsoft.com/azure/architecture/patterns/deployment-stamp) as a reference for repeatable, region-aware infrastructure, but it adds recovery-specific control surfaces.
+
+| Deployment Stamps concern | Forge control plane difference |
+| --- | --- |
+| Route users to a stamp | Resolve a request to a Forge Cell, workflow, and manifest context. |
+| Scale application instances | Provision isolated recovery infrastructure for validation and recovery workflows. |
+| Keep tenant data partitioned | Store workflow state in customer-partitioned Azure Cosmos DB containers. |
+| Observe application health | Stream every mutation as a task event and keep signed evidence outside ephemeral cells. |
+| Run regular workloads | Run validation drills, Recovery Twin activation, forensic workflows, and cleanup. |
+
+The result is still stamp-inspired, but the control plane is not only traffic routing. It is the coordinator for authentication, workflow state, cell provisioning, event streaming, and evidence preservation.
+
+## Related
+
+- [Architecture overview](/azure-resilience-forge/architecture/)
+- [Forge Cell lifecycle](/azure-resilience-forge/architecture/foundation/forge-cell-lifecycle/)
+- [Identity and trust](/azure-resilience-forge/architecture/foundation/identity-and-trust/)
+- [Multi-region](/azure-resilience-forge/architecture/foundation/multi-region/)
+- [Operations portal](/azure-resilience-forge/manual/operate/operations-portal/)
+- [MCP and agents](/azure-resilience-forge/manual/extend/mcp-and-agents/)

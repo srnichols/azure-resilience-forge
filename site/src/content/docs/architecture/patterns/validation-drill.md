@@ -1,0 +1,100 @@
+---
+title: Validation drill
+description: How Forge runs an ephemeral Validation Twin to restore, scan, validate, score, report, and tear down a recovery drill.
+sidebar:
+  order: 1
+  badge:
+    text: In development
+    variant: caution
+---
+
+:::caution[Preview]
+This pattern is in development. The validation drill pipeline has been exercised with a mock backup plug-in, not with real backups end to end.
+:::
+
+The validation drill is the flagship Azure Resilience Forge pattern. It creates an ephemeral **Validation Twin** in an isolated Forge Cell, restores a selected recovery point, scans the restore, boots the workload, measures recovery time objective (RTO) and recovery point objective (RPO), writes the result to your Microsoft Sentinel workspace, and tears down the cell.
+
+Use this pattern when you need evidence that a protected workload can be restored, not just a backup success message. The goal is a repeatable, low-standing-cost drill that proves recoverability before an incident.
+
+![Validation drill workflow across request, restore, validate, report, and teardown](../../../../assets/diagrams/dr-validation-drill-1.svg)
+
+_Figure: Validation drill workflow._
+
+![Validation drill timeline and cost profile](../../../../assets/diagrams/dr-validation-drill-2.svg)
+
+_Figure: Typical validation drill timeline. Durations are planning estimates and vary by workload size, restore source, and test suite._
+
+## When to use it
+
+Use a validation drill when you want to:
+
+- Prove a critical workload can be restored into isolation.
+- Measure actual RTO and RPO against documented targets.
+- Check restored data for malware or indicators before trusting it.
+- Produce recurring evidence for audit, risk, and recovery planning.
+- Exercise the same Forge Cell infrastructure used by [ephemeral Recovery Twins](/azure-resilience-forge/architecture/patterns/recovery-twin-ephemeral/).
+
+Do not use the validation drill as a production failover path. It is a test harness. For incident response scenarios, use a [Recovery Twin](/azure-resilience-forge/architecture/patterns/recovery-twin-ephemeral/) pattern.
+
+## How it works
+
+The engineering specification defines a six-stage pipeline. The current implementation follows this structure in PowerShell and cleanup automation, with mock backup plug-in validation.
+
+| Stage | Purpose | Evidence |
+| --- | --- | --- |
+| Deploy | Create an isolated ephemeral Forge Cell with network, identity, storage, monitoring, and expiry controls. | Deployment result, resource inventory, and timing. |
+| Restore | Ask a backup plug-in to mount or restore the selected recovery point into the cell. | Restore status, mount logs, and backup reference. |
+| Verify integrity | Check that restored data is readable and consistent before application validation. | Checksums, row counts, file counts, or plug-in-specific checks. |
+| Scan | Run security checks before the workload is trusted. | Microsoft Defender findings and scan status where configured. |
+| Validate | Boot services and run workload health tests from the manifest. | Test results, pass/fail status, RTO, and RPO. |
+| Score and clean up | Compute the recovery confidence score, write results, and destroy the cell. | `BCDRValidationResult_CL`, report artifacts, and teardown status. |
+
+The pipeline should always clean up. If a stage fails, the failure is preserved in the result and the teardown stage still runs unless the cell must be retained temporarily for debugging.
+
+## Recovery confidence score
+
+The scoring model is specified and the implementation is in development. The score is an integer from 0 to 100, weighted across four dimensions:
+
+| Dimension | Weight | Inputs |
+| --- | ---: | --- |
+| Data health | 30% | Successful restores compared with attempted restores. |
+| Infrastructure health | 25% | Drift score and cell readiness signals. |
+| Recovery health | 30% | Whether RTO and RPO targets were met. |
+| Security health | 15% | Identity and network test results, plus scan outcomes. |
+
+Forge writes the score and stage details to Microsoft Sentinel custom tables so workbooks can show trends over time. The current Sentinel content is in development and includes custom tables, analytics rules, workbooks, and playbooks.
+
+## Components
+
+| Component | Role |
+| --- | --- |
+| Forge Cell infrastructure | Creates the isolated VNet, deny-by-default network controls, private endpoints, optional Azure Bastion, managed identities, Key Vault, immutable storage, and monitoring. |
+| Backup plug-in | Provides the restore implementation. The pipeline has been exercised with a mock plug-in; vendor adapters are prototypes or stubs. |
+| Microsoft Defender for Cloud | Supplies restore-time security checks where configured. |
+| Microsoft Sentinel and Log Analytics | Stores drill telemetry, stage results, and score records. |
+| Azure Key Vault and Azure Confidential Ledger | Support signed or tamper-evident evidence paths in the in-development architecture. |
+| Azure Chaos Studio | Optional resilience checks. The Bicep module exists, but end-to-end use is still in development. |
+
+## Design decisions
+
+- **Ephemeral by default.** The Validation Twin exists only for the drill window. Standing cost is limited to retained evidence and any external backup storage.
+- **No production path.** The drill cell has no production VNet peering. Any required outbound access is explicit and controlled.
+- **Evidence before cleanup.** Drill results are written before teardown. Cleanup removes temporary compute, networking, identities, and restore storage.
+- **Manifest-driven tests.** Workload-specific tests belong in the manifest and plug-in contract, not in the core orchestrator.
+- **Agent-ready but human governed.** MCP tools can drive drill workflows, but destructive actions must remain explicit and auditable.
+
+## Status
+
+| Area | Status | Notes |
+| --- | --- | --- |
+| Forge Cell infrastructure | In development | Deployed and redeployed idempotently in a test subscription. |
+| Validation drill pipeline | In development | Six-stage PowerShell pipeline with automatic cleanup; exercised with a mock backup plug-in only. |
+| Recovery confidence score | In development | Algorithm is specified; implementation is being integrated. |
+| Sentinel results | In development | Custom tables and workbooks exist, but reporting continues to evolve. |
+| Real backup vendor restores | Future | The plug-in contract is vendor-neutral; production adapters are not validated end to end. |
+
+## Related pages
+
+- [Forge Cell lifecycle](/azure-resilience-forge/architecture/foundation/forge-cell-lifecycle/)
+- [Plug-in pipeline](/azure-resilience-forge/architecture/platform/plugin-pipeline/)
+- [First validation drill](/azure-resilience-forge/manual/recovery/first-validation-drill/)

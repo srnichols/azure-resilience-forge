@@ -59,6 +59,10 @@ Source is being imported in stages, so some folders don't exist yet.
 
 Deployment instructions ship with the MVP: a **Deploy to Azure** button for evaluation and an Azure Developer CLI (`azd`) path for production use. See [deploy/README.md](deploy/README.md) and [docs/release-model.md](docs/release-model.md).
 
+## Website and documentation
+
+The product website, the Architecture Center, and the Forge Manual live in [`site/`](site/README.md). To preview them locally, run `npm ci` and then `npm run dev` from that folder.
+
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). Every change must pass the [content gate](docs/content-policy.md).

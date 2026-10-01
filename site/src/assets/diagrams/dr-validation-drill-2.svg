@@ -1,0 +1,67 @@
+<svg viewBox="0 0 1100 280" fill="none" xmlns="http://www.w3.org/2000/svg" style="font-family:'Segoe UI',sans-serif;">
+
+            <!-- Azure Platform Badge -->
+            <rect x="930" y="4" width="160" height="22" rx="4" fill="#0078d4"/>
+            <image href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MCA1MCI+DQogIDwhLS0gT2ZmaWNpYWwgQXp1cmUgYnJhbmQtc3R5bGUgbG9nbyAtLT4NCiAgPHJlY3Qgd2lkdGg9IjUwIiBoZWlnaHQ9IjUwIiByeD0iNiIgZmlsbD0iIzAwNzhkNCIvPg0KICA8cGF0aCBkPSJNMTQgMzUgTDIyIDE1IEwzMCAxNSBMMjAgMjkgTDMzIDI5IEwxNCAzNVoiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuOSIvPg0KICA8cGF0aCBkPSJNMjYgMTUgTDMzIDE1IEwzOCAzNSBMMzAgMzUgTDI2IDE1WiIgZmlsbD0iIzUwZTZmZiIgb3BhY2l0eT0iMC44NSIvPg0KPC9zdmc+DQo=" x="933" y="5" width="20" height="20"/>
+            <text x="1020" y="19" fill="#fff" font-size="10" font-weight="600" text-anchor="middle">Microsoft Azure</text>
+
+            <text x="550" y="24" text-anchor="middle" fill="#323130" font-size="14" font-weight="700">Validation drill timeline and cost profile</text>
+            <text x="550" y="42" text-anchor="middle" fill="#605e5c" font-size="10">Planning estimate: total duration and cost depend on workload size, restore source, and test suite</text>
+
+            <!-- Timeline axis -->
+            <line x1="60" y1="120" x2="1040" y2="120" stroke="#edebe9" stroke-width="3"/>
+            <text x="60" y="112" fill="#605e5c" font-size="9">T+0</text>
+            <text x="1040" y="112" fill="#605e5c" font-size="9" text-anchor="end">T+end</text>
+
+            <!-- Phase blocks along timeline -->
+            <!-- Schedule: instant -->
+            <rect x="60" y="128" width="80" height="40" rx="6" fill="#f3f0ff" stroke="#7719aa" stroke-width="1.5"/>
+            <text x="100" y="148" text-anchor="middle" fill="#7719aa" font-size="10" font-weight="600">Schedule</text>
+            <text x="100" y="162" text-anchor="middle" fill="#605e5c" font-size="9">&lt; 1 min</text>
+
+            <!-- Provision -->
+            <rect x="160" y="128" width="140" height="40" rx="6" fill="#e6f1fb" stroke="#0078d4" stroke-width="1.5"/>
+            <text x="230" y="148" text-anchor="middle" fill="#0078d4" font-size="10" font-weight="600">Provision</text>
+            <text x="230" y="162" text-anchor="middle" fill="#605e5c" font-size="9">8–12 min</text>
+
+            <!-- Rehydrate -->
+            <rect x="320" y="128" width="220" height="40" rx="6" fill="#e6f9e6" stroke="#1a8c1a" stroke-width="1.5"/>
+            <text x="430" y="148" text-anchor="middle" fill="#1a8c1a" font-size="10" font-weight="600">Rehydrate</text>
+            <text x="430" y="162" text-anchor="middle" fill="#605e5c" font-size="9">30 min – 4 hr (data-dependent)</text>
+
+            <!-- Boot & Validate -->
+            <rect x="560" y="128" width="240" height="40" rx="6" fill="#f3f0ff" stroke="#7719aa" stroke-width="1.5"/>
+            <text x="680" y="148" text-anchor="middle" fill="#7719aa" font-size="10" font-weight="600">Boot &amp; Validate</text>
+            <text x="680" y="162" text-anchor="middle" fill="#605e5c" font-size="9">15–60 min (application-dependent)</text>
+
+            <!-- Report -->
+            <rect x="820" y="128" width="100" height="40" rx="6" fill="#fff8e1" stroke="#986f0b" stroke-width="1.5"/>
+            <text x="870" y="148" text-anchor="middle" fill="#986f0b" font-size="10" font-weight="600">Report</text>
+            <text x="870" y="162" text-anchor="middle" fill="#605e5c" font-size="9">2–5 min</text>
+
+            <!-- Destroy -->
+            <rect x="940" y="128" width="100" height="40" rx="6" fill="#fde7ea" stroke="#a4262c" stroke-width="1.5"/>
+            <text x="990" y="148" text-anchor="middle" fill="#a4262c" font-size="10" font-weight="600">Destroy</text>
+            <text x="990" y="162" text-anchor="middle" fill="#605e5c" font-size="9">3–5 min</text>
+
+            <!-- Cost profile curve -->
+            <text x="60" y="196" fill="#323130" font-size="11" font-weight="600">Cost profile</text>
+            <rect x="60" y="204" width="80" height="6" rx="3" fill="#e8e6e3"/>
+            <text x="100" y="226" text-anchor="middle" fill="#605e5c" font-size="9">$0</text>
+            <rect x="160" y="200" width="140" height="14" rx="3" fill="#c7e0f4"/>
+            <text x="230" y="226" text-anchor="middle" fill="#0078d4" font-size="9">Compute VMs</text>
+            <rect x="320" y="196" width="220" height="22" rx="3" fill="#b4d6b4"/>
+            <text x="430" y="226" text-anchor="middle" fill="#1a8c1a" font-size="9">Storage I/O + compute</text>
+            <rect x="560" y="196" width="240" height="22" rx="3" fill="#d5c6f0"/>
+            <text x="680" y="226" text-anchor="middle" fill="#7719aa" font-size="9">Full compute + storage</text>
+            <rect x="820" y="200" width="100" height="14" rx="3" fill="#f5e5a0"/>
+            <text x="870" y="226" text-anchor="middle" fill="#986f0b" font-size="9">Minimal I/O</text>
+            <rect x="940" y="204" width="100" height="6" rx="3" fill="#e8e6e3"/>
+            <text x="990" y="226" text-anchor="middle" fill="#605e5c" font-size="9">$0</text>
+
+            <!-- Total cost callout -->
+            <rect x="300" y="244" width="500" height="28" rx="6" fill="#fff8e1" stroke="#986f0b" stroke-width="1"/>
+            <image href="data:image/svg+xml;base64,PHN2ZyBpZD0iYjczMWY2ODQtN2NiOS00ZGI3LWIyYzEtMTUwNjhhYmYxMzNkIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxOCIgaGVpZ2h0PSIxOCIgdmlld0JveD0iMCAwIDE4IDE4Ij48ZGVmcz48cmFkaWFsR3JhZGllbnQgaWQ9ImY2NTM5OGEzLWRmNjktNDY4OS04ZDVhLTI1OTY5MTYwZDQzNyIgY3g9IjcuMTgiIGN5PSI5LjUiIHI9IjcuMzgiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM3NmJjMmQiIC8+PHN0b3Agb2Zmc2V0PSIwLjQxIiBzdG9wLWNvbG9yPSIjNzRiOTJjIiAvPjxzdG9wIG9mZnNldD0iMC42NiIgc3RvcC1jb2xvcj0iIzZmYjEyYSIgLz48c3RvcCBvZmZzZXQ9IjAuODgiIHN0b3AtY29sb3I9IiM2NmEyMjciIC8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjNWU5NjI0IiAvPjwvcmFkaWFsR3JhZGllbnQ+PC9kZWZzPjxnPjxwYXRoIGQ9Ik0xMCwxMC4yNGExLDEsMCwwLDEtLjMxLjc5LDEuNDksMS40OSwwLDAsMS0uODkuMzdWMTJIOC4zNnYtLjYyYTIuMzYsMi4zNiwwLDAsMS0xLjEtLjI4di0uODFhMS44LDEuOCwwLDAsMCwuNS4yNSwyLjQ5LDIuNDksMCwwLDAsLjYuMTRWOS42NGEyLjQyLDIuNDIsMCwwLDEtLjkxLS41MywxLjE1LDEuMTUsMCwwLDEsLjA2LTEuNTUsMS40MSwxLjQxLDAsMCwxLC44NS0uMzhWNi42M2guNDN2LjU0YTIuMjEsMi4yMSwwLDAsMSwuOTIuMnYuOGEyLjI4LDIuMjgsMCwwLDAtLjkyLS4zMVY5YTIuMzQsMi4zNCwwLDAsMSwuOTIuNTRBMSwxLDAsMCwxLDEwLDEwLjI0Wk04LjM2LDguODFWNy44OEEuNC40LDAsMCwwLDgsOC4zYzAsLjIxLjEzLjM4LjQuNTFabS44NSwxLjQ3YzAtLjE5LS4xNC0uMzQtLjQyLS40N3YuOWMuMjgtLjA1LjQyLS4xOS40Mi0uNDNaIiBmaWxsPSIjMjU4Mjc3IiAvPjxwYXRoIGQ9Ik0xNi41NCw5LjQ5aC0zLjZhNC40Myw0LjQzLDAsMCwxLTEuNDgsMy4zbDIuMzksMi42OWE4LDgsMCwwLDAsMi42OS02IiBmaWxsPSIjZmZjYTAwIiAvPjxwYXRoIGQ9Ik04LjUyLDEzLjkzYTQuNDMsNC40MywwLDAsMSwwLTguODZWMS40OWE4LDgsMCwwLDAtOCw4aDBhOCw4LDAsMCwwLDgsOGgwYTgsOCwwLDAsMCw1LjM0LTJsLTIuNC0yLjY5QTQuMzgsNC4zOCwwLDAsMSw4LjUyLDEzLjkzWiIgZmlsbD0idXJsKCNmNjUzOThhMy1kZjY5LTQ2ODktOGQ1YS0yNTk2OTE2MGQ0MzcpIiAvPjxwYXRoIGQ9Ik04LjE1LjQ4aDBWNC42NGgwYTUuMDksNS4wOSwwLDAsMSw1LjE3LDUuMThIMTcuNUE5LjM0LDkuMzQsMCwwLDAsOC4xNS40OFoiIGZpbGw9IiNjY2MiIC8+PHBhdGggZD0iTTEzLjM0LDkuODJBNS4xMyw1LjEzLDAsMCwwLDguMjgsNC42NEg4LjE1bC4zMy42MmE0LjUsNC41LDAsMCwxLDQuMjMsNC4yNVoiIGZpbGw9IiM5OTkiIC8+PC9nPjwvc3ZnPg==" x="308" y="249" width="18" height="18"/>
+            <text x="560" y="263" text-anchor="middle" fill="#986f0b" font-size="10" font-weight="600">Cost is workload-dependent; ephemeral resources are removed after the drill</text>
+
+        </svg>

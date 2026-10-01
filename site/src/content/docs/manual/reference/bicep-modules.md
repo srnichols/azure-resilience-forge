@@ -1,0 +1,72 @@
+---
+title: Bicep modules
+description: Reference the in-development Forge Bicep module families, purposes, and key parameters.
+sidebar:
+  order: 3
+  badge:
+    text: In development
+    variant: caution
+---
+
+Forge infrastructure is authored in Bicep. The modules are **in development** and should be validated with lint, build, and what-if before any deployment. This page summarizes the foundation and workflow modules documented in the source tree. It excludes demo and internal integration folders.
+
+## Foundation modules
+
+| Module | Purpose | Key parameters |
+| --- | --- | --- |
+| `foundation/` | Shared Forge Cell infrastructure architecture and module composition | Varies by child module |
+| `foundation/cell-core/` | Core networking, identity, monitoring, storage, compute, and governance | `cellSize`, TTL, VM profile, storage redundancy, networking settings |
+| `foundation/chaos/` | Optional Azure Chaos Studio VM-shutdown resilience injection | `location`, `cellId`, `targetVmIds`, `faultDurationMinutes`, `abruptShutdown`, `tags` |
+| `foundation/confidential-ledger/` | Tamper-evident recovery audit ledger | `location`, `cellId`, `operatorPrincipalId`, `tenantId`, `auditorPrincipalId`, `logAnalyticsWorkspaceId`, `tags` |
+| `foundation/confidential-vm/` | Confidential VM deployment and attestation | Confidential compute toggle, VM size, attestation settings |
+| `foundation/arc-recovery/` | Azure Arc hybrid recovery integration | Scaffolding; parameters are evolving |
+| `foundation/landing-zone/` | Subscription baseline, policy assignments, management groups, Defender, and budgets | `deploymentModel`, region controls, policy controls |
+| `foundation/openai/` | Azure OpenAI, Azure AI Search, and optional AI Foundry support for recovered data scenarios | `location`, `cellId`, model settings, search SKU, replicas, partitions, `enabled`, subnet, tags, workspace |
+| `foundation/purview/` | Microsoft Purview classification support for backup data | `location`, `cellId`, `scanScope`, `classifierTypes`, `peSubnetId`, `tags` |
+
+## Workflow modules
+
+| Module | Purpose | Key parameters |
+| --- | --- | --- |
+| `workflows/` | Workflow-level composition of foundation modules | Varies by workflow |
+| `workflows/recovery-twin/` | Persistent or ephemeral isolated recovery environments | `location`, `cellSize`, `recoveryMode`, `enableConfidentialCompute`, `enableArc`, `dataResidency`, TTL, budget |
+| `workflows/validation-twin/` | Ephemeral scheduled validation drills and evidence generation | `location`, `dataResidency`, `monthlyBudgetUSD`, `customerId`, `environment`, `adminSshPublicKey`, `cellSize`, TTL, schedule, tags |
+| `workflows/forensic/` | Ephemeral, read-only, zero-egress investigation environment | Forensic config, evidence config, foundation settings |
+| `workflows/analytics/` | Ephemeral analytics environment for recovered or protected data analysis | Analytics settings, cell-core, OpenAI, Purview |
+
+## Deployment guidance
+
+1. Select the workflow module that matches the scenario.
+2. Review required parameters and tags.
+3. Keep names parameterized. Don't hardcode subscription, tenant, or real customer identifiers.
+4. Use managed identity for Azure service access.
+5. Mark secret parameters as secure and store secret values in Azure Key Vault.
+6. Run Bicep lint and build.
+7. Run Azure deployment what-if before create or update.
+8. Record outputs that are used by monitoring, cleanup, or validation.
+
+Example validation commands:
+
+```powershell
+az bicep lint --file .\src\bicep\foundation\cell-core\main.bicep
+az bicep build --file .\src\bicep\foundation\cell-core\main.bicep
+```
+
+## Module selection
+
+| Need | Start with |
+| --- | --- |
+| Shared infrastructure | `foundation/cell-core/` |
+| Scheduled validation drill | `workflows/validation-twin/` |
+| Clean-room recovery environment | `workflows/recovery-twin/` |
+| Isolated forensic investigation | `workflows/forensic/` |
+| Data analysis environment | `workflows/analytics/` |
+| Tamper-evident evidence | `foundation/confidential-ledger/` |
+| Classification scan | `foundation/purview/` |
+
+## Related
+
+- [Manifest schema](/azure-resilience-forge/manual/reference/manifest-schema/)
+- [Deployment guide](/azure-resilience-forge/manual/deploy/deployment-guide/)
+- [Deployment stacks](/azure-resilience-forge/manual/deploy/deployment-stacks/)
+- [Stamps foundation](/azure-resilience-forge/architecture/foundation/stamps-foundation/)

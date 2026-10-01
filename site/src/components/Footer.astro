@@ -1,0 +1,31 @@
+---
+import Default from '@astrojs/starlight/components/Footer.astro';
+---
+
+<Default><slot /></Default>
+
+<aside class="forge-notice" aria-label="Project notice">
+	<p>
+		Azure Resilience Forge is a community project. It is not an official Microsoft product and is not supported
+		under any Microsoft standard support program or service. The Azure services it deploys are governed by their
+		own terms, pricing, and SLAs.
+	</p>
+	<p>
+		Microsoft, Azure, and related marks are trademarks of the Microsoft group of companies. Their use on this site
+		doesn't imply endorsement by Microsoft.
+	</p>
+</aside>
+
+<style>
+	.forge-notice {
+		margin-top: 2rem;
+		padding-top: 1rem;
+		border-top: 1px solid var(--sl-color-hairline);
+		font-size: var(--sl-text-xs);
+		color: var(--sl-color-gray-3);
+	}
+
+	.forge-notice p + p {
+		margin-top: 0.5rem;
+	}
+</style>

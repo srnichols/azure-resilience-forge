@@ -1,0 +1,115 @@
+---
+title: Troubleshooting
+description: Diagnose common Forge deployment and operations failures in preview environments.
+sidebar:
+  order: 4
+  badge:
+    text: In development
+    variant: caution
+---
+
+:::caution[Preview]
+This procedure hasn't been validated end to end yet. Commands and parameters may change before the first release.
+:::
+
+Use this page when a Forge deployment, validation drill, or monitoring setup fails. Start with evidence, then narrow the failing layer: subscription quota, network, private DNS, monitoring, identity, security plan, budget, or plug-in sandbox.
+
+Use placeholders in commands until you substitute values from your environment.
+
+## Quick diagnosis
+
+1. Confirm your Azure CLI context.
+
+   ```powershell
+   az account show --query "{name:name, id:id}" --output table
+   ```
+
+2. Check failed deployments in the resource group.
+
+   ```powershell
+   az deployment group list `
+     --resource-group rg-forge-dev-eastus2 `
+     --query "[?properties.provisioningState=='Failed'].{Name:name, Error:properties.error.message}" `
+     --output table
+   ```
+
+3. List resources that aren't fully provisioned.
+
+   ```powershell
+   az resource list `
+     --resource-group rg-forge-dev-eastus2 `
+     --query "[?provisioningState!='Succeeded'].{Name:name, Type:type, State:provisioningState}" `
+     --output table
+   ```
+
+4. Check the Azure Activity Log for recent failures.
+
+   ```powershell
+   az monitor activity-log list `
+     --resource-group rg-forge-dev-eastus2 `
+     --status Failed `
+     --max-events 20 `
+     --output table
+   ```
+
+## Common failures
+
+| Symptom | Likely cause | First action |
+| --- | --- | --- |
+| `QuotaExceeded` during deployment | Regional vCPU quota is too low | Check `az vm list-usage` and request quota increase |
+| Private endpoint resolves to public IP | Private DNS zone missing or not linked | Verify `privatelink.*` zones and VNet links |
+| Microsoft Sentinel tables are empty | DCR, identity, or endpoint issue | Verify custom tables, DCR associations, RBAC, and ingestion DNS |
+| Azure Bastion can't connect | Bastion subnet or NSG problem | Confirm `AzureBastionSubnet` exists and is `/26` or larger |
+| Key Vault access denied | Managed identity lacks RBAC | Assign Key Vault Secrets User or required crypto role |
+| Defender for Cloud stays on Free tier | Resource provider or plan not enabled | Register `Microsoft.Security` and enable relevant plans |
+| Budget alerts don't fire | Wrong scope or missing contacts | Review budget scope, thresholds, action groups, and start date |
+| Plug-in health endpoint returns 503 | Dependency or egress issue | Check Container Apps logs and egress allow-list |
+
+## Investigate quota
+
+```powershell
+az vm list-usage --location eastus2 --output table
+```
+
+If the requested SKU family doesn't have enough available cores, request quota before retrying the deployment. Avoid switching regions without checking data residency, paired-region, and capacity assumptions.
+
+## Investigate private DNS
+
+Private endpoints require matching private DNS zones linked to the cell virtual network.
+
+```powershell
+az network private-dns zone list `
+  --resource-group rg-forge-dev-eastus2 `
+  --output table
+```
+
+From a VM inside the cell network, verify that Key Vault and storage names resolve to private addresses.
+
+## Investigate monitoring ingestion
+
+1. Confirm the custom table exists.
+2. Confirm the DCR points to the correct workspace.
+3. Confirm the emitting identity has Monitoring Metrics Publisher where required.
+4. Confirm Azure Monitor private DNS and egress are reachable.
+5. Wait 15 to 30 minutes before treating first ingestion as failed.
+
+## Escalate with useful evidence
+
+When you ask for help, include:
+
+- Subscription ID placeholder or redacted value.
+- Resource group name.
+- Deployment name and error JSON.
+- The exact command run.
+- The failing resource type.
+- Relevant Activity Log entries.
+- Whether the issue affects deployment, monitoring, validation, or recovery.
+
+Never include secrets, tokens, private keys, real customer identifiers, or raw backup data in an issue or support package.
+
+## Related
+
+- [Monitoring](/azure-resilience-forge/manual/operate/monitoring/)
+- [Operations portal](/azure-resilience-forge/manual/operate/operations-portal/)
+- [Cost management](/azure-resilience-forge/manual/operate/cost-management/)
+- [Network isolation](/azure-resilience-forge/architecture/patterns/network-isolation/)

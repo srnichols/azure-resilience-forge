@@ -6,3 +6,16 @@ updates:
       interval: weekly
     labels:
       - dependencies
+
+  - package-ecosystem: npm
+    directory: /site
+    schedule:
+      interval: weekly
+    labels:
+      - dependencies
+    groups:
+      astro:
+        patterns:
+          - 'astro'
+          - '@astrojs/*'
+          - 'starlight-*'
