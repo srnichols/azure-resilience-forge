@@ -32,6 +32,8 @@ From this folder:
 
 The site is served under the `/azure-resilience-forge/` base path. To host it elsewhere, set the `SITE_URL` and `SITE_BASE` environment variables at build time, and update the base path in internal links.
 
+The lockfile is registry-neutral: [`.npmrc`](.npmrc) sets `omit-lockfile-registry-resolved=true`, so `package-lock.json` pins exact versions and integrity hashes without recording registry URLs. Each environment installs from its own configured registry, whether that's public npm in CI and Dependabot or a corporate proxy on your machine. The content gate fails the build if an internal package feed URL appears in the repository.
+
 ## Structure
 
 | Path | Contents |

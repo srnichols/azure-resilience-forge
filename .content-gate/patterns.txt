@@ -10,6 +10,9 @@ CorporateEmail|\b[A-Z0-9._%+-]+@microsoft\.com\b
 # Private network hostnames
 TailnetHostname|\b[a-z0-9-]+\.ts\.net\b
 
+# Internal package feeds (lockfiles and config must stay registry-neutral; see site/.npmrc)
+InternalPackageFeed|\b[a-z0-9-]+\.pkgs\.visualstudio\.com\b|\bpkgs\.dev\.azure\.com\b|\bpackagefeedproxy\.microsoft\.io\b
+
 # Internal program names and document markings
 InternalSubscriptionProgram|\bMCAPS\b
 InternalFundingProgram|\bECIF\b

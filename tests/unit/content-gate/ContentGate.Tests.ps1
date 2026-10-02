@@ -40,6 +40,7 @@ Describe 'Test-ContentGate' {
         $script:AllowedEmail = 'opencode' + '@' + 'microsoft' + '.com'
         $script:PrivateKeyHeader = '-----BEGIN ' + 'PRIVATE KEY-----'
         $script:TailnetUrl = 'https://host-01.tail' + '0000' + '.ts' + '.net'
+        $script:InternalFeedUrl = 'https://contoso-feed' + '.pkgs' + '.visualstudio' + '.com/_packaging/npm/registry/astro/-/astro-1.0.0.tgz'
         $script:FakeGuid = '12345678-1234-1234-1234-' + '123456789abc'
         $script:ZeroGuid = '00000000-0000-0000-0000-' + '000000000000'
     }
@@ -86,6 +87,15 @@ Describe 'Test-ContentGate' {
 
         $findings.Count | Should -Be 1
         $findings[0].Rule | Should -Be 'TailnetHostname'
+    }
+
+    It 'flags internal package feed URLs in lockfiles' {
+        $script:Fixture = Initialize-GateFixture -File @{ 'site/package-lock.json' = "`"resolved`": `"$($script:InternalFeedUrl)`"" }
+
+        $findings = Invoke-Gate -Root $script:Fixture
+
+        $findings.Count | Should -Be 1
+        $findings[0].Rule | Should -Be 'InternalPackageFeed'
     }
 
     It 'flags real subscription IDs in resource IDs but allows placeholder IDs' {
