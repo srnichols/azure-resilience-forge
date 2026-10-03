@@ -63,6 +63,10 @@ Scores are returned on a 0-100 scale with grades:
 
 The current pass threshold is 70. A missing dimension fails closed instead of returning a misleading success.
 
+:::note[Portal scores]
+The confidence values in the operations portal come from the control plane's drill workflow, which uses an interim formula (RTO 30%, RPO 30%, and application test pass rate 40%) with simulated inputs in the preview. The two scoring paths will be unified before the first release.
+:::
+
 ## Planned drift detection
 
 Configuration drift detection is planned. The design compares production and recovery configuration with Azure Resource Graph, ignores non-material fields such as IDs and timestamps, and reports a drift score. When built, this should help answer a key question before a drill starts: "Does the recovery environment still resemble the workload it is supposed to recover?"

@@ -120,9 +120,43 @@ The script refuses to run if `TwinRg` equals `SourceCellRg`.
 3. Query `BCDRValidationResult_CL` for the run result if Sentinel is configured.
 4. Save the run ID and findings in your operating notes.
 
+## Watch a drill in the portal
+
+The control plane has its own drill workflow, `workflow_dr_drill`, which you start from an MCP client. Its steps are select cell, deploy an ephemeral Validation Twin, restore, smoke test, inject faults, compute a score, and destroy the twin.
+
+:::note
+In the preview, `workflow_dr_drill` runs against the control plane's data with simulated results. It doesn't call the PowerShell pipeline on this page, and it doesn't create Azure resources. Use it to see how drills appear in the portal. To try it without an Azure deployment, see [Explore the portal with sample data](/azure-resilience-forge/manual/get-started/explore-the-portal/).
+:::
+
+1. Open the portal and go to **Pipeline**.
+2. Connect GitHub Copilot or another MCP client to the control plane's `/mcp` endpoint. See [MCP and agents](/azure-resilience-forge/manual/extend/mcp-and-agents/#connect-an-mcp-client).
+3. Ask the client to run `workflow_dr_drill` with these arguments:
+
+   | Argument | Example | Notes |
+   | --- | --- | --- |
+   | `cellId` | `cell-con-eus-01` | The source Forge Cell to validate |
+   | `region` | `eastus2` | Region for the ephemeral Validation Twin |
+   | `customerId` | `cust-contoso` | Customer that owns the source cell |
+   | `testProfile` | `full` | One of `full`, `smoke`, `chaos`, or `minimal`. Always set it explicitly: in the preview build, the tool's default value isn't accepted. |
+
+4. Watch the **Pipeline** view update as the workflow reports progress.
+
+   ![The Pipeline view after a drill, with the Ingest, Scan, Forensics, and Validate stations marked complete, Recover pending, and the drill event in the activity log](../../../../assets/screenshots/portal-pipeline-live.png)
+
+   _Figure: The Pipeline view during a drill. Station progress is inferred from event names, so stations marked complete didn't necessarily run._
+
+5. Open **Operations** to find the new **DR Validation** operation and its confidence score.
+
+   ![The Operations page with a new succeeded DR Validation operation at the top of the list](../../../../assets/screenshots/portal-operations-after-drill.png)
+
+   _Figure: The completed drill in Operations. In the preview, the duration and score are simulated, and the operation lists the ephemeral Validation Twin rather than the source cell._
+
+6. Open **DR Reports** to see the result in the confidence trend.
+
 ## Related
 
 - [Drill pipeline](/azure-resilience-forge/manual/foundations/drill-pipeline/)
+- [Operations portal](/azure-resilience-forge/manual/operate/operations-portal/)
 - [Monitoring](/azure-resilience-forge/manual/operate/monitoring/)
 - [Cost management](/azure-resilience-forge/manual/operate/cost-management/)
 - [Validation drill pattern](/azure-resilience-forge/architecture/patterns/validation-drill/)

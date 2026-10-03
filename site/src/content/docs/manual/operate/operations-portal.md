@@ -1,6 +1,6 @@
 ---
 title: Operations portal
-description: Use the in-development Blazor portal to inspect cells, operations, reports, plug-ins, manifests, and agent queues.
+description: Tour the in-development Forge operations portal, including the dashboard, Forge Cells, operations, drill results, and platform pages.
 sidebar:
   order: 1
   badge:
@@ -9,79 +9,165 @@ sidebar:
 ---
 
 :::caution[Preview]
-This procedure hasn't been validated end to end yet. Commands and parameters may change before the first release.
+The operations portal is in development. Screenshots on this page show the sample data that the portal loads in Development mode. Some sample values, such as owner email addresses and backup vendor names, are replaced with fictional placeholders.
 :::
 
-The Forge operations portal is the human-facing control plane for Azure Resilience Forge. It is a .NET control plane hosted on Azure Container Apps with a Blazor operations portal, GraphQL endpoint, Model Context Protocol (MCP) server, WebSocket event hub, health endpoint, and discovery document.
+The Forge operations portal is the human-facing view of the Forge control plane. Use it to see the state of your Forge Cells, follow drills and other operations, review drill results, and manage the manifests and plug-ins that drills depend on. The portal is a Blazor app hosted with the rest of the control plane on Azure Container Apps.
 
-Use the portal to understand current state before you run a drill or change infrastructure. The control plane is **in development**. Some back ends are simulated today, including infrastructure discovery, recovery confidence inputs, and Microsoft Security Copilot responses.
+:::note[Portal labels]
+The preview portal still uses some earlier labels: **CELL** for Forge Cell, **DR Confidence** for the recovery confidence score, and **DR Reports & Compliance** for drill results. These labels will be aligned with this manual before the first release.
+:::
 
-## What the portal includes
+## Layout
 
-| Area | What you use it for | Status |
+![The Forge operations portal dashboard, showing navigation on the left, a header with the scenario picker, brand picker, search, and help, and summary cards and charts for Forge Cells](../../../../assets/screenshots/portal-dashboard.png)
+
+_Figure: The operations portal dashboard._
+
+The header contains:
+
+| Control | What it does |
+| --- | --- |
+| **Scenario** | Development mode only. Loads a set of sample data. See [Explore the portal with sample data](/azure-resilience-forge/manual/get-started/explore-the-portal/). |
+| **Brand** | Switches the portal's visual branding. In development. |
+| **Search** | Opens the command palette, which you can also open with `Ctrl+K`. |
+| Theme and **?** | Switch between light and dark themes, and open the help drawer with keyboard shortcuts and a glossary. |
+
+The navigation groups pages by task:
+
+| Group | Pages | Use them to |
 | --- | --- | --- |
-| Dashboard | Review platform health, recent operations, and recovery confidence trends | In development |
-| Cells | Inspect Forge Cell health, size, region, pairing, and operation history | In development |
-| Customers | Track sample customer records and cell assignments | In development |
-| Operations | Follow drill, restore, validation, deployment, and cleanup operations | In development |
-| DR reports | Review validation results and recovery confidence evidence | In development |
-| Clean room | Track clean-room recovery sessions and attestation status | In development |
-| Infrastructure | Discover resource groups and classify Forge resources | In development; simulated in preview |
-| Plug-ins | View plug-in health, failures, and audit activity | In development |
-| Pipeline | Follow deployment and validation pipeline stages | In development |
-| Deployments | Review deployment state and outcomes | In development |
-| Manifest templates and designer | Start from templates or draft cell manifests | In development |
-| Agents and confirmation queue | Review agent status and approve or reject proposed actions | In development |
-| Capability partners and modules | Register provider configuration and resolve enabled modules | In development |
-| Configuration | Manage platform settings such as notification preferences | In development |
+| Dashboard | Dashboard | See Forge Cell counts, health, and recent alerts |
+| Customers | Customers | Track the organizations or business units whose workloads Forge protects |
+| Twins & CELLs | CELLs, Operations, Pipeline, DR Reports, Clean Room | Run and follow drills and recovery sessions |
+| Platform | Infrastructure, Plugins, Manifest Templates, Manifest Designer | Manage what drills run against and with |
+| Capabilities | Partners, Modules | Review the plug-in catalog |
+| Intelligence | Agents, Memory, Quarantine | Agent features (in development; see [MCP and agents](/azure-resilience-forge/manual/extend/mcp-and-agents/)) |
+| System | Deployments, Platform Config | Review deployments and platform defaults |
+
+### Keyboard shortcuts
+
+![The command palette open over the dashboard, listing pages such as Dashboard, Customers, CELLs, Operations, DR Reports, and Clean Room](../../../../assets/screenshots/portal-command-palette.png)
+
+_Figure: The command palette._
+
+| Shortcut | Action |
+| --- | --- |
+| `Ctrl+K` | Open the command palette to jump to a page or run a command |
+| `?` | Open the help drawer |
+| `g` then `d` | Go to the dashboard |
+| `g` then `c` | Go to Forge Cells |
+| `g` then `u` | Go to customers |
+| `g` then `o` | Go to operations |
+| `g` then `r` | Go to drill reports |
+| `g` then `i` | Go to infrastructure |
+| `g` then `p` | Go to plug-ins |
+
+## Customers
+
+![The Customers page listing three sample organizations with owner, recovery tier, data residency, deployment model, and onboarding status](../../../../assets/screenshots/portal-customers.png)
+
+_Figure: Customers, with sample data._
+
+A customer is an organization or business unit whose workloads Forge protects. Each customer has an owner in Microsoft Entra ID, a recovery tier, a data residency, and a deployment model, and owns one or more Forge Cells. Select **New Customer** to start the onboarding wizard.
+
+## Forge Cells
+
+![The CELLs page listing Forge Cells by type, region, capacity, recovery confidence, and status, with the details panel open for one cell](../../../../assets/screenshots/portal-cell-detail.png)
+
+_Figure: Forge Cells, with the details panel open._
+
+The **CELLs** page lists every Forge Cell with its type, region, capacity, latest recovery confidence score, status, and plug-in. Select a row to open its details, then select **View operations** to see its history. To learn what each cell type is for, see [Forge Cells and twins](/azure-resilience-forge/manual/foundations/forge-cells-and-twins/).
+
+## Operations
+
+![The Operations page listing drills, cell provisioning, and plug-in restarts with customer, cell, status, duration, and confidence](../../../../assets/screenshots/portal-operations.png)
+
+_Figure: Operations, with sample data._
+
+Every long-running action is an operation: validation drills, scheduled drills, cell provisioning, plug-in restarts, and recovery activations. Filter by type to find failed or in-progress work.
+
+## Pipeline
+
+The **Pipeline** page is a live view of control-plane events, laid out as the five stations: Ingest, Scan, Forensics, Validate, and Recover. Each event is matched to a station by keywords in its name. When an event matches a station, the view marks that station active and the stations before it complete.
+
+:::note
+In the preview, the Pipeline view infers progress from event names. A station shown as complete didn't necessarily run. For example, a validation drill's events light up **Validate** and mark **Ingest**, **Scan**, and **Forensics** complete, even though the drill doesn't run those stations. Use **Operations** and **DR Reports** for actual results.
+:::
+
+To see the Pipeline view during a drill, see [Your first validation drill](/azure-resilience-forge/manual/recovery/first-validation-drill/#watch-a-drill-in-the-portal).
+
+## Drill results and clean-room sessions
+
+- **DR Reports** shows the recovery confidence trend, results for each drill, and attestation records. You can export results to CSV. See [Monitoring](/azure-resilience-forge/manual/operate/monitoring/#review-drill-results-in-the-portal).
+- **Clean Room** lists clean-room recovery sessions with their status and attestation. See [Clean-room recovery](/azure-resilience-forge/manual/recovery/clean-room-recovery/#follow-a-session-in-the-portal).
+
+## Platform pages
+
+### Infrastructure
+
+![The Infrastructure Discovery page showing capacity per region and Forge resource groups grouped by classification](../../../../assets/screenshots/portal-infrastructure.png)
+
+_Figure: Infrastructure discovery. Simulated in the preview._
+
+**Infrastructure** groups discovered resource groups by classification and shows capacity per region. In the preview, discovery is simulated and doesn't query your subscription.
+
+### Plug-ins, manifests, and the plug-in catalog
+
+- **Plugins** shows plug-in health. See [Plug-ins](/azure-resilience-forge/manual/extend/plug-ins/#monitor-plug-ins-in-the-portal).
+- **Manifest Templates** and **Manifest Designer** start and edit drill manifests. See [Manifest schema](/azure-resilience-forge/manual/reference/manifest-schema/#author-manifests-in-the-portal).
+- **Capabilities** lists registered plug-in vendors and the modules they submit for review. See [Plug-ins](/azure-resilience-forge/manual/extend/plug-ins/#plug-in-catalog).
+
+### Deployments and platform configuration
+
+![The Deployment Status page listing control plane, Forge Cell, Sentinel, and landing zone deployments by environment with status, duration, and rollback actions](../../../../assets/screenshots/portal-deployments.png)
+
+_Figure: Deployment status, with sample data._
+
+**Deployments** lists Bicep deployments by environment with their status and duration, and offers **Rollback** for completed deployments. In the preview, this page shows sample data. **Platform Config** holds default time-to-live (TTL) values, budget alert thresholds, and notification settings. See [Cost management](/azure-resilience-forge/manual/operate/cost-management/#set-platform-defaults).
 
 ## Endpoints
 
 | Endpoint | Protocol | Purpose |
 | --- | --- | --- |
-| `/` | HTTPS | Blazor operations portal |
-| `/graphql` | HTTPS | Hot Chocolate GraphQL API |
-| `/mcp` | Server-sent events | MCP server for GitHub Copilot and other MCP clients |
+| `/` | HTTPS | Operations portal |
+| `/graphql` | HTTPS | GraphQL API |
+| `/mcp` | MCP over Streamable HTTP | MCP server for GitHub Copilot and other MCP clients |
 | `/ws/events` | WebSocket | Real-time events with late-join replay |
 | `/health` | HTTPS | Health probe |
-| `/.well-known/forge.json` | HTTPS | Agent and capability discovery |
+| `/.well-known/forge.json` | HTTPS | Endpoint discovery |
 
-## Before you sign in
+## Sign-in and roles
 
-1. Confirm the control plane Container App is healthy in the Azure portal.
-2. Confirm Microsoft Entra ID authentication is configured for the deployed environment.
-3. Confirm your account has the right role:
-   - `authenticated` for read access.
-   - `operator` for operational actions.
-   - `platform.admin` for configuration, destructive actions, agent enablement, and queue approvals.
-4. Confirm the Log Analytics workspace is receiving portal and control-plane logs.
+Deployed environments use Microsoft Entra ID. Your account needs one of these roles:
 
-Development mode may run without authentication and with in-memory data. Do not treat development data as evidence.
+| Role | Allows |
+| --- | --- |
+| `authenticated` | Read access |
+| `operator` | Operational actions, such as starting drills |
+| `platform.admin` | Configuration, destructive actions, agent enablement, and confirmation-queue approvals |
+
+:::danger[Never expose Development mode]
+In Development mode (`ASPNETCORE_ENVIRONMENT=Development`), the portal turns off authentication, gives every visitor all three roles, and loads in-memory sample data. Use Development mode only on your own machine or a private network. Development data isn't evidence.
+:::
 
 ## Daily triage workflow
 
-1. Open the portal and start on the dashboard.
-2. Review alerts, failed operations, degraded plug-ins, and cells with low confidence scores.
-3. Open **Operations** and filter for failed or in-progress work.
-4. Open **DR reports** for the most recent validation outcomes.
-5. Open **Plug-ins** if any validation stage failed during ingest, scan, validate, or recover.
-6. Open **Infrastructure** to compare the discovered resource groups with the expected deployment.
-7. If the agent queue shows pending confirmations, review the proposed action, impact, and expiry before approving anything.
-
-:::note
-Agent surfaces are designed for human confirmation. Treat any scoped-write or destructive proposal as a request for review, not as an automatic instruction.
-:::
+1. Start on the dashboard. Review alerts, degraded cells, and low confidence scores.
+2. Open **Operations** and filter for failed or in-progress work.
+3. Open **DR Reports** for the latest drill results.
+4. Open **Plugins** if a drill failed during a plug-in stage.
+5. Review pending confirmations before you approve any agent action.
 
 ## What to avoid in preview
 
-- Don't use simulated infrastructure discovery as the only source of truth.
-- Don't rely on preview confidence scores as compliance evidence.
-- Don't approve destructive agent proposals unless you can independently verify the target, impact, and rollback path.
-- Don't paste secrets into portal fields. Store references in Azure Key Vault and use managed identity wherever possible.
+- Don't treat simulated infrastructure discovery or preview confidence scores as evidence.
+- Don't approve a destructive action unless you can independently verify its target, impact, and rollback.
+- Don't paste secrets into portal fields. Store them in Azure Key Vault and use managed identities.
 
 ## Related
 
+- [Explore the portal with sample data](/azure-resilience-forge/manual/get-started/explore-the-portal/)
 - [Monitoring](/azure-resilience-forge/manual/operate/monitoring/)
-- [Troubleshooting](/azure-resilience-forge/manual/operate/troubleshooting/)
 - [MCP and agents](/azure-resilience-forge/manual/extend/mcp-and-agents/)
 - [Control plane architecture](/azure-resilience-forge/architecture/platform/control-plane/)

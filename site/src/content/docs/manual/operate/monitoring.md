@@ -83,6 +83,16 @@ If a table is empty, verify the table exists, the DCR is associated with the emi
 
 All playbooks should use managed identity. Don't store API keys, client secrets, or connection strings in templates.
 
+## Review drill results in the portal
+
+The portal's **DR Reports** page charts the recovery confidence score over time and lists each drill's result: confidence, recovery time achieved, applications that passed testing, and status. Select a row for details. Select **Export CSV** to keep a copy of the results with your audit records.
+
+![The DR Reports page with a recovery confidence trend chart and a history table of drills with confidence, RTO achieved, applications passed, and status](../../../../assets/screenshots/portal-dr-reports.png)
+
+_Figure: Drill results, with sample data._
+
+The page also lists attestation records for clean-room recoveries. In the preview, confidence values come from the control plane's drill workflow and are simulated. See [The drill pipeline](/azure-resilience-forge/manual/foundations/drill-pipeline/#recovery-confidence-score).
+
 ## Operational checks
 
 Run these checks after deploying monitoring:

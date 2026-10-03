@@ -124,6 +124,21 @@ For schemas that require a GUID, use placeholder values such as `00000000-0000-0
 4. Keep module names and recovery modes aligned with the architecture pages.
 5. Treat generated manifests as deployment intent; validate infrastructure separately before applying it.
 
+## Author manifests in the portal
+
+The portal has two pages for manifests:
+
+- **Manifest Templates** offers prebuilt starting points: Basic Recovery, Enterprise DR, and Forensic Investigation. Select **Create from template** to start a new manifest for a customer.
+- **Manifest Designer** edits a manifest's YAML. Select **Save** first. **Validate** and **Resolve Modules** become available once the manifest is saved. Resolving modules lists the infrastructure modules the manifest depends on.
+
+![The Manifest Templates page showing three templates: Basic Recovery, Enterprise DR, and Forensic Investigation](../../../../assets/screenshots/portal-manifest-templates.png)
+
+_Figure: Manifest templates._
+
+![The Manifest Designer with a customer selector, a manifest name field, a YAML editor, and Validation and Resolved Modules panels](../../../../assets/screenshots/portal-manifest-designer.png)
+
+_Figure: The Manifest Designer before the first save._
+
 ## Related
 
 - [Forge cells and twins](/azure-resilience-forge/manual/foundations/forge-cells-and-twins/)

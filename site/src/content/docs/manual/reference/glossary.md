@@ -18,8 +18,14 @@ This glossary defines the public vocabulary used across the Forge Manual and Arc
 **Clean room**
 : A hardened Recovery Twin used during an incident to restore and validate a candidate clean restore point before promotion.
 
+**Clean-room session**
+: One clean-room recovery, tracked in the portal's **Clean Room** page with its Forge Cell, reason, status (`active`, `attesting`, `completed`, or `failed`), and attestation.
+
 **Control plane**
 : The .NET service layer that hosts the Blazor operations portal, GraphQL API, MCP server, WebSocket event hub, health endpoint, and discovery document.
+
+**Customer**
+: In the control plane, an organization or business unit whose workloads Forge protects. A customer has an owner, a recovery tier, a data residency, and one or more Forge Cells.
 
 **Data Collection Rule (DCR)**
 : Azure Monitor configuration that routes logs or custom telemetry into a Log Analytics workspace table.
@@ -51,6 +57,9 @@ This glossary defines the public vocabulary used across the Forge Manual and Arc
 **Model Context Protocol (MCP)**
 : A protocol that lets tools such as GitHub Copilot connect to external tool surfaces. Forge exposes an MCP server at `/mcp`.
 
+**Operation**
+: A long-running control-plane action, such as a validation drill, a scheduled drill, cell provisioning, a plug-in restart, or a recovery activation. The portal lists operations on its **Operations** page.
+
 **Operations portal**
 : The Blazor user interface for operators to view cells, operations, reports, plug-ins, manifests, agent queues, and configuration.
 
@@ -64,10 +73,13 @@ This glossary defines the public vocabulary used across the Forge Manual and Arc
 : The five-station pipeline used by plug-ins: Ingest, Scan, Forensics, Validate, Recover.
 
 **Recovery confidence score**
-: A preview score that summarizes data, infrastructure, recovery, and security health for a validation result.
+: A preview score from 0 to 100 that summarizes data, infrastructure, recovery, and security health for a validation result. The preview portal labels it **DR Confidence**.
 
 **Recovery Twin**
 : A Forge Cell used to restore a workload for recovery. It may be persistent or ephemeral.
+
+**Sample scenario**
+: A set of sample data that the control plane loads in Development mode, such as **Default — mixed fleet** or **Ransomware — active incident**. Select one with the portal's **Scenario** picker.
 
 **Validation Twin**
 : An ephemeral Forge Cell used to run scheduled or on-demand validation drills.
@@ -87,6 +99,8 @@ This glossary defines the public vocabulary used across the Forge Manual and Arc
 | Future | An idea on the roadmap |
 
 ## Terms to avoid
+
+The preview operations portal still uses some of these labels. Documentation uses the replacement terms.
 
 | Avoid | Use |
 | --- | --- |

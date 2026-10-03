@@ -22,7 +22,7 @@ _Figure: Control plane request flow._
 
 1. **A client starts a workflow.** A user can use the Blazor operations portal, an agent can call the MCP server, or automation can call GraphQL. REST API, CLI, and SDK surfaces are Planned.
 2. **Microsoft Entra ID authenticates the caller.** The control plane expects authenticated requests and applies authorization before it accepts a mutation.
-3. **The API layer validates intent.** The GraphQL endpoint at `/graphql` and MCP endpoint at `/mcp` normalize requests into workflow commands. The MCP server uses Server-Sent Events transport and exposes 50 tools across Forge domains.
+3. **The API layer validates intent.** The GraphQL endpoint at `/graphql` and MCP endpoint at `/mcp` normalize requests into workflow commands. The MCP server uses the stateless Streamable HTTP transport and exposes 50 tools across Forge domains.
 4. **Application services load state.** The service layer reads customer-partitioned Azure Cosmos DB containers, checks manifest metadata, and resolves the target Forge Cell or workflow template.
 5. **The workflow creates or updates infrastructure.** Provisioning services call the Forge Cell modules that create network, identity, storage, monitoring, and compute resources.
 6. **Evidence is sealed.** Manifest signing uses Azure Key Vault. Sealed manifests are kept in Azure Blob Storage so evidence can survive cell cleanup.

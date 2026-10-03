@@ -84,6 +84,25 @@ Use TTL values that are long enough for the validation window but short enough t
 Don't deploy an ephemeral cell without a cleanup plan. If cleanup automation is unavailable, assign an owner and a manual teardown time before you start the drill.
 :::
 
+## Set platform defaults
+
+The portal's **Platform Config** page holds the defaults the control plane applies when it creates cells and raises budget alerts.
+
+![The Platform Configuration page with Forge Cell time-to-live defaults, budget alert thresholds, and alert settings](../../../../assets/screenshots/portal-config.png)
+
+_Figure: Platform defaults._
+
+| Setting | Preview default |
+| --- | --- |
+| Ephemeral Forge Cell TTL | 480 minutes |
+| Validation Twin TTL | 480 minutes |
+| Forensic Forge Cell TTL | 1,440 minutes |
+| Budget warning threshold | 80% |
+| Budget critical threshold | 95% |
+| Default monthly budget | $10,000 |
+
+These portal defaults are separate from the values in Bicep parameter files. For example, the development parameter file for a Validation Twin sets `ttlMinutes` to 90. Set both deliberately, and keep the default monthly budget well above what a single drill costs so alerts stay meaningful.
+
 ## Reduce avoidable spend
 
 1. Prefer ephemeral Validation Twins for recurring proof drills.

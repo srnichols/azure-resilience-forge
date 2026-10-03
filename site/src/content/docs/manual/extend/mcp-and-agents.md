@@ -38,31 +38,47 @@ Workflow tools include `workflow_full_onboarding`, `workflow_dr_drill`, `workflo
 
 ## Connect an MCP client
 
+The MCP server uses the stateless Streamable HTTP transport. It keeps no client sessions, so any control-plane replica can serve any request.
+
 1. Deploy the control plane and confirm `/health` returns success.
 2. Register the client application in Microsoft Entra ID.
 3. Grant the client only the roles it needs.
 4. Configure the MCP client to use the control plane's `/mcp` endpoint.
 5. Configure Entra ID bearer-token authentication for the endpoint.
-6. Read `/.well-known/forge.json` to discover capabilities and tool metadata.
+6. Read `/.well-known/forge.json` to discover the endpoints, then call the `platform_capabilities` tool for the tool catalog.
 7. Start with read-only tools before enabling any write-capable workflows.
 
-Example client configuration shape:
+Example client configuration for Visual Studio Code:
 
 ```json
 {
   "servers": {
     "forge": {
-      "type": "sse",
+      "type": "http",
       "url": "https://forge.contoso.example/mcp",
       "headers": {
-        "Authorization": "Bearer <entra-access-token>"
+        "Authorization": "Bearer ${input:forgeToken}"
       }
     }
-  }
+  },
+  "inputs": [
+    {
+      "id": "forgeToken",
+      "type": "promptString",
+      "description": "Microsoft Entra ID access token for the Forge control plane",
+      "password": true
+    }
+  ]
 }
 ```
 
-Don't store bearer tokens in source control. Use your client's supported secure secret store.
+Don't store bearer tokens in source control. Use your client's secure input or secret store.
+
+To try the tools without Azure, run the control plane locally in Development mode and use `https://localhost:5001/mcp` without the `headers` and `inputs` blocks. See [Explore the portal with sample data](/azure-resilience-forge/manual/get-started/explore-the-portal/).
+
+### Workflow tool arguments
+
+Set every workflow argument explicitly. For example, `workflow_dr_drill` takes `cellId`, `region`, `customerId`, and `testProfile`, and `testProfile` must be one of `full`, `smoke`, `chaos`, or `minimal`. In the preview build, the tool's default `testProfile` value isn't accepted.
 
 ## Tool safety
 
@@ -115,6 +131,10 @@ Expired proposals should be treated as rejected. Rejected proposals should inclu
 Every autonomous agent must be disabled quickly if it behaves unexpectedly.
 
 Use the portal's agent detail page when available, or the control-plane administrative path defined by your deployment. Disabling an agent should stop new invocations while allowing already-running work to complete or fail safely.
+
+:::note[In the portal]
+The preview portal's **Intelligence** group (Agents, Memory, and Quarantine) shows a sample agent registry with kill switches, a confirmation queue, and a live activity feed. Agents don't run in the preview; these pages show sample records only.
+:::
 
 ## Related
 

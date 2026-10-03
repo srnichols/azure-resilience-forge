@@ -53,14 +53,18 @@ The pipeline should always clean up. If a stage fails, the failure is preserved 
 
 ## Recovery confidence score
 
-The scoring model is specified and the implementation is in development. The score is an integer from 0 to 100, weighted across four dimensions:
+The score is a number from 0 to 100 that summarizes how well a drill went. The PowerShell drill pipeline computes it from four dimensions, each scored from 0 to 1:
 
 | Dimension | Weight | Inputs |
 | --- | ---: | --- |
-| Data health | 30% | Successful restores compared with attempted restores. |
-| Infrastructure health | 25% | Drift score and cell readiness signals. |
+| Data health | 30% | Successful restores compared with attempted restores, and data integrity. |
+| Infrastructure health | 20% | Drift score and cell readiness signals. |
 | Recovery health | 30% | Whether RTO and RPO targets were met. |
-| Security health | 15% | Identity and network test results, plus scan outcomes. |
+| Security health | 20% | Identity and network test results, plus scan outcomes. |
+
+:::note[Scoring is being unified]
+The engineering specification weights infrastructure health at 25% and security health at 15%. The control plane's drill workflow, which feeds the portal's **DR Confidence** values, currently uses a simpler interim formula: RTO 30%, RPO 30%, and application test pass rate 40%, with simulated inputs in the preview. These will converge on a single scoring model before the first release.
+:::
 
 Forge writes the score and stage details to Microsoft Sentinel custom tables so workbooks can show trends over time. The current Sentinel content is in development and includes custom tables, analytics rules, workbooks, and playbooks.
 

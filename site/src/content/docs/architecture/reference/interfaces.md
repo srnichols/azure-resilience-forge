@@ -18,7 +18,7 @@ The control plane is in development. MCP, GraphQL, and WebSocket interfaces exis
 
 | Endpoint | Interface | Purpose | Status |
 | --- | --- | --- | --- |
-| `/mcp` | Model Context Protocol (MCP) over HTTP with server-sent events (SSE) | Agent-facing tool surface for cell, customer, validation, recovery, plug-in, catalog, and workflow operations. | In development |
+| `/mcp` | Model Context Protocol (MCP) over stateless Streamable HTTP | Agent-facing tool surface for cell, customer, validation, recovery, plug-in, catalog, and workflow operations. | In development |
 | `/graphql` | GraphQL | Portal and automation query/mutation surface for typed control-plane operations. | In development |
 | `/ws/events` | WebSocket | Task event stream with late-join replay and heartbeat. | In development |
 | `/health` | HTTP health endpoint | Liveness and platform health checks. | In development |
@@ -30,11 +30,11 @@ Remote control-plane calls use Microsoft Entra ID bearer tokens. Clients send an
 
 The public documentation does not publish tenant IDs, application IDs, scopes, or environment-specific host names. Configure those values in your deployment environment and avoid storing tokens in source control.
 
-## MCP over HTTP and SSE
+## MCP over Streamable HTTP
 
 MCP is the agent-first interface for Forge. It lets tools such as GitHub Copilot or an operator agent discover the tool catalog, call tools with structured arguments, and receive structured results.
 
-The preview MCP endpoint is `/mcp`. Tool metadata is available through normal MCP tool discovery. The generated Forge discovery document at `/.well-known/forge.json` lists the control-plane endpoints, while detailed capability metadata is returned by the `platform_capabilities` tool.
+The preview MCP endpoint is `/mcp`. It uses the stateless Streamable HTTP transport: the server keeps no client sessions, so any control-plane replica can serve any request, and responses can stream as server-sent events within a single HTTP response. Tool metadata is available through normal MCP tool discovery. The generated Forge discovery document at `/.well-known/forge.json` lists the control-plane endpoints, while detailed capability metadata is returned by the `platform_capabilities` tool.
 
 ### Cell tools
 

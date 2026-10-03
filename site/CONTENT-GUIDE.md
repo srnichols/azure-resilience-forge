@@ -36,7 +36,7 @@ Current implementation status (update this table as the product changes):
 |---|---|---|
 | Forge Cell infrastructure (Bicep) | In development | Network isolation, deny-by-default NSGs, private endpoints, optional Azure Bastion, firewall-controlled plug-in egress, Key Vault, immutable storage, managed identities, monitoring. Deployed and redeployed idempotently in a test subscription. |
 | Validation drill pipeline (PowerShell) | In development | Six stages: deploy, restore, verify integrity, scan, validate, score; with automatic cleanup. Exercised with a mock backup plug-in, not yet with real backups. |
-| Control plane (.NET) | In development | Operations portal (Blazor), GraphQL API, MCP server with 50 tools, WebSocket event hub. Some back ends are simulated: infrastructure discovery, recovery confidence inputs, and Security Copilot responses. |
+| Control plane (.NET) | In development | Operations portal (Blazor), GraphQL API, MCP server with 50 tools over stateless Streamable HTTP, WebSocket event hub. Development mode runs on in-memory sample scenarios with authentication off. Some back ends are simulated: infrastructure discovery, drill workflow results and confidence inputs, and Security Copilot responses. The portal's drill workflow uses an interim confidence formula (RTO 30%, RPO 30%, application pass rate 40%); the PowerShell pipeline uses data 30%, infrastructure 20%, recovery 30%, and security 20%. |
 | Microsoft Sentinel content | In development | 16 custom tables, 24 analytics rules, 9 workbooks, 5 playbooks. |
 | Plug-in contract and sandbox | In development | Five-station contract and Azure Container Apps sandbox. Vendor adapters are prototypes or stubs. |
 | Confidential Ledger and Chaos Studio modules | In development | Bicep modules exist. |
@@ -119,6 +119,20 @@ sidebar:
 
 - You may edit `<text>` elements to apply this guide. Keep the file well-formed XML: escape `&` as `&amp;`, and don't use HTML named entities such as `&mdash;`. Use the Unicode character instead.
 - Don't use a diagram whose core message conflicts with this guide. Describe the architecture in text or a table instead.
+
+## Screenshots
+
+Screenshots of the operations portal live in `site/src/assets/screenshots/`. The content gate can't read images, so every screenshot needs these checks:
+
+1. **Capture from Development mode sample data**, never from an environment with real customer, partner, or tenant data.
+2. **Replace sample values, never product labels.** You may replace sample data, such as owner email addresses, backup vendor names, plug-in and module names, and sample deployment-model values, with fictional placeholders (Contoso, Fabrikam, Northwind, Adatum). Never change portal labels, headings, defaults, or behavior to make the product look different than it is.
+3. **Scan the visible text.** Save the page's visible text after replacements and run it through the content gate (`Test-ContentGate.ps1 -Path <folder> -AllFiles -ConfigPath .content-gate`).
+4. **Review every image visually** for anything the text scan can't see.
+5. **Say what the reader is looking at.** Captions note sample data and anything simulated in the preview.
+
+Don't publish screenshots of the **Intelligence** pages (Agents, Memory, Quarantine) or **Capabilities > Partners** until the portal's labels and sample data match this guide.
+
+Capture at 1440 × 900 in the light theme, with the welcome toast dismissed. Use descriptive file names such as `portal-dr-reports.png`.
 
 ## MDX pitfalls
 

@@ -88,6 +88,22 @@ Preserve:
 - Attestation report hash.
 - Any manual override reason.
 
+## Follow a session in the portal
+
+During an incident, the portal shows which Forge Cells are affected and tracks each clean-room session.
+
+![The dashboard during an active ransomware incident, with a failed Forge Cell in the health chart and a failed-state alert under Recent Alerts](../../../../assets/screenshots/portal-ransomware-dashboard.png)
+
+_Figure: The dashboard during an incident, using the Ransomware sample scenario._
+
+Open **Clean Room** to see every session with its Forge Cell, reason, status, and attestation. Select a session to see its details, including the activation reason, Shadow Identity state, and attestation status.
+
+![The Clean Room Sessions page with three incident sessions in different states and the details panel open for the active session](../../../../assets/screenshots/portal-cleanroom-detail.png)
+
+_Figure: Clean-room sessions, with the details panel open._
+
+A session moves through `active`, `attesting`, and then `completed` or `failed`. Attestation stays **Pending** until the checks in [Validate before promotion](#validate-before-promotion) pass.
+
 ## Related
 
 - [Forensic investigation](/azure-resilience-forge/manual/recovery/forensic-investigation/)

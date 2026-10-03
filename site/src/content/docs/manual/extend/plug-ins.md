@@ -105,6 +105,24 @@ spec:
 8. Run a validation drill.
 9. Uninstall and confirm no orphaned resources remain.
 
+## Monitor plug-ins in the portal
+
+The portal's **Plugins** page lists every plug-in instance with its Forge Cell, vendor, station, health, consecutive failures, resource use, and last health check. Filter by vendor or status to find degraded or failed instances.
+
+![The Plugin Health page listing plug-in instances with their cell, vendor, station, health status, failure count, CPU and memory use, and last health check](../../../../assets/screenshots/portal-plugins.png)
+
+_Figure: Plug-in health, with sample data and fictional vendor names._
+
+## Plug-in catalog
+
+The **Capabilities** pages are the plug-in catalog. **Partners** lists the backup vendors registered to supply modules, and **Modules** lists each submitted module with its version, kind, attachment points (such as `onIngest`, `onScan`, or `onRecover`), and review status. An administrator approves or rejects submitted modules before cells can use them.
+
+![The Capability Modules page listing submitted modules with vendor, version, kind, attachment points, review status, and approve and reject actions](../../../../assets/screenshots/portal-capability-modules.png)
+
+_Figure: The module catalog, with fictional vendor names._
+
+The catalog is in development. Approval in the catalog isn't the same as certification, which is planned.
+
 ## Certification status
 
 The certification process is **planned**. The intended checks include interface compliance, security review, functional testing, performance testing, and production readiness review. Until that process exists, treat every adapter as preview-only.
