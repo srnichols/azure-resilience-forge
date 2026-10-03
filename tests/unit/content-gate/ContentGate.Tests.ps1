@@ -158,6 +158,46 @@ Describe 'Test-ContentGate' {
         (Invoke-Gate -Root $script:Fixture).Count | Should -Be 0
     }
 
+    It 'matches deny-list literals prefixed with ~ inside identifiers' {
+        $env:CONTENT_GATE_DENYLIST = "~zzbrand`nzzword"
+        $script:Fixture = Initialize-GateFixture -File @{
+            'src/tables.json' = '"name": "ZzBrandBackupStatus_CL", "other": "PrefixZzwordSuffix"'
+        }
+
+        $findings = Invoke-Gate -Root $script:Fixture
+
+        $findings.Count | Should -Be 1
+        $findings[0].Rule | Should -Be 'PrivateDenyList'
+        $findings[0].Match | Should -Be '[redacted]'
+    }
+
+    It 'flags deny-list literals hidden in base64 data URIs' {
+        $env:CONTENT_GATE_DENYLIST = 'zz-embedded-brand'
+        $payload = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes("<svg>`n  <text>zz-embedded-brand</text>`n</svg>"))
+        $script:Fixture = Initialize-GateFixture -File @{
+            'docs/diagram.svg' = "<svg>`n<image href=`"data:image/svg+xml;base64,$payload`"/>`n</svg>"
+        }
+
+        $findings = Invoke-Gate -Root $script:Fixture
+
+        $findings.Count | Should -Be 1
+        $findings[0].File | Should -Be 'docs/diagram.svg'
+        $findings[0].Line | Should -Be 2
+        $findings[0].Rule | Should -Be 'PrivateDenyList (embedded)'
+        $findings[0].Match | Should -Be '[redacted]'
+    }
+
+    It 'ignores clean, binary, and malformed base64 data URIs' {
+        $env:CONTENT_GATE_DENYLIST = 'zz-embedded-brand'
+        $clean = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes('<svg><text>Azure</text></svg>'))
+        $binary = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes('zz-embedded-brand'))
+        $script:Fixture = Initialize-GateFixture -File @{
+            'docs/diagram.svg' = "<image href=`"data:image/svg+xml;base64,$clean`"/><image href=`"data:image/png;base64,$binary`"/><image href=`"data:image/svg+xml;base64,abc`"/>"
+        }
+
+        (Invoke-Gate -Root $script:Fixture).Count | Should -Be 0
+    }
+
     It 'honors the allow-list' {
         $script:Fixture = Initialize-GateFixture -File @{ 'CODE_OF_CONDUCT.md' = "Contact $($script:AllowedEmail) with questions." }
 

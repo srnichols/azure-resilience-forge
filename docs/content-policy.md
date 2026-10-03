@@ -24,10 +24,14 @@ Use placeholders instead:
 [`scripts/Test-ContentGate.ps1`](../scripts/Test-ContentGate.ps1) scans every tracked file and every new file that git doesn't ignore. It reports a finding for:
 
 1. **Generic rules** in [`.content-gate/patterns.txt`](../.content-gate/patterns.txt), which are safe to commit. They catch corporate email addresses, private hostnames, internal package feed URLs, internal program names and document markings, real-looking subscription and tenant IDs, and common credential formats.
-2. **Private literals**, which are exact strings that must never appear, such as real subscription IDs or aliases. They're kept outside the repository and fully redacted in output:
+2. **Private literals**, which are exact strings that must never appear, such as real subscription IDs, aliases, or third-party product names. They're kept outside the repository and fully redacted in output:
    - In CI: the `CONTENT_GATE_DENYLIST` repository secret, one literal per line
    - Locally: `.content-gate/local-denylist.txt`, which git ignores
+
+   Literals match whole words, so a short alias doesn't match inside a longer word. Prefix a literal with `~` to match it anywhere, including inside identifiers such as `NameBackupStatus_CL`.
 3. **Blocked formats**: Office documents and PDFs are rejected because their contents can't be inspected.
+
+Text payloads in base64 data URIs, such as icons embedded in SVG diagrams, are decoded and checked with the same rules. Those findings are reported with an `(embedded)` suffix on the rule name.
 
 Other matches are partially masked in the output so that logs don't re-expose them.
 

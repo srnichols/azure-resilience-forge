@@ -10,9 +10,15 @@
       1. Generic rules in .content-gate/patterns.txt, which are safe to commit.
       2. Private literals from the CONTENT_GATE_DENYLIST environment variable (one
          literal per line) and the git-ignored .content-gate/local-denylist.txt file.
-         Matches against private literals are fully redacted in the output.
+         Literals match whole words; prefix a literal with ~ to match it anywhere,
+         including inside identifiers. Matches against private literals are fully
+         redacted in the output.
       3. Blocked document formats (.docx, .pptx, .xlsx, .pdf), whose contents cannot
          be inspected with text rules.
+
+    Text payloads in base64 data URIs (SVG, text, JSON, XML, or JavaScript), such as
+    icons embedded in diagrams, are decoded and checked with the same rules. Those
+    findings carry an "(embedded)" suffix on the rule name.
 
     Matches listed in .content-gate/allowlist.txt are ignored. Other matches are
     partially masked so the output does not re-expose what it found. Findings are
@@ -74,6 +80,10 @@ $binaryExtensions = @(
 )
 $excludedFolders = @('.git', $configFolderName, 'node_modules', 'bin', 'obj')
 $maskVisibleCharacters = 3
+# Text payloads embedded in data URIs (for example icons inside diagrams) are invisible to line rules until decoded.
+$embeddedDataUriPattern = [regex]::new(
+    'data:(?:image/svg\+xml|text/[\w.+-]+|application/(?:json|xml|javascript))(?:;[\w.=-]+)*;base64,(?<data>[A-Za-z0-9+/]+={0,2})',
+    $regexOptions)
 
 function Get-ConfigLine {
     [CmdletBinding()]
@@ -143,10 +153,19 @@ function Get-DenyListRule {
     }
 
     foreach ($literal in $literals) {
-        # Word boundaries keep short literals (names, aliases) from matching inside other words.
-        $pattern = [regex]::Escape($literal)
-        if ($literal -match '^\w') { $pattern = '\b' + $pattern }
-        if ($literal -match '\w$') { $pattern = $pattern + '\b' }
+        # A leading ~ matches the literal anywhere, including inside identifiers such as BrandNameClient.
+        $matchAnywhere = $literal.StartsWith('~')
+        $text = if ($matchAnywhere) { $literal.Substring(1) } else { $literal }
+        if (-not $text) {
+            continue
+        }
+
+        $pattern = [regex]::Escape($text)
+        if (-not $matchAnywhere) {
+            # Word boundaries keep short literals (names, aliases) from matching inside other words.
+            if ($text -match '^\w') { $pattern = '\b' + $pattern }
+            if ($text -match '\w$') { $pattern = $pattern + '\b' }
+        }
 
         [pscustomobject]@{
             Name   = 'PrivateDenyList'
@@ -236,6 +255,52 @@ function Test-AllowedValue {
     return $false
 }
 
+function Get-RuleHit {
+    [CmdletBinding()]
+    [OutputType([pscustomobject])]
+    param(
+        [Parameter(Mandatory)]
+        [AllowEmptyString()]
+        [string]$Text,
+
+        [Parameter(Mandatory)]
+        [pscustomobject[]]$Rule,
+
+        [Parameter(Mandatory)]
+        [AllowEmptyCollection()]
+        [regex[]]$AllowList
+    )
+
+    foreach ($candidate in $Rule) {
+        foreach ($hit in $candidate.Regex.Matches($Text)) {
+            if (-not (Test-AllowedValue -Value $hit.Value -AllowList $AllowList)) {
+                [pscustomobject]@{ Name = $candidate.Name; Redact = $candidate.Redact; Value = $hit.Value }
+            }
+        }
+    }
+}
+
+function Get-EmbeddedTextLine {
+    [CmdletBinding()]
+    [OutputType([string])]
+    param(
+        [Parameter(Mandatory)]
+        [AllowEmptyString()]
+        [string]$Line
+    )
+
+    foreach ($dataUri in $embeddedDataUriPattern.Matches($Line)) {
+        try {
+            $decoded = [System.Text.Encoding]::UTF8.GetString([System.Convert]::FromBase64String($dataUri.Groups['data'].Value))
+        }
+        catch [System.FormatException] {
+            Write-Verbose -Message ('Skipped a malformed base64 data URI: {0}' -f $_.Exception.Message)
+            continue
+        }
+        $decoded -split '\r?\n'
+    }
+}
+
 $root = (Resolve-Path -LiteralPath $Path).Path
 $configFolder = if ($ConfigPath) {
     (Resolve-Path -LiteralPath $ConfigPath).Path
@@ -284,19 +349,24 @@ foreach ($relativePath in Get-CandidateFile -Root $root -All:$AllFiles) {
 
     $lines = $content -split '\r?\n'
     for ($lineIndex = 0; $lineIndex -lt $lines.Length; $lineIndex++) {
-        foreach ($rule in $rules) {
-            foreach ($hit in $rule.Regex.Matches($lines[$lineIndex])) {
-                if (Test-AllowedValue -Value $hit.Value -AllowList $allowList) {
-                    continue
+        $line = $lines[$lineIndex]
+        $hits = @(
+            Get-RuleHit -Text $line -Rule $rules -AllowList $allowList
+            foreach ($embeddedLine in Get-EmbeddedTextLine -Line $line) {
+                foreach ($embeddedHit in Get-RuleHit -Text $embeddedLine -Rule $rules -AllowList $allowList) {
+                    $embeddedHit.Name = '{0} (embedded)' -f $embeddedHit.Name
+                    $embeddedHit
                 }
+            }
+        )
 
-                $findingCount++
-                [pscustomobject]@{
-                    File  = $relativePath
-                    Line  = $lineIndex + 1
-                    Rule  = $rule.Name
-                    Match = if ($rule.Redact) { $redactedValue } else { Format-MaskedValue -Value $hit.Value }
-                }
+        foreach ($hit in $hits) {
+            $findingCount++
+            [pscustomobject]@{
+                File  = $relativePath
+                Line  = $lineIndex + 1
+                Rule  = $hit.Name
+                Match = if ($hit.Redact) { $redactedValue } else { Format-MaskedValue -Value $hit.Value }
             }
         }
     }
