@@ -22,7 +22,7 @@ Most organizations back up their workloads. Far fewer can show, on demand, that 
 | Isolated recovery drills | Restores into an ephemeral, network-isolated **Forge Cell**, runs your smoke tests, measures actual recovery time and recovery point, then tears the cell down | In progress |
 | Clean-restore checks | Scans restored data with Microsoft Defender before it's trusted | In progress |
 | Drill evidence | Signed drill reports and telemetry in your own Log Analytics or Microsoft Sentinel workspace | In progress |
-| Partner plug-ins | Sandboxed adapters for third-party backup platforms | Future |
+| Plug-in framework | Sandboxed adapters that third-party backup platforms can publish | Future |
 
 ## How it fits with Microsoft services
 

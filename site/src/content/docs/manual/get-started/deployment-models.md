@@ -5,7 +5,7 @@ sidebar:
   order: 3
 ---
 
-Forge documentation currently describes standalone deployment models that run in an Azure subscription you control. The historical partner-operated model is not part of the public manual.
+Forge runs in an Azure subscription you control. This page describes the standalone deployment models.
 
 Choose the model based on where the protected workload runs and how the recovery cell connects to it.
 

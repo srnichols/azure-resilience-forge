@@ -57,7 +57,7 @@ Current implementation status (update this table as the product changes):
 - Internal project process: phase numbers, slices, review gates, plan files, or development tooling
 - Unverifiable statistics or superlatives such as "only", "first", "no equivalent", or "best-in-class"
 
-Third-party backup vendors may be named only as examples of platforms that could integrate through plug-ins, for example "backup platforms such as Commvault, Cohesity, Rubrik, or Veeam". Prefer generic wording.
+Don't name third-party backup vendors or their products anywhere on the site, not even as examples of platforms that could integrate. Use generic wording such as "third-party backup platforms". Forge is the default brand: describe the portal's brand picker and plug-in catalog entries as samples of what a plug-in publisher could supply. The content gate's private deny-list enforces this.
 
 ## Terminology
 

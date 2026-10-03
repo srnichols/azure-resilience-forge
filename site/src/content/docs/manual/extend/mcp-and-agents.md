@@ -30,7 +30,7 @@ The preview MCP server has 50 tools across these domains:
 | `manifest` | Validate and manage cell manifests |
 | `recovery` | Activate and inspect clean-room recovery |
 | `platform` | Check platform health and capabilities |
-| `catalog` | Manage capability partners and modules |
+| `catalog` | Manage plug-in publishers and capability modules |
 | `forensics` | Support forensic workflow actions and evidence records |
 | `workflow` | Run composite workflows |
 

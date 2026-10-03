@@ -21,7 +21,7 @@
             <rect x="280" y="60" width="260" height="740" rx="10" fill="#e6f9e6" stroke="#1a8c1a" stroke-width="1.5"/>
             <rect x="280" y="60" width="260" height="32" rx="10" fill="#1a8c1a"/>
             <rect x="280" y="78" width="260" height="14" fill="#1a8c1a"/>
-            <image href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MCA1MCI+DQogIDwhLS0gQ29oZXNpdHkgYnJhbmQgbG9nbyBhcHByb3hpbWF0aW9uIC0gZ3JlZW4gaGV4YWdvbiB3aXRoIGlubmVyIHBhdHRlcm4gLS0+DQogIDxyZWN0IHdpZHRoPSI1MCIgaGVpZ2h0PSI1MCIgcng9IjQiIGZpbGw9IiNmZmYiLz4NCiAgPHBhdGggZD0iTTI1IDYgTDQwIDE0IEw0MCAzMCBMMjUgMzggTDEwIDMwIEwxMCAxNCBaIiBmaWxsPSIjMWE4YzFhIi8+DQogIDxwYXRoIGQ9Ik0yNSAxNCBMMzMgMTggTDMzIDI2IEwyNSAzMCBMMTcgMjYgTDE3IDE4IFoiIGZpbGw9IiNmZmYiLz4NCiAgPHBhdGggZD0iTTI1IDE4IEwyOSAyMCBMMjkgMjQgTDI1IDI2IEwyMSAyNCBMMjEgMjAgWiIgZmlsbD0iIzFhOGMxYSIvPg0KICA8dGV4dCB4PSIyNSIgeT0iNDciIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiMxYThjMWEiIGZvbnQtc2l6ZT0iNyIgZm9udC13ZWlnaHQ9IjYwMCIgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiPkNvaGVzaXR5PC90ZXh0Pg0KPC9zdmc+DQo=" x="290" y="64" width="22" height="22"/>
+            <image href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MCA1MCI+CiAgPHJlY3Qgd2lkdGg9IjUwIiBoZWlnaHQ9IjUwIiByeD0iNCIgZmlsbD0iI2ZmZiIvPgogIDxwYXRoIGQ9Ik0xMSAxMyBWMzYgQzExIDM5LjMgMTcuMyA0MiAyNSA0MiBDMzIuNyA0MiAzOSAzOS4zIDM5IDM2IFYxMyBaIiBmaWxsPSIjNjA1ZTVjIi8+CiAgPGVsbGlwc2UgY3g9IjI1IiBjeT0iMTMiIHJ4PSIxNCIgcnk9IjUuNSIgZmlsbD0iIzhhODg4NiIvPgogIDxwYXRoIGQ9Ik0xMSAyMiBDMTEgMjUuMyAxNy4zIDI4IDI1IDI4IEMzMi43IDI4IDM5IDI1LjMgMzkgMjIgTTExIDMwIEMxMSAzMy4zIDE3LjMgMzYgMjUgMzYgQzMyLjcgMzYgMzkgMzMuMyAzOSAzMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjEuNiIvPgo8L3N2Zz4=" x="290" y="64" width="22" height="22"/>
             <text x="410" y="81" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">BACKUP PLUG-IN</text>
 
             <!-- Azure Lane -->
@@ -165,7 +165,7 @@
             <rect x="942" y="516" width="108" height="30" rx="4" fill="#f3f0ff" stroke="#c8c6c4" stroke-width="1"/>
             <text x="996" y="535" text-anchor="middle" fill="#323130" font-size="9" font-weight="600">Custom LOB</text>
 
-            <!-- Validation test categories in customer + cohesity lanes -->
+            <!-- Validation test categories in customer + backup plug-in lanes -->
             <rect x="40" y="482" width="200" height="114" rx="8" fill="#fff" stroke="#7719aa" stroke-width="1.5"/>
             <text x="140" y="502" text-anchor="middle" fill="#7719aa" font-size="10" font-weight="600">Validation Criteria</text>
             <line x1="52" y1="510" x2="228" y2="510" stroke="#edebe9" stroke-width="1"/>

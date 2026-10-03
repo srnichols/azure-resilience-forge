@@ -115,7 +115,7 @@ _Figure: Plug-in health, with sample data and fictional vendor names._
 
 ## Plug-in catalog
 
-The **Capabilities** pages are the plug-in catalog. **Partners** lists the backup vendors registered to supply modules, and **Modules** lists each submitted module with its version, kind, attachment points (such as `onIngest`, `onScan`, or `onRecover`), and review status. An administrator approves or rejects submitted modules before cells can use them.
+The **Capabilities** pages are the plug-in catalog. **Partners** lists the plug-in publishers registered to supply modules, and **Modules** lists each submitted module with its version, kind, attachment points (such as `onIngest`, `onScan`, or `onRecover`), and review status. An administrator approves or rejects submitted modules before cells can use them.
 
 ![The Capability Modules page listing submitted modules with vendor, version, kind, attachment points, review status, and approve and reject actions](../../../../assets/screenshots/portal-capability-modules.png)
 
@@ -127,7 +127,7 @@ The catalog is in development. Approval in the catalog isn't the same as certifi
 
 The certification process is **planned**. The intended checks include interface compliance, security review, functional testing, performance testing, and production readiness review. Until that process exists, treat every adapter as preview-only.
 
-Third-party backup platforms such as Commvault, Cohesity, Rubrik, or Veeam may be used as examples of systems that could integrate through this contract. Don't assume any vendor-specific feature is available unless the adapter exists and passes your own tests.
+Any third-party backup platform could integrate through this contract by publishing an adapter. No partnership, endorsement, or vendor support is implied. Don't assume any vendor-specific feature is available unless the adapter exists and passes your own tests.
 
 ## Related
 

@@ -10,3 +10,9 @@ All notable changes to this project are documented in this file. The format foll
 - Site content guide (`site/CONTENT-GUIDE.md`) covering positioning, status labels, terminology, and what must never be published.
 - Repository scaffolding: governance documents, contributor documentation, and issue and pull request templates.
 - Content gate (`scripts/Test-ContentGate.ps1`) with tests, and a CI workflow that also runs a gitleaks secret scan.
+- Content gate decodes text payloads in base64 data URIs, such as icons embedded in SVG diagrams, and reports their findings with an `(embedded)` suffix. Private deny-list literals prefixed with `~` match anywhere, including inside identifiers.
+
+### Fixed
+
+- Site no longer names third-party backup vendors or shows vendor branding. Diagrams use a neutral backup-platform icon, plug-in catalog wording describes publishers rather than partners, and Sentinel reference names are vendor-neutral.
+- Icon captions, group labels, and step numbers in the persistent Recovery Twin diagram are visible again.

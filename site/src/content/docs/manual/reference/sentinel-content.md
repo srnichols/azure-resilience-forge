@@ -24,13 +24,17 @@ Forge includes Microsoft Sentinel content for recovery validation, plug-in monit
 | `AgentStateAudit_CL` | Agent-state backup, restore, and validation audit events |
 | `BCDRDriftDetection_CL` | Production-versus-recovery configuration drift results |
 | `BCDRValidationResult_CL` | Validation results, RTO/RPO, and health scores |
-| `CohesityAnomalyAlert_CL` | Backup or data-protection anomaly observations |
-| `CohesityBackupStatus_CL` | Backup job status, timing, transfer, and recovery-point metrics |
-| `CohesityThreatDetection_CL` | Threat and indicator findings from backup scans |
-| `DefenderStorageFortKnox_CL` | Storage-security alerts and immutable-storage integrity events |
+| `<Adapter>AnomalyAlert_CL` | Backup or data-protection anomaly observations |
+| `<Adapter>BackupStatus_CL` | Backup job status, timing, transfer, and recovery-point metrics |
+| `<Adapter>ThreatDetection_CL` | Threat and indicator findings from backup scans |
+| `DefenderStorageVault_CL` | Defender for Storage alerts and integrity events for immutable backup vault storage |
 | `ForgeAgentAudit_CL` | Forge agent activity, tool use, and operational audit events |
 
-The `Cohesity*` table names are real table names from the current content. Treat their schema as the adapter-prefixed reference pattern for backup-platform telemetry.
+Backup-platform telemetry uses adapter-prefixed tables: each plug-in adapter writes its own `<Adapter>AnomalyAlert_CL`, `<Adapter>BackupStatus_CL`, and `<Adapter>ThreatDetection_CL` tables with a shared schema, and the cross-source analytics rules read them together.
+
+:::note[Naming is being standardized]
+The development build still uses vendor-specific names for some tables, rules, and workbooks. They're being renamed to the vendor-neutral names on this page before the source is published.
+:::
 
 ## Analytics rules
 
@@ -47,8 +51,8 @@ The `Cohesity*` table names are real table names from the current content. Treat
 | `defender-ti-ioc-matching.yaml` | Matches threat indicators in backup data | High |
 | `forensic-evidence-tampering.yaml` | Detects write attempts against read-only forensic evidence | Critical |
 | `forensic-ioc-correlation.yaml` | Correlates forensic backup hashes with threat indicators | High |
-| `fortknox-defender-correlation.yaml` | Correlates storage security alerts with active incidents | High |
-| `fortknox-integrity-violation.yaml` | Detects write attempts against immutable storage | Critical |
+| `vault-defender-correlation.yaml` | Correlates storage security alerts with active incidents | High |
+| `vault-integrity-violation.yaml` | Detects write attempts against immutable storage | Critical |
 | `multi-partner-anomaly.yaml` | Detects anomalous backup behavior across configured sources | Medium |
 | `multi-partner-backup-status.yaml` | Detects backup job failures across configured sources | Medium |
 | `multi-partner-ransomware.yaml` | Detects ransomware indicators across configured sources | High |
@@ -71,7 +75,7 @@ The `Cohesity*` table names are real table names from the current content. Treat
 | `clean-room-operations.json` | Clean-room status, restore-point selection, attestations, and audit |
 | `dr-confidence-dashboard.json` | Recovery confidence across data, infrastructure, recovery, and security dimensions |
 | `forensic-threat-hunting.json` | Ransomware indicators, identity activity, credential exposure, timelines, and evidence |
-| `fortknox-integrity.json` | Immutable-storage health, security alerts, integrity events, and confidence impact |
+| `vault-integrity.json` | Immutable-storage health, security alerts, integrity events, and confidence impact |
 | `plugin-lifecycle.workbook.json` | Plug-in lifecycle events, egress monitoring, and health trends |
 | `security-posture.json` | Identity, network isolation, encryption, threat scanning, and credential posture |
 

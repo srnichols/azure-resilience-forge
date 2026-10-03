@@ -29,7 +29,7 @@ The header contains:
 | Control | What it does |
 | --- | --- |
 | **Scenario** | Development mode only. Loads a set of sample data. See [Explore the portal with sample data](/azure-resilience-forge/manual/get-started/explore-the-portal/). |
-| **Brand** | Switches the portal's visual branding. In development. |
+| **Brand** | Switches the portal's visual branding. Forge is the default brand; the other entries are samples of how a plug-in publisher could supply its own branding. In development. |
 | **Search** | Opens the command palette, which you can also open with `Ctrl+K`. |
 | Theme and **?** | Switch between light and dark themes, and open the help drawer with keyboard shortcuts and a glossary. |
 
