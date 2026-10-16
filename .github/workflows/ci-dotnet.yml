@@ -1,0 +1,98 @@
+name: CI - .NET
+
+on:
+  pull_request:
+    paths:
+      - 'src/control-plane/**'
+      - 'src/bicep/foundation/dev-data-plane/**'
+      - 'AzureResilienceForge.slnx'
+      - 'global.json'
+      - '.editorconfig'
+      - '.github/workflows/ci-dotnet.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'src/control-plane/**'
+      - 'src/bicep/foundation/dev-data-plane/**'
+      - 'AzureResilienceForge.slnx'
+      - 'global.json'
+      - '.editorconfig'
+      - '.github/workflows/ci-dotnet.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-dotnet-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    name: Build, test, and container image
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Restore
+        run: dotnet restore AzureResilienceForge.slnx
+
+      # Warnings are errors: the recommended analyzer set is on for every project (Directory.Build.props).
+      - name: Build
+        run: dotnet build AzureResilienceForge.slnx --no-restore --configuration Release -warnaserror
+
+      - name: Test
+        run: dotnet test AzureResilienceForge.slnx --no-build --configuration Release --logger "trx;LogFileName=test-results.trx" --collect:"XPlat Code Coverage"
+
+      - name: Upload test results
+        if: always()
+        continue-on-error: true # A storage-quota failure shouldn't fail the job
+        uses: actions/upload-artifact@v7
+        with:
+          name: dotnet-test-results
+          path: '**/test-results.trx'
+          if-no-files-found: ignore
+          retention-days: 7
+
+      # coverlet.collector writes Cobertura XML under the test project's TestResults folder.
+      - name: Coverage summary
+        if: always()
+        shell: pwsh
+        run: |
+          $report = Get-ChildItem -Path src/control-plane/tests -Recurse -Filter coverage.cobertura.xml | Select-Object -First 1
+          if (-not $report) {
+            "### Code coverage`n`nNo coverage report was produced." | Out-File $env:GITHUB_STEP_SUMMARY -Append
+            exit 0
+          }
+          $coverage = ([xml](Get-Content $report.FullName -Raw)).coverage
+          $rows = foreach ($package in $coverage.packages.package) {
+            '| {0} | {1:P1} | {2:P1} |' -f $package.name, [double]$package.'line-rate', [double]$package.'branch-rate'
+          }
+          @(
+            '### Code coverage'
+            ''
+            '| Assembly | Lines | Branches |'
+            '|---|---|---|'
+            $rows
+            '| **Total** | **{0:P1}** ({1}/{2}) | **{3:P1}** |' -f [double]$coverage.'line-rate', $coverage.'lines-covered', $coverage.'lines-valid', [double]$coverage.'branch-rate'
+          ) | Out-File $env:GITHUB_STEP_SUMMARY -Append
+
+      - name: Upload coverage
+        if: always()
+        continue-on-error: true # A storage-quota failure shouldn't fail the job
+        uses: actions/upload-artifact@v7
+        with:
+          name: dotnet-coverage
+          path: '**/coverage.cobertura.xml'
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Build the container image (no push)
+        run: docker build --file src/control-plane/Dockerfile --tag forge-control-plane:ci src/control-plane/
