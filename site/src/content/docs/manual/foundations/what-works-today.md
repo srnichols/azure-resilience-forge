@@ -1,0 +1,61 @@
+---
+title: What works today
+description: A plain-English view of what Forge has built, what runs on sample data, and what is still planned.
+sidebar:
+  order: 3
+---
+
+Forge is a community project in development. It hasn't had its first release, so nothing here is "available" in the sense of a released product. This page says how far each part has got, in plain terms.
+
+## What you can do today
+
+| You can | What you need | What you get | In this repository |
+| --- | --- | --- | --- |
+| Look around the operations portal | The .NET 10 SDK and about 10 minutes. No Azure subscription. | A running portal with sample data. [Try Forge in 10 minutes](/azure-resilience-forge/manual/get-started/explore-the-portal/). | Yes |
+| Run a simulated drill | The same, plus PowerShell 7 or an MCP client such as GitHub Copilot. | A drill that appears in the portal with a score. The results are simulated. See [first validation drill](/azure-resilience-forge/manual/recovery/first-validation-drill/#watch-a-drill-in-the-portal). | Yes |
+| Deploy a Forge Cell | A non-production Azure subscription, Azure CLI, Bicep, and permission to create role assignments. | An empty, isolated Forge Cell. No restore, no scan, and no score. [Quickstart](/azure-resilience-forge/manual/get-started/quickstart/). | Not yet. The Bicep modules arrive in a later stage. |
+| Run the drill scripts | The cell above and PowerShell 7. | A six-stage run against a mock backup. [First validation drill](/azure-resilience-forge/manual/recovery/first-validation-drill/). | Not yet. The scripts arrive in a later stage. |
+
+## What you can't do yet
+
+- Restore a real backup end to end and get a real score.
+- Use Forge for production recovery.
+
+The Bicep modules and the drill scripts are being added to this repository in stages, so some folders aren't here yet. The README lists what's present.
+
+## Which workloads
+
+Forge is designed to restore and validate a range of workloads, but the first target is Azure virtual machines and managed disks. For those, the cell infrastructure is in development and a real backup restore hasn't been validated. File shares, databases on virtual machines, and Kubernetes workloads are planned. Microsoft 365 data, physical servers, and Azure PaaS services are future. [Workload coverage](/azure-resilience-forge/architecture/patterns/workload-coverage/) has the detail.
+
+## How far along each part is
+
+Every part is labeled with one of three statuses. **In development** means the code exists but hasn't been released or validated end to end. **Planned** means it's designed but not built. **Future** means it's an idea on the roadmap.
+
+| Part | Status | Where it stands |
+| --- | --- | --- |
+| Forge Cell infrastructure (Bicep) | In development | Network isolation, deny-by-default network rules, private endpoints, optional Azure Bastion, firewall-controlled plug-in access, Key Vault, immutable storage, managed identities, and monitoring. Deployed and re-deployed in a test subscription. |
+| Validation drill pipeline (PowerShell) | In development | Six stages: deploy, restore, verify integrity, scan, validate, and score. Every cell records an expiry time, and a separate cleanup script deletes a cell when you run it. Nothing sweeps expired cells automatically yet. Exercised with a mock backup plug-in, not yet with real backups. |
+| Control plane and operations portal (.NET) | In development | Operations portal, GraphQL API, MCP server with 51 tools, and a WebSocket event hub. On your machine it runs on sample scenarios with every visitor signed in as a demo operator, so don't expose it. Some back ends are simulated: infrastructure discovery, drill results and confidence inputs, and Security Copilot responses. |
+| Microsoft Sentinel content | In development | 16 custom tables, 24 analytics rules, 9 workbooks, and 5 playbooks. |
+| Plug-in contract and sandbox | In development | A five-station contract and an Azure Container Apps sandbox. Adapters for backup products are prototypes or stubs. |
+| Confidential Ledger and Chaos Studio modules | In development | The Bicep modules exist. |
+| Clean-room recovery, forensic and analytics cells | In development | Workflows and templates exist. Orchestration is partly simulated. |
+| Multi-region platform | In development | Secondary hub and Azure Traffic Manager templates and regional failover scripts exist, but they haven't been validated end to end. Standby cell activation is planned. |
+| Configuration drift detection | Planned | Specified, not implemented. |
+| Scheduled drills | Planned | The manifest has a place for a drill schedule, and the `dr_schedule` tool records a request. Nothing runs a drill on a schedule yet, so drills start on demand. |
+| Recoverability dashboard | Planned | A "protected but never proven restorable" view. |
+| REST API, `forge` CLI, and SDKs | Planned | Only MCP, GraphQL, and WebSocket interfaces exist today. |
+
+## About the numbers in the portal
+
+The confidence scores and recovery times in the portal come from the control plane's own drill workflow. In the preview they are simulated. The portal uses an interim formula (recovery time 30%, recovery point 30%, application pass rate 40%), and the PowerShell pipeline uses a different one. They'll be unified before the first release. See [the drill pipeline](/azure-resilience-forge/manual/foundations/drill-pipeline/#recovery-confidence-score).
+
+## Project status
+
+The repository is private during the preview, and access is by invitation. The license is being finalized before the first release, and the plan is to publish Forge as open source. Forge isn't an official Microsoft product, and it isn't supported under any Microsoft support program. The Azure services it uses keep their own terms, pricing, and service commitments.
+
+## Related
+
+- [What is Forge?](/azure-resilience-forge/manual/foundations/what-is-forge/)
+- [Why use Forge](/azure-resilience-forge/manual/foundations/why-forge/)
+- [Microsoft services](/azure-resilience-forge/architecture/platform/microsoft-services/)

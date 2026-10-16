@@ -2,7 +2,7 @@
 title: Design principles
 description: Public design principles that guide Forge infrastructure, recovery, identity, and operations.
 sidebar:
-  order: 2
+  order: 4
 ---
 
 Forge is built for recovery work, so the design principles are intentionally conservative. The platform assumes that recovery data is sensitive, recovery environments are attack targets, and every deployment must be repeatable from infrastructure as code.

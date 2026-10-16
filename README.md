@@ -2,37 +2,55 @@
 
 **Prove your recovery before you need it.**
 
-Azure Resilience Forge is a free, open-source harness and dashboard for proving recoverability on Azure. It builds on Microsoft first-party services, including Resiliency in Azure, Azure Backup, Azure Site Recovery, Microsoft Defender for Cloud, and Microsoft Sentinel. It adds the layer those services don't provide on their own: scheduled, isolated recovery drills with measured recovery time and recovery point, malware-checked restores, and signed evidence you can hand to an auditor.
+Azure Resilience Forge (Forge for short) is a free tool that helps you find out, before a bad day, whether you can really recover an Azure workload.
+
+It's designed to restore a backup into a temporary, sealed environment in your own Azure subscription, check the restored data and that the application works, time the recovery, and keep the results as evidence. Then a cleanup script removes the environment. It builds on Azure services you may already use, including Resiliency in Azure, Azure Backup, Azure Site Recovery, Microsoft Defender for Cloud, and Microsoft Sentinel, and is meant to add one end-to-end rehearsal across them.
+
+![A backup is restored into a temporary Forge Cell that has no network path to production. In the cell the restore is scanned and tested, recovery time is measured, and a score is produced. The score and a report go to your own workspace, and a cleanup script removes the cell afterwards.](site/src/assets/diagrams/forge-big-picture-1.svg)
 
 > [!IMPORTANT]
-> **Status: pre-MVP, private preview.** Interfaces, templates, and documentation will change without notice. Don't use it for production recovery yet.
+> **Status: pre-MVP, shared for early feedback.** Interfaces, templates, and documentation will change without notice. Don't use it for production recovery yet. No real backup has been restored end to end, and the drills you can run today use simulated results. [What works today](site/src/content/docs/manual/foundations/what-works-today.md) has the detail.
+>
+> The repository is private during the preview and the license isn't set yet, so access is by invitation. The plan is to publish Forge as open source.
 
 > [!NOTE]
 > Azure Resilience Forge is a community project. It is **not an official Microsoft product** and isn't supported under any Microsoft standard support program or service. The Azure services it deploys are governed by their own terms, pricing, and SLAs.
 
 ## Why
 
-Most organizations back up their workloads. Far fewer can show, on demand, that those backups restore cleanly, within their recovery objectives, without reintroducing malware. Restore testing is manual, expensive, and easy to skip until an incident or an audit makes it urgent.
+A backup tells you that you have a copy. It doesn't tell you that the copy restores, how long the restore takes, or whether the data in it is clean. Restore testing is manual, expensive, and easy to skip until an incident or an audit makes it urgent. [Why use Forge](site/src/content/docs/manual/foundations/why-forge.md) goes through the gaps and where Forge fits next to the Azure services above.
 
 ## What it does
 
 | Capability | Description | Status |
 |---|---|---|
-| Recoverability dashboard | Shows protected workloads and when each was last proven restorable | Planned for MVP |
-| Isolated recovery drills | Restores into an ephemeral, network-isolated **Forge Cell**, runs your smoke tests, measures actual recovery time and recovery point, then tears the cell down | In progress |
-| Clean-restore checks | Scans restored data with Microsoft Defender before it's trusted | In progress |
-| Drill evidence | Signed drill reports and telemetry in your own Log Analytics or Microsoft Sentinel workspace | In progress |
+| Recoverability dashboard | Shows protected workloads and when each was last proven restorable | Planned |
+| Isolated recovery drills | Restores into an ephemeral, network-isolated **Forge Cell**, runs your smoke tests, measures recovery time and recovery point, then a cleanup script removes the cell. Drills start on demand. | In development |
+| Clean-restore checks | Checks restored data for integrity problems and asks Microsoft Defender for Cloud about it before it's trusted | In development |
+| Drill evidence | Drill reports, designed to be signed, and telemetry in your own Log Analytics or Microsoft Sentinel workspace | In development |
 | Plug-in framework | Sandboxed adapters that third-party backup platforms can publish | Future |
+
+## Try it in 10 minutes
+
+You can run the operations portal on your own machine with sample data. You need Git, access to this repository, and the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) (version 10.0.400 or later). You don't need an Azure subscription.
+
+```shell
+git clone https://github.com/srnichols/azure-resilience-forge.git
+cd azure-resilience-forge/src/control-plane
+dotnet run --project src/Forge.ControlPlane
+```
+
+Then open <http://localhost:5000>. The portal opens in demo mode with a sample fleet, and you can switch to a ransomware scenario from the header. Demo mode signs every visitor in as an administrator, so run it only on your own machine. [Try Forge in 10 minutes](site/src/content/docs/manual/get-started/explore-the-portal.md) walks through it, including how to run a simulated drill, which also needs PowerShell 7 or an MCP client such as GitHub Copilot.
 
 ## How it fits with Microsoft services
 
-Azure Resilience Forge complements first-party services rather than replacing them.
+Azure Resilience Forge complements first-party services rather than replacing them. Forge's side of each row is in development or planned.
 
 | Service | What the service does | What Forge adds |
 |---|---|---|
-| Resiliency in Azure | BCDR posture and protection management | Drill orchestration, results, and evidence on top of your protection data |
+| Resiliency in Azure | BCDR posture and protection management, including zone-outage drills | Restore-from-backup drills, with results and evidence, on top of your protection data |
 | Azure Backup and Azure Site Recovery | Backup, replication, restore, and test failover | Drives restores and test failovers into isolated drill environments |
-| Microsoft Defender for Cloud | Malware and threat detection | Scans restored data during drills |
+| Microsoft Defender for Cloud | Malware and threat detection | Asks Defender about restored data during drills |
 | Microsoft Sentinel and Log Analytics | Security telemetry and workbooks | Receives drill results, scores, and evidence |
 | Azure Chaos Studio | Fault injection | Optional resilience checks on restored workloads |
 

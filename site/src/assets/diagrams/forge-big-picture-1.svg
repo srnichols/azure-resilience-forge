@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" role="img" aria-labelledby="t d" font-family="'Segoe UI Variable Text','Segoe UI',system-ui,-apple-system,sans-serif">
+<title id="t">How a Forge drill works</title>
+<desc id="d">A backup is restored into a temporary, isolated Forge Cell with no network path to production. In the cell, the restore is scanned and tested, recovery time and data loss are measured, and a score and a report go to your own Log Analytics or Microsoft Sentinel workspace. Then a cleanup script deletes the cell.</desc>
+<defs><marker id="a-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M1 1 9 5 1 9z" fill="#0f6cbd"/></marker><marker id="a-grey" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M1 1 9 5 1 9z" fill="#616161"/></marker><marker id="a-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M1 1 9 5 1 9z" fill="#107c10"/></marker><marker id="a-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M1 1 9 5 1 9z" fill="#b10e1c"/></marker></defs>
+<rect width="960" height="600" rx="10" fill="#ffffff"/>
+<text x="30" y="38" font-size="22" font-weight="700" fill="#242424" text-anchor="start">How a Forge drill works</text>
+<text x="30" y="62" font-size="14" font-weight="400" fill="#616161" text-anchor="start">Production keeps running. The drill works on a restored copy, in a temporary sealed environment.</text>
+<rect x="775" y="96" width="14" height="14" rx="3" fill="#f5f5f5" stroke="#c8c6c4" stroke-width="1.5"/>
+<text x="797" y="108" font-size="14" font-weight="400" fill="#616161" text-anchor="start">Azure services you use</text>
+<rect x="775" y="120" width="14" height="14" rx="3" fill="#ebf3fc" stroke="#0f6cbd" stroke-width="1.5"/>
+<text x="797" y="132" font-size="14" font-weight="400" fill="#616161" text-anchor="start">What Forge adds</text>
+<line x1="775" y1="151" x2="789" y2="151" stroke="#b10e1c" stroke-width="3" stroke-linecap="round" stroke-dasharray="4 3"/>
+<text x="797" y="156" font-size="14" font-weight="400" fill="#616161" text-anchor="start">Isolation boundary</text>
+<rect x="30" y="110" width="210" height="112" rx="10" fill="#f5f5f5" stroke="#c8c6c4" stroke-width="1.5"/>
+<text x="135" y="150" font-size="16" font-weight="600" fill="#242424" text-anchor="middle">Your production</text>
+<text x="135" y="172" font-size="16" font-weight="600" fill="#242424" text-anchor="middle">workload</text>
+<text x="135" y="205" font-size="14" font-weight="400" fill="#616161" text-anchor="middle">keeps running as normal</text>
+<line x1="135" y1="224" x2="135" y2="296" stroke="#616161" stroke-width="2" stroke-linecap="round" marker-end="url(#a-grey)"/>
+<text x="147" y="266" font-size="14" font-weight="400" fill="#616161" text-anchor="start">protected by</text>
+<rect x="30" y="300" width="210" height="130" rx="10" fill="#f5f5f5" stroke="#c8c6c4" stroke-width="1.5"/>
+<text x="135" y="338" font-size="16" font-weight="600" fill="#242424" text-anchor="middle">Your backups</text>
+<text x="135" y="360" font-size="16" font-weight="600" fill="#242424" text-anchor="middle">and replicas</text>
+<text x="135" y="392" font-size="14" font-weight="400" fill="#616161" text-anchor="middle">Azure Backup,</text>
+<text x="135" y="409" font-size="14" font-weight="400" fill="#616161" text-anchor="middle">Azure Site Recovery</text>
+<text x="30" y="462" font-size="14" font-weight="600" fill="#0f6cbd" text-anchor="start">Restore a copy of a backup</text>
+<text x="30" y="480" font-size="14" font-weight="400" fill="#616161" text-anchor="start">It is not a link to production.</text>
+<line x1="278" y1="100" x2="278" y2="556" stroke="#b10e1c" stroke-width="3" stroke-linecap="round" stroke-dasharray="9 7"/>
+<text x="278" y="88" font-size="14" font-weight="700" fill="#b10e1c" text-anchor="middle">Isolation boundary</text>
+<text x="278" y="580" font-size="14" font-weight="600" fill="#b10e1c" text-anchor="middle">no network path to production</text>
+<rect x="316" y="96" width="440" height="464" rx="14" fill="#ebf3fc" stroke="#0f6cbd" stroke-width="2.5"/>
+<text x="336" y="130" font-size="19" font-weight="700" fill="#0c3b5e" text-anchor="start">Forge Cell</text>
+<text x="336" y="152" font-size="14" font-weight="400" fill="#616161" text-anchor="start">A temporary Azure environment, with its own network</text>
+<rect x="336" y="172" width="400" height="62" rx="10" fill="#ffffff" stroke="#0f6cbd" stroke-width="1.5"/>
+<circle cx="364" cy="203" r="15" fill="#0f6cbd"/>
+<text x="364" y="209" font-size="17" font-weight="700" fill="#ffffff" text-anchor="middle">1</text>
+<text x="392" y="199" font-size="16" font-weight="600" fill="#242424" text-anchor="start">Restore</text>
+<text x="392" y="219" font-size="14" font-weight="400" fill="#616161" text-anchor="start">A backup is restored into the cell</text>
+<rect x="336" y="244" width="400" height="62" rx="10" fill="#ffffff" stroke="#0f6cbd" stroke-width="1.5"/>
+<circle cx="364" cy="275" r="15" fill="#0f6cbd"/>
+<text x="364" y="281" font-size="17" font-weight="700" fill="#ffffff" text-anchor="middle">2</text>
+<text x="392" y="271" font-size="16" font-weight="600" fill="#242424" text-anchor="start">Scan</text>
+<text x="392" y="291" font-size="14" font-weight="400" fill="#616161" text-anchor="start">The restored data goes through a security scan</text>
+<rect x="336" y="316" width="400" height="62" rx="10" fill="#ffffff" stroke="#0f6cbd" stroke-width="1.5"/>
+<circle cx="364" cy="347" r="15" fill="#0f6cbd"/>
+<text x="364" y="353" font-size="17" font-weight="700" fill="#ffffff" text-anchor="middle">3</text>
+<text x="392" y="343" font-size="16" font-weight="600" fill="#242424" text-anchor="start">Test</text>
+<text x="392" y="363" font-size="14" font-weight="400" fill="#616161" text-anchor="start">Your application's own checks run</text>
+<rect x="336" y="388" width="400" height="62" rx="10" fill="#ffffff" stroke="#0f6cbd" stroke-width="1.5"/>
+<circle cx="364" cy="419" r="15" fill="#0f6cbd"/>
+<text x="364" y="425" font-size="17" font-weight="700" fill="#ffffff" text-anchor="middle">4</text>
+<text x="392" y="415" font-size="16" font-weight="600" fill="#242424" text-anchor="start">Time</text>
+<text x="392" y="435" font-size="14" font-weight="400" fill="#616161" text-anchor="start">Recovery time and data loss are recorded</text>
+<rect x="336" y="460" width="400" height="62" rx="10" fill="#ffffff" stroke="#0f6cbd" stroke-width="1.5"/>
+<circle cx="364" cy="491" r="15" fill="#0f6cbd"/>
+<text x="364" y="497" font-size="17" font-weight="700" fill="#ffffff" text-anchor="middle">5</text>
+<text x="392" y="487" font-size="16" font-weight="600" fill="#242424" text-anchor="start">Score</text>
+<text x="392" y="507" font-size="14" font-weight="400" fill="#616161" text-anchor="start">Results become a recovery confidence score</text>
+<text x="336" y="548" font-size="14" font-weight="600" fill="#0c3b5e" text-anchor="start">A cleanup script removes the cell</text>
+<path d="M242 366 C 268 366, 296 214, 330 203" fill="none" stroke="#0f6cbd" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#a-blue)"/>
+<rect x="790" y="196" width="150" height="190" rx="12" fill="#e8f5e8" stroke="#107c10" stroke-width="2"/>
+<text x="865" y="230" font-size="17" font-weight="700" fill="#107c10" text-anchor="middle">Evidence</text>
+<text x="865" y="260" font-size="14" font-weight="400" fill="#242424" text-anchor="middle">Score and report,</text>
+<text x="865" y="279" font-size="14" font-weight="400" fill="#242424" text-anchor="middle">in your own</text>
+<text x="865" y="298" font-size="14" font-weight="400" fill="#242424" text-anchor="middle">Log Analytics or</text>
+<text x="865" y="317" font-size="14" font-weight="400" fill="#242424" text-anchor="middle">Microsoft Sentinel</text>
+<text x="865" y="336" font-size="14" font-weight="400" fill="#242424" text-anchor="middle">workspace</text>
+<path d="M738 491 C 774 491, 774 380, 788 352" fill="none" stroke="#107c10" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#a-green)"/>
+<text x="865" y="414" font-size="14" font-weight="400" fill="#616161" text-anchor="middle">You keep the evidence</text>
+<text x="865" y="430" font-size="14" font-weight="400" fill="#616161" text-anchor="middle">after the cell is gone</text>
+</svg>

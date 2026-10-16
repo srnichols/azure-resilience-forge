@@ -28,7 +28,7 @@ The header contains:
 
 | Control | What it does |
 | --- | --- |
-| **Scenario** | Development mode only. Loads a set of sample data. See [Explore the portal with sample data](/azure-resilience-forge/manual/get-started/explore-the-portal/). |
+| **Scenario** | Development mode only. Loads a set of sample data. See [Try Forge in 10 minutes](/azure-resilience-forge/manual/get-started/explore-the-portal/). |
 | **Brand** | Switches the portal's visual branding. Forge is the default brand; the other entries are samples of how a plug-in publisher could supply its own branding. In development. |
 | **Search** | Opens the command palette, which you can also open with `Ctrl+K`. |
 | Theme and **?** | Switch between light and dark themes, and open the help drawer with keyboard shortcuts and a glossary. |
@@ -167,7 +167,7 @@ In Development mode (`ASPNETCORE_ENVIRONMENT=Development`), the portal runs in d
 
 ## Related
 
-- [Explore the portal with sample data](/azure-resilience-forge/manual/get-started/explore-the-portal/)
+- [Try Forge in 10 minutes](/azure-resilience-forge/manual/get-started/explore-the-portal/)
 - [Monitoring](/azure-resilience-forge/manual/operate/monitoring/)
 - [MCP and agents](/azure-resilience-forge/manual/extend/mcp-and-agents/)
 - [Control plane architecture](/azure-resilience-forge/architecture/platform/control-plane/)

@@ -76,7 +76,7 @@ Example client configuration for Visual Studio Code:
 
 Don't store bearer tokens in source control. Use your client's secure input or secret store.
 
-To try the tools without Azure, run the control plane locally in Development mode and use `https://localhost:5001/mcp` without the `headers` and `inputs` blocks. See [Explore the portal with sample data](/azure-resilience-forge/manual/get-started/explore-the-portal/).
+To try the tools without Azure, run the control plane locally in Development mode and use `https://localhost:5001/mcp` without the `headers` and `inputs` blocks. See [Try Forge in 10 minutes](/azure-resilience-forge/manual/get-started/explore-the-portal/).
 
 ### Workflow tool arguments
 

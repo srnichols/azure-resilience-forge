@@ -4,7 +4,7 @@ This guide applies to every page in the website, the Architecture Center, and th
 
 ## Positioning
 
-Azure Resilience Forge is a **free, open-source community project** for Azure customers. It's a harness and dashboard that proves workloads can be recovered by running isolated recovery drills, measuring actual recovery time and recovery point, checking restores for malware, and keeping signed evidence.
+Azure Resilience Forge is a **free community project** for Azure customers, planned as open source. It's a harness and dashboard that is designed to prove workloads can be recovered by running isolated recovery drills, measuring actual recovery time and recovery point, asking Microsoft Defender for Cloud about restored data, and keeping evidence. Until the license is set and the repository is public, don't describe Forge as open source in the present tense.
 
 - Forge **complements** Microsoft first-party services: Resiliency in Azure, Azure Backup, Azure Site Recovery, Microsoft Defender for Cloud, and Microsoft Sentinel. It consumes their data and APIs and never claims to replace them.
 - Forge is **partner-neutral**. Third-party backup platforms can integrate through a sandboxed plug-in contract.
@@ -30,21 +30,7 @@ This procedure hasn't been validated end to end yet. Commands and parameters may
 :::
 ```
 
-Current implementation status (update this table as the product changes):
-
-| Area | Status | Notes |
-|---|---|---|
-| Forge Cell infrastructure (Bicep) | In development | Network isolation, deny-by-default NSGs, private endpoints, optional Azure Bastion, firewall-controlled plug-in egress, Key Vault, immutable storage, managed identities, monitoring. Deployed and redeployed idempotently in a test subscription. |
-| Validation drill pipeline (PowerShell) | In development | Six stages: deploy, restore, verify integrity, scan, validate, score; with automatic cleanup. Exercised with a mock backup plug-in, not yet with real backups. |
-| Control plane (.NET) | In development | Operations portal (Blazor, Fluent UI), GraphQL API, MCP server with 51 tools over stateless Streamable HTTP, WebSocket event hub, on .NET 10. Deployed environments sign in with Microsoft Entra ID. Development mode runs demo mode: in-memory sample scenarios, with every visitor signed in as a demo operator, so don't expose it. Some back ends are simulated: infrastructure discovery, drill workflow results and confidence inputs, and Security Copilot responses. The portal's drill workflow uses an interim confidence formula (RTO 30%, RPO 30%, application pass rate 40%); the PowerShell pipeline uses data 30%, infrastructure 20%, recovery 30%, and security 20%. |
-| Microsoft Sentinel content | In development | 16 custom tables, 24 analytics rules, 9 workbooks, 5 playbooks. |
-| Plug-in contract and sandbox | In development | Five-station contract and Azure Container Apps sandbox. Vendor adapters are prototypes or stubs. |
-| Confidential Ledger and Chaos Studio modules | In development | Bicep modules exist. |
-| Clean-room recovery, forensic and analytics cells | In development | Workflows and templates exist; orchestration is partly simulated. |
-| Multi-region platform | In development | Secondary hub and Azure Traffic Manager templates and regional failover scripts exist; not validated end to end. Standby cell activation is planned. |
-| Configuration drift detection | Planned | Specified, not implemented. |
-| Recoverability dashboard | Planned | "Protected but never proven restorable" view. |
-| REST API, `forge` CLI, SDKs | Planned | Only MCP, GraphQL, and WebSocket interfaces exist today. |
+Current implementation status lives in one place: the [What works today](./src/content/docs/manual/foundations/what-works-today.md) page. Update that page whenever the product changes, and use its status labels here. Don't keep a second copy of the table in this guide.
 
 ## Never publish
 

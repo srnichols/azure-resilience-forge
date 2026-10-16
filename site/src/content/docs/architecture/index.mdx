@@ -5,7 +5,11 @@ description: Reference architectures, diagrams, and design decisions behind Azur
 
 import { Aside, CardGrid, LinkCard } from '@astrojs/starlight/components';
 
-The Architecture Center explains how Azure Resilience Forge is built: the foundation it runs on, the recovery patterns it implements, the platform services that tie it together, and the interfaces you can automate against.
+The Architecture Center explains how Azure Resilience Forge is built: the foundation it runs on, the recovery patterns it implements, the platform services that tie it together, and the interfaces you can automate against. If you're new to Forge, start with [What is Forge?](/azure-resilience-forge/manual/foundations/what-is-forge/) in the manual. It explains the idea in plain English first.
+
+![A backup is restored into a temporary Forge Cell that has no network path to production. In the cell the restore is scanned and tested, recovery time is measured, and a score is produced. The score and a report go to your own workspace, and a cleanup script removes the cell afterwards.](../../../assets/diagrams/forge-big-picture-1.svg)
+
+_Figure: The big picture. A drill restores a backup into a sealed Forge Cell, checks it, and keeps the evidence. The pages below show how each part is built._
 
 <Aside type="caution" title="Preview">
 	These pages describe the target architecture of a project in active development. Each page and capability is
