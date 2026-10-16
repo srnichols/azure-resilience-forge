@@ -53,11 +53,13 @@ Azure Resilience Forge complements first-party services rather than replacing th
 | `site/` | Product website and manual, published to GitHub Pages |
 | `docs/` | Contributor documentation |
 
-Source is being imported in stages, so some folders don't exist yet.
+Source is being imported in stages. The control plane (`src/control-plane/`) and the Bicep module its tests check (`src/bicep/foundation/dev-data-plane/`) are in; the other folders arrive in later stages, so some don't exist yet.
 
 ## Getting started
 
 Deployment instructions ship with the MVP: a **Deploy to Azure** button for evaluation and an Azure Developer CLI (`azd`) path for production use. See [deploy/README.md](deploy/README.md) and [docs/release-model.md](docs/release-model.md).
+
+To run the control plane on your machine in demo mode (in-memory sample data, no Azure resources), see [src/control-plane/README.md](src/control-plane/README.md).
 
 ## Website and documentation
 
