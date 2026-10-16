@@ -204,6 +204,41 @@ Describe 'Test-ContentGate' {
         (Invoke-Gate -Root $script:Fixture).Count | Should -Be 0
     }
 
+    It 'allows a deny-list match inside a token on the token allow-list but still reports the literal on its own' {
+        $env:CONTENT_GATE_DENYLIST = "~zzprotect`nzzbrand"
+        $script:Fixture = Initialize-GateFixture -File @{
+            'src/keys.cs' = "builder.AddZzProtection();`nvar product = `"ZzProtect`";`nAddZzProtection(); ZzProtect();`nZzProtectionOptions zzbrand"
+        }
+        Add-Content -LiteralPath (Join-Path $script:Fixture '.content-gate' 'allowlist.txt') -Value 'token:[\w.-]*zzprotection[\w.-]*'
+
+        $findings = Invoke-Gate -Root $script:Fixture
+
+        $findings.Count | Should -Be 3
+        ($findings.Line | Sort-Object) | Should -Be @(2, 3, 4)
+        ($findings.Rule | Sort-Object -Unique) | Should -Be 'PrivateDenyList'
+    }
+
+    It 'honors value and token allow-list entries together, whatever the case of the prefix' {
+        $env:CONTENT_GATE_DENYLIST = '~zzprotect'
+        $script:Fixture = Initialize-GateFixture -File @{
+            'docs/notes.md' = "Contact $($script:AllowedEmail) about AddZzProtection."
+        }
+        Add-Content -LiteralPath (Join-Path $script:Fixture '.content-gate' 'allowlist.txt') -Value 'TOKEN:[\w.-]*zzprotection[\w.-]*'
+
+        (Invoke-Gate -Root $script:Fixture).Count | Should -Be 0
+    }
+
+    It 'does not allow a match that only partly overlaps an allowed token' {
+        $env:CONTENT_GATE_DENYLIST = '~onfoo'
+        $script:Fixture = Initialize-GateFixture -File @{ 'src/overlap.txt' = 'zzprotectionfoo' }
+        Add-Content -LiteralPath (Join-Path $script:Fixture '.content-gate' 'allowlist.txt') -Value 'token:zzprotection'
+
+        $findings = Invoke-Gate -Root $script:Fixture
+
+        $findings.Count | Should -Be 1
+        $findings[0].Rule | Should -Be 'PrivateDenyList'
+    }
+
     It 'blocks unscannable document formats' {
         $script:Fixture = Initialize-GateFixture -File @{ 'docs/briefing.docx' = 'placeholder' }
 

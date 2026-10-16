@@ -1,7 +1,16 @@
 # Content gate allow-list: regular expressions for matches that are permitted.
 # A finding is suppressed when the matched text matches any expression below.
+# An entry that starts with token: describes a longer token (a framework API name, for
+# example) that contains a private literal as a substring. A match is permitted only when
+# it sits entirely inside a token that the expression matches, so the literal on its own
+# is still reported.
 # Keep this list short, and add a comment explaining every entry.
 
 # Contact address of the Microsoft Open Source Code of Conduct, used if the project
 # moves to a Microsoft-owned GitHub organization.
 ^opencode@microsoft\.com$
+
+# ASP.NET Core Data Protection API, package, and configuration names (for example
+# Microsoft.AspNetCore.DataProtection and AddDataProtection) contain a short private
+# literal as a substring. The framework term is generic and can't be renamed.
+token:[\w.-]*DataProtection[\w.-]*
