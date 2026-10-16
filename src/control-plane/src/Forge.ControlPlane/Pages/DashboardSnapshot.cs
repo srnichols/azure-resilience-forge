@@ -1,3 +1,4 @@
+using Forge.ControlPlane.Branding;
 using Forge.ControlPlane.Models;
 
 namespace Forge.ControlPlane.Pages;
@@ -41,12 +42,29 @@ public sealed record DashboardSnapshot(
             Math.Max(0, alerts.Count - MaxAlerts));
     }
 
+    private const string HealthyLabel = "Healthy";
+    private const string DegradedLabel = "Degraded";
+    private const string FailedLabel = "Failed";
+
     private static string HealthLabel(CellStatus status) => status switch
     {
-        CellStatus.Active => "Healthy",
-        CellStatus.Degraded => "Degraded",
-        CellStatus.Failed => "Failed",
+        CellStatus.Active => HealthyLabel,
+        CellStatus.Degraded => DegradedLabel,
+        CellStatus.Failed => FailedLabel,
         _ => "Other",
+    };
+
+    /// <summary>
+    /// The colour of a health slice, by what the slice says. A chart takes its colours in slice order, and the slices come
+    /// out in the order the fleet's CELLs list their statuses, so a colour list of its own would put Healthy in amber
+    /// whenever a degraded CELL happens to be listed first.
+    /// </summary>
+    public static string HealthColor(string label) => label switch
+    {
+        HealthyLabel => StatusColors.Success,
+        DegradedLabel => StatusColors.Warning,
+        FailedLabel => StatusColors.Error,
+        _ => StatusColors.Neutral,
     };
 }
 

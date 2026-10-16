@@ -138,7 +138,6 @@ else
     private ApexChartOptions<ChartSlice> _donutOptions = new()
     {
         Chart = new Chart { Height = 260, Background = "transparent" },
-        Colors = [StatusColors.Success, StatusColors.Warning, StatusColors.Error, StatusColors.Neutral],
         Legend = new Legend { Position = LegendPosition.Bottom },
     };
 
@@ -157,6 +156,7 @@ else
                 (await CustomerService.ListAsync()).ToList(),
                 (await CellService.ListAsync()).ToList());
             _typeDistribution = [.. Snapshot.CellsByType.Select(t => new ChartSlice(FormatCellType(t.Type), t.Count))];
+            _donutOptions.Colors = [.. Snapshot.HealthDistribution.Select(slice => DashboardSnapshot.HealthColor(slice.Label))];
         }
         catch (Exception ex)
         {
