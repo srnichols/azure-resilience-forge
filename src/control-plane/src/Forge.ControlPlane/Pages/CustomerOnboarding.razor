@@ -1,0 +1,250 @@
+@page "/customers/onboard"
+@attribute [Microsoft.AspNetCore.Authorization.Authorize(Roles = ForgeRoles.PlatformAdmin)]
+@inject ICustomerService CustomerService
+@inject NavigationManager Navigation
+@inject INotificationService Notifications
+@inject ILogger<CustomerOnboarding> Log
+
+<PageTitle>Customer Onboarding — Forge Operations Portal</PageTitle>
+
+<PageHeader Title="Customer Onboarding"
+            Subtitle="Provision a new tenant — tier selection, data residency, compliance frameworks, and CELL assignment." />
+
+<FluentWizard StepperPosition="StepperPosition.Top"
+              Height="560px"
+              Style="max-width: 900px;"
+              @bind-Value="Form.Step"
+              OnFinish="@DeployAsync">
+<Steps>
+
+    @* ── Step 1: Customer Information ── *@
+    <FluentWizardStep Label="Customer Info">
+        <FluentStack Orientation="Orientation.Vertical" VerticalGap="16" Style="padding: 16px;">
+            <FluentTextInput @bind-Value="Form.Name"
+                             Label="Organisation Name"
+                             Required="true"
+                             Placeholder="e.g. Contoso Ltd"
+                             Style="width: 100%;" />
+
+            <FluentTextInput @bind-Value="Form.Domain"
+                             Label="Domain"
+                             Placeholder="e.g. contoso.com"
+                             Style="width: 100%;" />
+
+            <FluentTextInput @bind-Value="Form.OwnerUpn"
+                             Label="Owner (Entra ID user)"
+                             Required="true"
+                             Placeholder="e.g. jane.doe@contoso.com"
+                             Style="width: 100%;" />
+
+            <FluentSelect TOption="string" TValue="string" OptionValue="@(s => s)"
+                          @bind-Value="Form.DeploymentModel"
+                          Label="Deployment Model"
+                          Items="@(new[] { "standalone-otc", "standalone-ctc", "saas-managed" })"
+                          Style="width: 100%;" />
+        </FluentStack>
+    </FluentWizardStep>
+
+    @* ── Step 2: Recovery Tier ── *@
+    <FluentWizardStep Label="Recovery Tier">
+        <FluentStack Orientation="Orientation.Vertical" VerticalGap="16" Style="padding: 16px;">
+            <FluentText As="TextTag.Paragraph" Size="TextSize.Size300" Block="true">Select the recovery tier that matches the customer's SLA requirements.</FluentText>
+            <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="16" Wrap="true">
+                <RecoveryTierCard Tier="Gold" Selected="@(Form.Tier == "Gold")" OnSelected="SelectTier" />
+                <RecoveryTierCard Tier="Silver" Selected="@(Form.Tier == "Silver")" OnSelected="SelectTier" />
+                <RecoveryTierCard Tier="Bronze" Selected="@(Form.Tier == "Bronze")" OnSelected="SelectTier" />
+            </FluentStack>
+        </FluentStack>
+    </FluentWizardStep>
+
+    @* ── Step 3: Region & Compliance ── *@
+    <FluentWizardStep Label="Region & Compliance">
+        <FluentStack Orientation="Orientation.Vertical" VerticalGap="16" Style="padding: 16px;">
+            <FluentSelect TOption="string" TValue="string" OptionValue="@(s => s)"
+                          @bind-Value="Form.Region"
+                          Label="Azure Region"
+                          Items="@_availableRegions"
+                          Style="width: 100%;" />
+
+            <FluentSelect TOption="string" TValue="string" OptionValue="@(s => s)"
+                          @bind-Value="Form.DataResidency"
+                          Label="Data Residency"
+                          Items="@(new[] { "us", "eu", "uk", "apac", "au" })"
+                          Style="width: 100%;" />
+
+            <FluentSelect TOption="string" TValue="string" OptionValue="@(s => s)"
+                          @bind-Value="Form.Partner"
+                          Label="Backup Partner"
+                          Items="@PartnerKeys.All"
+                          Style="width: 100%;" />
+
+            <FluentText As="TextTag.Paragraph" Size="TextSize.Size300" Block="true" Weight="TextWeight.Semibold">Compliance Frameworks</FluentText>
+            <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="16" Wrap="true">
+                @foreach (var fw in Form.Compliance)
+                {
+                    <FluentCheckbox @bind-Value="@fw.Selected" Label="@fw.Name" />
+                }
+            </FluentStack>
+        </FluentStack>
+    </FluentWizardStep>
+
+    @* ── Step 4: Review ── *@
+    <FluentWizardStep Label="Review">
+        <FluentStack Orientation="Orientation.Vertical" VerticalGap="12" Style="padding: 16px;">
+            <FluentText As="TextTag.H5" Size="TextSize.Size400" Weight="TextWeight.Medium" Block="true">Onboarding Summary</FluentText>
+
+            <FluentCard Style="padding: 16px;">
+                <FluentStack Orientation="Orientation.Vertical" VerticalGap="8">
+                    <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="8">
+                        <FluentText Block="true" Weight="TextWeight.Semibold" Style="min-width: 160px;">Organisation:</FluentText>
+                        <FluentText Block="true">@Form.Name</FluentText>
+                    </FluentStack>
+                    <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="8">
+                        <FluentText Block="true" Weight="TextWeight.Semibold" Style="min-width: 160px;">Domain:</FluentText>
+                        <FluentText Block="true">@Form.Domain</FluentText>
+                    </FluentStack>
+                    <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="8">
+                        <FluentText Block="true" Weight="TextWeight.Semibold" Style="min-width: 160px;">Deployment Model:</FluentText>
+                        <FluentText Block="true">@Form.DeploymentModel</FluentText>
+                    </FluentStack>
+                    <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="8">
+                        <FluentText Block="true" Weight="TextWeight.Semibold" Style="min-width: 160px;">Recovery Tier:</FluentText>
+                        <FluentBadge Appearance="BadgeAppearance.Filled"
+                                     BackgroundColor="@StatusColors.ForRecoveryTier(Form.Tier)">
+                            @Form.Tier
+                        </FluentBadge>
+                    </FluentStack>
+                    <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="8">
+                        <FluentText Block="true" Weight="TextWeight.Semibold" Style="min-width: 160px;">Region:</FluentText>
+                        <FluentText Block="true">@Form.Region</FluentText>
+                    </FluentStack>
+                    <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="8">
+                        <FluentText Block="true" Weight="TextWeight.Semibold" Style="min-width: 160px;">Data Residency:</FluentText>
+                        <FluentText Block="true">@Form.DataResidency</FluentText>
+                    </FluentStack>
+                    <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="8">
+                        <FluentText Block="true" Weight="TextWeight.Semibold" Style="min-width: 160px;">Backup Partner:</FluentText>
+                        <FluentText Block="true">@Form.Partner</FluentText>
+                    </FluentStack>
+                    <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="8">
+                        <FluentText Block="true" Weight="TextWeight.Semibold" Style="min-width: 160px;">Compliance:</FluentText>
+                        <FluentText Block="true">@(string.Join(", ", Form.SelectedCompliance()))</FluentText>
+                    </FluentStack>
+                </FluentStack>
+            </FluentCard>
+
+            <FluentMessageBar Intent="@MessageBarIntent.Info">
+                CELL recommendation: <strong>@_recommendedCellType</strong> in <strong>@Form.Region</strong>
+                based on capacity and selected tier.
+            </FluentMessageBar>
+        </FluentStack>
+    </FluentWizardStep>
+
+    @* ── Step 5: Deploy ── *@
+    <FluentWizardStep Label="Deploy">
+        <FluentStack Orientation="Orientation.Vertical" VerticalGap="16" Style="padding: 16px;">
+            @if (_deploying)
+            {
+                <FluentText As="TextTag.Paragraph" Size="TextSize.Size300" Block="true">Provisioning CELL for <strong>@Form.Name</strong>…</FluentText>
+                <FluentProgressBar />
+                <FluentText As="TextTag.Paragraph" Size="TextSize.Size300" Block="true" Style="color: var(--neutral-foreground-hint); font-size: 12px;">@_deployStatus</FluentText>
+            }
+            else if (_deployError is not null)
+            {
+                <FluentMessageBar Title="Deployment failed" Intent="@MessageBarIntent.Error">
+                    @_deployError
+                </FluentMessageBar>
+            }
+            else if (_deployedCell is not null)
+            {
+                <FluentMessageBar Title="Onboarding complete" Intent="@MessageBarIntent.Success">
+                    Customer <strong>@Form.Name</strong> onboarded successfully.
+                    CELL <strong>@_deployedCell.Id</strong> provisioned in <strong>@_deployedCell.Region</strong>.
+                </FluentMessageBar>
+                <FluentButton Appearance="ButtonAppearance.Primary"
+                              OnClick="@(() => Navigation.NavigateTo("/customers"))">
+                    View Customers
+                </FluentButton>
+            }
+        </FluentStack>
+    </FluentWizardStep>
+</Steps>
+</FluentWizard>
+
+@if (_validationError is not null)
+{
+    <FluentMessageBar Intent="@MessageBarIntent.Warning" Style="margin-top: 12px;">
+        @_validationError
+    </FluentMessageBar>
+}
+
+@code {
+    /// <summary>The wizard's answers and current step; restored when a paused or evicted circuit resumes.</summary>
+    [PersistentState]
+    public OnboardingDraft? Draft { get; set; }
+
+    private OnboardingDraft Form => Draft ??= new OnboardingDraft();
+
+    // Step 4
+    private string _recommendedCellType => Form.Tier switch
+    {
+        "Gold" => "Recovery Twin (Persistent, Confidential VMs)",
+        "Silver" => "Recovery Twin (Ephemeral)",
+        _ => "Validation Twin (Digital Twin only)",
+    };
+
+    // Step 5
+    private bool _deploying;
+    private string? _deployStatus;
+    private string? _deployError;
+    private Cell? _deployedCell;
+    private string? _validationError;
+
+    private static readonly IReadOnlyList<string> _availableRegions = CellRegions.All;
+
+    private void SelectTier(string tier) => Form.Tier = tier;
+
+    private async Task DeployAsync()
+    {
+        _validationError = null;
+
+        if (string.IsNullOrWhiteSpace(Form.Name))
+        {
+            _validationError = "Customer name is required.";
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(Form.OwnerUpn))
+        {
+            _validationError = "Owner (Entra ID user) is required.";
+            return;
+        }
+
+        _deploying = true;
+        _deployError = null;
+        StateHasChanged();
+
+        try
+        {
+            _deployStatus = "Creating customer record…";
+            StateHasChanged();
+            var customer = await CustomerService.CreateAsync(
+                Form.Name.Trim(), Form.Tier, Form.DataResidency, Form.DeploymentModel, Form.OwnerUpn.Trim());
+
+            _deployStatus = "Assigning CELL in selected region…";
+            StateHasChanged();
+            var onboarding = await CustomerService.OnboardAsync(customer.Id, Form.Region);
+
+            _deployedCell = onboarding.Cell;
+            await Notifications.ShowSuccessToastAsync($"Customer {Form.Name} onboarded — CELL {onboarding.Cell.Id} provisioned.");
+        }
+        catch (Exception ex)
+        {
+            _deployError = PortalErrors.ActionFailed(Log, "onboard the customer", ex);
+        }
+        finally
+        {
+            _deploying = false;
+        }
+    }
+}

@@ -1,0 +1,94 @@
+@* Blade for creating a manifest from a Recovery Kit template. It replaces the Instantiate FluentDialog on the Manifest
+   Templates page: create and edit forms are blades (the portal UX guidelines, section 3). The page
+   offers it only to a platform administrator, and the blade checks the role again before it creates anything. *@
+@inject IManifestService ManifestService
+@inject INotificationService Notifications
+@inject IBladeService BladeService
+@inject NavigationManager Navigation
+@inject ILogger<InstantiateTemplateBlade> Log
+
+<Blade Title="@($"Instantiate template — {Template.Name}")"
+       Size="BladeSize.Medium">
+    <ChildContent>
+        <FluentStack Orientation="Orientation.Vertical" VerticalGap="12">
+            <FluentText As="TextTag.Paragraph" Size="TextSize.Size300" Block="true">Pick the customer this manifest belongs to.</FluentText>
+            <FluentSelect TOption="string" TValue="string" OptionValue="@(s => s)"
+                          Items="@Customers.Select(c => c.Id)"
+                          OptionText="@(id => CustomerLabel(id))"
+                          @bind-Value="_customerId"
+                          Label="Customer"
+                          Style="width: 100%;" />
+            @if (_creating)
+            {
+                <FluentSpinner />
+            }
+            @if (_error is not null)
+            {
+                <FluentMessageBar Intent="@MessageBarIntent.Error">@_error</FluentMessageBar>
+            }
+        </FluentStack>
+    </ChildContent>
+    <Footer>
+        <FluentButton Appearance="ButtonAppearance.Primary"
+                      OnClick="@Create"
+                      Disabled="@(_creating || string.IsNullOrEmpty(_customerId))">
+            Create
+        </FluentButton>
+        <FluentButton Appearance="ButtonAppearance.Subtle" OnClick="@Cancel" Disabled="@_creating">Cancel</FluentButton>
+    </Footer>
+</Blade>
+
+@code {
+    /// <summary>The template to instantiate.</summary>
+    [Parameter, EditorRequired] public ManifestTemplate Template { get; set; } = default!;
+
+    /// <summary>The customers the manifest can belong to.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<Customer> Customers { get; set; } = [];
+
+    [CascadingParameter]
+    private Task<AuthenticationState>? AuthenticationState { get; set; }
+
+    private string? _customerId;
+    private string? _error;
+    private bool _creating;
+
+    protected override void OnInitialized() => _customerId = Customers.FirstOrDefault()?.Id;
+
+    private string CustomerLabel(string id)
+    {
+        var customer = Customers.FirstOrDefault(c => c.Id == id);
+        return customer is null ? id : $"{customer.Name} ({customer.Tier})";
+    }
+
+    private async Task Create()
+    {
+        if (string.IsNullOrEmpty(_customerId))
+            return;
+
+        if (!await ForgeRoles.CanChangeAsync(AuthenticationState))
+        {
+            _error = "Creating a manifest requires the platform administrator role.";
+            return;
+        }
+
+        _creating = true;
+        _error = null;
+        try
+        {
+            var manifest = await ManifestService.CreateFromTemplateAsync(Template.Id, _customerId);
+            await Notifications.ShowSuccessToastAsync($"Manifest '{manifest.Name}' created from {Template.Name}.");
+            await BladeService.PopAsync();
+            Navigation.NavigateTo($"/manifests/designer?id={manifest.Id}");
+        }
+        catch (Exception ex)
+        {
+            _error = PortalErrors.ActionFailed(Log, "create the manifest", ex);
+        }
+        finally
+        {
+            _creating = false;
+        }
+    }
+
+    private Task Cancel() => BladeService.PopAsync();
+}

@@ -1,0 +1,60 @@
+@using Forge.ControlPlane.Models
+@inject TimeProvider Time
+
+@* Namespace tile showing capture count and last-write age. *@
+<div class="namespace-chip @(IsSelected ? "selected" : "")"
+     @onclick="OnClick"
+     title="@Summary.Namespace — @Summary.CaptureCount thoughts">
+    <span class="ns-name">@ShortName()</span>
+    <span class="ns-count">@Summary.CaptureCount</span>
+    @if (Summary.LastWriteAt.HasValue)
+    {
+        <span class="ns-age">@RelativeTime.Age(Summary.LastWriteAt.Value, Time.GetUtcNow()) ago</span>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public MemoryNamespaceSummary Summary { get; set; } = default!;
+
+    [Parameter]
+    public bool IsSelected { get; set; }
+
+    [Parameter]
+    public EventCallback OnClick { get; set; }
+
+    private string ShortName() => Summary.Namespace.Replace("forge/", "");
+}
+
+<style>
+    .namespace-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 10px;
+        border: 1px solid var(--neutral-stroke-rest);
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 13px;
+        transition: background 0.15s;
+    }
+
+    .namespace-chip:hover,
+    .namespace-chip.selected {
+        background: var(--accent-fill-rest);
+        color: var(--foreground-on-accent-rest);
+    }
+
+    .ns-count {
+        font-weight: 600;
+        font-size: 12px;
+        background: var(--neutral-fill-secondary-rest);
+        border-radius: 8px;
+        padding: 0 5px;
+    }
+
+    .ns-age {
+        font-size: 11px;
+        opacity: 0.7;
+    }
+</style>

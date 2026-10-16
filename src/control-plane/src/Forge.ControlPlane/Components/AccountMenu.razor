@@ -1,0 +1,169 @@
+@* ------------------------------------------------------------------
+   AccountMenu — the header's account button, Azure portal style: who
+   is signed in, the directory, the roles, and sign-out. Display only:
+   the platform's sign-in policy and the app's authorization decide
+   access (AccountProfile).
+   ------------------------------------------------------------------ *@
+
+@using Microsoft.Extensions.Options
+@using Microsoft.JSInterop
+@inject IOptions<ForgeOptions> Forge
+@inject IConfiguration Configuration
+@inject IJSRuntime JS
+
+@if (_profile is { } profile)
+{
+    <FluentButton Id="@TriggerId"
+                  @ref="_trigger"
+                  Appearance="ButtonAppearance.Subtle"
+                  Class="forge-account-trigger"
+                  OnClick="@Toggle"
+                  aria-label="@($"Account: {profile.DisplayName}")"
+                  aria-expanded="@(_open ? "true" : "false")"
+                  aria-controls="@PanelId">
+        <FluentAvatar Initials="@profile.Initials" Size="AvatarSize.Size28" Color="AvatarColor.Brand" aria-hidden="true" />
+        <span class="forge-account-trigger__text forge-header-optional">
+            <span class="forge-account-trigger__name">@profile.DisplayName</span>
+            <span class="forge-account-trigger__directory">@profile.DirectoryLabel</span>
+        </span>
+    </FluentButton>
+
+    @* Top layer: the header's overflow clipping can't hide it. Escape and outside clicks close it. *@
+    <FluentPopover AnchorId="@TriggerId" @bind-Opened="_open" OffsetVertical="6">
+        <section id="@PanelId" class="forge-account-panel" aria-label="Account" @onkeydown="@OnPanelKeyDownAsync">
+            <div class="forge-account-panel__identity">
+                <FluentAvatar Initials="@profile.Initials" Size="AvatarSize.Size56" Color="AvatarColor.Brand" aria-hidden="true" />
+                <div class="forge-account-panel__names">
+                    <div class="forge-account-panel__name">@profile.DisplayName</div>
+                    @if (profile.UserName is { } userName && userName != profile.DisplayName)
+                    {
+                        <div class="forge-account-panel__secondary">@userName</div>
+                    }
+                </div>
+            </div>
+
+            <dl class="forge-account-panel__details">
+                @if (profile.SignIn != AccountSignIn.LocalDemo && (profile.TenantDomain ?? profile.TenantId) is not null)
+                {
+                    <dt>Directory</dt>
+                    <dd>
+                        @if (profile.TenantDomain is { } domain)
+                        {
+                            <div>@domain</div>
+                        }
+                        @if (profile.TenantId is { } tenantId)
+                        {
+                            @Copyable("Tenant ID", tenantId)
+                        }
+                    </dd>
+                }
+                @if (profile.ObjectId is { } objectId)
+                {
+                    <dt>Object ID</dt>
+                    <dd>@Copyable("Object ID", objectId)</dd>
+                }
+                <dt>Signed in with</dt>
+                <dd>@profile.SignInLabel</dd>
+                <dt>Roles</dt>
+                <dd>
+                    @if (profile.Roles.Count == 0)
+                    {
+                        <span class="forge-account-panel__secondary">None</span>
+                    }
+                    else
+                    {
+                        <span class="forge-account-panel__roles">
+                            @foreach (var role in profile.Roles)
+                            {
+                                <FluentBadge Appearance="BadgeAppearance.Tint" Color="BadgeColor.Brand">@role</FluentBadge>
+                            }
+                        </span>
+                    }
+                    @if (profile.RolesGrantedByDemoMode)
+                    {
+                        <div class="forge-account-panel__caption">Granted by demo mode</div>
+                    }
+                </dd>
+            </dl>
+
+            <span class="forge-visually-hidden" role="status">@_copyStatus</span>
+
+            @switch (profile.SignIn)
+            {
+                case AccountSignIn.Platform:
+                    @* A full page load: /.auth/* belongs to the platform, not Blazor's router. *@
+                    <FluentAnchorButton Href="@ForgeAuthentication.PlatformSignOutPath"
+                                        ForceLoad="true"
+                                        Appearance="ButtonAppearance.Subtle"
+                                        Class="forge-account-panel__signout">Sign out</FluentAnchorButton>
+                    break;
+                case AccountSignIn.EntraId:
+                    <form method="post" action="@ForgeAuthentication.SignOutPath" class="forge-account-panel__signout">
+                        <AntiforgeryToken />
+                        <FluentButton Type="ButtonType.Submit" Appearance="ButtonAppearance.Subtle">Sign out</FluentButton>
+                    </form>
+                    break;
+            }
+        </section>
+    </FluentPopover>
+}
+
+@code {
+    private const string TriggerId = "account-menu-button";
+    private const string PanelId = "account-menu-panel";
+
+    private AccountProfile? _profile;
+    private FluentButton? _trigger;
+    private bool _open;
+    private string? _copyStatus;
+
+    [CascadingParameter]
+    private Task<AuthenticationState>? AuthenticationState { get; set; }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        var user = AuthenticationState is null ? null : (await AuthenticationState).User;
+        _profile = user?.Identity?.IsAuthenticated == true
+            ? AccountProfile.From(user, Forge.Value.DemoMode, Configuration["AzureAd:Domain"])
+            : null;
+    }
+
+    private void Toggle() => _open = !_open;
+
+    private async Task OnPanelKeyDownAsync(KeyboardEventArgs e)
+    {
+        if (e.Key != "Escape")
+        {
+            return;
+        }
+
+        _open = false;
+        if (_trigger is not null)
+        {
+            await _trigger.Element.FocusAsync();
+        }
+    }
+
+    private async Task CopyAsync(string label, string value)
+    {
+        try
+        {
+            await JS.InvokeVoidAsync("navigator.clipboard.writeText", value);
+            _copyStatus = $"{label} copied";
+        }
+        catch (JSException)
+        {
+            _copyStatus = $"Couldn't copy the {label}; select it and copy it instead";
+        }
+    }
+
+    private RenderFragment Copyable(string label, string value) =>
+        @<span class="forge-account-panel__copyable">
+            <code>@value</code>
+            <FluentButton Appearance="ButtonAppearance.Subtle"
+                          IconStart="@(new Microsoft.FluentUI.AspNetCore.Components.Icons.Regular.Size16.Copy())"
+                          Title="@($"Copy {label}")"
+                          aria-label="@($"Copy {label}")"
+                          OnClick="@(() => CopyAsync(label, value))" />
+        </span>;
+}

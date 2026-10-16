@@ -1,0 +1,154 @@
+@page "/deployments"
+@using Microsoft.Extensions.Options
+@inject IOptions<ForgeOptions> Forge
+@inject TimeProvider Time
+
+<PageTitle>Deployment Status — Forge Operations Portal</PageTitle>
+
+<PageHeader Title="Deployment Status"
+            Subtitle="Bicep deployment lifecycle — provisioning progress, failures, and rollbacks." />
+
+@if (!Forge.Value.DemoMode)
+{
+    @* The rows below are sample data built in this page; nothing reads real Azure deployments yet. *@
+    <FluentMessageBar Title="Not available" Intent="@MessageBarIntent.Info">
+        Deployment history isn't connected to Azure deployments yet, so this page appears only in demo mode.
+    </FluentMessageBar>
+}
+else
+{
+    <CommandBar>
+        <Primary>
+            <FluentButton Appearance="ButtonAppearance.Primary" OnClick="@LoadDeployments">
+                ↻ Refresh
+            </FluentButton>
+        </Primary>
+    </CommandBar>
+
+    <ResourceGrid TItem="DeploymentRecord"
+                  Items="@_deployments"
+                  OnRefresh="@LoadDeployments">
+        <FluentDataGrid Items="@_deployments" Pagination="@_pagination"
+                        GridTemplateColumns="0.5fr 0.8fr 0.7fr 0.5fr 0.6fr 0.6fr 0.5fr">
+        <PropertyColumn Property="@(d => d.Id)" Title="ID" Sortable="true" />
+        <PropertyColumn Property="@(d => d.Environment)" Title="Environment" Sortable="true" />
+        <TemplateColumn Title="Component" Sortable="true"
+                        SortBy="@(GridSort<DeploymentRecord>.ByAscending(d => d.Component))">
+            <FluentBadge Appearance="BadgeAppearance.Filled"
+                         BackgroundColor="@GetComponentColor(context.Component)">
+                @context.Component
+            </FluentBadge>
+        </TemplateColumn>
+        <TemplateColumn Title="Status" Sortable="true"
+                        SortBy="@(GridSort<DeploymentRecord>.ByAscending(d => d.Status))">
+            @{
+                var color = context.Status switch
+                {
+                    "Succeeded" => StatusColors.Success,
+                    "Failed" => StatusColors.Error,
+                    "InProgress" => StatusColors.Info,
+                    "Rolled Back" => StatusColors.Warning,
+                    _ => StatusColors.Neutral,
+                };
+            }
+            <FluentBadge Appearance="BadgeAppearance.Filled" BackgroundColor="@color">
+                @context.Status
+            </FluentBadge>
+        </TemplateColumn>
+        <TemplateColumn Title="Duration" Sortable="true"
+                        SortBy="@(GridSort<DeploymentRecord>.ByAscending(d => d.DurationSeconds))">
+            @FormatDuration(context.DurationSeconds)
+        </TemplateColumn>
+        <PropertyColumn Property="@(d => d.InitiatedBy)" Title="Initiated By" Sortable="true" />
+        <TemplateColumn Title="Actions" Context="actionDeploy">
+            @if (actionDeploy.Status == "Failed" || actionDeploy.Status == "Succeeded")
+            {
+                <AuthorizeView Roles="@ForgeRoles.PlatformAdmin">
+                    <Authorized>
+                        <FluentButton Appearance="ButtonAppearance.Subtle"
+                                      Title="Rollback"
+                                      OnClick="@(() => RollbackDeployment(actionDeploy))"
+                                      Disabled="@(actionDeploy.Status == "Rolled Back")">
+                            Rollback
+                        </FluentButton>
+                    </Authorized>
+                </AuthorizeView>
+            }
+        </TemplateColumn>
+    </FluentDataGrid>
+
+    <FluentPaginator State="@_pagination" />
+    </ResourceGrid>
+}
+
+@code {
+    private IQueryable<DeploymentRecord> _deployments = Enumerable.Empty<DeploymentRecord>().AsQueryable();
+    private PaginationState _pagination = new() { ItemsPerPage = 25 };
+
+    protected override void OnInitialized()
+    {
+        if (Forge.Value.DemoMode)
+        {
+            LoadDeployments();
+        }
+    }
+
+    private void LoadDeployments() =>
+        _deployments = GenerateSeedDeployments(Time.GetUtcNow()).AsQueryable();
+
+    private void RollbackDeployment(DeploymentRecord deployment)
+    {
+        var updated = deployment with { Status = "Rolled Back" };
+        var list = _deployments.ToList();
+        var idx = list.FindIndex(d => d.Id == deployment.Id);
+        if (idx >= 0) list[idx] = updated;
+        _deployments = list.AsQueryable();
+    }
+
+    private static List<DeploymentRecord> GenerateSeedDeployments(DateTimeOffset now)
+    {
+        return
+        [
+            new() { Id = "deploy-001", Environment = "prod", Component = "Control Plane", Status = "Succeeded", DurationSeconds = 245, InitiatedBy = "ci/cd-pipeline", StartedAt = now.AddHours(-2) },
+            new() { Id = "deploy-002", Environment = "prod", Component = "CELL Core", Status = "Succeeded", DurationSeconds = 512, InitiatedBy = "ci/cd-pipeline", StartedAt = now.AddHours(-3) },
+            new() { Id = "deploy-003", Environment = "staging", Component = "Plugin Sandbox", Status = "Failed", DurationSeconds = 89, InitiatedBy = "operator@contoso.com", StartedAt = now.AddHours(-5) },
+            new() { Id = "deploy-004", Environment = "dev", Component = "Control Plane", Status = "Succeeded", DurationSeconds = 178, InitiatedBy = "dev@contoso.com", StartedAt = now.AddHours(-8) },
+            new() { Id = "deploy-005", Environment = "prod", Component = "Sentinel Rules", Status = "InProgress", DurationSeconds = 0, InitiatedBy = "ci/cd-pipeline", StartedAt = now.AddMinutes(-5) },
+            new() { Id = "deploy-006", Environment = "staging", Component = "Landing Zone", Status = "Succeeded", DurationSeconds = 634, InitiatedBy = "ci/cd-pipeline", StartedAt = now.AddDays(-1) },
+            new() { Id = "deploy-007", Environment = "prod", Component = "OpenAI Module", Status = "Succeeded", DurationSeconds = 321, InitiatedBy = "ci/cd-pipeline", StartedAt = now.AddDays(-1).AddHours(-3) },
+            new() { Id = "deploy-008", Environment = "dev", Component = "CELL Core", Status = "Rolled Back", DurationSeconds = 456, InitiatedBy = "dev@contoso.com", StartedAt = now.AddDays(-2) },
+        ];
+    }
+
+    private static string GetComponentColor(string component) => component switch
+    {
+        "Control Plane" => StatusColors.Info,
+        "CELL Core" => StatusColors.Success,
+        "Plugin Sandbox" => StatusColors.Warning,
+        "Sentinel Rules" => "var(--accent-purple)",
+        "Landing Zone" => "var(--accent-dark-blue)",
+        "OpenAI Module" => "var(--accent-teal-dark)",
+        _ => StatusColors.Neutral,
+    };
+
+    private static string FormatDuration(int seconds)
+    {
+        if (seconds <= 0) return "Running…";
+        var ts = TimeSpan.FromSeconds(seconds);
+        return ts.TotalMinutes >= 1
+            ? $"{(int)ts.TotalMinutes}m {ts.Seconds}s"
+            : $"{ts.Seconds}s";
+    }
+
+    /// <summary>Represents a single infrastructure deployment.</summary>
+    public record DeploymentRecord
+    {
+        public required string Id { get; init; }
+        public required string Environment { get; init; }
+        public required string Component { get; init; }
+        public required string Status { get; set; }
+        public required int DurationSeconds { get; init; }
+        public required string InitiatedBy { get; init; }
+        public required DateTimeOffset StartedAt { get; init; }
+    }
+}

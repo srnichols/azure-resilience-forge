@@ -1,0 +1,264 @@
+@inherits LayoutComponentBase
+@implements IDisposable
+@using Microsoft.JSInterop
+@inject IJSRuntime JS
+@inject IBrandingService Branding
+@inject IThemeService Theme
+@inject TimeProvider Time
+@inject ILogger<MainLayout> Log
+
+<BrandThemeProvider />
+
+@* The nav only collapses into the hamburger below 640px: Fluent UI 4 never collapsed it, and
+   demos often run in a narrow side-by-side window. *@
+<FluentLayout MobileBreakdownWidth="640" Class="forge-app-layout">
+    <FluentLayoutItem Area="LayoutArea.Header" Height="56px" Style="@HeaderStyle" Class="@(_brand.IsPartnerBrand ? "forge-header-branded" : "")">
+        <FluentStack Orientation="Orientation.Horizontal"
+                     HorizontalAlignment="HorizontalAlignment.SpaceBetween"
+                     VerticalAlignment="VerticalAlignment.Center"
+                     Style="width: 100%; padding: 0 16px;">
+            <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="12" VerticalAlignment="VerticalAlignment.Center"
+                         Class="forge-header-brand">
+                <FluentLayoutHamburger />
+                @if (_brand.LogoUrl is not null)
+                {
+                    <img src="@_brand.LogoUrl" alt="@_brand.ShortName" style="height: 32px; max-width: 180px; object-fit: contain;" />
+                }
+                else
+                {
+                    @* Default Forge brand: render the shield at logo size
+                       so it reads as the product mark, not a small icon. *@
+                    <FluentIcon Value="@(new Microsoft.FluentUI.AspNetCore.Components.Icons.Filled.Size32.ShieldCheckmark())"
+                                Color="Color.Custom"
+                                CustomColor="@(_brand.HeaderForeground ?? _brand.Primary)"
+                                Style="height: 36px; width: 36px;"
+                                aria-hidden="true" />
+                }
+                <FluentStack Orientation="Orientation.Vertical" VerticalGap="0" Class="forge-header-title">
+                    <FluentText As="TextTag.H4" Size="TextSize.Size500" Weight="TextWeight.Medium" Block="true" Style="@TitleStyle">
+                        @_brand.ShortName · @_brand.PortalName
+                    </FluentText>
+                    <FluentText As="TextTag.Paragraph" Size="TextSize.Size300" Block="true" Style="@SubtitleStyle">
+                        @_brand.Tagline
+                    </FluentText>
+                </FluentStack>
+                <EnvironmentBadge />
+            </FluentStack>
+            <FluentStack Orientation="Orientation.Horizontal"
+                         HorizontalGap="12"
+                         VerticalAlignment="VerticalAlignment.Center"
+                         Class="forge-header-picker"
+                         Style="@HeaderPickerVars">
+                <ScenarioPicker />
+                <BrandPicker />
+                <FluentButton Appearance="ButtonAppearance.Subtle"
+                              Title="Command palette (Ctrl+K)"
+                              OnClick="@OpenPalette"
+                              Style="font-size: 12px; min-width: 120px;">
+                    <FluentIcon Value="@(new Microsoft.FluentUI.AspNetCore.Components.Icons.Regular.Size20.Search())"
+                                Style="margin-right: 6px;" />
+                    <span class="forge-header-label" style="opacity: 0.85;">Search</span>
+                    <code class="forge-header-optional forge-header-kbd">Ctrl K</code>
+                </FluentButton>
+                <FluentButton IconEnd="@(_isDark
+                    ? (Icon)new Microsoft.FluentUI.AspNetCore.Components.Icons.Regular.Size20.WeatherSunny()
+                    : new Microsoft.FluentUI.AspNetCore.Components.Icons.Regular.Size20.WeatherMoon())"
+                              Appearance="ButtonAppearance.Subtle"
+                              Title="Toggle theme"
+                              OnClick="@ToggleTheme" />
+                <FluentButton IconEnd="@(new Microsoft.FluentUI.AspNetCore.Components.Icons.Regular.Size20.QuestionCircle())"
+                              Appearance="ButtonAppearance.Subtle"
+                              Title="Help (?)"
+                              OnClick="@OpenHelp" />
+                @* Azure portal style: the signed-in account sits at the far right. *@
+                <AccountMenu />
+            </FluentStack>
+        </FluentStack>
+    </FluentLayoutItem>
+
+    <FluentLayoutItem Area="LayoutArea.Navigation" Width="280px" Class="forge-nav-pane">
+        <NavMenu />
+    </FluentLayoutItem>
+
+    <FluentLayoutItem Area="LayoutArea.Content">
+        <div class="forge-page-shell">
+            <Breadcrumbs />
+            <WelcomeNudge />
+            <div class="forge-page-body">
+                <ErrorBoundary @ref="_errorBoundary">
+                    <ChildContent>
+                        @Body
+                    </ChildContent>
+                    <ErrorContent Context="ex">
+                        <div style="padding: 24px;">
+                            <FluentMessageBar Title="Something went wrong"
+                                              Intent="@MessageBarIntent.Error"
+                                              AllowDismiss="false">
+                                An unexpected error occurred. Please try again.
+                                <FluentButton Appearance="ButtonAppearance.Transparent"
+                                              Class="forge-link-button"
+                                              OnClick="@Recover">Retry</FluentButton>
+                            </FluentMessageBar>
+                        </div>
+                    </ErrorContent>
+                </ErrorBoundary>
+            </div>
+        </div>
+    </FluentLayoutItem>
+
+    <FluentLayoutItem Area="LayoutArea.Footer" Style="border-top: 1px solid var(--neutral-stroke-divider-rest); padding: 8px 24px; font-size: 11px; opacity: 0.7;">
+        <FluentStack Orientation="Orientation.Horizontal"
+                     HorizontalAlignment="HorizontalAlignment.SpaceBetween"
+                     VerticalAlignment="VerticalAlignment.Center">
+            <span>@_brand.ProductName · v@_version · @Time.GetUtcNow().Year</span>
+            <span>
+                @if (_brand.IsPartnerBrand)
+                {
+                    @: Powered by @ForgeBrand.FullName
+                }
+                else
+                {
+                    @: Recovery Twin · Validation Twin · Forensic CELL · Clean Room
+                }
+            </span>
+        </FluentStack>
+    </FluentLayoutItem>
+</FluentLayout>
+
+<BladeHost />
+<ShortcutHub @ref="_hub" />
+<FluentProviders />
+
+@code {
+    private ThemeMode _themeMode = ThemeMode.System;
+    private bool _isDark;
+    private ErrorBoundary? _errorBoundary;
+    private ShortcutHub? _hub;
+    private string _density = "comfortable";
+    private ResolvedBrand _brand = default!;
+    private readonly string _version =
+        System.Reflection.Assembly.GetExecutingAssembly()
+            .GetName().Version?.ToString(3) ?? "0.0.0";
+
+    private string HeaderStyle =>
+        $"background: {_brand.HeaderBackground ?? "var(--neutral-layer-1)"}; border-bottom: 1px solid var(--neutral-stroke-divider-rest); min-height: 56px; padding: 4px 0;";
+
+    private string TitleStyle =>
+        $"margin: 0; line-height: 1.1; color: {_brand.HeaderForeground ?? "var(--neutral-foreground-rest)"}; white-space: nowrap;";
+
+    private string SubtitleStyle =>
+        $"margin: 0; opacity: 0.85; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: {_brand.HeaderForeground ?? "var(--neutral-foreground-hint)"}; white-space: nowrap;";
+
+    // Header picker CSS-variable bundle, consumed by .forge-header-picker
+    // rules in forge-portal.css. On the default Forge brand we use the
+    // brand's primary accent for the icons (Forge blue), so the buttons
+    // pop against the light header. On a partner-branded (typically dark)
+    // header we use the partner's HeaderForeground.
+    private string HeaderPickerVars
+    {
+        get
+        {
+            // If the brand defines a HeaderBackground (dark for both default
+            // Forge and partner brands), use the header foreground for the
+            // pickers and a translucent fill so they read as ghost buttons
+            // on the dark surface. Otherwise fall back to the brand accent
+            // on a neutral surface.
+            if (!string.IsNullOrWhiteSpace(_brand.HeaderBackground))
+            {
+                var fg = _brand.HeaderForeground ?? "var(--on-header-fill)";
+                return
+                    $"--forge-header-fg: {fg};" +
+                    "--forge-header-bg: rgba(255,255,255,0.12);" +
+                    "--forge-header-border: rgba(255,255,255,0.25);";
+            }
+
+            var accent = _brand.Primary;
+            return
+                $"--forge-header-fg: {accent};" +
+                "--forge-header-bg: var(--neutral-fill-stealth-rest);" +
+                "--forge-header-border: var(--neutral-stroke-rest);";
+        }
+    }
+
+    protected override void OnInitialized()
+    {
+        _brand = Branding.Current;
+        Branding.OnBrandChanged += OnBrandChanged;
+    }
+
+    private void OnBrandChanged()
+    {
+        _brand = Branding.Current;
+        InvokeAsync(async () =>
+        {
+            await ApplyThemeAsync();
+            StateHasChanged();
+        });
+    }
+
+    private async Task OpenPalette()
+    {
+        if (_hub is not null)
+        {
+            await _hub.OnShortcut("palette");
+        }
+    }
+
+    private async Task OpenHelp()
+    {
+        if (_hub is not null)
+        {
+            await _hub.OnShortcut("help");
+        }
+    }
+
+    private async Task ToggleTheme()
+    {
+        _themeMode = _isDark ? ThemeMode.Light : ThemeMode.Dark;
+        await ApplyThemeAsync();
+    }
+
+    // Partner brands use their exact colour; the default brand uses the ramp generated from
+    // it, as Fluent UI 4 did. Re-applied on every first render, so server-side brand state wins
+    // over any theme the library cached in localStorage.
+    private async Task ApplyThemeAsync()
+    {
+        await Theme.SetThemeAsync(new ThemeSettings
+        {
+            Color = _brand.Primary,
+            Mode = _themeMode,
+            IsExact = _brand.IsPartnerBrand,
+        });
+        _isDark = await Theme.IsDarkModeAsync();
+    }
+
+    private async Task ToggleDensity()
+    {
+        _density = _density == "compact" ? "comfortable" : "compact";
+        await JS.TryCallAsync(Log, "forgeShortcuts.setDensity", "save the density choice", _density);
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            // Flush the Fluent UI 4 theme key ("forge-theme") that older builds persisted.
+            await JS.TryCallAsync(Log, "forgeShortcuts.clearStaleTheme", "clear the theme key an older build saved");
+
+            await ApplyThemeAsync();
+
+            _density = await JS.TryReadAsync<string>(Log, "forgeShortcuts.getDensity", "read the saved density") ?? _density;
+            StateHasChanged();
+        }
+    }
+
+    private void Recover()
+    {
+        _errorBoundary?.Recover();
+    }
+
+    public void Dispose()
+    {
+        Branding.OnBrandChanged -= OnBrandChanged;
+    }
+}

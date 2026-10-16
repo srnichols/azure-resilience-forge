@@ -1,0 +1,96 @@
+@using Microsoft.JSInterop
+@implements IAsyncDisposable
+@inject IJSRuntime JS
+@inject NavigationManager Nav
+@inject IDialogService DialogService
+@inject ILogger<ShortcutHub> Log
+
+@* Global keyboard shortcut hub + command palette trigger.
+   Mounted once from MainLayout. *@
+
+@code {
+    private DotNetObjectReference<ShortcutHub>? _ref;
+    private bool _registered;
+    private bool _paletteOpen;
+    private bool _helpOpen;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            _ref = DotNetObjectReference.Create(this);
+            _registered = await JS.TryCallAsync(Log, "forgeShortcuts.register", "register the keyboard shortcuts", _ref);
+        }
+    }
+
+    [JSInvokable]
+    public async Task OnShortcut(string command)
+    {
+        if (command == "palette")
+        {
+            await OpenPaletteAsync();
+        }
+        else if (command == "help")
+        {
+            await OpenHelpAsync();
+        }
+        else if (command.StartsWith("nav:"))
+        {
+            Nav.NavigateTo(command[4..]);
+        }
+    }
+
+    private async Task OpenPaletteAsync()
+    {
+        if (_paletteOpen) return;
+        _paletteOpen = true;
+        try
+        {
+            await DialogService.ShowDialogAsync<CommandPalette>(options =>
+            {
+                options.Width = "560px";
+                // Fluent UI 5 renders a Modal dialog as an alert that ignores backdrop clicks; the
+                // palette should close on an outside click, as it did in Fluent UI 4.
+                options.Modal = false;
+            });
+        }
+        finally
+        {
+            _paletteOpen = false;
+        }
+    }
+
+    private async Task OpenHelpAsync()
+    {
+        if (_helpOpen) return;
+        _helpOpen = true;
+        try
+        {
+            var route = new Uri(Nav.Uri).AbsolutePath;
+            await DialogService.ShowDrawerAsync<HelpDrawer>(options =>
+            {
+                options.Header.Title = "Help";
+                options.Header.CloseAction.Visible = true;
+                options.Width = "480px";
+                // Modal traps focus in the drawer and closes it on Esc, as the Fluent UI 4 panel did.
+                options.Modal = true;
+                options.Parameters.Add(nameof(HelpDrawer.Content), route);
+            });
+        }
+        finally
+        {
+            _helpOpen = false;
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        // A page that is only rendered statically never gets as far as registering, and has no browser to call.
+        if (_registered)
+        {
+            await JS.TryCallAsync(Log, "forgeShortcuts.unregister", "remove the keyboard shortcuts");
+        }
+
+        _ref?.Dispose();
+    }
+}

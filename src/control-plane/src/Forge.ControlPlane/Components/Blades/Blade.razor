@@ -1,0 +1,55 @@
+@inject IBladeService BladeService
+
+<div class="forge-blade" role="dialog" aria-modal="true" aria-labelledby="@_titleId" tabindex="-1"
+     style="width: @((int)Size)px;" @onclick:stopPropagation>
+    <div class="forge-blade-header">
+        <div class="forge-blade-title-block">
+            <FluentText As="TextTag.H5" Id="@_titleId" Size="TextSize.Size400" Weight="TextWeight.Medium" Block="true" Style="margin: 0;">@Title</FluentText>
+            @if (!string.IsNullOrEmpty(Subtitle))
+            {
+                <FluentText As="TextTag.Paragraph" Size="TextSize.Size300" Block="true" Style="opacity: 0.75; font-size: 12px;">@Subtitle</FluentText>
+            }
+        </div>
+        <FluentButton Appearance="ButtonAppearance.Subtle"
+                      Title="Close (Esc)"
+                      OnClick="@OnClose"
+                      aria-label="Close blade">
+            <FluentIcon Value="@(new Microsoft.FluentUI.AspNetCore.Components.Icons.Regular.Size20.Dismiss())" />
+        </FluentButton>
+    </div>
+
+    @if (Commands is not null)
+    {
+        <div class="forge-blade-commands">
+            @Commands
+        </div>
+    }
+
+    <div class="forge-blade-body">
+        @ChildContent
+    </div>
+
+    @if (Footer is not null)
+    {
+        <div class="forge-blade-footer">
+            @Footer
+        </div>
+    }
+</div>
+
+@code {
+    // Names the dialog for a screen reader. The id has to be unique on the page, because blades can be stacked.
+    private readonly string _titleId = $"forge-blade-title-{Guid.NewGuid():N}";
+
+    [Parameter] public string Title { get; set; } = "Blade";
+    [Parameter] public string? Subtitle { get; set; }
+    [Parameter] public BladeSize Size { get; set; } = BladeSize.Medium;
+    [Parameter] public RenderFragment? Commands { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public RenderFragment? Footer { get; set; }
+
+    private async Task OnClose()
+    {
+        await BladeService.PopAsync();
+    }
+}

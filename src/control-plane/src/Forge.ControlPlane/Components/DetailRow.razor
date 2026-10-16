@@ -1,0 +1,25 @@
+@* Key/value row for detail panels. Label in left column, value in right. *@
+
+<div class="forge-detail-row">
+    <div class="forge-detail-row__label">@Label</div>
+    <div class="forge-detail-row__value">
+        @if (ChildContent is not null)
+        {
+            @ChildContent
+        }
+        else if (!string.IsNullOrWhiteSpace(Value))
+        {
+            @Value
+        }
+        else
+        {
+            <span style="color: var(--neutral-foreground-hint);">—</span>
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string Label { get; set; } = string.Empty;
+    [Parameter] public string? Value { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

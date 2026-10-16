@@ -1,0 +1,318 @@
+@page "/manifests/designer"
+@inject IManifestService ManifestService
+@inject ICustomerService CustomerService
+@inject INotificationService Notifications
+@inject NavigationManager Navigation
+@inject ILogger<ManifestDesigner> Log
+
+<PageTitle>Manifest Designer — Forge Operations Portal</PageTitle>
+
+<PageHeader Title="Manifest Designer"
+            Subtitle="Author and validate BCDR Manifests — recovery scope, module composition, and module resolution." />
+
+<CommandBar>
+    <Primary>
+        @if (_canCreate)
+        {
+            <FluentButton Appearance="ButtonAppearance.Primary"
+                          OnClick="@SaveAsync"
+                          Disabled="@(_busy || _loadedManifest is not null)">
+                Save
+            </FluentButton>
+        }
+        <FluentButton Appearance="ButtonAppearance.Subtle"
+                      OnClick="@ValidateAsync"
+                      Disabled="@(_busy || _loadedManifest is null)">
+            Validate
+        </FluentButton>
+        <FluentButton Appearance="ButtonAppearance.Subtle"
+                      OnClick="@ResolveModulesAsync"
+                      Disabled="@(_busy || _loadedManifest is null)">
+            Resolve Modules
+        </FluentButton>
+        <FluentButton Appearance="ButtonAppearance.Subtle"
+                      OnClick="@(() => Navigation.NavigateTo("/manifests/templates"))">
+            Browse Templates
+        </FluentButton>
+    </Primary>
+</CommandBar>
+
+@if (_loadError is not null)
+{
+    <FluentMessageBar Title="Error" Intent="@MessageBarIntent.Error">@_loadError</FluentMessageBar>
+}
+
+@if (!_canCreate && _loadedManifest is null)
+{
+    <FluentMessageBar Intent="@MessageBarIntent.Info">
+        Creating a manifest requires the platform administrator role. You can open an existing manifest to view and validate it.
+    </FluentMessageBar>
+}
+
+<FluentGrid Spacing="3">
+    <FluentGridItem xs="12" lg="8">
+        <FluentCard Style="padding: 24px;">
+            <FluentStack Orientation="Orientation.Vertical" VerticalGap="12">
+                @if (_loadedManifest is not null)
+                {
+                    <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="8">
+                        <FluentBadge Appearance="BadgeAppearance.Filled">@_loadedManifest.Id</FluentBadge>
+                        <FluentBadge Appearance="BadgeAppearance.Filled" Color="BadgeColor.Informative">v@_loadedManifest.Version</FluentBadge>
+                        <FluentBadge Appearance="BadgeAppearance.Filled" Color="BadgeColor.Informative">@_loadedManifest.TemplateType</FluentBadge>
+                        @if (_loadedManifest.IsValid)
+                        {
+                            <FluentBadge Appearance="BadgeAppearance.Filled" Color="BadgeColor.Success">Valid</FluentBadge>
+                        }
+                        else
+                        {
+                            <FluentBadge Appearance="BadgeAppearance.Filled" Color="BadgeColor.Warning">Invalid</FluentBadge>
+                        }
+                    </FluentStack>
+                    <FluentTextInput Value="@_loadedManifest.Name" Label="Name" ReadOnly="true" Style="width: 100%;" />
+                    <FluentTextInput Value="@_loadedManifest.CustomerId" Label="Customer" ReadOnly="true" Style="width: 100%;" />
+                }
+                else
+                {
+                    <FluentSelect TOption="string" TValue="string" OptionValue="@(s => s)"
+                                  Items="@_customers.Select(c => c.Id)"
+                                  OptionText="@(id => CustomerLabel(id))"
+                                  @bind-Value="Form.CustomerId"
+                                  Label="Customer"
+                                  Disabled="@(!_canCreate)"
+                                  Style="width: 100%;" />
+                    <FluentTextInput @bind-Value="Form.Name"
+                                     Label="Manifest name"
+                                     Placeholder="e.g. Contoso Production Recovery"
+                                     ReadOnly="@(!_canCreate)"
+                                     Style="width: 100%;" />
+                }
+
+                <FluentText As="TextTag.Paragraph" Size="TextSize.Size300" Block="true" Style="font-weight: 600;">YAML</FluentText>
+                @if (_loadedManifest is not null)
+                {
+                    <FluentTextArea Value="@(_loadedManifest.YamlContent ?? string.Empty)"
+                                    Height="420px"
+                                    ReadOnly="true"
+                                    Style="@YamlEditorStyle" />
+                }
+                else
+                {
+                    <FluentTextArea @bind-Value="Form.Yaml"
+                                    Height="420px"
+                                    Placeholder="@ManifestDraft.StarterYaml"
+                                    ReadOnly="@(!_canCreate)"
+                                    Style="@YamlEditorStyle" />
+                }
+            </FluentStack>
+        </FluentCard>
+    </FluentGridItem>
+
+    <FluentGridItem xs="12" lg="4">
+        <FluentStack Orientation="Orientation.Vertical" VerticalGap="12">
+            <FluentCard Style="padding: 16px;">
+                <FluentText As="TextTag.H6" Size="TextSize.Size300" Weight="TextWeight.Medium" Block="true" Style="margin-bottom: 8px;">Validation</FluentText>
+                @if (_validationResult is null)
+                {
+                    <FluentText As="TextTag.Paragraph" Size="TextSize.Size300" Block="true" Style="color: var(--neutral-foreground-hint);">
+                        No validation run yet.
+                    </FluentText>
+                }
+                else
+                {
+                    <FluentStack Orientation="Orientation.Vertical" VerticalGap="6">
+                        @if (_validationIsValid)
+                        {
+                            <FluentBadge Appearance="BadgeAppearance.Filled" Color="BadgeColor.Success">Valid</FluentBadge>
+                        }
+                        else
+                        {
+                            <FluentBadge Appearance="BadgeAppearance.Filled" Color="BadgeColor.Danger">Invalid</FluentBadge>
+                        }
+                        @if (_validationErrors.Count > 0)
+                        {
+                            <ul style="margin: 0; padding-left: 20px;">
+                                @foreach (var err in _validationErrors)
+                                {
+                                    <li><FluentText As="TextTag.Paragraph" Size="TextSize.Size300" Block="true">@err</FluentText></li>
+                                }
+                            </ul>
+                        }
+                    </FluentStack>
+                }
+            </FluentCard>
+
+            <FluentCard Style="padding: 16px;">
+                <FluentText As="TextTag.H6" Size="TextSize.Size300" Weight="TextWeight.Medium" Block="true" Style="margin-bottom: 8px;">Resolved Modules</FluentText>
+                @if (_resolvedModules.Count == 0)
+                {
+                    <FluentText As="TextTag.Paragraph" Size="TextSize.Size300" Block="true" Style="color: var(--neutral-foreground-hint);">
+                        Resolve modules to see infrastructure dependencies.
+                    </FluentText>
+                }
+                else
+                {
+                    <ul style="margin: 0; padding-left: 20px;">
+                        @foreach (var m in _resolvedModules)
+                        {
+                            <li><FluentText As="TextTag.Paragraph" Size="TextSize.Size300" Block="true">@m</FluentText></li>
+                        }
+                    </ul>
+                }
+            </FluentCard>
+        </FluentStack>
+    </FluentGridItem>
+</FluentGrid>
+
+@code {
+    private const string YamlEditorStyle = "width: 100%; font-family: 'Cascadia Code', 'Consolas', monospace; font-size: 13px;";
+
+    [SupplyParameterFromQuery(Name = "id")]
+    public string? ManifestId { get; set; }
+
+    /// <summary>The new manifest being written; restored when a paused or evicted circuit resumes.</summary>
+    [PersistentState]
+    public ManifestDraft? Draft { get; set; }
+
+    private ManifestDraft Form => Draft ??= new ManifestDraft();
+
+    [CascadingParameter]
+    private Task<AuthenticationState>? AuthenticationState { get; set; }
+
+    private bool _canCreate;
+    private bool _busy;
+    private string? _loadError;
+    private List<Customer> _customers = new();
+
+    private Manifest? _loadedManifest;
+
+    private bool _validationIsValid;
+    private List<string> _validationErrors = new();
+    private object? _validationResult;
+    private List<string> _resolvedModules = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        _canCreate = await ForgeRoles.CanChangeAsync(AuthenticationState);
+        try
+        {
+            _customers = (await CustomerService.ListAsync()).ToList();
+            if (string.IsNullOrEmpty(Form.CustomerId))
+            {
+                Form.CustomerId = _customers.FirstOrDefault()?.Id ?? string.Empty;
+            }
+
+            if (!string.IsNullOrEmpty(ManifestId))
+            {
+                var m = await ManifestService.GetByIdAsync(ManifestId);
+                if (m is null)
+                {
+                    _loadError = $"Manifest '{ManifestId}' not found.";
+                }
+                else
+                {
+                    _loadedManifest = m;
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            _loadError = PortalErrors.LoadFailed(Log, "the manifest designer", ex);
+        }
+    }
+
+    private string CustomerLabel(string? id)
+    {
+        if (string.IsNullOrEmpty(id))
+        {
+            return string.Empty;
+        }
+        var c = _customers.FirstOrDefault(x => x.Id == id);
+        return c is null ? id : $"{c.Name} ({c.Tier})";
+    }
+
+    private async Task SaveAsync()
+    {
+        if (!await ForgeRoles.CanChangeAsync(AuthenticationState))
+        {
+            await Notifications.ShowWarningToastAsync("Creating a manifest requires the platform administrator role.");
+            return;
+        }
+
+        var draft = Form;
+        if (string.IsNullOrWhiteSpace(draft.CustomerId) || string.IsNullOrWhiteSpace(draft.Name) || string.IsNullOrWhiteSpace(draft.Yaml))
+        {
+            await Notifications.ShowWarningToastAsync("Customer, name, and YAML content are all required.");
+            return;
+        }
+
+        _busy = true;
+        try
+        {
+            var created = await ManifestService.CreateAsync(draft.CustomerId, draft.Name, draft.Yaml);
+            await Notifications.ShowSuccessToastAsync($"Manifest '{created.Name}' created (id {created.Id}).");
+            Navigation.NavigateTo($"/manifests/designer?id={created.Id}", forceLoad: false);
+            _loadedManifest = created;
+            // Saved: the next new manifest starts from a fresh draft for the same customer.
+            Draft = new ManifestDraft { CustomerId = draft.CustomerId };
+        }
+        catch (Exception ex)
+        {
+            await Notifications.ShowErrorToastAsync(PortalErrors.ActionFailed(Log, "create the manifest", ex));
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private async Task ValidateAsync()
+    {
+        if (_loadedManifest is null) return;
+        _busy = true;
+        try
+        {
+            _validationResult = await ManifestService.ValidateAsync(_loadedManifest.Id);
+            // Reflect over the anonymous result shape: { ManifestId, IsValid, Errors, ValidatedAt }
+            var t = _validationResult.GetType();
+            _validationIsValid = (bool)(t.GetProperty("IsValid")?.GetValue(_validationResult) ?? false);
+            var errs = t.GetProperty("Errors")?.GetValue(_validationResult) as System.Collections.IEnumerable;
+            _validationErrors = errs?.Cast<object>().Select(o => o?.ToString() ?? string.Empty).ToList() ?? new();
+            await Notifications.ShowSuccessToastAsync(_validationIsValid ? "Manifest is valid." : $"Validation found {_validationErrors.Count} issue(s).");
+        }
+        catch (Exception ex)
+        {
+            await Notifications.ShowErrorToastAsync(PortalErrors.ActionFailed(Log, "validate the manifest", ex));
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private async Task ResolveModulesAsync()
+    {
+        if (_loadedManifest is null) return;
+        _busy = true;
+        try
+        {
+            var modules = await ManifestService.ResolveModulesAsync(_loadedManifest.Id);
+            _resolvedModules = modules.Select(m =>
+            {
+                var t = m.GetType();
+                var name = t.GetProperty("Module")?.GetValue(m)?.ToString() ?? "?";
+                var version = t.GetProperty("Version")?.GetValue(m)?.ToString() ?? "?";
+                var status = t.GetProperty("Status")?.GetValue(m)?.ToString() ?? "?";
+                return $"{name}@{version} — {status}";
+            }).ToList();
+            await Notifications.ShowSuccessToastAsync($"Resolved {_resolvedModules.Count} module(s).");
+        }
+        catch (Exception ex)
+        {
+            await Notifications.ShowErrorToastAsync(PortalErrors.ActionFailed(Log, "resolve the manifest's modules", ex));
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+}

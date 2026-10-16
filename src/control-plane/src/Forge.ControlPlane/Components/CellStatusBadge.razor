@@ -1,0 +1,9 @@
+<FluentBadge Appearance="BadgeAppearance.Filled"
+             BackgroundColor="@StatusColors.ForCell(Status)">
+    @Status.ToString()
+</FluentBadge>
+
+@code {
+    [Parameter, EditorRequired]
+    public CellStatus Status { get; set; }
+}

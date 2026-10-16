@@ -1,0 +1,52 @@
+<FluentCard Style="padding: 16px;">
+    <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="8" VerticalAlignment="VerticalAlignment.Center"
+                 Style="margin-bottom: 12px;">
+        <FluentText As="TextTag.H5" Size="TextSize.Size400" Weight="TextWeight.Medium" Block="true">Live Activity Feed</FluentText>
+        @if (_polling)
+        {
+            <FluentBadge Appearance="BadgeAppearance.Filled" BackgroundColor="@StatusColors.Success">LIVE</FluentBadge>
+        }
+        else
+        {
+            <FluentBadge Appearance="BadgeAppearance.Filled" Color="BadgeColor.Informative">PAUSED</FluentBadge>
+        }
+        <FluentButton Appearance="ButtonAppearance.Subtle" OnClick="TogglePolling"
+                      Style="margin-left: auto;">
+            @(_polling ? "Pause" : "Resume")
+        </FluentButton>
+    </FluentStack>
+
+    @if (!_entries.Any())
+    {
+        <FluentText As="TextTag.Paragraph" Size="TextSize.Size300" Block="true" Color="Color.Default">Waiting for activity…</FluentText>
+    }
+    else
+    {
+        <div style="max-height: 320px; overflow-y: auto;">
+            @foreach (var entry in _entries.Take(MaxItems))
+            {
+                <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="8"
+                             Style="padding: 6px 0; border-bottom: 1px solid var(--neutral-stroke-rest);">
+                    <FluentBadge Appearance="BadgeAppearance.Filled"
+                                 BackgroundColor="@StatusColors.ForSeverity(entry.Severity)"
+                                 Style="min-width: 60px; text-align: center;">
+                        @entry.Severity
+                    </FluentBadge>
+                    <FluentText As="TextTag.Paragraph" Size="TextSize.Size300" Block="true" Style="font-size: 12px; min-width: 60px; color: var(--neutral-foreground-hint);">
+                        @entry.Timestamp.ToString("HH:mm:ss")
+                    </FluentText>
+                    <FluentText As="TextTag.Paragraph" Size="TextSize.Size300" Block="true" Style="font-weight: 600; min-width: 140px;">
+                        @entry.Actor
+                    </FluentText>
+                    <FluentText As="TextTag.Paragraph" Size="TextSize.Size300" Block="true">
+                        @entry.Action
+                        @if (!string.IsNullOrEmpty(entry.Target))
+                        {
+                            <span style="color: var(--neutral-foreground-hint);"> → @entry.Target</span>
+                        }
+                    </FluentText>
+                </FluentStack>
+            }
+        </div>
+    }
+</FluentCard>

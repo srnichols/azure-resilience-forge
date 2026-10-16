@@ -1,0 +1,59 @@
+@* Downloads rows as a CSV file built by CsvExport. The file is UTF-8 with a byte order mark, so Excel reads
+   accented names, and it's named after the rows and today's date. A failed download becomes a toast. *@
+@typeparam TItem
+@using System.Globalization
+@using System.Text
+@using Microsoft.JSInterop
+@inject IJSRuntime JS
+@inject TimeProvider Time
+@inject INotificationService Notifications
+@inject ILogger<CsvExportButton<TItem>> Log
+
+<FluentButton Appearance="ButtonAppearance.Subtle"
+              Title="@($"Download the {Noun} as a CSV file")"
+              IconStart="@(new Microsoft.FluentUI.AspNetCore.Components.Icons.Regular.Size20.ArrowDownload())"
+              Disabled="@(_busy || !Rows.Any())"
+              OnClick="@DownloadAsync">
+    Export CSV
+</FluentButton>
+
+@code {
+    /// <summary>The rows to download, in the order they're written.</summary>
+    [Parameter, EditorRequired] public IEnumerable<TItem> Rows { get; set; } = [];
+
+    /// <summary>The file's columns, in order.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<CsvColumn<TItem>> Columns { get; set; } = [];
+
+    /// <summary>What the rows are, for the tooltip and an error message: "customers".</summary>
+    [Parameter, EditorRequired] public string Noun { get; set; } = "rows";
+
+    /// <summary>The start of the file name; the date and extension follow: customers-2026-10-08.csv.</summary>
+    [Parameter, EditorRequired] public string FileName { get; set; } = "export";
+
+    private bool _busy;
+
+    private async Task DownloadAsync()
+    {
+        if (_busy)
+        {
+            return;
+        }
+
+        _busy = true;
+        try
+        {
+            byte[] file = [.. Encoding.UTF8.Preamble, .. Encoding.UTF8.GetBytes(CsvExport.Build(Rows, Columns))];
+            var name = $"{FileName}-{Time.GetUtcNow().ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}.csv";
+            using var content = new DotNetStreamReference(new MemoryStream(file));
+            await JS.InvokeVoidAsync("forgeDownload.saveFile", name, "text/csv", content);
+        }
+        catch (Exception ex)
+        {
+            await Notifications.ShowErrorToastAsync(PortalErrors.ActionFailed(Log, $"export the {Noun}", ex));
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+}

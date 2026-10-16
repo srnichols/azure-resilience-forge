@@ -1,0 +1,12 @@
+@* TierBadge — renders a recovery tier (Bronze/Silver/Gold) with
+   Fluent semantic-token CSS classes instead of hard-coded hex. *@
+
+<span class="tier-badge tier-@Tier.ToString().ToLowerInvariant()"
+      title="Recovery Tier: @Tier">
+    @Tier
+</span>
+
+@code {
+    [Parameter, EditorRequired]
+    public RecoveryTier Tier { get; set; }
+}

@@ -1,0 +1,114 @@
+{
+  "schemaVersion": "1.0",
+  "generatedAt": "2026-04-19T00:00:00Z",
+  "developer": "example-developer",
+  "environment": "local",
+  "customers": [
+    {
+      "id": "cust-00000001",
+      "name": "Contoso Financial",
+      "tier": "Gold",
+      "contactEmail": "admin@contoso.com",
+      "ownerUpn": "owner@contoso.com",
+      "dataResidency": "us",
+      "deploymentModel": "saas-managed",
+      "createdAt": "2026-04-01T00:00:00Z",
+      "onboardedAt": "2026-04-02T00:00:00Z"
+    },
+    {
+      "id": "cust-00000002",
+      "name": "Fabrikam Healthcare",
+      "tier": "Silver",
+      "contactEmail": "ops@fabrikam.com",
+      "ownerUpn": "owner@contoso.com",
+      "dataResidency": "eu",
+      "deploymentModel": "standalone-otc",
+      "createdAt": "2026-04-01T00:00:00Z",
+      "onboardedAt": null
+    }
+  ],
+  "cells": [
+    {
+      "id": "cell-00000001",
+      "customerId": "cust-00000001",
+      "region": "eastus2",
+      "type": "RecoveryTwinPersistent",
+      "status": "Active",
+      "size": "standard",
+      "pairedCellId": null,
+      "pairedRegion": null,
+      "partnerName": "litware",
+      "createdAt": "2026-04-01T12:00:00Z"
+    },
+    {
+      "id": "cell-00000002",
+      "customerId": "cust-00000002",
+      "region": "westeurope",
+      "type": "ValidationTwin",
+      "status": "Active",
+      "size": "standard",
+      "pairedCellId": null,
+      "pairedRegion": null,
+      "partnerName": "litware",
+      "createdAt": "2026-04-01T12:00:00Z"
+    }
+  ],
+  "agents": [
+    {
+      "slug": "arf-command",
+      "name": "ARF Command Agent",
+      "type": 1,
+      "owner": "platform-team",
+      "status": "Enabled",
+      "schedule": null,
+      "allowedTools": ["cell_list", "cell_get", "cell_health", "customer_list", "platform_health"],
+      "openBrainReadNamespaces": ["forge/dart", "forge/drills"],
+      "openBrainWriteNamespaces": []
+    }
+  ],
+  "manifests": [
+    {
+      "id": "manifest-00000001",
+      "customerId": "cust-00000001",
+      "name": "Contoso DR Plan",
+      "version": "1.0.0",
+      "templateType": "recovery-twin-persistent",
+      "isValid": true,
+      "createdAt": "2026-04-02T00:00:00Z"
+    }
+  ],
+  "drReports": [
+    {
+      "id": "op-00000001",
+      "cellId": "cell-00000001",
+      "customerId": "cust-00000001",
+      "operationType": "full-dr-drill",
+      "status": "Succeeded",
+      "startedAt": "2026-04-10T08:00:00Z",
+      "completedAt": "2026-04-10T09:30:00Z",
+      "durationMs": 5400000,
+      "confidenceResult": {
+        "operationId": "op-00000001",
+        "confidenceScore": 92.5,
+        "rtoAchievedMinutes": 45.0,
+        "rpoAchievedMinutes": 5.0,
+        "applicationsTested": 12,
+        "applicationsPassed": 11,
+        "assessedAt": "2026-04-10T09:30:00Z",
+        "findings": ["Minor DNS propagation delay in secondary region"]
+      }
+    }
+  ],
+  "pluginRegistrations": [
+    {
+      "id": "plugin-00000001",
+      "cellId": "cell-00000001",
+      "partnerName": "litware",
+      "stage": "Ingest",
+      "status": "healthy",
+      "consecutiveFailures": 0,
+      "deployedAt": "2026-04-01T14:00:00Z"
+    }
+  ],
+  "memoryEntries": []
+}

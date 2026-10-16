@@ -1,0 +1,277 @@
+@page "/dr-reports"
+@using System.Globalization
+@inject IDrValidationService DrService
+@inject IRecoveryService RecoveryService
+@inject ILogger<DrReports> Log
+@using FluentColor = Microsoft.FluentUI.AspNetCore.Components.Color
+
+<PageTitle>DR Reports — Forge Operations Portal</PageTitle>
+
+<PageHeader Title="DR Reports & Compliance"
+            Subtitle="Confidence scores, RTO/RPO achievement, and compliance attestations from validation drills." />
+
+<CommandBar>
+    <Primary>
+        <FluentButton Appearance="ButtonAppearance.Subtle"
+                      Title="Refresh"
+                      OnClick="@LoadReports">
+            Refresh
+        </FluentButton>
+    </Primary>
+    <Secondary>
+        <CsvExportButton TItem="ComplianceRecord" Rows="@_complianceRecords" Columns="@ComplianceCsvColumns"
+                         Noun="compliance history" FileName="dr-compliance-history" />
+    </Secondary>
+</CommandBar>
+
+@if (_loading)
+{
+    <FluentSpinner />
+}
+else if (_error is not null)
+{
+    <FluentMessageBar Title="Error loading DR reports" Intent="@MessageBarIntent.Error">
+        @_error
+    </FluentMessageBar>
+}
+else
+{
+    @* ── Confidence Score Trend ── *@
+    <FluentCard Style="padding: 16px; margin-bottom: 24px;">
+        <FluentText As="TextTag.H5" Size="TextSize.Size400" Weight="TextWeight.Medium" Block="true" Style="margin-bottom: 8px;">
+            DR Confidence Score Trend<InfoTooltip Text="@ForgeGlossary.DrConfidence" />
+        </FluentText>
+        <ConfidenceScoreTrend Operations="@_drOperations" HeightPx="320" />
+    </FluentCard>
+
+    @* ── Compliance History ── *@
+    <FluentCard Style="padding: 16px; margin-bottom: 24px;">
+        <FluentText As="TextTag.H5" Size="TextSize.Size400" Weight="TextWeight.Medium" Block="true" Style="margin-bottom: 12px;">Compliance History</FluentText>
+
+        <ResourceGrid TItem="ComplianceRecord"
+                      Items="@_complianceRecords">
+            <FluentDataGrid Items="@_complianceRecords"
+                            Pagination="@_compliancePagination"
+                            Class="forge-grid"
+                            GridTemplateColumns="0.5fr 0.8fr 0.6fr 0.6fr 0.5fr 0.6fr 0.6fr"
+                            OnRowClick="@((FluentDataGridRow<ComplianceRecord> row) => ShowCompliance(row.Item!))">
+                <PropertyColumn Property="@(r => r.OperationId)" Title="Operation" Sortable="true" />
+                <PropertyColumn Property="@(r => r.CellId)" Title="Cell ID" Sortable="true" />
+                <TemplateColumn Title="Confidence" Sortable="true" SortBy="@(GridSort<ComplianceRecord>.ByDescending(r => r.ConfidenceScore))">
+                    @{
+                        var scoreColor = StatusColors.ForScore(context.ConfidenceScore);
+                    }
+                    <FluentBadge Appearance="BadgeAppearance.Filled" BackgroundColor="@scoreColor">
+                        @context.ConfidenceScore.ToString("F1")%
+                    </FluentBadge>
+                </TemplateColumn>
+                <TemplateColumn Title="RTO Achieved">
+                    @context.RtoMinutes.ToString("F0") min
+                </TemplateColumn>
+                <TemplateColumn Title="Apps">
+                    @context.AppsPassed / @context.AppsTested
+                </TemplateColumn>
+                <TemplateColumn Title="Status" Sortable="true" SortBy="@(GridSort<ComplianceRecord>.ByAscending(r => r.Status))">
+                    <FluentBadge Appearance="BadgeAppearance.Filled"
+                                 BackgroundColor="@StatusColors.ForPassFail(context.Status == "Succeeded")">
+                        @context.Status
+                    </FluentBadge>
+                </TemplateColumn>
+                <TemplateColumn Title="Date" Sortable="true" SortBy="@(GridSort<ComplianceRecord>.ByDescending(r => r.AssessedAt))">
+                    @context.AssessedAt.ToString("yyyy-MM-dd HH:mm")
+                </TemplateColumn>
+            </FluentDataGrid>
+
+            <FluentPaginator State="@_compliancePagination" />
+        </ResourceGrid>
+    </FluentCard>
+
+    @* ── Attestation Records ── *@
+    <FluentCard Style="padding: 16px;">
+        <FluentText As="TextTag.H5" Size="TextSize.Size400" Weight="TextWeight.Medium" Block="true" Style="margin-bottom: 12px;">Attestation Records</FluentText>
+
+        @if (_attestationRecords.Count == 0)
+        {
+            <FluentMessageBar Intent="@MessageBarIntent.Info" AllowDismiss="false">
+                No attestation records found.
+            </FluentMessageBar>
+        }
+        else
+        {
+            <ResourceGrid TItem="AttestationSummary"
+                          Items="@_attestationRecords.AsQueryable()">
+                <FluentDataGrid Items="@_attestationRecords.AsQueryable()"
+                                Class="forge-grid"
+                                GridTemplateColumns="0.6fr 0.8fr 0.5fr 0.8fr 0.8fr"
+                                OnRowClick="@((FluentDataGridRow<AttestationSummary> row) => ShowAttestation(row.Item!))">
+                    <PropertyColumn Property="@(a => a.SessionId)" Title="Session ID" Sortable="true" />
+                    <PropertyColumn Property="@(a => a.CellId)" Title="Cell ID" Sortable="true" />
+                    <TemplateColumn Title="Status">
+                        <FluentBadge Appearance="BadgeAppearance.Filled"
+                                     BackgroundColor="@StatusColors.ForCleanRoomSession(context.Status)">
+                            @context.Status
+                        </FluentBadge>
+                    </TemplateColumn>
+                    <TemplateColumn Title="Token">
+                        @(context.AttestationToken ?? "—")
+                    </TemplateColumn>
+                    <TemplateColumn Title="Activated">
+                        @context.ActivatedAt.ToString("yyyy-MM-dd HH:mm")
+                    </TemplateColumn>
+                </FluentDataGrid>
+            </ResourceGrid>
+        }
+    </FluentCard>
+}
+
+@* ── Inline detail panels ── *@
+@if (_selectedCompliance is not null)
+{
+    <FluentCard Style="padding: 16px; margin-top: 16px;">
+        <FluentStack Orientation="Orientation.Horizontal" VerticalAlignment="VerticalAlignment.Center" Style="margin-bottom: 12px;">
+            <FluentText As="TextTag.H5" Size="TextSize.Size400" Weight="TextWeight.Medium" Block="true">Compliance Record @_selectedCompliance.OperationId</FluentText>
+            <FluentSpacer />
+            <FluentButton Appearance="ButtonAppearance.Subtle" OnClick="@CloseCompliance" aria-label="Close"><FluentIcon Value="@(new Microsoft.FluentUI.AspNetCore.Components.Icons.Regular.Size16.Dismiss())" /></FluentButton>
+        </FluentStack>
+        <div class="forge-detail-grid">
+            @{
+                var r = _selectedCompliance;
+            }
+            <DetailRow Label="Operation ID" Value="@r.OperationId" />
+            <DetailRow Label="Cell ID" Value="@r.CellId" />
+            <DetailRow Label="Status">
+                <FluentBadge Appearance="BadgeAppearance.Filled"
+                             BackgroundColor="@StatusColors.ForPassFail(r.Status == "Succeeded")">
+                    @r.Status
+                </FluentBadge>
+            </DetailRow>
+            <DetailRow Label="DR Confidence">
+                <FluentBadge Appearance="BadgeAppearance.Filled"
+                             BackgroundColor="@StatusColors.ForScore(r.ConfidenceScore)">
+                    @r.ConfidenceScore.ToString("F1")%
+                </FluentBadge>
+            </DetailRow>
+            <DetailRow Label="RTO Achieved" Value="@($"{r.RtoMinutes:F1} minutes")" />
+            <DetailRow Label="Applications Tested" Value="@r.AppsTested.ToString()" />
+            <DetailRow Label="Applications Passed" Value="@r.AppsPassed.ToString()" />
+            <DetailRow Label="Pass Rate" Value="@($"{(r.AppsTested > 0 ? 100.0 * r.AppsPassed / r.AppsTested : 0):F1}%")" />
+            <DetailRow Label="Assessed" Value="@r.AssessedAt.ToString("yyyy-MM-dd HH:mm:ss 'UTC'")" />
+        </div>
+    </FluentCard>
+}
+
+@if (_selectedAttestation is not null)
+{
+    <FluentCard Style="padding: 16px; margin-top: 16px;">
+        <FluentStack Orientation="Orientation.Horizontal" VerticalAlignment="VerticalAlignment.Center" Style="margin-bottom: 12px;">
+            <FluentText As="TextTag.H5" Size="TextSize.Size400" Weight="TextWeight.Medium" Block="true">Attestation Session @_selectedAttestation.SessionId</FluentText>
+            <FluentSpacer />
+            <FluentButton Appearance="ButtonAppearance.Subtle" OnClick="@CloseAttestation" aria-label="Close"><FluentIcon Value="@(new Microsoft.FluentUI.AspNetCore.Components.Icons.Regular.Size16.Dismiss())" /></FluentButton>
+        </FluentStack>
+        <div class="forge-detail-grid">
+            @{
+                var a = _selectedAttestation;
+            }
+            <DetailRow Label="Session ID" Value="@a.SessionId" />
+            <DetailRow Label="Cell ID" Value="@a.CellId" />
+            <DetailRow Label="Status">
+                <FluentBadge Appearance="BadgeAppearance.Filled" BackgroundColor="@StatusColors.ForCleanRoomSession(a.Status)">
+                    @a.Status
+                </FluentBadge>
+            </DetailRow>
+            <DetailRow Label="Attestation Token">
+                @if (!string.IsNullOrWhiteSpace(a.AttestationToken))
+                {
+                    <code style="font-family: monospace; font-size: 12px; word-break: break-all;">@a.AttestationToken</code>
+                }
+                else
+                {
+                    <span style="color: var(--neutral-foreground-hint);">— (not attested)</span>
+                }
+            </DetailRow>
+            <DetailRow Label="Activated" Value="@a.ActivatedAt.ToString("yyyy-MM-dd HH:mm:ss 'UTC'")" />
+        </div>
+    </FluentCard>
+}
+
+@code {
+    private bool _loading = true;
+    private string? _error;
+    private IReadOnlyList<Operation> _drOperations = [];
+    private IQueryable<ComplianceRecord> _complianceRecords = Enumerable.Empty<ComplianceRecord>().AsQueryable();
+    private List<AttestationSummary> _attestationRecords = [];
+    private PaginationState _compliancePagination = new() { ItemsPerPage = 25 };
+    private ComplianceRecord? _selectedCompliance;
+    private AttestationSummary? _selectedAttestation;
+
+    private void ShowCompliance(ComplianceRecord r) => _selectedCompliance = r;
+    private void CloseCompliance() => _selectedCompliance = null;
+    private void ShowAttestation(AttestationSummary a) => _selectedAttestation = a;
+    private void CloseAttestation() => _selectedAttestation = null;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadReports();
+    }
+
+    private async Task LoadReports()
+    {
+        _loading = true;
+        _error = null;
+        try
+        {
+            var allOps = (await DrService.ListAllAsync("dr-validation")).ToList();
+            _drOperations = allOps;
+
+            // Build compliance records from operations with confidence results
+            _complianceRecords = allOps
+                .Where(o => o.ConfidenceResult is not null)
+                .Select(o => new ComplianceRecord(
+                    o.Id,
+                    o.CellId,
+                    o.ConfidenceResult!.ConfidenceScore,
+                    o.ConfidenceResult.RtoAchievedMinutes,
+                    o.ConfidenceResult.ApplicationsTested,
+                    o.ConfidenceResult.ApplicationsPassed,
+                    o.Status.ToString(),
+                    o.ConfidenceResult.AssessedAt))
+                .OrderByDescending(r => r.AssessedAt)
+                .AsQueryable();
+
+            // Load attestation records from recovery sessions
+            var sessions = (await RecoveryService.ListAllAsync()).ToList();
+            _attestationRecords = sessions
+                .Where(s => s.AttestationToken is not null || s.Status is CleanRoomStatus.Attested or CleanRoomStatus.Completed)
+                .Select(s => new AttestationSummary(s.Id, s.CellId, s.Status, s.AttestationToken, s.ActivatedAt))
+                .OrderByDescending(a => a.ActivatedAt)
+                .ToList();
+        }
+        catch (Exception ex)
+        {
+            _error = PortalErrors.LoadFailed(Log, "DR reports", ex);
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    // The Compliance History grid as text: numbers without units, so a spreadsheet can sum them, and the
+    // assessment time in UTC.
+    private static readonly IReadOnlyList<CsvColumn<ComplianceRecord>> ComplianceCsvColumns =
+    [
+        new("Operation", r => r.OperationId),
+        new("Cell ID", r => r.CellId),
+        new("Confidence (%)", r => r.ConfidenceScore.ToString("F1", CultureInfo.InvariantCulture)),
+        new("RTO Achieved (min)", r => r.RtoMinutes.ToString("F0", CultureInfo.InvariantCulture)),
+        new("Apps Passed", r => r.AppsPassed.ToString(CultureInfo.InvariantCulture)),
+        new("Apps Tested", r => r.AppsTested.ToString(CultureInfo.InvariantCulture)),
+        new("Status", r => r.Status),
+        new("Assessed (UTC)", r => r.AssessedAt.UtcDateTime.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture)),
+    ];
+
+    private record ComplianceRecord(string OperationId, string CellId, double ConfidenceScore,
+        double RtoMinutes, int AppsTested, int AppsPassed, string Status, DateTimeOffset AssessedAt);
+    private record AttestationSummary(string SessionId, string CellId, string Status,
+        string? AttestationToken, DateTimeOffset ActivatedAt);
+}

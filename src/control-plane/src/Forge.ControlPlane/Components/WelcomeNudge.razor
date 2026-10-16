@@ -1,0 +1,69 @@
+@* ------------------------------------------------------------------
+   WelcomeNudge — a one-time, dismissible first-visit hint (Ctrl+K and ?). It sits in the page flow, under the
+   breadcrumbs, so it pushes the page down. A fixed corner toast covered the wizard's Next button on a short window,
+   and an overlay can cover some page's primary action however it is placed. Dismissal persists to localStorage so
+   the hint appears once per browser; when storage isn't available it simply doesn't show.
+   ------------------------------------------------------------------ *@
+
+@inject IJSRuntime JS
+@inject ILogger<WelcomeNudge> Log
+@using Microsoft.JSInterop
+
+<FluentMessageBar Class="forge-welcome-nudge"
+                  Intent="@MessageBarIntent.Info"
+                  Title="Welcome to the Forge"
+                  AllowDismiss="false"
+                  Visible="@_show">
+    <ChildContent>
+        Press <kbd>Ctrl</kbd>+<kbd>K</kbd> to jump anywhere, or <kbd>?</kbd> to see all keyboard shortcuts.
+        Hover the ⓘ next to any metric to see what it means.
+    </ChildContent>
+    <ActionsTemplate>
+        <FluentButton Appearance="ButtonAppearance.Transparent"
+                      Class="forge-link-button"
+                      OnClick="@Dismiss">Got it</FluentButton>
+    </ActionsTemplate>
+</FluentMessageBar>
+
+@code {
+    private const string StorageKey = "forge.welcomeDismissed";
+
+    private bool _show;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+
+        try
+        {
+            var dismissed = await JS.InvokeAsync<string?>("localStorage.getItem", StorageKey);
+            if (string.IsNullOrEmpty(dismissed))
+            {
+                _show = true;
+                StateHasChanged();
+            }
+        }
+        catch (Exception ex) when (IsBrowserStorageFailure(ex))
+        {
+            PortalErrors.BrowserStorageUnavailable(Log, "read whether the welcome note was dismissed", ex);
+        }
+    }
+
+    private async Task Dismiss()
+    {
+        _show = false;
+
+        try
+        {
+            await JS.InvokeVoidAsync("localStorage.setItem", StorageKey, "1");
+        }
+        catch (Exception ex) when (IsBrowserStorageFailure(ex))
+        {
+            PortalErrors.BrowserStorageUnavailable(Log, "remember that the welcome note was dismissed", ex);
+        }
+    }
+
+    // A blocked localStorage throws in the browser (JSException); a circuit that ended mid-call is a
+    // JSDisconnectedException or a cancellation. Anything else is a bug and should surface.
+    private static bool IsBrowserStorageFailure(Exception ex) => ex is JSException or JSDisconnectedException or OperationCanceledException;
+}

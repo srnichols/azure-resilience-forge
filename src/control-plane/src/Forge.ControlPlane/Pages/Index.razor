@@ -1,0 +1,168 @@
+@page "/"
+@inject ICellService CellService
+@inject ICustomerService CustomerService
+@inject ILogger<Index> Log
+@using ApexCharts
+@using FluentColor = Microsoft.FluentUI.AspNetCore.Components.Color
+@using FluentOrientation = Microsoft.FluentUI.AspNetCore.Components.Orientation
+
+<PageTitle>Dashboard — Forge Operations Portal</PageTitle>
+
+<FluentText As="TextTag.H3" Size="TextSize.Size600" Weight="TextWeight.Medium" Block="true" Style="margin-bottom: 4px;">
+    Dashboard
+</FluentText>
+<FluentText As="TextTag.Paragraph" Size="TextSize.Size300" Block="true" Style="margin-bottom: 20px; opacity: 0.75;">
+    Platform health, CELL inventory, and recent alerts across all customers.
+</FluentText>
+
+@if (_error is not null)
+{
+    <FluentMessageBar Title="Error loading dashboard" Intent="@MessageBarIntent.Error">
+        @_error
+    </FluentMessageBar>
+}
+else if (Snapshot is not { } snapshot)
+{
+    <FluentSpinner />
+}
+else
+{
+    @* ── Metric Cards — responsive auto-fit grid (2/3/4+ columns by viewport) ── *@
+    <div class="forge-metric-grid">
+        <FluentCard Class="forge-metric-card">
+            <FluentText As="TextTag.Paragraph" Size="TextSize.Size300" Block="true" Color="FluentColor.Default">
+                Customers<InfoTooltip Text="@ForgeGlossary.Customer" />
+            </FluentText>
+            <FluentText As="TextTag.H2" Size="TextSize.Size700" Weight="TextWeight.Medium" Block="true">@snapshot.CustomerCount</FluentText>
+        </FluentCard>
+
+        @foreach (var cellType in snapshot.CellsByType)
+        {
+            <FluentCard Class="forge-metric-card">
+                <FluentText As="TextTag.Paragraph" Size="TextSize.Size300" Block="true" Color="FluentColor.Default">
+                    @FormatCellType(cellType.Type)<InfoTooltip Text="@ForgeBrand.CellTypeDescription(cellType.Type)" />
+                </FluentText>
+                <FluentText As="TextTag.H2" Size="TextSize.Size700" Weight="TextWeight.Medium" Block="true">@cellType.Count</FluentText>
+            </FluentCard>
+        }
+
+        <FluentCard Class="forge-metric-card">
+            <FluentText As="TextTag.Paragraph" Size="TextSize.Size300" Block="true" Color="FluentColor.Default">
+                Total CELLs<InfoTooltip Text="@ForgeGlossary.Cell" />
+            </FluentText>
+            <FluentText As="TextTag.H2" Size="TextSize.Size700" Weight="TextWeight.Medium" Block="true">@snapshot.CellCount</FluentText>
+        </FluentCard>
+    </div>
+
+    @* ── Charts Row — responsive auto-fit grid (1/2 columns) ── *@
+    <div class="forge-chart-grid">
+        @* Health Distribution Donut *@
+        <FluentCard Class="forge-chart-card">
+            <FluentText As="TextTag.H5" Size="TextSize.Size400" Weight="TextWeight.Medium" Block="true" Style="margin-bottom: 8px;">CELL Health Distribution</FluentText>
+            @if (snapshot.HealthDistribution.Count > 0)
+            {
+                <ApexChart TItem="ChartSlice"
+                           Options="_donutOptions">
+                    <ApexPointSeries TItem="ChartSlice"
+                                     Items="snapshot.HealthDistribution"
+                                     SeriesType="SeriesType.Donut"
+                                     XValue="s => s.Label"
+                                     YValue="s => (decimal)s.Count" />
+                </ApexChart>
+            }
+            else
+            {
+                <FluentText As="TextTag.Paragraph" Size="TextSize.Size300" Block="true" Color="FluentColor.Default">No CELLs provisioned.</FluentText>
+            }
+        </FluentCard>
+
+        @* CELL Type Breakdown *@
+        <FluentCard Class="forge-chart-card">
+            <FluentText As="TextTag.H5" Size="TextSize.Size400" Weight="TextWeight.Medium" Block="true" Style="margin-bottom: 8px;">CELLs by Type</FluentText>
+            @if (_typeDistribution.Count > 0)
+            {
+                <ApexChart TItem="ChartSlice"
+                           Options="_typeDonutOptions">
+                    <ApexPointSeries TItem="ChartSlice"
+                                     Items="_typeDistribution"
+                                     SeriesType="SeriesType.Donut"
+                                     XValue="s => s.Label"
+                                     YValue="s => (decimal)s.Count" />
+                </ApexChart>
+            }
+        </FluentCard>
+    </div>
+
+    @* ── Alerts Feed ── *@
+    <FluentCard Style="padding: 16px;">
+        <FluentText As="TextTag.H5" Size="TextSize.Size400" Weight="TextWeight.Medium" Block="true" Style="margin-bottom: 8px;">Recent Alerts</FluentText>
+        @if (snapshot.Alerts.Count == 0)
+        {
+            <FluentMessageBar Intent="@MessageBarIntent.Success" AllowDismiss="false">
+                All systems healthy — no active alerts.
+            </FluentMessageBar>
+        }
+        else
+        {
+            @foreach (var alert in snapshot.Alerts)
+            {
+                <FluentMessageBar Title="@($"CELL {alert.CellId} {(alert.IsFailed ? "Failed" : "Degraded")}")"
+                                  Intent="@(alert.IsFailed ? MessageBarIntent.Error : MessageBarIntent.Warning)"
+                                  AllowDismiss="false"
+                                  Style="margin-bottom: 8px;">
+                    @(alert.IsFailed ? $"CELL in {alert.Region} is in failed state." : $"CELL in {alert.Region} is degraded.")
+                </FluentMessageBar>
+            }
+            @if (snapshot.MoreAlerts > 0)
+            {
+                <FluentText As="TextTag.Paragraph" Size="TextSize.Size300" Block="true" Class="forge-dashboard-more-alerts">
+                    @snapshot.MoreAlerts more failed or degraded @(snapshot.MoreAlerts == 1 ? "CELL" : "CELLs") —
+                    <FluentLink Href="/cells">see all CELLs</FluentLink>
+                </FluentText>
+            }
+        }
+    </FluentCard>
+}
+
+@code {
+    private string? _error;
+    private List<ChartSlice> _typeDistribution = [];
+
+    /// <summary>
+    /// Loaded once, while prerendering; the interactive render takes it from the persisted state
+    /// instead of querying again. Bounded by design (see <see cref="DashboardSnapshot"/>).
+    /// </summary>
+    [PersistentState]
+    public DashboardSnapshot? Snapshot { get; set; }
+
+    private ApexChartOptions<ChartSlice> _donutOptions = new()
+    {
+        Chart = new Chart { Height = 260, Background = "transparent" },
+        Colors = [StatusColors.Success, StatusColors.Warning, StatusColors.Error, StatusColors.Neutral],
+        Legend = new Legend { Position = LegendPosition.Bottom },
+    };
+
+    private ApexChartOptions<ChartSlice> _typeDonutOptions = new()
+    {
+        Chart = new Chart { Height = 260, Background = "transparent" },
+        Colors = [StatusColors.Info, "var(--accent-dark-blue)", "var(--accent-teal)", "var(--accent-purple)", "var(--accent-magenta)"],
+        Legend = new Legend { Position = LegendPosition.Bottom },
+    };
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            Snapshot ??= DashboardSnapshot.From(
+                (await CustomerService.ListAsync()).ToList(),
+                (await CellService.ListAsync()).ToList());
+            _typeDistribution = [.. Snapshot.CellsByType.Select(t => new ChartSlice(FormatCellType(t.Type), t.Count))];
+        }
+        catch (Exception ex)
+        {
+            _error = PortalErrors.LoadFailed(Log, "the dashboard", ex);
+        }
+    }
+
+    private static string FormatCellType(CellType type) => ForgeBrand.CellTypeLabel(type);
+}

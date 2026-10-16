@@ -1,0 +1,23 @@
+@* AzureIcon — renders an SVG icon from wwwroot/icons/azure/{Resource}.svg.
+   Falls back to a generic placeholder if the file is missing. *@
+
+<img src="icons/azure/@(Resource).svg"
+     alt="@(Alt ?? Resource)"
+     width="@Size"
+     height="@Size"
+     style="display: inline-block; vertical-align: middle;"
+     onerror="this.style.display='none'" />
+
+@code {
+    /// <summary>Azure resource type name (maps to icons/azure/{Resource}.svg).</summary>
+    [Parameter, EditorRequired]
+    public string Resource { get; set; } = string.Empty;
+
+    /// <summary>Icon size in pixels (default 16).</summary>
+    [Parameter]
+    public int Size { get; set; } = 16;
+
+    /// <summary>Alt text — defaults to Resource name.</summary>
+    [Parameter]
+    public string? Alt { get; set; }
+}

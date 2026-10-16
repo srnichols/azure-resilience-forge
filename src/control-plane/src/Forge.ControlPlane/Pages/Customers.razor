@@ -1,0 +1,144 @@
+@page "/customers"
+@inject ICustomerService CustomerService
+@inject INotificationService Notifications
+@inject IBladeService BladeService
+@inject NavigationManager Navigation
+@inject ILogger<Customers> Log
+
+<PageTitle>Customers — Forge Operations Portal</PageTitle>
+
+<PageHeader Title="Customers"
+            Subtitle="Tenant onboarding status, protection tier, and regional footprint." />
+
+<CommandBar>
+    <Primary>
+        <AuthorizeView Roles="@ForgeRoles.PlatformAdmin">
+            <Authorized>
+                <FluentButton Appearance="ButtonAppearance.Primary"
+                              OnClick="@OpenCreateBlade">
+                    + New Customer
+                </FluentButton>
+            </Authorized>
+        </AuthorizeView>
+        <FluentButton Appearance="ButtonAppearance.Subtle"
+                      Title="Refresh"
+                      OnClick="@LoadCustomers">
+            Refresh
+        </FluentButton>
+    </Primary>
+    <Secondary>
+        <CsvExportButton TItem="Customer" Rows="@_customers" Columns="@CsvColumns" Noun="customers" FileName="customers" />
+    </Secondary>
+</CommandBar>
+
+@if (_loading)
+{
+    <FluentSpinner />
+}
+else if (_error is not null)
+{
+    <FluentMessageBar Title="Error loading customers" Intent="@MessageBarIntent.Error">
+        @_error
+    </FluentMessageBar>
+}
+else if (!_customers.Any())
+{
+    <EmptyState Icon="People"
+                Title="No customers yet"
+                Description="Onboard your first tenant to start provisioning Recovery Twins and running DR validations.">
+        <Actions>
+            <FluentButton Appearance="ButtonAppearance.Primary"
+                          OnClick="@(() => Navigation.NavigateTo("/customers/onboard"))">
+                Onboard a customer
+            </FluentButton>
+        </Actions>
+    </EmptyState>
+}
+else
+{
+    <ResourceGrid TItem="Customer"
+                  Items="@_customers"
+                  OnRefresh="@LoadCustomers">
+        <FluentDataGrid Items="@_customers" Pagination="@_pagination" Class="forge-grid"
+                        GridTemplateColumns="1fr 1fr 0.8fr 0.6fr 0.8fr 0.6fr 0.8fr"
+                        OnRowClick="@((FluentDataGridRow<Customer> row) => ShowDetail(row.Item!))">
+            <PropertyColumn Property="@(c => c.Name)" Title="Name" Sortable="true" />
+            <PropertyColumn Property="@(c => c.OwnerUpn)" Title="Owner" Sortable="true" />
+            <TemplateColumn Title="Recovery Tier" Sortable="true" SortBy="@(GridSort<Customer>.ByAscending(c => c.Tier))">
+                <FluentBadge Appearance="BadgeAppearance.Filled"
+                             BackgroundColor="@StatusColors.ForRecoveryTier(context.Tier)">
+                    @context.Tier
+                </FluentBadge>
+            </TemplateColumn>
+            <PropertyColumn Property="@(c => c.DataResidency)" Title="Residency" Sortable="true" />
+            <PropertyColumn Property="@(c => c.DeploymentModel)" Title="Deployment Model" Sortable="true" />
+            <TemplateColumn Title="Status">
+                @if (context.IsOnboarded)
+                {
+                    <FluentBadge Appearance="BadgeAppearance.Filled" Color="BadgeColor.Success">Onboarded</FluentBadge>
+                }
+                else
+                {
+                    <FluentBadge Appearance="BadgeAppearance.Filled" Color="BadgeColor.Informative">Pending</FluentBadge>
+                }
+            </TemplateColumn>
+            <PropertyColumn Property="@(c => c.CreatedAt.ToString("yyyy-MM-dd"))" Title="Created" Sortable="true" />
+        </FluentDataGrid>
+
+        <FluentPaginator State="@_pagination" />
+    </ResourceGrid>
+}
+
+@code {
+    private bool _loading = true;
+    private string? _error;
+    private IQueryable<Customer> _customers = Enumerable.Empty<Customer>().AsQueryable();
+    private PaginationState _pagination = new() { ItemsPerPage = 25 };
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadCustomers();
+    }
+
+    private async Task LoadCustomers()
+    {
+        _loading = true;
+        _error = null;
+        try
+        {
+            var list = await CustomerService.ListAsync();
+            _customers = list.AsQueryable();
+        }
+        catch (Exception ex)
+        {
+            _error = PortalErrors.LoadFailed(Log, "customers", ex);
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    private async Task ShowDetail(Customer customer)
+    {
+        await BladeService.PushAsync<Blades.CustomerEditBlade>(new { CustomerId = customer.Id, OnSaved = EventCallback.Factory.Create(this, LoadCustomers) });
+    }
+
+    private async Task OpenCreateBlade()
+    {
+        await BladeService.PushAsync<Blades.CustomerEditBlade>(new { OnSaved = EventCallback.Factory.Create(this, LoadCustomers) });
+    }
+
+    // The grid's columns as text, plus the ID the grid leaves out, so a downloaded row can be traced back.
+    private static readonly IReadOnlyList<CsvColumn<Customer>> CsvColumns =
+    [
+        new("ID", c => c.Id),
+        new("Name", c => c.Name),
+        new("Owner", c => c.OwnerUpn),
+        new("Recovery Tier", c => c.Tier.ToString()),
+        new("Residency", c => c.DataResidency),
+        new("Deployment Model", c => c.DeploymentModel),
+        new("Status", c => c.IsOnboarded ? "Onboarded" : "Pending"),
+        new("Created", c => c.CreatedAt.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)),
+    ];
+}

@@ -1,0 +1,16 @@
+@* ------------------------------------------------------------------
+   InfoTooltip — a compact info (ⓘ) affordance with a hover/focus tooltip.
+   Used on twin type badges, dashboard stats, and metric columns.
+   ------------------------------------------------------------------ *@
+
+<span id="@_id" class="forge-info" tabindex="0" role="button" aria-label="@Text" title="@Text">&#9432;</span>
+<FluentTooltip Anchor="@_id" Positioning="Positioning.Above">
+    @Text
+</FluentTooltip>
+
+@code {
+    /// <summary>The glossary blurb shown in the tooltip. Keep to 1–2 sentences.</summary>
+    [Parameter, EditorRequired] public string Text { get; set; } = string.Empty;
+
+    private readonly string _id = $"info-{Guid.NewGuid():N}"[..16];
+}

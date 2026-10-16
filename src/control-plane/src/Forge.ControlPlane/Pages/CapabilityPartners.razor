@@ -1,0 +1,119 @@
+@page "/capabilities/partners"
+@attribute [Microsoft.AspNetCore.Authorization.Authorize(Roles = ForgeRoles.PlatformAdmin)]
+@inject ICatalogService CatalogService
+@inject INotificationService Notifications
+@inject IBladeService BladeService
+@inject ILogger<CapabilityPartners> Log
+
+<PageTitle>Capability Partners — Forge Operations Portal</PageTitle>
+
+<PageHeader Title="Capability Partners"
+            Subtitle="Registered backup and recovery partners contributing modules to the BCDR Manifest." />
+
+<CommandBar>
+    <Primary>
+        <FluentButton Appearance="ButtonAppearance.Primary" OnClick="@OpenRegister">+ Register Partner</FluentButton>
+        <FluentButton Appearance="ButtonAppearance.Subtle" OnClick="@LoadAsync">Refresh</FluentButton>
+    </Primary>
+</CommandBar>
+
+@if (_loading)
+{
+    <FluentSpinner />
+}
+else if (_error is not null)
+{
+    <FluentMessageBar Title="Error" Intent="@MessageBarIntent.Error">@_error</FluentMessageBar>
+}
+else if (!_partners.Any())
+{
+    <EmptyState Icon="People"
+                Title="No partners registered"
+                Description="Register a backup partner to begin reviewing modules they submit." />
+}
+else
+{
+    <FluentDataGrid Items="@_partners.AsQueryable()" Class="forge-grid"
+                    GridTemplateColumns="1.2fr 0.7fr 1.5fr 0.6fr 0.8fr 0.8fr">
+        <PropertyColumn Property="@(p => p.Name)" Title="Partner" Sortable="true" />
+        <PropertyColumn Property="@(p => p.Tier)" Title="Tier" Sortable="true" />
+        <PropertyColumn Property="@(p => p.ContactEmail)" Title="Contact" />
+        <TemplateColumn Title="Status">
+            @if (context.Status == PartnerStatus.Active)
+            {
+                <FluentBadge Appearance="BadgeAppearance.Filled" Color="BadgeColor.Success">active</FluentBadge>
+            }
+            else
+            {
+                <FluentBadge Appearance="BadgeAppearance.Filled" Color="BadgeColor.Warning">@context.Status</FluentBadge>
+            }
+        </TemplateColumn>
+        <PropertyColumn Property="@(p => p.RegisteredAt.ToString("yyyy-MM-dd"))" Title="Registered" Sortable="true" />
+        <TemplateColumn Title="Actions">
+            @if (context.Status == PartnerStatus.Active)
+            {
+                <FluentButton Appearance="ButtonAppearance.Subtle" OnClick="@(() => SuspendAsync(context))">Suspend</FluentButton>
+            }
+            else
+            {
+                <FluentButton Appearance="ButtonAppearance.Subtle" OnClick="@(() => ReactivateAsync(context))">Reactivate</FluentButton>
+            }
+        </TemplateColumn>
+    </FluentDataGrid>
+}
+
+@code {
+    private bool _loading = true;
+    private string? _error;
+    private List<CapabilityPartner> _partners = new();
+
+    protected override async Task OnInitializedAsync() => await LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        _error = null;
+        try
+        {
+            _partners = (await CatalogService.ListPartnersAsync()).ToList();
+        }
+        catch (Exception ex)
+        {
+            _error = PortalErrors.LoadFailed(Log, "capability partners", ex);
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    private Task OpenRegister()
+        => BladeService.PushAsync<Blades.RegisterPartnerBlade>(new { OnSaved = EventCallback.Factory.Create(this, LoadAsync) });
+
+    private Task SuspendAsync(CapabilityPartner p)
+        => ChangeStatusAsync(p, "suspend the partner", "suspended", () => CatalogService.SuspendPartnerAsync(p.Id));
+
+    private Task ReactivateAsync(CapabilityPartner p)
+        => ChangeStatusAsync(p, "reactivate the partner", "reactivated", () => CatalogService.ReactivatePartnerAsync(p.Id));
+
+    private async Task ChangeStatusAsync(CapabilityPartner p, string action, string pastTense, Func<Task<CapabilityPartner>> change)
+    {
+        try
+        {
+            await change();
+            await Notifications.ShowSuccessToastAsync($"Partner '{p.Name}' {pastTense}.");
+        }
+        catch (ConflictException ex)
+        {
+            // Someone else changed the partner at the same moment. Say so; the reload below shows how it stands now.
+            await Notifications.ShowErrorToastAsync(PortalErrors.ActionFailed(Log, action, ex));
+        }
+        catch (Exception ex)
+        {
+            await Notifications.ShowErrorToastAsync(PortalErrors.ActionFailed(Log, action, ex));
+            return;
+        }
+
+        await LoadAsync();
+    }
+}

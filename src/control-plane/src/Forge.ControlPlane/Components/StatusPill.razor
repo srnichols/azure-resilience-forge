@@ -1,0 +1,55 @@
+@* StatusPill — renders a status indicator using semantic CSS tokens
+   instead of hard-coded hex colors. *@
+
+<FluentBadge Appearance="@_appearance"
+             BackgroundColor="@_color"
+             Style="@_extraStyle">
+    @Label
+</FluentBadge>
+
+@code {
+    /// <summary>Semantic status category.</summary>
+    [Parameter, EditorRequired]
+    public StatusKind Kind { get; set; }
+
+    /// <summary>Display label (defaults to Kind name).</summary>
+    [Parameter]
+    public string? Label { get; set; }
+
+    /// <summary>When true, renders an outline style instead of filled.</summary>
+    [Parameter]
+    public bool Outline { get; set; }
+
+    private BadgeAppearance _appearance => Outline ? BadgeAppearance.Ghost : BadgeAppearance.Filled;
+
+    private string _color => Kind switch
+    {
+        StatusKind.Success  => StatusColors.Success,
+        StatusKind.Warning  => StatusColors.Warning,
+        StatusKind.Error    => StatusColors.Error,
+        StatusKind.Critical => StatusColors.Critical,
+        StatusKind.Info     => StatusColors.Info,
+        StatusKind.Neutral  => StatusColors.Neutral,
+        _                   => StatusColors.Neutral,
+    };
+
+    private string _extraStyle => Outline
+        ? $"border: 2px solid {_color}; background: transparent; color: {_color};"
+        : string.Empty;
+
+    protected override void OnParametersSet()
+    {
+        Label ??= Kind.ToString();
+    }
+
+    /// <summary>Semantic status categories mapped to design tokens.</summary>
+    public enum StatusKind
+    {
+        Success,
+        Warning,
+        Error,
+        Critical,
+        Info,
+        Neutral,
+    }
+}

@@ -1,0 +1,108 @@
+@using Ico = Microsoft.FluentUI.AspNetCore.Components.Icons.Regular.Size20
+@using Microsoft.Extensions.Options
+@inject IOptions<ForgeOptions> Forge
+
+@* FluentNav allows one level of nesting and shows no icons on items inside a category, so
+   Manifests sits flat under Platform and Capabilities is its own admin-only category. *@
+<FluentNav Style="height: 100%;">
+
+    @* ── Overview ── *@
+    <FluentNavItem Href="/" Match="NavLinkMatch.All" IconRest="@(new Ico.Home())">
+        Dashboard
+    </FluentNavItem>
+
+    <FluentNavItem Href="/customers" IconRest="@(new Ico.People())">
+        Customers
+    </FluentNavItem>
+
+    @* ── Twins & CELLs ── core lifecycle surfaces ── *@
+    <FluentNavCategory Title="Twins & CELLs" IconRest="@(new Ico.Server())" Expanded="true">
+        <FluentNavItem Href="/cells" Tooltip="All Recovery, Validation, and Forensic CELLs">
+            CELLs
+        </FluentNavItem>
+        <FluentNavItem Href="/operations" Tooltip="DR validations, provisioning, and lifecycle operations">
+            Operations
+        </FluentNavItem>
+        <FluentNavItem Href="/pipeline" Tooltip="Live 5-station recovery pipeline: Ingest, Scan, Forensics, Validate, Recover">
+            Pipeline
+        </FluentNavItem>
+        <FluentNavItem Href="/dr-reports" Tooltip="DR Confidence Score reports and compliance attestations">
+            DR Reports
+        </FluentNavItem>
+        <FluentNavItem Href="/cleanroom" Tooltip="Active recovery sessions and clean-room attestations">
+            Clean Room
+        </FluentNavItem>
+    </FluentNavCategory>
+
+    @* ── Platform ── infrastructure, plugins, manifests ── *@
+    <FluentNavCategory Title="Platform" IconRest="@(new Ico.Cloud())">
+        <FluentNavItem Href="/infrastructure" Tooltip="Azure subscription discovery and classification">
+            Infrastructure
+        </FluentNavItem>
+        <FluentNavItem Href="/plugins" Tooltip="Partner plugin health by stage">
+            Plugins
+        </FluentNavItem>
+        <FluentNavItem Href="/manifests/templates">
+            Manifest Templates
+        </FluentNavItem>
+        <FluentNavItem Href="/manifests/designer">
+            Manifest Designer
+        </FluentNavItem>
+    </FluentNavCategory>
+
+    <AuthorizeView Roles="@ForgeRoles.PlatformAdmin">
+        <Authorized>
+            <FluentNavCategory Title="Capabilities" IconRest="@(new Ico.Apps())">
+                <FluentNavItem Href="/capabilities/partners">
+                    Partners
+                </FluentNavItem>
+                <FluentNavItem Href="/capabilities/modules">
+                    Modules
+                </FluentNavItem>
+            </FluentNavCategory>
+        </Authorized>
+    </AuthorizeView>
+
+    @* ── Intelligence ── agents, semantic memory ── *@
+    <FluentNavCategory Title="Intelligence" IconRest="@(new Ico.BrainCircuit())">
+        <FluentNavItem Href="/agents" Tooltip="Foundry agents — DART/CERT, sweepers, drill retros">
+            Agents
+        </FluentNavItem>
+        <FluentNavItem Href="/memory" Tooltip="OpenBrain semantic memory explorer">
+            Memory
+        </FluentNavItem>
+        <AuthorizeView Roles="@ForgeRoles.PlatformAdmin">
+            <Authorized>
+                <FluentNavItem Href="/memory/quarantine" Tooltip="Quarantined thoughts pending review">
+                    Quarantine
+                </FluentNavItem>
+            </Authorized>
+        </AuthorizeView>
+    </FluentNavCategory>
+
+    @* ── System ── listed only when it has an item for this user ── *@
+    <AuthorizeView Context="auth">
+        @{
+            // Deployment history is sample data, so it's listed only in demo mode.
+            var showDeployments = Forge.Value.DemoMode;
+            var showConfig = auth.User.IsInRole(ForgeRoles.PlatformAdmin);
+        }
+        @if (showDeployments || showConfig)
+        {
+            <FluentNavCategory Title="System" IconRest="@(new Ico.Settings())">
+                @if (showDeployments)
+                {
+                    <FluentNavItem Href="/deployments" Tooltip="Bicep deployment status across environments">
+                        Deployments
+                    </FluentNavItem>
+                }
+                @if (showConfig)
+                {
+                    <FluentNavItem Href="/config" Tooltip="Platform-wide TTLs, budgets, feature flags">
+                        Platform Config
+                    </FluentNavItem>
+                }
+            </FluentNavCategory>
+        }
+    </AuthorizeView>
+</FluentNav>

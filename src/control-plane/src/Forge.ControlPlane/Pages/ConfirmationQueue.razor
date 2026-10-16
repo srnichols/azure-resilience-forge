@@ -1,0 +1,74 @@
+@page "/agents/queue"
+@attribute [Microsoft.AspNetCore.Authorization.Authorize(Roles = ForgeRoles.PlatformAdmin)]
+@inject IAgentCatalogService AgentCatalog
+@inject NavigationManager Navigation
+@inject ILogger<ConfirmationQueue> Log
+@using FluentColor = Microsoft.FluentUI.AspNetCore.Components.Color
+
+<PageTitle>Confirmation Queue — Forge Operations Portal</PageTitle>
+
+<PageHeader Title="Confirmation Queue"
+            Subtitle="Pending human approvals for high-impact agent actions.">
+    <Actions>
+        <FluentButton Appearance="ButtonAppearance.Subtle" OnClick="@(() => Navigation.NavigateTo("/agents"))">
+            ← Back to Agents
+        </FluentButton>
+    </Actions>
+</PageHeader>
+
+@if (_loading)
+{
+    <FluentSpinner />
+}
+else if (_error is not null)
+{
+    <FluentMessageBar Title="Error loading confirmations" Intent="@MessageBarIntent.Error">
+        @_error
+    </FluentMessageBar>
+}
+else if (!_confirmations.Any())
+{
+    <FluentCard Style="padding: 24px; text-align: center;">
+        <FluentText As="TextTag.Paragraph" Size="TextSize.Size300" Block="true" Color="Color.Default">
+            No pending confirmations. All autonomous agent actions are clear.
+        </FluentText>
+    </FluentCard>
+}
+else
+{
+    <FluentCard Style="padding: 16px; margin-bottom: 24px;">
+        <FluentText As="TextTag.Paragraph" Size="TextSize.Size300" Block="true" Style="margin-bottom: 12px;">
+            <strong>@_confirmations.Count()</strong> pending confirmation(s) requiring operator review.
+        </FluentText>
+
+        <ConfirmationsGrid Items="@_confirmations" OnDecided="@RefreshConfirmations" />
+    </FluentCard>
+}
+
+@code {
+    private bool _loading = true;
+    private string? _error;
+    private IQueryable<AgentConfirmation> _confirmations = Enumerable.Empty<AgentConfirmation>().AsQueryable();
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            await RefreshConfirmations();
+        }
+        catch (Exception ex)
+        {
+            _error = PortalErrors.LoadFailed(Log, "the confirmation queue", ex);
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    private async Task RefreshConfirmations()
+    {
+        var confirmations = await AgentCatalog.ListConfirmationsAsync();
+        _confirmations = confirmations.AsQueryable();
+    }
+}

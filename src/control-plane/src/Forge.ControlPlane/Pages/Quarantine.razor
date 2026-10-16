@@ -1,0 +1,169 @@
+@page "/memory/quarantine"
+@attribute [Microsoft.AspNetCore.Authorization.Authorize(Roles = ForgeRoles.PlatformAdmin)]
+@inject IMemoryExplorerService MemoryService
+@inject ILogger<Quarantine> Log
+
+<PageTitle>Memory Quarantine — Forge</PageTitle>
+
+<FluentStack Orientation="Orientation.Vertical" VerticalGap="16">
+    <PageHeader Title="Memory Quarantine"
+                Subtitle="Review thoughts flagged by redaction policies before they enter the memory fabric.">
+        <Actions>
+            @if (_backlogCount > 0)
+            {
+                <span style="background: var(--status-error); color: var(--on-status-fill); padding: 4px 12px; border-radius: 12px; font-size: 12px; font-weight: 600;">
+                    @_backlogCount pending
+                </span>
+            }
+        </Actions>
+    </PageHeader>
+    <FluentText As="TextTag.Paragraph" Size="TextSize.Size300" Block="true" Style="opacity: 0.7">
+        Review thoughts flagged by the scrub job for policy violations (PII, customer identifiers, connection strings).
+        Accept proposed redaction, edit content, or permanently delete.
+    </FluentText>
+
+    @if (_loading)
+    {
+        <FluentProgressBar />
+    }
+    else if (_error is not null)
+    {
+        <FluentMessageBar Title="Error" Intent="MessageBarIntent.Error">@_error</FluentMessageBar>
+    }
+    else if (!_items.Any())
+    {
+        <FluentMessageBar Intent="MessageBarIntent.Success">Quarantine is empty — all clear.</FluentMessageBar>
+    }
+    else
+    {
+        <FluentDataGrid Items="@_items.AsQueryable()" TGridItem="QuarantinedThought"
+                        Class="forge-grid"
+                        GridTemplateColumns="120px 150px 2fr 1fr 160px"
+                        OnRowClick="@((FluentDataGridRow<QuarantinedThought> row) => ShowDetail(row.Item!))">
+            <PropertyColumn Title="ID" Property="@(q => q.Id)" />
+            <PropertyColumn Title="Namespace" Property="@(q => q.OriginalNamespace)" Sortable="true" />
+            <TemplateColumn Title="Violated Rule" Context="item">
+                <FluentBadge Appearance="BadgeAppearance.Ghost" BackgroundColor="@StatusColors.Error">@item.ViolatedRule</FluentBadge>
+            </TemplateColumn>
+            <TemplateColumn Title="Content Preview" Context="item">
+                <span style="cursor: pointer; text-decoration: underline dotted" @onclick="@(() => ShowDetail(item))">
+                    @Truncate(item.Content, 80)
+                </span>
+            </TemplateColumn>
+            <PropertyColumn Title="Quarantined" Property="@(q => q.QuarantinedAt)" Format="yyyy-MM-dd HH:mm" Sortable="true" />
+        </FluentDataGrid>
+    }
+</FluentStack>
+
+@* ─── Inline detail / review panel ─── *@
+@if (_selectedItem is not null)
+{
+    <FluentCard Style="padding: 16px; margin-top: 16px;">
+        <FluentStack Orientation="Orientation.Horizontal" VerticalAlignment="VerticalAlignment.Center" Style="margin-bottom: 12px;">
+            <FluentText As="TextTag.H5" Size="TextSize.Size400" Weight="TextWeight.Medium" Block="true">Quarantine Review</FluentText>
+            <FluentSpacer />
+            <FluentButton Appearance="ButtonAppearance.Subtle" OnClick="@(() => { _selectedItem = null; })" aria-label="Close"><FluentIcon Value="@(new Microsoft.FluentUI.AspNetCore.Components.Icons.Regular.Size16.Dismiss())" /></FluentButton>
+        </FluentStack>
+        <FluentStack Orientation="Orientation.Vertical" VerticalGap="12">
+            <FluentText As="TextTag.Paragraph" Size="TextSize.Size300" Block="true"><strong>ID:</strong> @_selectedItem.Id</FluentText>
+            <FluentText As="TextTag.Paragraph" Size="TextSize.Size300" Block="true"><strong>Namespace:</strong> @_selectedItem.OriginalNamespace</FluentText>
+            <FluentText As="TextTag.Paragraph" Size="TextSize.Size300" Block="true"><strong>Source:</strong> @(_selectedItem.Source ?? "—")</FluentText>
+            <FluentText As="TextTag.Paragraph" Size="TextSize.Size300" Block="true"><strong>Original Date:</strong> @_selectedItem.OriginalCreatedAt.ToString("yyyy-MM-dd HH:mm")</FluentText>
+            <FluentText As="TextTag.Paragraph" Size="TextSize.Size300" Block="true"><strong>Topics:</strong></FluentText>
+            <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="4" Wrap="true">
+                @foreach (var topic in _selectedItem.Topics)
+                {
+                    <TopicChip Topic="@topic" />
+                }
+            </FluentStack>
+
+            <FluentText As="TextTag.Paragraph" Size="TextSize.Size300" Block="true" Style="color: var(--status-error); font-weight: 600">
+                Warning: Violation: @_selectedItem.ViolatedRule
+            </FluentText>
+
+            <FluentText As="TextTag.Paragraph" Size="TextSize.Size300" Block="true"><strong>Original Content (flagged):</strong></FluentText>
+            <!-- ux-lint-allow -->
+            <div style="background: #FFF4CE; padding: 12px; border-radius: 4px; border-left: 4px solid var(--status-error); white-space: pre-wrap; font-size: 13px;">
+                @_selectedItem.Content
+            </div>
+
+            @if (!string.IsNullOrEmpty(_selectedItem.ProposedRedaction))
+            {
+                <FluentText As="TextTag.Paragraph" Size="TextSize.Size300" Block="true"><strong>Proposed Redaction:</strong></FluentText>
+                <!-- ux-lint-allow -->
+                <div style="background: #DFF6DD; padding: 12px; border-radius: 4px; border-left: 4px solid var(--status-success); white-space: pre-wrap; font-size: 13px;">
+                    @_selectedItem.ProposedRedaction
+                </div>
+            }
+
+            <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="8" Style="margin-top: 8px;">
+                @if (!string.IsNullOrEmpty(_selectedItem.ProposedRedaction))
+                {
+                    <FluentButton Appearance="ButtonAppearance.Primary"
+                                  OnClick="@(() => ReleaseWithRedaction(_selectedItem))">
+                        Accept Redaction &amp; Release
+                    </FluentButton>
+                }
+                <FluentButton Appearance="ButtonAppearance.Outline"
+                              OnClick="@(() => Delete(_selectedItem))">
+                    Permanently Delete
+                </FluentButton>
+            </FluentStack>
+        </FluentStack>
+    </FluentCard>
+}
+
+@code {
+    private List<QuarantinedThought> _items = [];
+    private bool _loading = true;
+    private string? _error;
+    private int _backlogCount;
+    private QuarantinedThought? _selectedItem;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _items = (await MemoryService.ListQuarantineAsync()).ToList();
+            var (count, _) = await MemoryService.GetQuarantineBacklogAsync();
+            _backlogCount = count;
+        }
+        catch (Exception ex)
+        {
+            _error = PortalErrors.LoadFailed(Log, "the memory quarantine", ex);
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    private void ShowDetail(QuarantinedThought item)
+    {
+        _selectedItem = item;
+    }
+
+    private async Task ReleaseWithRedaction(QuarantinedThought item)
+    {
+        await MemoryService.ReleaseQuarantinedAsync(item.Id, item.ProposedRedaction);
+        _selectedItem = null;
+        await Refresh();
+    }
+
+    private async Task Delete(QuarantinedThought item)
+    {
+        await MemoryService.DeleteQuarantinedAsync(item.Id, "Permanently deleted during quarantine review");
+        _selectedItem = null;
+        await Refresh();
+    }
+
+    private async Task Refresh()
+    {
+        _items = (await MemoryService.ListQuarantineAsync()).ToList();
+        var (count, _) = await MemoryService.GetQuarantineBacklogAsync();
+        _backlogCount = count;
+    }
+
+    private static string Truncate(string text, int maxLength)
+        => text.Length <= maxLength ? text : text[..maxLength] + "…";
+}

@@ -1,0 +1,136 @@
+@* ------------------------------------------------------------------
+   HelpDrawer — side panel that shows per-route help, keyboard
+   shortcuts, and glossary. Opens via header button or Shift+/.
+   Content is driven by HelpContent.cs (route → blurb + manual link)
+   and ForgeGlossary.cs (term → definition).
+   ------------------------------------------------------------------ *@
+
+<FluentDialogBody>
+<TitleTemplate>Help</TitleTemplate>
+<ChildContent>
+<FluentStack Orientation="Orientation.Vertical" VerticalGap="20" Style="padding: 4px 2px;">
+
+    @* ── Per-route context ── *@
+    <div>
+        <FluentText As="TextTag.Paragraph" Size="TextSize.Size400" Block="true" Style="font-weight: 600; margin-bottom: 6px;">
+            @_entry.Title
+        </FluentText>
+        <FluentText As="TextTag.Paragraph" Size="TextSize.Size300" Block="true" Style="line-height: 1.55; color: var(--neutral-foreground-rest);">
+            @_entry.Blurb
+        </FluentText>
+        @if (_manualUrl is not null)
+        {
+            <div style="margin-top: 10px;">
+                <FluentLink Href="@_manualUrl" Target="LinkTarget.Blank">
+                    Open in architecture manual →
+                </FluentLink>
+            </div>
+        }
+    </div>
+
+    <FluentDivider />
+
+    @* ── Keyboard shortcuts ── *@
+    <div>
+        <FluentText As="TextTag.Paragraph" Size="TextSize.Size400" Block="true" Style="font-weight: 600; margin-bottom: 8px;">
+            Keyboard shortcuts
+        </FluentText>
+        <dl style="display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; margin: 0;">
+            <dt><kbd>Ctrl</kbd>+<kbd>K</kbd></dt>
+            <dd style="margin: 0;">Command palette</dd>
+
+            <dt><kbd>?</kbd></dt>
+            <dd style="margin: 0;">Open this help panel</dd>
+
+            <dt><kbd>Esc</kbd></dt>
+            <dd style="margin: 0;">Close a dialog, panel or the palette</dd>
+
+            <dt><kbd>g</kbd> <kbd>d</kbd></dt>
+            <dd style="margin: 0;">Go to Dashboard</dd>
+
+            <dt><kbd>g</kbd> <kbd>c</kbd></dt>
+            <dd style="margin: 0;">Go to CELLs</dd>
+
+            <dt><kbd>g</kbd> <kbd>u</kbd></dt>
+            <dd style="margin: 0;">Go to Customers</dd>
+
+            <dt><kbd>g</kbd> <kbd>o</kbd></dt>
+            <dd style="margin: 0;">Go to Operations</dd>
+
+            <dt><kbd>g</kbd> <kbd>r</kbd></dt>
+            <dd style="margin: 0;">Go to DR Reports</dd>
+
+            <dt><kbd>g</kbd> <kbd>i</kbd></dt>
+            <dd style="margin: 0;">Go to Infrastructure</dd>
+
+            <dt><kbd>g</kbd> <kbd>p</kbd></dt>
+            <dd style="margin: 0;">Go to Plugin Health</dd>
+
+            <dt><kbd>g</kbd> <kbd>a</kbd></dt>
+            <dd style="margin: 0;">Go to Agents</dd>
+
+            <dt><kbd>g</kbd> <kbd>m</kbd></dt>
+            <dd style="margin: 0;">Go to Memory</dd>
+        </dl>
+    </div>
+
+    <FluentDivider />
+
+    @* ── Glossary ── *@
+    <div>
+        <FluentText As="TextTag.Paragraph" Size="TextSize.Size400" Block="true" Style="font-weight: 600; margin-bottom: 8px;">
+            Glossary
+        </FluentText>
+        <FluentAccordion>
+            <FluentAccordionItem Header="CELL">
+                <div>@ForgeGlossary.Cell</div>
+            </FluentAccordionItem>
+            <FluentAccordionItem Header="Recovery Twin (Ephemeral)">
+                <div>@ForgeGlossary.RecoveryTwinEphemeral</div>
+            </FluentAccordionItem>
+            <FluentAccordionItem Header="Recovery Twin (Persistent)">
+                <div>@ForgeGlossary.RecoveryTwinPersistent</div>
+            </FluentAccordionItem>
+            <FluentAccordionItem Header="Validation Twin">
+                <div>@ForgeGlossary.ValidationTwin</div>
+            </FluentAccordionItem>
+            <FluentAccordionItem Header="Forensic CELL">
+                <div>@ForgeGlossary.ForensicCell</div>
+            </FluentAccordionItem>
+            <FluentAccordionItem Header="DR Confidence">
+                <div>@ForgeGlossary.DrConfidence</div>
+            </FluentAccordionItem>
+            <FluentAccordionItem Header="CELL Health">
+                <div>@ForgeGlossary.CellHealth</div>
+            </FluentAccordionItem>
+            <FluentAccordionItem Header="Clean Room">
+                <div>@ForgeGlossary.CleanRoom</div>
+            </FluentAccordionItem>
+            <FluentAccordionItem Header="Attestation">
+                <div>@ForgeGlossary.Attestation</div>
+            </FluentAccordionItem>
+            <FluentAccordionItem Header="BCDR Manifest">
+                <div>@ForgeGlossary.Manifest</div>
+            </FluentAccordionItem>
+            <FluentAccordionItem Header="Plugin">
+                <div>@ForgeGlossary.Plugin</div>
+            </FluentAccordionItem>
+        </FluentAccordion>
+    </div>
+</FluentStack>
+</ChildContent>
+</FluentDialogBody>
+
+@code {
+    /// <summary>Current route, passed by the opener as a dialog parameter.</summary>
+    [Parameter] public string Content { get; set; } = "/";
+
+    private HelpContent.HelpEntry _entry = new("Help", string.Empty, null);
+    private string? _manualUrl;
+
+    protected override void OnParametersSet()
+    {
+        _entry = HelpContent.ForRoute(Content);
+        _manualUrl = HelpContent.ManualUrl(_entry);
+    }
+}

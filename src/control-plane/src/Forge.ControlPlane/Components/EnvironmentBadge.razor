@@ -1,0 +1,53 @@
+@using Microsoft.Extensions.Options
+@inject IWebHostEnvironment Env
+@inject IOptions<ForgeOptions> Forge
+
+@* Environment pill — shown in the header so operators always know which
+   tier they're working against. Demo mode always shows DEMO: the data is
+   sample data and every visitor is an administrator (ADR-023). Otherwise
+   hidden in Production (no pill = prod). *@
+
+@if (_visible)
+{
+    <span style="@_style" title="@_tooltip" role="status">@_label</span>
+}
+
+@code {
+    private bool _visible;
+    private string _label = string.Empty;
+    private string _tooltip = string.Empty;
+    private string _style = string.Empty;
+
+    protected override void OnInitialized()
+    {
+        var env = Env.EnvironmentName ?? "Unknown";
+        string bg;
+        string fg;
+        if (Forge.Value.DemoMode)
+        {
+            _visible = true;
+            _label = "DEMO";
+            _tooltip = $"Demo mode: sample data, and every visitor is signed in as an administrator. Environment: {env}";
+            (bg, fg) = (StatusColors.Warning, "var(--on-tier-gold)");   // amber
+        }
+        else
+        {
+            _visible = !Env.IsProduction();
+            _label = env.ToUpperInvariant();
+            _tooltip = $"Environment: {env}";
+            (bg, fg) = env.ToLowerInvariant() switch
+            {
+                "development" => (StatusColors.Warning, "var(--on-tier-gold)"),   // amber
+                "staging"     => ("var(--accent-purple)", "var(--on-status-fill)"),   // purple
+                "production"  => (StatusColors.Success, "var(--on-status-fill)"),   // green
+                _             => (StatusColors.Disabled, "var(--on-status-fill)"),
+            };
+        }
+
+        _style = "display: inline-flex; align-items: center; padding: 2px 10px; " +
+                 "border-radius: 10px; font-size: 10px; font-weight: 700; " +
+                 "letter-spacing: 0.08em; text-transform: uppercase; " +
+                 $"background: {bg}; color: {fg}; line-height: 18px; " +
+                 "box-shadow: 0 0 0 1px rgba(0,0,0,0.08);";
+    }
+}

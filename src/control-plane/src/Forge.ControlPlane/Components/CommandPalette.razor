@@ -1,0 +1,168 @@
+@inject NavigationManager Nav
+@inject IOptions<ForgeOptions> Forge
+@using Microsoft.Extensions.Options
+@using Ico = Microsoft.FluentUI.AspNetCore.Components.Icons.Regular.Size20
+@using FluentIconBase = Microsoft.FluentUI.AspNetCore.Components.Icon
+
+<FluentDialogBody>
+<div style="padding: 4px 0;">
+    <FluentTextInput @bind-Value="_query"
+                     @bind-Value:after="OnQueryChanged"
+                     Immediate="true"
+                     Placeholder="Jump to page or run a command..."
+                     AutoComplete="off"
+                     Autofocus="true"
+                     Style="width: 100%; font-size: 15px;"
+                     @onkeydown="HandleKey" />
+
+    @if (_filtered.Count == 0)
+    {
+        <div style="padding: 24px 8px; text-align: center; opacity: 0.6; font-size: 13px;">
+            No matches for "<strong>@_query</strong>"
+        </div>
+    }
+    else
+    {
+        <ul role="listbox" style="list-style: none; margin: 12px 0 0; padding: 0; max-height: 360px; overflow-y: auto;">
+            @for (var i = 0; i < _filtered.Count; i++)
+            {
+                var cmd = _filtered[i];
+                var idx = i;
+                var selected = idx == _selected;
+                <li role="option"
+                    aria-selected="@selected"
+                    @key="cmd.Route"
+                    @onclick="@(() => Run(cmd))"
+                    @onmouseenter="@(() => _selected = idx)"
+                    style="@(RowStyle(selected)) cursor: pointer;">
+                    <span style="width: 24px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                        <FluentIcon Value="@cmd.Icon" Color="@(selected ? Color.Lightweight : Color.Default)" />
+                    </span>
+                    <div style="flex: 1; min-width: 0;">
+                        <div style="font-weight: 600; font-size: 13px;">@cmd.Label</div>
+                        @if (!string.IsNullOrEmpty(cmd.Description))
+                        {
+                            <div style="font-size: 11px; opacity: 0.65;">@cmd.Description</div>
+                        }
+                    </div>
+                    <code style="font-size: 10px; opacity: 0.55; padding: 2px 6px; border-radius: 4px; background: var(--neutral-layer-4);">@cmd.Shortcut</code>
+                </li>
+            }
+        </ul>
+    }
+
+    <div style="margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--neutral-stroke-divider-rest); font-size: 11px; opacity: 0.6; display: flex; gap: 12px; flex-wrap: wrap;">
+        <span><kbd>↑↓</kbd> navigate</span>
+        <span><kbd>↵</kbd> run</span>
+        <span><kbd>Esc</kbd> close</span>
+        <span><kbd>?</kbd> all shortcuts</span>
+    </div>
+</div>
+</FluentDialogBody>
+
+@code {
+    [CascadingParameter] public IDialogInstance Dialog { get; set; } = default!;
+
+    private string _query = string.Empty;
+    private int _selected = 0;
+    private List<Command> _commands = new();
+    private List<Command> _filtered = new();
+
+    private static readonly List<Command> _all = new()
+    {
+        new("/", "Dashboard", "Platform overview", new Ico.Home(), "g d"),
+        new("/customers", "Customers", "Tenant list and onboarding", new Ico.People(), "g u"),
+        new("/cells", "CELLs", "Recovery, Validation, and Forensic CELLs", new Ico.ServerMultiple(), "g c"),
+        new("/operations", "Operations", "DR validations, provisioning, incidents", new Ico.TaskListSquareLtr(), "g o"),
+        new("/dr-reports", "DR Reports", "Confidence scores and compliance", new Ico.ShieldCheckmark(), "g r"),
+        new("/cleanroom", "Clean Room", "Active recovery sessions", new Ico.LockClosed()),
+        new("/infrastructure", "Infrastructure", "Azure subscription discovery", new Ico.Cloud(), "g i"),
+        new("/plugins", "Plugins", "Partner plugin health", new Ico.PlugConnected(), "g p"),
+        new("/manifests/templates", "Manifest Templates", "Recovery Kit Manifest templates", new Ico.Document()),
+        new("/manifests/designer", "Manifest Designer", "Author a BCDR Manifest", new Ico.DocumentEdit()),
+        new("/agents", "Agents", "Foundry agent status", new Ico.Bot(), "g a"),
+        new("/memory", "Memory Explorer", "OpenBrain semantic memory", new Ico.Brain(), "g m"),
+        new("/memory/quarantine", "Memory Quarantine", "Review quarantined thoughts", new Ico.Warning()),
+        new("/deployments", "Deployments", "Bicep deployment status", new Ico.Rocket(), DemoOnly: true),
+        new("/capabilities/partners", "Capabilities — Partners", "Partner capability catalog", new Ico.Link()),
+        new("/capabilities/modules", "Capabilities — Modules", "Azure Verified Modules", new Ico.Box()),
+        new("/config", "Platform Config", "TTLs, budgets, feature flags", new Ico.Settings()),
+    };
+
+    protected override void OnInitialized()
+    {
+        _commands = _all.Where(c => !c.DemoOnly || Forge.Value.DemoMode).ToList();
+        _filtered = _commands.ToList();
+    }
+
+    private void OnQueryChanged()
+    {
+        if (string.IsNullOrWhiteSpace(_query))
+        {
+            _filtered = _commands.ToList();
+        }
+        else
+        {
+            var q = _query.Trim();
+            _filtered = _commands
+                .Select(c => (Cmd: c, Score: Score(c, q)))
+                .Where(x => x.Score > 0)
+                .OrderByDescending(x => x.Score)
+                .Select(x => x.Cmd)
+                .ToList();
+        }
+        _selected = 0;
+    }
+
+    private static int Score(Command c, string q)
+    {
+        var hay = (c.Label + " " + c.Description).ToLowerInvariant();
+        var needle = q.ToLowerInvariant();
+        if (c.Label.StartsWith(q, StringComparison.OrdinalIgnoreCase)) return 100;
+        if (hay.Contains(needle)) return 50;
+        // fuzzy: all chars of needle appear in order
+        int i = 0;
+        foreach (var ch in hay)
+        {
+            if (i < needle.Length && ch == needle[i]) i++;
+        }
+        return i == needle.Length ? 10 : 0;
+    }
+
+    private async Task HandleKey(KeyboardEventArgs e)
+    {
+        switch (e.Key)
+        {
+            case "ArrowDown":
+                _selected = Math.Min(_filtered.Count - 1, _selected + 1);
+                break;
+            case "ArrowUp":
+                _selected = Math.Max(0, _selected - 1);
+                break;
+            case "Enter":
+                if (_selected >= 0 && _selected < _filtered.Count)
+                {
+                    await Run(_filtered[_selected]);
+                }
+                break;
+            case "Escape":
+                await Dialog.CancelAsync();
+                break;
+        }
+    }
+
+    private async Task Run(Command cmd)
+    {
+        Nav.NavigateTo(cmd.Route);
+        await Dialog.CloseAsync();
+    }
+
+    private static string RowStyle(bool selected) =>
+        "display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 6px; " +
+        (selected
+            ? "background: var(--accent-fill-rest); color: var(--foreground-on-accent-rest);"
+            : "background: transparent;");
+
+    // DemoOnly: listed only in demo mode, because the page shows sample data.
+    private record Command(string Route, string Label, string Description, FluentIconBase Icon, string Shortcut = "", bool DemoOnly = false);
+}

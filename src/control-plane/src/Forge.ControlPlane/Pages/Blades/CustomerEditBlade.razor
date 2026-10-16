@@ -1,0 +1,162 @@
+@* Blade for creating or editing a customer — replaces the former FluentDialog. Read-only for anyone who
+   isn't a platform administrator: the Customers grid opens it for every signed-in user. *@
+@inject ICustomerService CustomerService
+@inject INotificationService Notifications
+@inject IBladeService BladeService
+@inject ILogger<CustomerEditBlade> Log
+
+<Blade Title="@BladeTitle"
+       Subtitle="@BladeSubtitle"
+       Size="BladeSize.Medium">
+    <ChildContent>
+        <FluentStack Orientation="Orientation.Vertical" VerticalGap="12">
+            <FluentTextInput @bind-Value="_formName"
+                             Label="Customer Name"
+                             Required="true"
+                             ReadOnly="@(!_canEdit)"
+                             Style="width: 100%;" />
+
+            <FluentSelect TOption="string" TValue="string" OptionValue="@(s => s)"
+                          @bind-Value="_formTier"
+                          Label="Recovery Tier"
+                          Items="@(_tiers)"
+                          Disabled="@(!_canEdit)"
+                          Style="width: 100%;" />
+
+            @if (!_isEdit)
+            {
+                <FluentTextInput @bind-Value="_formOwnerUpn"
+                                 Label="Owner (Entra ID user)"
+                                 Required="true"
+                                 Placeholder="e.g. jane.doe@contoso.com"
+                                 Style="width: 100%;" />
+
+                <FluentSelect TOption="string" TValue="string" OptionValue="@(s => s)"
+                              @bind-Value="_formResidency"
+                              Label="Data Residency"
+                              Items="@(_residencies)"
+                              Style="width: 100%;" />
+
+                <FluentSelect TOption="string" TValue="string" OptionValue="@(s => s)"
+                              @bind-Value="_formDeployment"
+                              Label="Deployment Model"
+                              Items="@(_deploymentModels)"
+                              Style="width: 100%;" />
+            }
+        </FluentStack>
+
+        @if (_formError is not null)
+        {
+            <FluentMessageBar Intent="@MessageBarIntent.Error" Style="margin-top: 12px;">
+                @_formError
+            </FluentMessageBar>
+        }
+    </ChildContent>
+    <Footer>
+        @if (_canEdit)
+        {
+            <FluentButton Appearance="ButtonAppearance.Primary"
+                          OnClick="@Save"
+                          Disabled="@_saving">
+                @(_saving ? "Saving…" : "Save")
+            </FluentButton>
+        }
+        <FluentButton Appearance="ButtonAppearance.Subtle"
+                      OnClick="@Cancel">
+            @(_canEdit ? "Cancel" : "Close")
+        </FluentButton>
+    </Footer>
+</Blade>
+
+@code {
+    [Parameter] public string? CustomerId { get; set; }
+    [Parameter] public EventCallback OnSaved { get; set; }
+
+    [CascadingParameter]
+    private Task<AuthenticationState>? AuthenticationState { get; set; }
+
+    private bool _isEdit => !string.IsNullOrEmpty(CustomerId);
+    private bool _canEdit;
+    private string BladeTitle => !_isEdit ? "New Customer" : _canEdit ? $"Edit {_formName}" : _formName;
+    private string? BladeSubtitle => !_isEdit ? null : _canEdit ? CustomerId : $"{CustomerId} · read only";
+    private string _formName = "";
+    private string _formTier = "Bronze";
+    private string _formOwnerUpn = "";
+    private string _formResidency = "us";
+    private string _formDeployment = "standalone-otc";
+    private string? _formError;
+    private bool _saving;
+
+    private static readonly string[] _tiers = ["Bronze", "Silver", "Gold"];
+    private static readonly string[] _residencies = ["us", "eu", "uk", "apac", "au"];
+    private static readonly string[] _deploymentModels = ["standalone-otc", "standalone-ctc", "saas-managed"];
+
+    protected override async Task OnParametersSetAsync()
+    {
+        _canEdit = await ForgeRoles.CanChangeAsync(AuthenticationState);
+        if (_isEdit)
+        {
+            var customer = await CustomerService.GetByIdAsync(CustomerId!);
+            if (customer is not null)
+            {
+                _formName = customer.Name;
+                _formTier = customer.Tier.ToString();
+            }
+        }
+    }
+
+    private async Task Save()
+    {
+        _formError = null;
+        if (!await ForgeRoles.CanChangeAsync(AuthenticationState))
+        {
+            _formError = "Changing a customer requires the platform administrator role.";
+            return;
+        }
+
+        _saving = true;
+        try
+        {
+            if (string.IsNullOrWhiteSpace(_formName))
+            {
+                _formError = "Customer name is required.";
+                return;
+            }
+
+            if (_isEdit)
+            {
+                await CustomerService.UpdateAsync(CustomerId!, _formName.Trim(), _formTier);
+                await Notifications.ShowSuccessToastAsync("Customer updated successfully.");
+            }
+            else
+            {
+                if (string.IsNullOrWhiteSpace(_formOwnerUpn))
+                {
+                    _formError = "Owner (Entra ID user) is required.";
+                    return;
+                }
+
+                await CustomerService.CreateAsync(_formName.Trim(), _formTier, _formResidency, _formDeployment, _formOwnerUpn.Trim());
+                await Notifications.ShowSuccessToastAsync("Customer created successfully.");
+            }
+
+            if (OnSaved.HasDelegate)
+                await OnSaved.InvokeAsync();
+
+            await BladeService.PopAsync();
+        }
+        catch (Exception ex)
+        {
+            _formError = PortalErrors.ActionFailed(Log, "save the customer", ex);
+        }
+        finally
+        {
+            _saving = false;
+        }
+    }
+
+    private async Task Cancel()
+    {
+        await BladeService.PopAsync();
+    }
+}
