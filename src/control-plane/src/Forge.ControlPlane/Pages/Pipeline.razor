@@ -80,7 +80,9 @@
 
     private enum StationStatus { Pending, Active, Complete }
 
-    private sealed record LogRow(string Time, string Station, string Description);
+    // The grid keys a row by its value, and a drill reports several steps in the same second with the same
+    // description, so the sequence number is what tells two such rows apart.
+    private sealed record LogRow(int Sequence, string Time, string Station, string Description);
 
     private readonly List<StationView> _stations =
     [
@@ -128,7 +130,7 @@
         var index = _stations.FindIndex(s => s.Keywords.Any(k => haystack.Contains(k)));
 
         var stationName = index >= 0 ? _stations[index].Name : "—";
-        _log.Insert(0, new LogRow(evt.Timestamp.ToLocalTime().ToString("HH:mm:ss"), stationName, evt.Type));
+        _log.Insert(0, new LogRow(_eventCount, evt.Timestamp.ToLocalTime().ToString("HH:mm:ss"), stationName, evt.Type));
         while (_log.Count > 50)
             _log.RemoveAt(_log.Count - 1);
 

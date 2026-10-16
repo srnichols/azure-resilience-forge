@@ -78,6 +78,29 @@ public class PipelinePageTests : PageTestBase
     }
 
     [Fact]
+    public async Task Pipeline_ListsEveryEvent_WhenIdenticalOnesArriveInTheSameSecond()
+    {
+        var cut = Render<Pipeline>();
+        var sameSecond = new DateTimeOffset(2026, 1, 1, 12, 0, 0, TimeSpan.Zero);
+
+        // A drill reports its steps back to back, and every step reads the same: one time, one station, one description.
+        for (var i = 0; i < 3; i++)
+        {
+            await _hub.BroadcastAsync(new TaskEvent
+            {
+                Id = $"same-{i}",
+                Type = "workflow-step-completed",
+                Source = "validate",
+                Timestamp = sameSecond
+            });
+        }
+
+        cut.WaitForAssertion(
+            () => Assert.Equal(3, cut.FindAll("tbody tr.fluent-data-grid-row").Count),
+            DispatcherWait);
+    }
+
+    [Fact]
     public async Task Pipeline_UnsubscribesOnDispose()
     {
         var cut = Render<Pipeline>();
