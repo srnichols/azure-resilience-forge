@@ -28,6 +28,18 @@ The control plane is in development. MCP, GraphQL, and WebSocket interfaces exis
 
 Remote control-plane calls use Microsoft Entra ID bearer tokens. Clients send an `Authorization: Bearer <token>` header to the protected control-plane endpoints. Authorization is enforced per interface and per operation in the control-plane service.
 
+Authorization uses Microsoft Entra ID app roles:
+
+| Role | Allows |
+| --- | --- |
+| `platform.admin` | Every change: GraphQL mutations, state-changing MCP tools, and the portal's administration pages. |
+| `operator` | Read access, including the read-only MCP tools. |
+| `Forge.Automation` | The same read access for pipelines and other unattended callers (an application role). It never changes anything. |
+
+A call without a role that the operation needs is refused. A `401` from `/mcp`, `/graphql`, or `/ws/events` carries protected resource metadata ([RFC 9728](https://www.rfc-editor.org/rfc/rfc9728)), so MCP clients can find Microsoft Entra ID on their own.
+
+**Demo mode** replaces Entra ID sign-in with a built-in demo operator who has the `platform.admin` and `operator` roles. It's off unless you turn it on with the `Forge:DemoMode` setting, except in the Development environment, where it's on. The control plane refuses to start with demo mode on in the Production environment.
+
 The public documentation does not publish tenant IDs, application IDs, scopes, or environment-specific host names. Configure those values in your deployment environment and avoid storing tokens in source control.
 
 ## MCP over Streamable HTTP
@@ -35,6 +47,13 @@ The public documentation does not publish tenant IDs, application IDs, scopes, o
 MCP is the agent-first interface for Forge. It lets tools such as GitHub Copilot or an operator agent discover the tool catalog, call tools with structured arguments, and receive structured results.
 
 The preview MCP endpoint is `/mcp`. It uses the stateless Streamable HTTP transport: the server keeps no client sessions, so any control-plane replica can serve any request, and responses can stream as server-sent events within a single HTTP response. Tool metadata is available through normal MCP tool discovery. The generated Forge discovery document at `/.well-known/forge.json` lists the control-plane endpoints, while detailed capability metadata is returned by the `platform_capabilities` tool.
+
+### Tool conventions
+
+- **Lists are paged.** `cell_list`, `customer_list`, `dr_history`, `plugin_list`, `plugin_audit`, `catalog_list_partners`, and `catalog_list_modules` return one page at a time: `items`, `total`, `limit`, `hasMore`, and `nextCursor`. Set `limit` (1 to 100) to size a page. It defaults to 25, or 10 for `dr_history`. Pass the previous `nextCursor` as `cursor` to get the next page, and leave `cursor` out for the first page. A cursor only works for the tool and filters that produced it. An empty page includes a `message` that says why it's empty and how to widen the search.
+- **Errors start with a stable code.** A refused call returns a tool error whose text begins with `NOT_FOUND`, `VALIDATION`, `CONFLICT`, `BUSINESS_RULE`, or `UNAVAILABLE`, followed by a message you can act on, for example `NOT_FOUND: Cell 'cell-x' not found.` Unexpected failures return a generic message and are logged on the server, so internal details never reach the client.
+- **Optional arguments have defaults.** Leave an optional argument out to use its default. Sending `null` for an optional argument that doesn't accept it is refused, and the error names the argument.
+- **Roles decide who can call what.** Read-only tools need the `operator`, `platform.admin`, or `Forge.Automation` role. Tools that change state, and every workflow except `workflow_health_audit`, need `platform.admin`.
 
 ### Cell tools
 
@@ -44,7 +63,8 @@ The preview MCP endpoint is `/mcp`. It uses the stateless Streamable HTTP transp
 | `cell_get` | Get details for a specific Forge Cell. |
 | `cell_create` | Create or request a new Forge Cell. |
 | `cell_delete` | Delete or decommission a Forge Cell. |
-| `cell_health` | Return health information for a Forge Cell. |
+| `cell_health` | Return the current health score for a Forge Cell. Reads only; nothing is recorded. |
+| `cell_assess_health` | Assess a Forge Cell's health and record the score and the time of the check, which the portal shows as the latest health check. |
 | `cell_assign` | Assign a Forge Cell to a customer or workload scope. |
 | `cell_capacity` | Report capacity information for a Forge Cell or region. |
 

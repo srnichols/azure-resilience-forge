@@ -12,7 +12,7 @@ sidebar:
 This procedure hasn't been validated end to end yet. Commands and parameters may change before the first release.
 :::
 
-The Forge control plane includes sample data, so you can explore the operations portal on your own machine before you deploy anything to Azure. In Development mode, the control plane keeps everything in memory, turns off authentication, and loads one of several sample scenarios.
+The Forge control plane includes sample data, so you can explore the operations portal on your own machine before you deploy anything to Azure. In Development mode, the control plane runs in demo mode: it keeps everything in memory, skips sign-in by treating every visitor as a demo operator, and loads one of several sample scenarios.
 
 :::danger[Keep Development mode private]
 Development mode gives every visitor full administrative access. Run it only on your own machine or a private network, never on a public endpoint.
@@ -39,6 +39,8 @@ Development mode gives every visitor full administrative access. Run it only on 
    ```
 
 3. Open `https://localhost:5001` in your browser.
+
+`dotnet run` uses the project's launch profile. It sets the Development environment, which turns on demo mode, and it listens on `https://localhost:5001` and `http://localhost:5000`. If your browser warns about the certificate, run the first step again and restart the browser.
 
 The MCP endpoint is `https://localhost:5001/mcp`, and GraphQL is at `https://localhost:5001/graphql`.
 

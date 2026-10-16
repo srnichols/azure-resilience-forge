@@ -18,7 +18,7 @@ Forge also exposes GraphQL at `/graphql`, WebSocket events at `/ws/events`, and 
 
 ## MCP surface
 
-The preview MCP server has 50 tools across these domains:
+The preview MCP server has 51 tools across these domains:
 
 | Domain | Example purpose |
 | --- | --- |
@@ -35,6 +35,8 @@ The preview MCP server has 50 tools across these domains:
 | `workflow` | Run composite workflows |
 
 Workflow tools include `workflow_full_onboarding`, `workflow_dr_drill`, `workflow_incident_response`, `workflow_health_audit`, `workflow_drift_remediation`, and `workflow_plugin_rollout`.
+
+Lists are paged, errors start with a stable code, and optional arguments have defaults. See [Tool conventions](/azure-resilience-forge/architecture/reference/interfaces/#tool-conventions) for the details.
 
 ## Connect an MCP client
 
@@ -78,7 +80,7 @@ To try the tools without Azure, run the control plane locally in Development mod
 
 ### Workflow tool arguments
 
-Set every workflow argument explicitly. For example, `workflow_dr_drill` takes `cellId`, `region`, `customerId`, and `testProfile`, and `testProfile` must be one of `full`, `smoke`, `chaos`, or `minimal`. In the preview build, the tool's default `testProfile` value isn't accepted.
+Set every required argument. Leave an optional argument out to use its default. For example, `workflow_dr_drill` requires `cellId`, `region`, and `customerId`. It also takes an optional `testProfile`, which is `full` unless you set it to `smoke`, `chaos`, or `minimal`. Don't send `null` for an optional argument: the call is refused and the error names the argument.
 
 ## Tool safety
 
@@ -90,6 +92,8 @@ Set every workflow argument explicitly. For example, `workflow_dr_drill` takes `
 | Workflow | Treat as multi-step operations; inspect prerequisites and impact |
 
 The MCP server is the boundary. Agents shouldn't call internal service classes directly.
+
+Read-only tools run for the `operator`, `platform.admin`, and `Forge.Automation` roles. Tools that change state, and every workflow except `workflow_health_audit`, need `platform.admin`. A caller without the role gets an authorization error instead of a tool result.
 
 ## Agent model
 

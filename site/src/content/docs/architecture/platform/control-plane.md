@@ -8,7 +8,7 @@ sidebar:
     variant: caution
 ---
 
-The Azure Resilience Forge control plane is the operator-facing layer that turns portal, agent, and pipeline requests into auditable recovery workflows. It runs as a .NET service on Azure Container Apps and coordinates Forge Cells, manifests, evidence stores, and task events.
+The Azure Resilience Forge control plane is the operator-facing layer that turns portal, agent, and pipeline requests into auditable recovery workflows. It runs as a .NET 10 service on Azure Container Apps and coordinates Forge Cells, manifests, evidence stores, and task events.
 
 :::caution[Preview]
 The control plane is in development. The portal, GraphQL API, MCP server, and WebSocket event hub exist, but some back ends are simulated and the flow hasn't been validated end to end.
@@ -21,8 +21,8 @@ _Figure: Control plane request flow._
 ## Request flow
 
 1. **A client starts a workflow.** A user can use the Blazor operations portal, an agent can call the MCP server, or automation can call GraphQL. REST API, CLI, and SDK surfaces are Planned.
-2. **Microsoft Entra ID authenticates the caller.** The control plane expects authenticated requests and applies authorization before it accepts a mutation.
-3. **The API layer validates intent.** The GraphQL endpoint at `/graphql` and MCP endpoint at `/mcp` normalize requests into workflow commands. The MCP server uses the stateless Streamable HTTP transport and exposes 50 tools across Forge domains.
+2. **Microsoft Entra ID authenticates the caller.** The control plane expects authenticated requests and applies authorization before it accepts a mutation. Every change needs the `platform.admin` role. See [Interfaces](/azure-resilience-forge/architecture/reference/interfaces/#authentication) for the roles.
+3. **The API layer validates intent.** The GraphQL endpoint at `/graphql` and MCP endpoint at `/mcp` normalize requests into workflow commands. The MCP server uses the stateless Streamable HTTP transport and exposes 51 tools across Forge domains.
 4. **Application services load state.** The service layer reads customer-partitioned Azure Cosmos DB containers, checks manifest metadata, and resolves the target Forge Cell or workflow template.
 5. **The workflow creates or updates infrastructure.** Provisioning services call the Forge Cell modules that create network, identity, storage, monitoring, and compute resources.
 6. **Evidence is sealed.** Manifest signing uses Azure Key Vault. Sealed manifests are kept in Azure Blob Storage so evidence can survive cell cleanup.
@@ -36,7 +36,7 @@ _Figure: Activation lifecycle and escalation path._
 
 | Component | Endpoint or store | Role |
 | --- | --- | --- |
-| Blazor operations portal | Web UI | Gives operators a guided view of drills, recovery workflows, evidence, and task status. |
+| Blazor operations portal | Web UI | Gives operators a guided view of drills, recovery workflows, evidence, and task status. It's a Blazor Server app built with Fluent UI components. |
 | GraphQL API | `/graphql` | Handles structured queries and mutations for portal and automation scenarios. |
 | MCP server | `/mcp` | Lets agents discover and call Forge tools with Microsoft Entra ID authentication. |
 | WebSocket event hub | `/ws/events` | Streams task events and supports late-join replay for clients that connect after work has started. |
@@ -52,7 +52,8 @@ _Figure: Activation lifecycle and escalation path._
 | --- | --- | --- |
 | Operations portal | In development | Blazor pages exist for operator workflows. |
 | GraphQL | In development | `/graphql` is the current structured API surface. |
-| MCP | In development | `/mcp` exposes 50 tools with Microsoft Entra ID authentication. |
+| MCP | In development | `/mcp` exposes 51 tools with Microsoft Entra ID authentication. |
+| Authentication | In development | Deployed environments sign people in with Microsoft Entra ID and accept Entra ID bearer tokens on `/mcp`, `/graphql`, and `/ws/events`. Demo mode replaces sign-in for local exploration and is refused in the Production environment. |
 | Event hub | In development | `/ws/events` emits task events for each mutation and supports late-join replay. |
 | Discovery | In development | `/.well-known/forge.json` is generated from service capability metadata. |
 | REST API, CLI, SDKs | Planned | These are designed as future interfaces, not current entry points. |
