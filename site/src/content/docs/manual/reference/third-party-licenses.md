@@ -81,7 +81,7 @@ Everything else Forge is built from has its own license. [`THIRD-PARTY-NOTICES.m
 - **The Azure architecture icons** in the diagrams are Microsoft's. They're used under [Microsoft's icon terms](https://learn.microsoft.com/azure/architecture/icons/) for architectural diagrams, training materials, and documentation.
 - **Two website build tools**, `sharp` (through its libvips image library) and `lightningcss`, have copyleft licenses. They run on the build machine, and none of their code is in the published pages.
 
-The file is generated from the packages the repository restores. After you add or update a dependency, run `dotnet restore AzureResilienceForge.slnx` and then `./scripts/Update-ThirdPartyNotices.ps1`, and commit the result.
+The files are generated from the packages the repository restores: the repository-wide `THIRD-PARTY-NOTICES.md`, and the container image's copy at `src/control-plane/THIRD-PARTY-NOTICES.md`, which the app publishes at `/app/THIRD-PARTY-NOTICES.md` and which also reproduces the full text of every license the packages use. After you add or update a dependency, run `dotnet restore AzureResilienceForge.slnx` and then `./scripts/Update-ThirdPartyNotices.ps1`, and commit the result. One run updates both files.
 
 ## For contributors: keeping this page accurate
 

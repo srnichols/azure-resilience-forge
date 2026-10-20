@@ -21,7 +21,7 @@ Thanks for helping build Azure Resilience Forge.
 | Content gate | `./scripts/Test-ContentGate.ps1` (no output means clean) |
 | PowerShell analysis | `Invoke-ScriptAnalyzer -Path . -Recurse -Severity Error` |
 | Pester tests | `Invoke-Pester -Path ./tests/unit` |
-| Third-party notices | `dotnet restore AzureResilienceForge.slnx`, then `./scripts/Update-ThirdPartyNotices.ps1`. Run it after you add or update a dependency; `-Check` only verifies |
+| Third-party notices | `dotnet restore AzureResilienceForge.slnx`, then `./scripts/Update-ThirdPartyNotices.ps1`. Run it after you add or update a dependency; it updates `THIRD-PARTY-NOTICES.md` and the container image's `src/control-plane/THIRD-PARTY-NOTICES.md`. `-Check` only verifies |
 | .NET build | `dotnet build AzureResilienceForge.slnx -c Release -warnaserror` |
 | .NET tests | `dotnet test AzureResilienceForge.slnx -c Release` |
 

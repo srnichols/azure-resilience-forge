@@ -35,9 +35,11 @@
   <ItemGroup>
     <!-- What the Licenses page says about the charts library has to stay true: ChartsLicenseTests compares it with the
          version the central package pins say Forge uses, with the ApexCharts.js bundle that package ships, and with the
-         two places that restate it (the pin's comment and the documentation page). -->
+         two places that restate it (the pin's comment and the documentation page). ImageNoticesTests does the same for
+         the notices the container image carries. -->
     <None Include="..\..\Directory.Packages.props" Link="Licensing\Directory.Packages.props" CopyToOutputDirectory="PreserveNewest" Visible="false" />
     <None Include="$(PkgBlazor-ApexCharts)\staticwebassets\js\apexcharts.esm.js" Link="Licensing\apexcharts.esm.js" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+    <None Include="..\..\THIRD-PARTY-NOTICES.md" Link="Licensing\THIRD-PARTY-NOTICES.md" CopyToOutputDirectory="PreserveNewest" Visible="false" />
     <None Include="..\..\..\..\site\src\content\docs\manual\reference\third-party-licenses.md" Link="Licensing\third-party-licenses.md" CopyToOutputDirectory="PreserveNewest" Visible="false" />
   </ItemGroup>
 

@@ -127,9 +127,54 @@ stale npm table
 Hand-written closing that must survive.
 '@
 
+            $files['image/THIRD-PARTY-NOTICES.md'] = @'
+# Image notices
+
+Image hand-written introduction that must survive.
+
+## Summary
+
+<!-- BEGIN GENERATED: summary -->
+stale image summary
+<!-- END GENERATED: summary -->
+
+## .NET packages
+
+<!-- BEGIN GENERATED: dotnet -->
+<!-- END GENERATED: dotnet -->
+
+## License texts
+
+<!-- BEGIN GENERATED: license-texts -->
+<!-- END GENERATED: license-texts -->
+
+Image hand-written closing that must survive.
+'@
+            $files['license-texts/MIT.txt'] = 'MIT standard text (fixture)'
+            $files['license-texts/Apache-2.0.txt'] = 'Apache standard text (fixture)'
+            $files['license-texts/BSD-3-Clause.txt'] = 'BSD standard text (fixture)'
+
             foreach ($relativePath in $files.Keys) {
                 Add-FixtureFile -Root $root -RelativePath $relativePath -Content $files[$relativePath]
             }
+
+            # The same files laid out like the repository, with a copy of the script, so that the script's default paths
+            # resolve inside the fixture and no run can reach the real files.
+            $layout = [ordered]@{
+                'project.assets.json'          = 'src/control-plane/src/Forge.ControlPlane/obj/project.assets.json'
+                'package-lock.json'            = 'site/package-lock.json'
+                'image/THIRD-PARTY-NOTICES.md' = 'src/control-plane/THIRD-PARTY-NOTICES.md'
+            }
+            foreach ($from in $layout.Keys) {
+                $to = Join-Path -Path $root -ChildPath $layout[$from]
+                $null = New-Item -ItemType Directory -Path (Split-Path -Parent $to) -Force
+                Copy-Item -LiteralPath (Join-Path -Path $root -ChildPath $from) -Destination $to
+            }
+
+            $scripts = Join-Path -Path $root -ChildPath 'scripts'
+            $null = New-Item -ItemType Directory -Path $scripts -Force
+            Copy-Item -LiteralPath $script:Generator -Destination $scripts
+            Copy-Item -LiteralPath (Join-Path -Path $root -ChildPath 'license-texts') -Destination (Join-Path -Path $scripts -ChildPath 'license-texts') -Recurse
 
             return $root
         }
@@ -151,7 +196,76 @@ Hand-written closing that must survive.
             if ($Check) { $arguments['Check'] = $true }
             if ($WhatIfRun) { $arguments['WhatIf'] = $true }
 
-            & $script:Generator @arguments 6>$null
+            & (Join-Path -Path $Root -ChildPath 'scripts' -AdditionalChildPath 'Update-ThirdPartyNotices.ps1') @arguments 6>$null
+        }
+
+        function Invoke-ImageGenerator {
+            param(
+                [Parameter(Mandatory)]
+                [string]$Root,
+
+                [switch]$Both,
+                [switch]$Check
+            )
+
+            $arguments = @{
+                ImageNoticesPath = Join-Path -Path $Root -ChildPath 'image' -AdditionalChildPath 'THIRD-PARTY-NOTICES.md'
+                LicenseTextsPath = Join-Path -Path $Root -ChildPath 'license-texts'
+                AssetsPath       = Join-Path -Path $Root -ChildPath 'project.assets.json'
+                LockfilePath     = Join-Path -Path $Root -ChildPath 'package-lock.json'
+            }
+            if ($Both) { $arguments['NoticesPath'] = Join-Path -Path $Root -ChildPath 'THIRD-PARTY-NOTICES.md' }
+            if ($Check) { $arguments['Check'] = $true }
+
+            & (Join-Path -Path $Root -ChildPath 'scripts' -AdditionalChildPath 'Update-ThirdPartyNotices.ps1') @arguments -WarningAction SilentlyContinue 6>$null
+        }
+
+        # Runs the copy of the script in the fixture with only the arguments given, so its default paths apply.
+        function Invoke-RepositoryGenerator {
+            param(
+                [Parameter(Mandatory)]
+                [string]$Root,
+
+                [hashtable]$Argument = @{}
+            )
+
+            & (Join-Path -Path $Root -ChildPath 'scripts' -AdditionalChildPath 'Update-ThirdPartyNotices.ps1') @Argument -WarningAction SilentlyContinue 6>$null
+        }
+
+        function Get-RepositoryFileText {
+            param(
+                [Parameter(Mandatory)]
+                [string]$Root,
+
+                [Parameter(Mandatory)]
+                [string]$RelativePath
+            )
+
+            return [System.IO.File]::ReadAllText((Join-Path -Path $Root -ChildPath $RelativePath))
+        }
+
+        function Get-ImageNoticeText {
+            param(
+                [Parameter(Mandatory)]
+                [string]$Root
+            )
+
+            return [System.IO.File]::ReadAllText((Join-Path -Path $Root -ChildPath 'image' -AdditionalChildPath 'THIRD-PARTY-NOTICES.md'))
+        }
+
+        # Adds a package that offers two licenses in one SPDX expression.
+        function Add-DualLicensePackage {
+            param(
+                [Parameter(Mandatory)]
+                [string]$Root
+            )
+
+            Add-FixtureFile -Root $Root -RelativePath 'packages/eta.dual/1.0.0/eta.dual.nuspec' `
+                -Content (Get-NuspecText -Id 'Eta.Dual' -LicenseXml '<license type="expression">MIT OR Apache-2.0</license>')
+            $assetsFile = Join-Path -Path $Root -ChildPath 'project.assets.json'
+            $assets = Get-Content -LiteralPath $assetsFile -Raw | ConvertFrom-Json -AsHashTable
+            $assets['libraries']['Eta.Dual/1.0.0'] = @{ type = 'package'; path = 'eta.dual/1.0.0' }
+            $assets | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath $assetsFile -Encoding utf8
         }
 
         function Get-NoticeFileText {
@@ -326,6 +440,101 @@ Hand-written closing that must survive.
         }
     }
 
+    Context 'the container image notices' {
+        It 'fills the image file with a .NET-only summary, the package table and the license texts, and leaves the rest alone' {
+            Invoke-ImageGenerator -Root $script:Root
+
+            $text = Get-ImageNoticeText -Root $script:Root
+            $summary = Get-GeneratedLine -Text $text -Name 'summary'
+            $summary[0] | Should -Be '| License | Packages |'
+            $summary[2] | Should -Be '| MIT | 2 |'
+            $summary[3..($summary.Count - 1)] | Should -Be @('| Apache-2.0 | 1 |', '| BSD-3-Clause | 1 |', '| Custom (see License texts) | 1 |', '| Unknown | 1 |')
+            Get-TableEntry -Text $text -Name 'dotnet' | Should -Be @('Alpha.Lib 1.2.3', 'Beta.Tool 2.0.0', 'Delta.Custom 4.0.0', 'Epsilon.Old 1.0.0', 'Gamma.Sdk 3.1.0', 'Zeta.Silent 0.1.0')
+            $text | Should -Not -Match 'nolicense'
+            $text | Should -Match 'Image hand-written introduction that must survive\.'
+            $text | Should -Match 'Image hand-written closing that must survive\.'
+            $text | Should -Not -Match 'stale'
+        }
+
+        It 'updates the repository-wide file and the image file from their default places when no path is named' {
+            Invoke-RepositoryGenerator -Root $script:Root
+
+            Get-RepositoryFileText -Root $script:Root -RelativePath 'THIRD-PARTY-NOTICES.md' | Should -Not -Match 'stale'
+            Get-RepositoryFileText -Root $script:Root -RelativePath 'src/control-plane/THIRD-PARTY-NOTICES.md' | Should -Not -Match 'stale'
+        }
+
+        It 'leaves the image file alone when only the repository-wide file is named' {
+            Invoke-RepositoryGenerator -Root $script:Root -Argument @{ NoticesPath = (Join-Path -Path $script:Root -ChildPath 'THIRD-PARTY-NOTICES.md') }
+
+            Get-RepositoryFileText -Root $script:Root -RelativePath 'THIRD-PARTY-NOTICES.md' | Should -Not -Match 'stale'
+            Get-RepositoryFileText -Root $script:Root -RelativePath 'src/control-plane/THIRD-PARTY-NOTICES.md' | Should -Match 'stale image summary'
+        }
+
+        It 'leaves the repository-wide file alone when only the image file is named' {
+            Invoke-RepositoryGenerator -Root $script:Root -Argument @{ ImageNoticesPath = (Join-Path -Path $script:Root -ChildPath 'src/control-plane/THIRD-PARTY-NOTICES.md') }
+
+            Get-RepositoryFileText -Root $script:Root -RelativePath 'src/control-plane/THIRD-PARTY-NOTICES.md' | Should -Not -Match 'stale'
+            Get-RepositoryFileText -Root $script:Root -RelativePath 'THIRD-PARTY-NOTICES.md' | Should -Match 'stale summary'
+        }
+
+        It 'checks both default files when no path is named' {
+            { Invoke-RepositoryGenerator -Root $script:Root -Argument @{ Check = $true } } | Should -Throw '*are out of date*'
+
+            Invoke-RepositoryGenerator -Root $script:Root
+            { Invoke-RepositoryGenerator -Root $script:Root -Argument @{ Check = $true } } | Should -Not -Throw
+        }
+
+        It 'reproduces the standard text of each license the packages use once, before the texts that are not standard' {
+            Invoke-ImageGenerator -Root $script:Root
+
+            $licenseTexts = (Get-GeneratedLine -Text (Get-ImageNoticeText -Root $script:Root) -Name 'license-texts') -join "`n"
+            @([regex]::Matches($licenseTexts, '(?m)^### (.+)$') | ForEach-Object { $_.Groups[1].Value }) |
+                Should -Be @('Apache-2.0', 'BSD-3-Clause', 'MIT', 'Delta.Custom 4.0.0')
+            $licenseTexts | Should -Match 'Apache standard text \(fixture\)'
+            $licenseTexts | Should -Match 'MIT standard text \(fixture\)'
+            $licenseTexts | Should -Not -Match 'Unknown'
+        }
+
+        It 'offers each license of an SPDX expression once' {
+            Add-DualLicensePackage -Root $script:Root
+
+            Invoke-ImageGenerator -Root $script:Root
+
+            $text = Get-ImageNoticeText -Root $script:Root
+            Get-TableEntry -Text $text -Name 'dotnet' | Should -Contain 'Eta.Dual 1.0.0'
+            @([regex]::Matches($text, '(?m)^### (MIT|Apache-2\.0)$')).Count | Should -Be 2
+        }
+
+        It 'stops, naming the license, when a license has no standard text' {
+            Remove-Item -LiteralPath (Join-Path -Path $script:Root -ChildPath 'license-texts' -AdditionalChildPath 'BSD-3-Clause.txt')
+
+            { Invoke-ImageGenerator -Root $script:Root } | Should -Throw "*'BSD-3-Clause'*Add the standard text*"
+        }
+
+        It 'warns about a package that declares no license' {
+            $arguments = @{
+                ImageNoticesPath = Join-Path -Path $script:Root -ChildPath 'image' -AdditionalChildPath 'THIRD-PARTY-NOTICES.md'
+                LicenseTextsPath = Join-Path -Path $script:Root -ChildPath 'license-texts'
+                AssetsPath       = Join-Path -Path $script:Root -ChildPath 'project.assets.json'
+            }
+
+            & (Join-Path -Path $script:Root -ChildPath 'scripts' -AdditionalChildPath 'Update-ThirdPartyNotices.ps1') @arguments -WarningAction SilentlyContinue -WarningVariable warnings 6>$null
+
+            ($warnings -join "`n") | Should -Match 'Zeta\.Silent 0\.1\.0 declares no license'
+        }
+
+        It 'checks both files together, and names every one that is out of date' {
+            { Invoke-ImageGenerator -Root $script:Root -Both -Check } | Should -Throw '*THIRD-PARTY-NOTICES.md*THIRD-PARTY-NOTICES.md*are out of date*'
+
+            Invoke-ImageGenerator -Root $script:Root -Both
+            { Invoke-ImageGenerator -Root $script:Root -Both -Check } | Should -Not -Throw
+
+            Invoke-Generator -Root $script:Root
+            Set-Content -LiteralPath (Join-Path -Path $script:Root -ChildPath 'image' -AdditionalChildPath 'THIRD-PARTY-NOTICES.md') -Value (Get-ImageNoticeText -Root $script:Root).Replace('| MIT | 2 |', '| MIT | 3 |') -Encoding utf8 -NoNewline
+            { Invoke-ImageGenerator -Root $script:Root -Both -Check } | Should -Throw '*image*THIRD-PARTY-NOTICES.md is out of date*'
+        }
+    }
+
     Context 'inputs that are missing' {
         It 'tells you to restore when the assets file is missing' {
             Remove-Item -LiteralPath (Join-Path -Path $script:Root -ChildPath 'project.assets.json')
@@ -356,5 +565,30 @@ Describe 'THIRD-PARTY-NOTICES.md' {
     It 'has the markers that the generator fills' -ForEach @('summary', 'dotnet', 'npm', 'license-texts') {
         $script:Notices | Should -Match ([regex]::Escape("<!-- BEGIN GENERATED: $_ -->"))
         $script:Notices | Should -Match ([regex]::Escape("<!-- END GENERATED: $_ -->"))
+    }
+}
+
+Describe 'the container image notices in the repository' {
+    BeforeAll {
+        $script:ImageRepoRoot = (Resolve-Path -LiteralPath (Join-Path -Path $PSScriptRoot -ChildPath '..' -AdditionalChildPath '..', '..')).Path
+        $script:ImageNotices = Get-Content -LiteralPath (Join-Path -Path $script:ImageRepoRoot -ChildPath 'src' -AdditionalChildPath 'control-plane', 'THIRD-PARTY-NOTICES.md') -Raw
+    }
+
+    It 'has the markers that the generator fills' -ForEach @('summary', 'dotnet', 'license-texts') {
+        $script:ImageNotices | Should -Match ([regex]::Escape("<!-- BEGIN GENERATED: $_ -->"))
+        $script:ImageNotices | Should -Match ([regex]::Escape("<!-- END GENERATED: $_ -->"))
+    }
+
+    It 'is published with the app, so the container image carries it' {
+        $project = Get-Content -LiteralPath (Join-Path -Path $script:ImageRepoRoot -ChildPath 'src' -AdditionalChildPath 'control-plane', 'src', 'Forge.ControlPlane', 'Forge.ControlPlane.csproj') -Raw
+
+        $project | Should -Match 'THIRD-PARTY-NOTICES\.md'
+        $project | Should -Match 'CopyToPublishDirectory'
+    }
+
+    It 'has the standard text of the licenses most packages use' -ForEach @('MIT', 'Apache-2.0') {
+        $text = Get-Content -LiteralPath (Join-Path -Path $script:ImageRepoRoot -ChildPath 'scripts' -AdditionalChildPath 'license-texts', "$_.txt") -Raw
+
+        $text.Length | Should -BeGreaterThan 1000
     }
 }

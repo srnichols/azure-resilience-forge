@@ -100,3 +100,17 @@ jobs:
 
       - name: Build the container image (no push)
         run: docker build --file src/control-plane/Dockerfile --tag forge-control-plane:ci src/control-plane/
+
+      # The notices are published with the app, so the image has to carry them with the license texts they reproduce.
+      - name: Check that the image carries the third-party notices
+        run: |
+          container=$(docker create forge-control-plane:ci)
+          docker cp "$container:/app/THIRD-PARTY-NOTICES.md" "$RUNNER_TEMP/image-notices.md"
+          docker rm "$container" > /dev/null
+          for expected in 'ChilliCream License 1.0' 'Apache License' 'Permission is hereby granted, free of charge' 'License Options for ApexCharts'; do
+            if ! grep -qF "$expected" "$RUNNER_TEMP/image-notices.md"; then
+              echo "::error::The image's THIRD-PARTY-NOTICES.md doesn't contain: $expected"
+              exit 1
+            fi
+          done
+          echo "The image carries THIRD-PARTY-NOTICES.md ($(wc -c < "$RUNNER_TEMP/image-notices.md") bytes) with the license texts."

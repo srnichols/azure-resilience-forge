@@ -1,17 +1,24 @@
 #Requires -Version 7.2
 <#
 .SYNOPSIS
-    Regenerates the package tables in THIRD-PARTY-NOTICES.md.
+    Regenerates the package tables in the third-party notices files.
 
 .DESCRIPTION
     Lists the components that the control plane and the documentation site are built from, with the license each one is
-    used under, and writes the lists between the BEGIN GENERATED and END GENERATED markers of THIRD-PARTY-NOTICES.md.
-    Text outside the markers is written by hand and is left alone.
+    used under, and writes the lists between the BEGIN GENERATED and END GENERATED markers of two files. Text outside
+    the markers is written by hand and is left alone.
+
+      THIRD-PARTY-NOTICES.md                    The whole repository: the control plane and the website's build.
+      src/control-plane/THIRD-PARTY-NOTICES.md  The container image: only the .NET packages, with the full text of
+                                                every license they use. The app publishes this file, so the image
+                                                carries it at /app/THIRD-PARTY-NOTICES.md.
 
       .NET  Every package the control plane app restores, taken from the app's obj/project.assets.json (run dotnet
             restore first). The license and copyright come from each package's .nuspec in the NuGet package folder.
             A package that ships a license file instead of a license expression is matched to MIT or Apache-2.0 when
-            its text says so; any other text is reproduced in full under License texts.
+            its text says so; any other text is reproduced in full under License texts. In the image file, License
+            texts also holds the standard text of every license the packages use, taken from scripts/license-texts
+            (one file per SPDX identifier); the script stops when a package uses a license that has no file there.
       npm   Every package in site/package-lock.json that the site needs to build, not those used only for development,
             with the license the lockfile records.
 
@@ -20,7 +27,15 @@
     the script twice changes nothing.
 
 .PARAMETER NoticesPath
-    The notices file to update. Defaults to THIRD-PARTY-NOTICES.md at the repository root.
+    The repository-wide notices file. Defaults to THIRD-PARTY-NOTICES.md at the repository root. Name this or
+    -ImageNoticesPath to update only that file; name neither to update both.
+
+.PARAMETER ImageNoticesPath
+    The container image's notices file. Defaults to src/control-plane/THIRD-PARTY-NOTICES.md.
+
+.PARAMETER LicenseTextsPath
+    The folder with the standard license texts, one SPDX identifier per file (MIT.txt). Defaults to the license-texts
+    folder next to this script.
 
 .PARAMETER AssetsPath
     The control plane app's project.assets.json. Defaults to the one under its obj folder.
@@ -29,18 +44,18 @@
     The documentation site's package-lock.json. Defaults to site/package-lock.json.
 
 .PARAMETER Check
-    Doesn't write anything. Throws when the file isn't current, so a pipeline or a pre-release check can fail on it.
+    Doesn't write anything. Throws when a file isn't current, so a pipeline or a pre-release check can fail on it.
 
 .EXAMPLE
     dotnet restore AzureResilienceForge.slnx
     ./scripts/Update-ThirdPartyNotices.ps1
 
-    Brings THIRD-PARTY-NOTICES.md up to date with the packages in this working tree.
+    Brings both notices files up to date with the packages in this working tree.
 
 .EXAMPLE
     ./scripts/Update-ThirdPartyNotices.ps1 -Check
 
-    Fails when THIRD-PARTY-NOTICES.md doesn't match the packages in this working tree.
+    Fails when either notices file doesn't match the packages in this working tree.
 #>
 [CmdletBinding(SupportsShouldProcess)]
 [OutputType([void])]
@@ -48,6 +63,14 @@ param(
     [Parameter()]
     [ValidateNotNullOrEmpty()]
     [string]$NoticesPath = (Join-Path -Path $PSScriptRoot -ChildPath '..' -AdditionalChildPath 'THIRD-PARTY-NOTICES.md'),
+
+    [Parameter()]
+    [ValidateNotNullOrEmpty()]
+    [string]$ImageNoticesPath = (Join-Path -Path $PSScriptRoot -ChildPath '..' -AdditionalChildPath 'src', 'control-plane', 'THIRD-PARTY-NOTICES.md'),
+
+    [Parameter()]
+    [ValidateNotNullOrEmpty()]
+    [string]$LicenseTextsPath = (Join-Path -Path $PSScriptRoot -ChildPath 'license-texts'),
 
     [Parameter()]
     [ValidateNotNullOrEmpty()]
@@ -346,7 +369,35 @@ function Format-NpmTable {
     return $lines -join "`n"
 }
 
-function Format-LicenseText {
+function Get-LicenseIdentifier {
+    [CmdletBinding()]
+    [OutputType([string[]])]
+    param(
+        [Parameter()]
+        [AllowEmptyCollection()]
+        [object[]]$Component = @()
+    )
+
+    # An SPDX expression such as "MIT OR Apache-2.0" names each license on offer; only the identifiers matter here. A
+    # package that declares nothing, or whose own text is reproduced in full, has no standard text to add.
+    $identifier = [System.Collections.Generic.SortedSet[string]]::new([System.StringComparer]::Ordinal)
+    foreach ($item in $Component) {
+        if ($item.License -eq 'Unknown' -or $item.License.StartsWith('Custom ', [System.StringComparison]::Ordinal)) {
+            continue
+        }
+
+        foreach ($token in ($item.License -split '\s+(?:AND|OR|WITH)\s+|[()]')) {
+            $id = $token.Trim()
+            if ($id) {
+                $null = $identifier.Add($id)
+            }
+        }
+    }
+
+    return [string[]]@($identifier)
+}
+
+function Format-DotnetSummary {
     [CmdletBinding()]
     [OutputType([string])]
     param(
@@ -355,16 +406,82 @@ function Format-LicenseText {
         [object[]]$Component = @()
     )
 
-    $custom = @($Component | Where-Object { $_.Text })
-    if ($custom.Count -eq 0) {
-        return 'No package listed here needs its license text reproduced.'
+    $count = @{}
+    foreach ($item in $Component) {
+        if ($count.ContainsKey($item.License)) {
+            $count[$item.License]++
+        }
+        else {
+            $count[$item.License] = 1
+        }
     }
 
-    $sections = foreach ($item in $custom) {
-        # A fence longer than any run of backticks in the text, so the text can't end the block early.
-        $longestRun = ([regex]::Matches($item.Text, '`+') | ForEach-Object { $_.Length } | Measure-Object -Maximum).Maximum
-        $fence = '`' * [Math]::Max(3, 1 + [int]$longestRun)
-        "### $($item.Name) $($item.Version)`n`n$fence" + "text`n$($item.Text)`n$fence"
+    $rows = [System.Collections.Generic.List[object]]::new([object[]]@($count.GetEnumerator() | ForEach-Object { [pscustomobject]@{ Name = $_.Key; Count = $_.Value } }))
+    $rows.Sort([System.Comparison[object]] {
+            param($left, $right)
+            $byCount = $right.Count.CompareTo($left.Count)
+            if ($byCount -ne 0) { return $byCount }
+            return [string]::CompareOrdinal($left.Name, $right.Name)
+        })
+
+    $lines = [System.Collections.Generic.List[string]]::new()
+    $lines.Add('| License | Packages |')
+    $lines.Add('| --- | ---: |')
+    foreach ($row in $rows) {
+        $lines.Add("| $(ConvertTo-TableCell -Text $row.Name) | $($row.Count) |")
+    }
+
+    return $lines -join "`n"
+}
+
+function Format-CodeFence {
+    [CmdletBinding()]
+    [OutputType([string])]
+    param(
+        [Parameter(Mandatory)]
+        [string]$Text
+    )
+
+    # A fence longer than any run of backticks in the text, so the text can't end the block early.
+    $longestRun = ([regex]::Matches($Text, '`+') | ForEach-Object { $_.Length } | Measure-Object -Maximum).Maximum
+    $fence = '`' * [Math]::Max(3, 1 + [int]$longestRun)
+    return "$fence" + "text`n$Text`n$fence"
+}
+
+function Format-LicenseText {
+    [CmdletBinding()]
+    [OutputType([string])]
+    param(
+        [Parameter()]
+        [AllowEmptyCollection()]
+        [object[]]$Component = @(),
+
+        [Parameter()]
+        [string]$LicenseTextsPath
+    )
+
+    $sections = [System.Collections.Generic.List[string]]::new()
+
+    # The standard licenses first, each once, so one text serves every package that uses it.
+    if ($LicenseTextsPath) {
+        foreach ($id in Get-LicenseIdentifier -Component $Component) {
+            $file = Join-Path -Path $LicenseTextsPath -ChildPath "$id.txt"
+            if (-not (Test-Path -LiteralPath $file -PathType Leaf)) {
+                throw "A package uses the license '$id', but $LicenseTextsPath has no text for it. Add the standard text of the license there as $id.txt."
+            }
+
+            # Leading blank lines and trailing whitespace go; the indentation of the first line stays, as in the license.
+            $text = ([System.IO.File]::ReadAllText($file) -replace '\r\n', "`n" -replace '^(?:[ \t]*\n)+', '').TrimEnd()
+            $sections.Add("### $id`n`nThe packages in the table above that name this license use these terms.`n`n$(Format-CodeFence -Text $text)")
+        }
+    }
+
+    foreach ($item in @($Component | Where-Object { $_.Text })) {
+        $sections.Add("### $($item.Name) $($item.Version)`n`n$(Format-CodeFence -Text $item.Text)")
+    }
+
+    if ($sections.Count -eq 0) {
+        return 'No package listed here needs its license text reproduced.'
     }
 
     return $sections -join "`n`n"
@@ -396,36 +513,90 @@ function Get-TextWithGeneratedBlock {
     return [regex]::Replace($Text, $pattern, [System.Text.RegularExpressions.MatchEvaluator] { $replacement })
 }
 
-$dotnet = Get-OrderedComponent -Component @(Get-DotnetComponent -AssetsPath $AssetsPath)
-$npm = Get-OrderedComponent -Component @(Get-NpmComponent -LockfilePath $LockfilePath)
+function Resolve-FullPath {
+    [CmdletBinding()]
+    [OutputType([string])]
+    param(
+        [Parameter(Mandatory)]
+        [string]$Path
+    )
 
-if (-not (Test-Path -LiteralPath $NoticesPath -PathType Leaf)) {
-    throw "Can't find $NoticesPath. It holds the hand-written notices and the markers the generated parts go between."
+    # Against the PowerShell location, not the process directory, and without the ".." of the default paths.
+    return $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Path)
 }
 
-$current = ([System.IO.File]::ReadAllText($NoticesPath)) -replace '\r\n', "`n"
-$updated = $current
-$updated = Get-TextWithGeneratedBlock -Text $updated -Name 'summary' -Content (Format-Summary -Dotnet $dotnet -Npm $npm)
-$updated = Get-TextWithGeneratedBlock -Text $updated -Name 'dotnet' -Content (Format-DotnetTable -Component $dotnet)
-$updated = Get-TextWithGeneratedBlock -Text $updated -Name 'npm' -Content (Format-NpmTable -Component $npm)
-$updated = Get-TextWithGeneratedBlock -Text $updated -Name 'license-texts' -Content (Format-LicenseText -Component $dotnet)
+$updateRoot = $PSBoundParameters.ContainsKey('NoticesPath') -or -not $PSBoundParameters.ContainsKey('ImageNoticesPath')
+$updateImage = $PSBoundParameters.ContainsKey('ImageNoticesPath') -or -not $PSBoundParameters.ContainsKey('NoticesPath')
 
-$fileName = Split-Path -Leaf $NoticesPath
-if ($Check) {
-    if ($updated -cne $current) {
-        throw "$fileName is out of date. Run ./scripts/Update-ThirdPartyNotices.ps1 and commit the result."
+$dotnet = Get-OrderedComponent -Component @(Get-DotnetComponent -AssetsPath $AssetsPath)
+
+# Each file to bring up to date, with the generated parts it holds.
+$target = [System.Collections.Generic.List[object]]::new()
+if ($updateRoot) {
+    $npm = Get-OrderedComponent -Component @(Get-NpmComponent -LockfilePath $LockfilePath)
+    $target.Add([pscustomobject]@{
+            Path  = Resolve-FullPath -Path $NoticesPath
+            Count = "$($dotnet.Count) .NET and $($npm.Count) npm packages"
+            Block = [ordered]@{
+                'summary'       = Format-Summary -Dotnet $dotnet -Npm $npm
+                'dotnet'        = Format-DotnetTable -Component $dotnet
+                'npm'           = Format-NpmTable -Component $npm
+                'license-texts' = Format-LicenseText -Component $dotnet
+            }
+        })
+}
+
+if ($updateImage) {
+    foreach ($unknown in @($dotnet | Where-Object { $_.License -eq 'Unknown' })) {
+        Write-Warning "$($unknown.Name) $($unknown.Version) declares no license, so the image notices can only list it as Unknown. Check its license by hand."
     }
 
-    Write-Information "$fileName is up to date." -InformationAction Continue
-    return
+    $target.Add([pscustomobject]@{
+            Path  = Resolve-FullPath -Path $ImageNoticesPath
+            Count = "$($dotnet.Count) .NET packages"
+            Block = [ordered]@{
+                'summary'       = Format-DotnetSummary -Component $dotnet
+                'dotnet'        = Format-DotnetTable -Component $dotnet
+                'license-texts' = Format-LicenseText -Component $dotnet -LicenseTextsPath $LicenseTextsPath
+            }
+        })
 }
 
-if ($updated -ceq $current) {
-    Write-Information "$fileName is already up to date ($($dotnet.Count) .NET and $($npm.Count) npm packages)." -InformationAction Continue
-    return
+$stale = [System.Collections.Generic.List[string]]::new()
+foreach ($file in $target) {
+    if (-not (Test-Path -LiteralPath $file.Path -PathType Leaf)) {
+        throw "Can't find $($file.Path). It holds the hand-written notices and the markers the generated parts go between."
+    }
+
+    $current = ([System.IO.File]::ReadAllText($file.Path)) -replace '\r\n', "`n"
+    $updated = $current
+    foreach ($name in $file.Block.Keys) {
+        $updated = Get-TextWithGeneratedBlock -Text $updated -Name $name -Content $file.Block[$name]
+    }
+
+    if ($Check) {
+        if ($updated -cne $current) {
+            $stale.Add($file.Path)
+        }
+
+        continue
+    }
+
+    if ($updated -ceq $current) {
+        Write-Information "$($file.Path) is already up to date ($($file.Count))." -InformationAction Continue
+        continue
+    }
+
+    if ($PSCmdlet.ShouldProcess($file.Path, 'Update the generated parts')) {
+        [System.IO.File]::WriteAllText($file.Path, $updated, [System.Text.UTF8Encoding]::new($false))
+        Write-Information "Updated $($file.Path) ($($file.Count))." -InformationAction Continue
+    }
 }
 
-if ($PSCmdlet.ShouldProcess($NoticesPath, 'Update the generated parts')) {
-    [System.IO.File]::WriteAllText($NoticesPath, $updated, [System.Text.UTF8Encoding]::new($false))
-    Write-Information "Updated $fileName ($($dotnet.Count) .NET and $($npm.Count) npm packages)." -InformationAction Continue
+if ($Check) {
+    if ($stale.Count -gt 0) {
+        throw "$($stale -join ' and ') $(if ($stale.Count -eq 1) { 'is' } else { 'are' }) out of date. Run ./scripts/Update-ThirdPartyNotices.ps1 and commit the result."
+    }
+
+    Write-Information "$($target.Path -join ' and ') $(if ($target.Count -eq 1) { 'is' } else { 'are' }) up to date." -InformationAction Continue
 }
