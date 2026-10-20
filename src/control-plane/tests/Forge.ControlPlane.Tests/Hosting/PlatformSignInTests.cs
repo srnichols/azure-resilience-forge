@@ -57,6 +57,7 @@ public sealed class PlatformSignInTests
     [Theory]
     [InlineData("/")]
     [InlineData("/config")]
+    [InlineData("/licenses")]
     [InlineData("/graphql")]
     [InlineData("/mcp")]
     public async Task RequestWithoutThePlatformIdentity_IsAnonymous(string path)

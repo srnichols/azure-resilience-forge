@@ -23,6 +23,7 @@ var builder = WebApplication.CreateBuilder(args);
 var forgeSection = builder.Configuration.GetSection(ForgeOptions.SectionName);
 var forgeOptions = forgeSection.Get<ForgeOptions>() ?? new ForgeOptions();
 forgeOptions.EnsureAllowedIn(builder.Environment);
+forgeOptions.Licensing.EnsureValid();
 var demoMode = forgeOptions.DemoMode;
 builder.Services.Configure<ForgeOptions>(forgeSection);
 

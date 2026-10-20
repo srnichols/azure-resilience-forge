@@ -10,12 +10,14 @@ namespace Forge.ControlPlane.Tests.Components;
 /// </summary>
 public sealed class RoutesAuthorizationTests : MainLayoutTestBase
 {
-    [Fact]
-    public void AdminPage_ShowsAccessDenied_ToAnOperator()
+    [Theory]
+    [InlineData("/config")]
+    [InlineData("/licenses")]
+    public void AdminPage_ShowsAccessDenied_ToAnOperator(string page)
     {
         SignInWith(ForgeRoles.Operator);
 
-        var routes = RenderRoutesAt("/config");
+        var routes = RenderRoutesAt(page);
 
         Assert.Contains("Access denied", routes.Markup);
     }

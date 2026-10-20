@@ -85,9 +85,9 @@
         @{
             // Deployment history is sample data, so it's listed only in demo mode.
             var showDeployments = Forge.Value.DemoMode;
-            var showConfig = auth.User.IsInRole(ForgeRoles.PlatformAdmin);
+            var showAdminPages = auth.User.IsInRole(ForgeRoles.PlatformAdmin);
         }
-        @if (showDeployments || showConfig)
+        @if (showDeployments || showAdminPages)
         {
             <FluentNavCategory Title="System" IconRest="@(new Ico.Settings())">
                 @if (showDeployments)
@@ -96,10 +96,13 @@
                         Deployments
                     </FluentNavItem>
                 }
-                @if (showConfig)
+                @if (showAdminPages)
                 {
                     <FluentNavItem Href="/config" Tooltip="Platform-wide TTLs, budgets, feature flags">
                         Platform Config
+                    </FluentNavItem>
+                    <FluentNavItem Href="/licenses" Tooltip="Third-party licenses, and how to upgrade the charts license">
+                        Licenses
                     </FluentNavItem>
                 }
             </FluentNavCategory>
