@@ -97,7 +97,18 @@ public sealed class DemoModeComponentTests : PageTestBase
         var links = nav.FindComponents<FluentNavItem>().Select(i => i.Instance.Href).ToList();
         Assert.Equal(deployments, links.Contains("/deployments"));
         Assert.Equal(config, links.Contains("/config"));
+        Assert.Equal(config, links.Contains("/licenses"));
         Assert.Equal(deployments || config, nav.FindComponents<FluentNavCategory>().Any(c => c.Instance.Title == "System"));
+    }
+
+    [Fact]
+    public void CommandPalette_OffersTheLicensesPage()
+    {
+        UseDemoMode(false);
+
+        var palette = Render<CommandPalette>();
+
+        Assert.Contains("Third-party licenses and upgrades", palette.Markup, StringComparison.Ordinal);
     }
 
     [Theory]

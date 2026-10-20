@@ -43,7 +43,7 @@ The navigation groups pages by task:
 | Platform | Infrastructure, Plugins, Manifest Templates, Manifest Designer | Manage what drills run against and with |
 | Capabilities | Partners, Modules | Review the plug-in catalog |
 | Intelligence | Agents, Memory, Quarantine | Agent features (in development; see [MCP and agents](/azure-resilience-forge/manual/extend/mcp-and-agents/)) |
-| System | Deployments, Platform Config | Review deployments and platform defaults |
+| System | Deployments, Platform Config, Licenses | Review deployments and platform defaults, and upgrade a third-party license |
 
 ### Keyboard shortcuts
 
@@ -126,6 +126,14 @@ _Figure: Deployment status, with sample data._
 
 **Deployments** lists Bicep deployments by environment with their status and duration, and offers **Rollback** for completed deployments. In the preview, this page shows sample data. **Platform Config** holds default time-to-live (TTL) values, budget alert thresholds, and notification settings. See [Cost management](/azure-resilience-forge/manual/operate/cost-management/#set-platform-defaults).
 
+### Licenses
+
+![The Licenses page showing the free Community License, a short guide to which license applies, and buttons to upgrade or read the license terms](../../../../assets/screenshots/portal-licenses.png)
+
+_Figure: The Licenses page. Administrators only._
+
+**Licenses** shows which license the portal's charts library (ApexCharts.js) is used under. The library is free for organizations under $2 million USD and paid at or above that. The page says which case applies, links to ApexCharts to upgrade or read the terms, and explains how to record the license you hold. See [Third-party licenses](/azure-resilience-forge/manual/reference/third-party-licenses/).
+
 ## Endpoints
 
 | Endpoint | Protocol | Purpose |
@@ -143,7 +151,7 @@ Deployed environments use Microsoft Entra ID. Any signed-in user can open most p
 
 | Role | Allows |
 | --- | --- |
-| `platform.admin` | Every change, such as starting drills and changing cells, customers, and manifests. Also the administration pages (platform configuration, capability modules and partners, customer onboarding, the confirmation queue, and quarantine) and agent enablement. |
+| `platform.admin` | Every change, such as starting drills and changing cells, customers, and manifests. Also the administration pages (platform configuration, licenses, capability modules and partners, customer onboarding, the confirmation queue, and quarantine) and agent enablement. |
 | `operator` | Read access to every page and to the read-only MCP tools. Operators can't change anything. |
 | `Forge.Automation` | The same read access for pipelines and other unattended callers. It's an application role, and it never changes anything. |
 

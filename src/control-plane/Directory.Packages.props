@@ -18,8 +18,12 @@
     <PackageVersion Include="Azure.ResourceManager.ContainerRegistry" Version="1.4.0" />
     <PackageVersion Include="Azure.Security.KeyVault.Keys" Version="4.10.2" />
     <PackageVersion Include="Azure.Storage.Blobs" Version="12.30.1" />
-    <!-- Pinned below 7.0: 7.x bundles ApexCharts.js 6.x, whose free Community licence excludes embedding
-         in a product or platform used by others, so Forge would need a paid OEM licence. -->
+    <!-- Blazor-ApexCharts is MIT, but it bundles ApexCharts.js, which has a license of its own. 6.1.0 bundles ApexCharts.js
+         5.3.6, which is dual-licensed: free under the Community License for organizations under $2 million USD in annual
+         revenue, operating budget or funding (counting their parent company and affiliates), and paid at or above that
+         (ApexCharts.js 4.x was MIT). The Licenses page tells administrators that, and how to upgrade. A newer version can
+         change what the bundle needs, so none is taken without re-reading the terms: ChartsLicenseTests fails until
+         Licensing/ChartsLicense.cs records that it was done. -->
     <PackageVersion Include="Blazor-ApexCharts" Version="6.1.0" />
     <PackageVersion Include="HotChocolate.AspNetCore" Version="$(HotChocolateVersion)" />
     <PackageVersion Include="HotChocolate.AspNetCore.Authorization" Version="$(HotChocolateVersion)" />

@@ -1,3 +1,5 @@
+using Forge.ControlPlane.Licensing;
+
 namespace Forge.ControlPlane;
 
 /// <summary>Settings bound from the <c>Forge</c> configuration section.</summary>
@@ -19,6 +21,9 @@ public sealed class ForgeOptions
 
     /// <summary>Sign-in settings (<c>Forge:Auth</c>).</summary>
     public ForgeAuthOptions Auth { get; set; } = new();
+
+    /// <summary>Licensing settings (<c>Forge:Licensing</c>): which license of the bundled charts library the deployment records.</summary>
+    public ForgeLicensingOptions Licensing { get; set; } = new();
 
     /// <summary>
     /// Throws when the settings are unsafe for <paramref name="environment"/>: demo mode signs every

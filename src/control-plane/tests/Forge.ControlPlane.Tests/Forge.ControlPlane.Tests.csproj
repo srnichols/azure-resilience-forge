@@ -15,6 +15,8 @@
     <PackageReference Include="xunit.v3.mtp-off" />
     <PackageReference Include="xunit.runner.visualstudio" />
     <PackageReference Include="Moq" />
+    <!-- Referenced directly only to learn where the package sits (PkgBlazor-ApexCharts), for ChartsLicenseTests below. -->
+    <PackageReference Include="Blazor-ApexCharts" GeneratePathProperty="true" />
     <!-- Overrides the vulnerable 10.0.10 that the DataProtection packages bring (see Directory.Packages.props). -->
     <PackageReference Include="System.Security.Cryptography.Xml" />
   </ItemGroup>
@@ -28,6 +30,15 @@
     <!-- The Bicep templates that deploy the app's Cosmos containers, for CosmosContainerParityTests. -->
     <None Include="..\..\infra\control-plane.bicep" Link="Bicep\control-plane.bicep" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\..\bicep\foundation\dev-data-plane\main.bicep" Link="Bicep\dev-data-plane.bicep" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- What the Licenses page says about the charts library has to stay true: ChartsLicenseTests compares it with the
+         version the central package pins say Forge uses, with the ApexCharts.js bundle that package ships, and with the
+         two places that restate it (the pin's comment and the documentation page). -->
+    <None Include="..\..\Directory.Packages.props" Link="Licensing\Directory.Packages.props" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+    <None Include="$(PkgBlazor-ApexCharts)\staticwebassets\js\apexcharts.esm.js" Link="Licensing\apexcharts.esm.js" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+    <None Include="..\..\..\..\site\src\content\docs\manual\reference\third-party-licenses.md" Link="Licensing\third-party-licenses.md" CopyToOutputDirectory="PreserveNewest" Visible="false" />
   </ItemGroup>
 
   <ItemGroup>

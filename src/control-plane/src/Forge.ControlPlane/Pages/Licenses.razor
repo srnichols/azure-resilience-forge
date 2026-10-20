@@ -1,0 +1,98 @@
+@page "/licenses"
+@attribute [Microsoft.AspNetCore.Authorization.Authorize(Roles = ForgeRoles.PlatformAdmin)]
+@using Forge.ControlPlane.Licensing
+@using Microsoft.Extensions.Options
+@inject IOptions<ForgeOptions> Forge
+
+<PageTitle>Licenses — Forge Operations Portal</PageTitle>
+
+<PageHeader Title="Licenses"
+            Subtitle="Which license the charts library is used under, and how to upgrade it. Other components: THIRD-PARTY-NOTICES.md." />
+
+<FluentStack Orientation="Orientation.Vertical" VerticalGap="24">
+
+    @* ── Charts ── *@
+    <FluentCard Style="padding: 20px; max-width: 960px;">
+        <FluentStack Orientation="Orientation.Vertical" VerticalGap="16">
+            <FluentText As="TextTag.H5" Size="TextSize.Size400" Weight="TextWeight.Medium" Block="true">
+                Charts: @ChartsLicense.Library
+            </FluentText>
+
+            <FluentText Block="true">
+                The portal draws its charts with @ChartsLicense.Library @ChartsLicense.BundledVersion, which comes inside
+                the @ChartsLicense.WrapperPackage package. ApexCharts is free for some organizations and paid for others,
+                so which license applies depends on your organization.
+            </FluentText>
+
+            <FluentMessageBar Title="@_standing.Label"
+                              Intent="@(_standing.IsPaid ? MessageBarIntent.Success : MessageBarIntent.Info)"
+                              AllowDismiss="false">
+                @_standing.Summary
+            </FluentMessageBar>
+
+            <div>
+                <FluentText As="TextTag.H6" Size="TextSize.Size300" Weight="TextWeight.Semibold" Block="true">Which license do I need?</FluentText>
+                <ul style="margin: 8px 0 0; padding-left: 20px; line-height: 1.6;">
+                    <li>
+                        <strong>Free (Community license):</strong> for @ChartsLicense.FreeEligibility, and for individuals
+                        using ApexCharts for a qualifying purpose. There is nothing to buy: keep ApexCharts' copyright and
+                        license notices intact, and move to a paid license if you grow past the limit.
+                    </li>
+                    <li>
+                        <strong>Paid (Commercial license):</strong> at or above @ChartsLicense.FreeThreshold on that measure,
+                        counting your parent company, affiliates and any entity under common control. Non-profits and schools
+                        above it need one too.
+                    </li>
+                    <li>
+                        <strong>Shipping Forge inside a product or platform that other people use or configure:</strong>
+                        ask ApexCharts whether their <em>OEM / Redistribution</em> license applies.
+                    </li>
+                </ul>
+            </div>
+
+            <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="12" Wrap="true">
+                @if (_standing.OffersUpgrade)
+                {
+                    <FluentAnchorButton Href="@ChartsLicense.PricingUrl.AbsoluteUri"
+                                        Target="@LinkTarget.Blank"
+                                        Rel="noopener noreferrer"
+                                        Title="Opens the ApexCharts plans and prices in a new tab"
+                                        Appearance="ButtonAppearance.Primary">
+                        Upgrade your license
+                    </FluentAnchorButton>
+                }
+                <FluentAnchorButton Href="@ChartsLicense.TermsUrl.AbsoluteUri"
+                                    Target="@LinkTarget.Blank"
+                                    Rel="noopener noreferrer"
+                                    Title="Opens the ApexCharts license terms in a new tab"
+                                    Appearance="ButtonAppearance.Outline">
+                    Read the license terms
+                </FluentAnchorButton>
+            </FluentStack>
+
+            <div>
+                <FluentText As="TextTag.H6" Size="TextSize.Size300" Weight="TextWeight.Semibold" Block="true">Record your license</FluentText>
+                <FluentText Block="true" Style="margin-top: 4px;">
+                    You buy the license from ApexCharts. The version bundled with Forge has no license key to enter, so
+                    there is nothing to activate. To record it here, set <code>@ChartsLicense.SettingEnvironmentVariable</code>
+                    to <code>@nameof(ChartsLicenseEdition.Commercial)</code> or <code>@nameof(ChartsLicenseEdition.Oem)</code>
+                    on the app (in Bicep, the <code>@ChartsLicense.BicepParameter</code> parameter) and redeploy. This page then
+                    shows the paid license and stops offering the upgrade. Forge doesn't verify the setting: it is a record for
+                    your administrators and auditors.
+                </FluentText>
+            </div>
+
+            <FluentText Size="TextSize.Size200" Block="true" Style="opacity: 0.7;">
+                Summarized from apexcharts.com/license on @ChartsLicense.TermsCheckedOnText. ApexCharts can change its terms,
+                so the license text on their site is what applies. This page is not legal advice.
+            </FluentText>
+        </FluentStack>
+    </FluentCard>
+</FluentStack>
+
+@code {
+    private ChartsLicenseStanding _standing = default!;
+
+    protected override void OnInitialized() =>
+        _standing = ChartsLicense.Describe(Forge.Value.Licensing.ChartsEdition);
+}

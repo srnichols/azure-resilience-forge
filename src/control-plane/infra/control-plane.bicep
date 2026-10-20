@@ -57,6 +57,10 @@ param platformSignIn bool = false
 @description('Microsoft Entra ID directory domain shown in the portal\'s account menu (AzureAd:Domain), for example contoso.onmicrosoft.com. Optional.')
 param entraTenantDomain string = ''
 
+@description('The ApexCharts license your organization holds for the portal\'s charts, recorded for the Licenses page (Forge:Licensing:ChartsEdition). Community is the free license, for organizations that, together with their parent company, affiliates and any entity under common control, are under $2 million USD in annual revenue, operating budget, funding or equivalent financial resources (non-profits and schools included). At or above that, ApexCharts requires a paid Commercial license, and shipping Forge inside a product that other people use or configure may need an OEM license. Forge does not verify this: it is a record for your administrators and auditors.')
+@allowed(['Community', 'Commercial', 'Oem'])
+param chartsLicenseEdition string = 'Community'
+
 @description('Source IP ranges (IPv4 CIDR) allowed through the ingress while demo mode runs without built-in authentication (platformSignIn = false). Demo mode signs every caller in as an administrator, so the ingress is then the only gate: leave this empty to seal it, so every request is refused, and open it for a session by adding your address as another Allow rule (az containerapp ingress access-restriction set). Keep each range to /24 or narrower. Every deployment resets the ingress to this list. Ignored outside demo mode and when platformSignIn is on.')
 param demoAllowedIpRanges string[] = []
 
@@ -508,6 +512,7 @@ resource containerApp 'Microsoft.App/containerApps@2026-01-01' = {
             { name: 'ASPNETCORE_ENVIRONMENT',           value: aspNetCoreEnvironment }
             { name: 'Forge__DemoMode',                  value: string(demoModeEnabled) }
             { name: 'Forge__Auth__PlatformSignIn',      value: string(platformSignIn) }
+            { name: 'Forge__Licensing__ChartsEdition',  value: chartsLicenseEdition }
             { name: 'AzureAd__Domain',                  value: entraTenantDomain }
             // TLS ends at the ingress: honour X-Forwarded-Proto so the app sees https (HSTS, OIDC redirect URIs).
             { name: 'ASPNETCORE_FORWARDEDHEADERS_ENABLED', value: 'true' }

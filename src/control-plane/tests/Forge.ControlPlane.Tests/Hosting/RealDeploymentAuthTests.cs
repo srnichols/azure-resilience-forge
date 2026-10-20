@@ -200,13 +200,15 @@ public sealed partial class RealDeploymentAuthTests
         Assert.Equal(TestIdentityProvider.TenantId, agentReport.RootElement.GetProperty("tenant").GetString());
     }
 
-    [Fact]
-    public async Task AdminPage_SendsSignedInOperators_ToAccessDenied()
+    [Theory]
+    [InlineData("/config")]
+    [InlineData("/licenses")]
+    public async Task AdminPage_SendsSignedInOperators_ToAccessDenied(string page)
     {
         await using var factory = TestHosts.RealDeploymentSignedIn(ForgeRoles.Operator);
         using var client = factory.CreateClient(NoRedirects);
 
-        using var response = await client.GetAsync("/config", TestContext.Current.CancellationToken);
+        using var response = await client.GetAsync(page, TestContext.Current.CancellationToken);
 
         Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
         Assert.Equal("/access-denied", response.Headers.Location?.AbsolutePath);

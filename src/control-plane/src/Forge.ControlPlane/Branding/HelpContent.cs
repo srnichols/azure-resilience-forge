@@ -111,6 +111,11 @@ public static class HelpContent
             "Configuration",
             "Environment-level toggles: feature flags, agent enablement, and operator preferences that apply to this workspace only.",
             null),
+
+        ["/licenses"] = new(
+            "Licenses",
+            "Which license the portal's charts library (ApexCharts.js) is used under, who needs a paid one, and how to upgrade. Forge records the license you tell it you hold; it doesn't verify it.",
+            null),
     }.ToFrozenDictionary(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>Get the help entry for a route, falling back to a generic blurb.</summary>
