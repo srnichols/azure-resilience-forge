@@ -1,0 +1,83 @@
+@* ------------------------------------------------------------------
+   ScenarioPicker — demo-mode header dropdown that swaps the active
+   demo scenario. Rendered only when Forge:DemoMode is on (ADR-023), so
+   real deployments never expose data-reset controls. The scenario is
+   server state shared by everyone using the deployment, so it changes
+   only when someone picks one here; it never switches on page load.
+   ------------------------------------------------------------------ *@
+
+@using Microsoft.Extensions.Options
+@inject IScenarioSwitcher Switcher
+@inject INotificationService Notifications
+@inject IOptions<ForgeOptions> Forge
+@inject NavigationManager Nav
+@inject TimeProvider Time
+@inject ILogger<ScenarioPicker> Log
+
+@if (Forge.Value.DemoMode)
+{
+    <FluentButton Appearance="ButtonAppearance.Subtle"
+                  Id="scenario-picker-button"
+                  Title="Switch demo scenario"
+                  Style="font-size: 12px; min-width: 160px;">
+        <FluentIcon Value="@(new Microsoft.FluentUI.AspNetCore.Components.Icons.Regular.Size20.Flash())"
+                    Style="margin-right: 6px;" />
+        <span class="forge-header-optional" style="opacity: 0.9;">Scenario:</span>
+        <span class="forge-header-label" style="margin-left: 6px; font-weight: 600;">@_currentName</span>
+    </FluentButton>
+
+    <FluentMenu Trigger="scenario-picker-button" Height="600px">
+        <FluentMenuList Style="min-width: 420px; max-width: 480px;">
+            @foreach (var scenario in DemoScenarios.All(Time.GetUtcNow()))
+            {
+                <FluentMenuItem OnClick="@(() => SwitchAsync(scenario.Id))"
+                                Disabled="@_switching"
+                                Style="height: auto; min-height: 64px; padding: 10px 14px;">
+                    <div style="display: flex; flex-direction: column; gap: 4px; line-height: 1.4; width: 100%;">
+                        <div style="font-weight: @(scenario.Id == Switcher.CurrentScenarioId ? 600 : 500); font-size: 13px;">
+                            @(scenario.Id == Switcher.CurrentScenarioId ? "● " : "")@scenario.Name
+                        </div>
+                        <div style="font-size: 12px; opacity: 0.75; white-space: normal; word-wrap: break-word;">@scenario.Description</div>
+                    </div>
+                </FluentMenuItem>
+            }
+        </FluentMenuList>
+    </FluentMenu>
+}
+
+@code {
+    private bool _switching;
+    private string _currentName = string.Empty;
+
+    protected override void OnInitialized()
+    {
+        _currentName = DemoScenarios.ById(Switcher.CurrentScenarioId, Time.GetUtcNow()).Name;
+    }
+
+    private async Task SwitchAsync(string scenarioId)
+    {
+        if (_switching || scenarioId == Switcher.CurrentScenarioId)
+        {
+            return;
+        }
+
+        _switching = true;
+        try
+        {
+            var applied = await Switcher.ApplyAsync(scenarioId);
+            _currentName = applied.Name;
+            await Notifications.ShowSuccessToastAsync(
+                $"Switched to '{applied.Name}' — {applied.Customers.Count} customers, {applied.Cells.Count} CELLs");
+            // Force a full reload so every open page re-renders with fresh data.
+            Nav.NavigateTo(Nav.Uri, forceLoad: true);
+        }
+        catch (Exception ex)
+        {
+            await Notifications.ShowErrorToastAsync(PortalErrors.ActionFailed(Log, "switch the scenario", ex));
+        }
+        finally
+        {
+            _switching = false;
+        }
+    }
+}

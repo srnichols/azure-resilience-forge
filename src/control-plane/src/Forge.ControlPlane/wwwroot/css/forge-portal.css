@@ -1,0 +1,644 @@
+/* ─── Design Tokens (Slice 2 — Token System) ─── */
+:root {
+    /* Status tokens */
+    --status-success: #107C10;
+    --status-warning: #FFB900;
+    --status-error: #D83B01;
+    --status-critical: #A4262C;
+    --status-info: #0078D4;
+    --status-neutral: #797775;
+    --status-disabled: #605E5C;
+
+    /* Accent tokens */
+    --accent-purple: #8764B8;
+    --accent-deep-purple: #5C2D91;
+    --accent-dark-blue: #005A9E;
+    --accent-teal: #00B7C3;
+    --accent-teal-dark: #038387;
+    --accent-teal-medium: #008272;
+    --accent-teal-alt: #008575;
+    --accent-magenta: #E3008C;
+    --accent-pink: #C239B3;
+    --accent-cyan: #00BCF2;
+    --accent-green-brand: #1A8C1A;
+    --accent-dark-orange: #CA5010;
+    --accent-grey: #69797E;
+
+    /* Tier tokens */
+    --tier-bronze: var(--status-info);
+    --tier-silver: var(--status-neutral);
+    --tier-gold: var(--status-warning);
+
+    /* Severity tokens */
+    --severity-info: var(--status-info);
+    --severity-warning: var(--status-warning);
+    --severity-error: var(--status-error);
+    --severity-critical: var(--status-critical);
+
+    /* Foreground-on-fill tokens */
+    --on-status-fill: #ffffff;
+    --on-tier-gold: #1b1b1b;
+    /* Header text when a partner brand sets a header fill but no header text colour. */
+    --on-header-fill: #ffffff;
+
+    /* Fluent UI 4 design-token names the portal still uses, mapped to the Fluent UI 5
+       (Fluent 2) tokens closest to their v4 values. v5 defines its tokens on :root for both
+       themes, so these follow light/dark switches. */
+    --neutral-foreground-rest: var(--colorNeutralForeground1);
+    --neutral-foreground-hint: var(--colorNeutralForeground4);
+    --neutral-stroke-rest: var(--colorNeutralStroke1);
+    --neutral-stroke-strong: var(--colorNeutralStrokeAccessible);
+    --neutral-stroke-divider-rest: var(--colorNeutralStroke3);
+    --neutral-layer-1: var(--colorNeutralBackground1);
+    --neutral-layer-2: var(--colorNeutralBackground2);
+    --neutral-layer-4: var(--colorNeutralBackground5);
+    --neutral-fill-secondary-rest: var(--colorNeutralBackground3);
+    --neutral-fill-secondary-hover: var(--colorNeutralBackground3Hover);
+    --neutral-fill-stealth-rest: var(--colorSubtleBackground);
+    --accent-fill-rest: var(--colorBrandBackground);
+    --foreground-on-accent-rest: var(--colorNeutralForegroundOnBrand);
+    --font-monospace: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+}
+
+/* FluentText renders <fluent-text><h3>…</h3></fluent-text>; Style/Class land on the wrapper,
+   so reboot.css heading/paragraph rules would otherwise leak through. The wrapper carries the
+   component's size/weight plus any per-use Style; the inner element takes them over unchanged. */
+fluent-text > :is(h1, h2, h3, h4, h5, h6, p) {
+    margin: 0;
+    font: inherit;
+    color: inherit;
+}
+
+/* Tier badge classes */
+.tier-badge {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--on-status-fill);
+}
+.tier-bronze { background: var(--tier-bronze); }
+.tier-silver { background: var(--tier-silver); }
+.tier-gold   { background: var(--tier-gold); color: var(--on-tier-gold); }
+
+/* ------------------------------------------------------------------
+   Forge Operations Portal — shared UI/UX polish
+   ------------------------------------------------------------------ */
+
+/* Clickable data-grid rows — rows that set cursor-pointer via OnRowClick. */
+.forge-grid [role="row"]:not([aria-rowindex="1"]) {
+    cursor: pointer;
+    transition: background-color 120ms ease;
+}
+
+.forge-grid [role="row"]:not([aria-rowindex="1"]):hover {
+    background-color: var(--neutral-layer-4, rgba(0, 120, 212, 0.06));
+}
+
+/* Density: compact mode shrinks row padding on data grids. */
+body.forge-density-compact .forge-grid [role="row"] > [role="gridcell"],
+body.forge-density-compact .forge-grid [role="row"] > [role="columnheader"] {
+    padding-top: 6px !important;
+    padding-bottom: 6px !important;
+    font-size: 12.5px;
+}
+
+body.forge-density-compact .forge-grid [role="gridcell"] fluent-label,
+body.forge-density-compact .forge-grid [role="gridcell"] p {
+    font-size: 12.5px !important;
+}
+
+/* Density: comfortable mode is the Fluent default — nothing to override. */
+
+/* Keyboard shortcut styling (<kbd> and <code> tags). */
+kbd, .forge-kbd {
+    font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+    background: var(--neutral-layer-4, #f3f2f1);
+    border: 1px solid var(--neutral-stroke-rest, #d1d1d1);
+    border-radius: 3px;
+    padding: 1px 6px;
+    font-size: 12px;
+    color: var(--neutral-foreground-rest, #323130);
+}
+
+/* Focus ring for custom command palette entries. */
+.forge-palette-item:focus-visible,
+.forge-palette-item[aria-selected="true"] {
+    outline: 2px solid var(--accent-fill-rest, #0078d4);
+    outline-offset: -2px;
+}
+
+/* Info tooltip glyph */
+.forge-info {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    margin-left: 6px;
+    font-size: 13px;
+    line-height: 1;
+    color: var(--neutral-foreground-hint, #616161);
+    cursor: help;
+    vertical-align: middle;
+    opacity: 0.7;
+    transition: opacity 120ms ease, color 120ms ease;
+}
+
+.forge-info:hover,
+.forge-info:focus-visible {
+    opacity: 1;
+    color: var(--accent-fill-rest, #0078d4);
+    outline: none;
+}
+
+/* Welcome nudge: a message bar in the page flow, under the breadcrumbs. It pushes the page down. A fixed corner
+   toast covered the onboarding wizard's Next button on a short window. */
+.forge-welcome-nudge {
+    margin: 8px 0 0;
+}
+
+/* ------------------------------------------------------------------
+   Dashboard responsive grid — auto-fit columns 2/3/4/5+ by viewport.
+   ------------------------------------------------------------------ */
+.forge-metric-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 14px;
+    margin-bottom: 24px;
+}
+
+.forge-metric-card {
+    padding: 16px;
+    min-height: 96px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+body.forge-density-compact .forge-metric-card {
+    padding: 10px 14px;
+    min-height: 72px;
+}
+
+.forge-chart-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+    gap: 20px;
+    margin-bottom: 24px;
+}
+
+.forge-chart-card {
+    padding: 16px;
+    min-height: 320px;
+}
+
+/* The dashboard lists at most DashboardSnapshot.MaxAlerts alerts, then counts the rest. */
+.forge-dashboard-more-alerts {
+    margin: 4px 0 0;
+}
+
+/* ------------------------------------------------------------------
+   Layout shell — the nav pane scrolls on its own; content fills the
+   remaining space and caps at 1600px for readability.
+   ------------------------------------------------------------------ */
+.forge-nav-pane {
+    flex: 0 0 auto;
+    overflow-y: auto;
+    overflow-x: hidden;
+    border-right: 1px solid var(--neutral-stroke-divider-rest);
+    transition: width 180ms ease;
+}
+
+/* FluentNav paints its icons neutral; restore the brand colour. :where keeps the specificity low
+   so the partner-brand tint from BrandThemeProvider still wins. */
+:where(.forge-nav-pane) svg.icon {
+    fill: var(--colorBrandForeground1) !important;
+}
+
+/* Fluent UI 4 Lightweight buttons read as links; the v5 Transparent appearance is neutral. */
+.forge-link-button {
+    color: var(--colorBrandForegroundLink) !important;
+}
+
+.forge-page-shell {
+    max-width: 1600px;
+    margin: 0 auto;
+    padding: 0 32px;
+}
+
+body.forge-density-compact .forge-page-shell {
+    padding: 0 20px;
+}
+
+.forge-page-body {
+    padding: 20px 0 32px;
+}
+
+body.forge-density-compact .forge-page-body {
+    padding: 12px 0 20px;
+}
+
+/* ------------------------------------------------------------------
+   Page header — title flex-grows, actions hug right edge. Plain flex
+   instead of FluentStack to guarantee full-width row.
+   ------------------------------------------------------------------ */
+.forge-page-header {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 24px;
+    width: 100%;
+    margin-bottom: 20px;
+}
+
+.forge-page-header__title {
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: 780px;
+}
+
+.forge-page-header__actions {
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+/* ------------------------------------------------------------------
+   Detail dialog — key/value layout. Used by DetailDialog + DetailRow.
+   ------------------------------------------------------------------ */
+.forge-detail-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.forge-detail-row {
+    display: grid;
+    grid-template-columns: 180px 1fr;
+    gap: 16px;
+    align-items: flex-start;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--neutral-stroke-divider-rest);
+}
+
+/* ------------------------------------------------------------------
+   Blade stack — Azure Portal right-side panel pattern (Slice 3).
+   ------------------------------------------------------------------ */
+.forge-blade-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    background: rgba(0, 0, 0, 0.4);
+    display: flex;
+    justify-content: flex-end;
+}
+
+.forge-blade-stack {
+    display: flex;
+    flex-direction: row;
+    height: 100%;
+    overflow-x: auto;
+}
+
+.forge-blade {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    background: var(--neutral-layer-1);
+    border-left: 1px solid var(--neutral-stroke-divider-rest);
+    box-shadow: -2px 0 8px rgba(0, 0, 0, 0.15);
+    overflow: hidden;
+}
+
+/* The dialog container takes focus when the blade opens so that Escape and a screen reader find it; it isn't a control. */
+.forge-blade:focus {
+    outline: none;
+}
+
+.forge-blade-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 16px 20px 12px;
+    border-bottom: 1px solid var(--neutral-stroke-divider-rest);
+    flex-shrink: 0;
+}
+
+.forge-blade-title-block {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.forge-blade-commands {
+    padding: 8px 20px;
+    border-bottom: 1px solid var(--neutral-stroke-divider-rest);
+    flex-shrink: 0;
+}
+
+.forge-blade-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px;
+}
+
+.forge-blade-footer {
+    padding: 12px 20px;
+    border-top: 1px solid var(--neutral-stroke-divider-rest);
+    flex-shrink: 0;
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+.forge-detail-row:last-child {
+    border-bottom: none;
+}
+
+.forge-detail-row__label {
+    font-weight: 600;
+    color: var(--neutral-foreground-rest);
+    font-size: 13px;
+}
+
+.forge-detail-row__value {
+    font-size: 13px;
+    word-break: break-word;
+    overflow-wrap: break-word;
+}
+
+/* ------------------------------------------------------------------
+   Row-click grids — clear affordance that rows are interactive.
+   FluentDataGrid renders <tr class="fluent-data-grid-row"> with CSS-grid
+   children, so we paint the background on the <td> cells and stamp an
+   accent stripe on the first cell of the hovered row.
+   ------------------------------------------------------------------ */
+.forge-grid .fluent-data-grid-row {
+    cursor: pointer;
+}
+
+.forge-grid .fluent-data-grid-row > td {
+    transition: background-color 120ms ease;
+}
+
+.forge-grid .fluent-data-grid-row:hover > td {
+    background-color: rgba(0, 120, 212, 0.12);
+}
+
+.forge-grid .fluent-data-grid-row:hover > td:first-child {
+    box-shadow: inset 3px 0 0 0 #0078D4;
+}
+
+/* ------------------------------------------------------------------
+   CommandBar — sticky toolbar below breadcrumb (Slice 4)
+   ------------------------------------------------------------------ */
+.forge-command-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 0;
+    margin-bottom: 8px;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: var(--neutral-layer-1, #fff);
+    border-bottom: 1px solid var(--neutral-stroke-rest, #e1dfdd);
+}
+
+.forge-command-bar__primary {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+}
+
+.forge-command-bar__spacer {
+    flex: 1;
+}
+
+.forge-command-bar__secondary,
+.forge-command-bar__overflow {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+}
+
+/* ------------------------------------------------------------------
+   ResourceGrid — filter + grid wrapper (Slice 4)
+   ------------------------------------------------------------------ */
+.forge-resource-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.forge-resource-grid__filter {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 4px;
+}
+
+/* ─── Header layout ─── */
+/* Fluent UI 5 stacks default to width: 100%, which made the two header groups split the bar
+   evenly and wrap the action buttons. Size both to their content and let only the title shrink. */
+.forge-header-brand,
+.forge-header-picker {
+    width: auto !important;
+    min-width: 0;
+}
+/* Clip rather than paint over the buttons when a wide partner logo meets a narrow window. */
+.forge-header-brand {
+    overflow: hidden;
+}
+.forge-header-picker {
+    flex-shrink: 0;
+    white-space: nowrap;
+}
+/* Menus and popovers pop up in the top layer; keep their host elements out of the flex flow so
+   they don't add an extra gap between the header buttons. */
+.forge-header-picker > fluent-menu,
+.forge-header-picker > fluent-popover-b {
+    position: absolute;
+}
+.forge-header-brand > :not(.forge-header-title) {
+    flex-shrink: 0;
+}
+.forge-header-title {
+    width: auto !important;
+    min-width: 0;
+    overflow: hidden;
+}
+.forge-header-title fluent-text,
+.forge-header-title fluent-text > * {
+    display: block;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+@media (max-width: 1279px) {
+    .forge-header-optional {
+        display: none !important;
+    }
+}
+@media (max-width: 1023px) {
+    .forge-header-label {
+        display: none !important;
+    }
+    .forge-header-picker > fluent-button {
+        min-width: 0 !important;
+    }
+}
+
+/* ─── Header pickers — brand-aware contrast ─── */
+/* Fluent UI 5 buttons style the host element (there is no control part), so colours go on
+   the host. Keep the hover and open states on the header palette: Fluent's own light hover
+   fill would make the white header text unreadable. Direct children only: the account
+   panel lives inside this stack but sits on the popover's own surface. */
+.forge-header-picker,
+.forge-header-picker > fluent-button,
+.forge-header-picker > fluent-button span,
+.forge-header-picker > fluent-button code {
+    color: var(--forge-header-fg, var(--neutral-foreground-rest)) !important;
+}
+.forge-header-picker > fluent-button {
+    background: var(--forge-header-bg, transparent) !important;
+    border-color: var(--forge-header-border, var(--neutral-stroke-rest)) !important;
+}
+.forge-header-picker > fluent-button:hover,
+.forge-header-picker > fluent-button[aria-expanded="true"] {
+    background: var(--forge-header-border, var(--neutral-fill-secondary-hover)) !important;
+}
+.forge-header-picker > fluent-button fluent-icon,
+.forge-header-picker > fluent-button svg {
+    color: var(--forge-header-fg, var(--neutral-foreground-rest)) !important;
+    fill: var(--forge-header-fg, var(--neutral-foreground-rest)) !important;
+}
+/* Keyboard-shortcut hint on the Search button: an outlined chip in the header palette. */
+.forge-header-kbd {
+    margin-left: 10px;
+    padding: 1px 5px;
+    border: 1px solid var(--forge-header-border, var(--neutral-stroke-rest));
+    border-radius: 3px;
+    font-size: 10px;
+}
+
+/* ─── Account menu (header) ─── */
+.forge-account-trigger {
+    padding-inline: 4px 10px;
+}
+.forge-account-trigger fluent-avatar {
+    flex-shrink: 0;
+}
+.forge-account-trigger__text {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: flex-start;
+    max-width: 200px;
+    margin-left: 8px;
+    line-height: 1.2;
+    text-align: start;
+}
+.forge-account-trigger__name,
+.forge-account-trigger__directory {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.forge-account-trigger__name {
+    font-size: 12px;
+    font-weight: 600;
+}
+.forge-account-trigger__directory {
+    font-size: 11px;
+}
+.forge-account-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    width: 340px;
+    max-width: calc(100vw - 32px);
+    padding: 16px;
+    font-size: 13px;
+    color: var(--colorNeutralForeground1);
+    /* The panel sits inside the header stack, which keeps its buttons on one line. */
+    white-space: normal;
+}
+.forge-account-panel__identity {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+.forge-account-panel__names {
+    min-width: 0;
+}
+.forge-account-panel__name {
+    font-size: 16px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+.forge-account-panel__secondary,
+.forge-account-panel__caption {
+    color: var(--colorNeutralForeground2);
+    overflow-wrap: anywhere;
+}
+/* Labels above values: a full tenant or object ID and its copy button fit on one line. */
+.forge-account-panel__details {
+    display: grid;
+    gap: 2px;
+    margin: 0;
+}
+.forge-account-panel__details dt {
+    margin-top: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--colorNeutralForeground2);
+}
+.forge-account-panel__details dt:first-child {
+    margin-top: 0;
+}
+.forge-account-panel__details dd {
+    margin: 0;
+    min-width: 0;
+}
+.forge-account-panel__copyable {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    max-width: 100%;
+}
+.forge-account-panel__copyable code {
+    font-size: 11px;
+    overflow-wrap: anywhere;
+}
+.forge-account-panel__roles {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+.forge-account-panel__caption {
+    margin-top: 4px;
+    font-size: 12px;
+}
+.forge-account-panel__signout {
+    align-self: flex-end;
+    margin: 0;
+}
+.forge-visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+}

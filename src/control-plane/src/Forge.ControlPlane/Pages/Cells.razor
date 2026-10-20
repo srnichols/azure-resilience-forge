@@ -1,0 +1,198 @@
+@page "/cells"
+@inject ICellService CellService
+@inject ILogger<Cells> Log
+@inject NavigationManager Navigation
+
+<PageTitle>CELLs · Forge Operations Portal</PageTitle>
+
+<PageHeader Title="Recovery CELLs"
+            Subtitle="All Recovery Twin, Validation Twin, and Forensic CELL environments across customers and regions." />
+
+<CommandBar>
+    <Primary>
+        <FluentButton Appearance="ButtonAppearance.Primary"
+                      OnClick="@(() => Navigation.NavigateTo("/customers/onboard"))">
+            + New CELL
+        </FluentButton>
+        <FluentButton Appearance="ButtonAppearance.Subtle"
+                      Title="Refresh"
+                      OnClick="@LoadCells">
+            Refresh
+        </FluentButton>
+    </Primary>
+</CommandBar>
+
+@if (_loading)
+{
+    <FluentSpinner />
+}
+else if (_error is not null)
+{
+    <FluentMessageBar Title="Error loading CELLs" Intent="@MessageBarIntent.Error">
+        @_error
+    </FluentMessageBar>
+}
+else if (!_cells.Any())
+{
+    <EmptyState Icon="CELL"
+                Title="No CELLs provisioned yet"
+                Description="Onboard your first customer to create a Recovery Twin, Validation Twin, or Forensic CELL.">
+        <Actions>
+            <FluentButton Appearance="ButtonAppearance.Primary"
+                          OnClick="@(() => Navigation.NavigateTo("/customers/onboard"))">
+                Onboard a customer
+            </FluentButton>
+        </Actions>
+    </EmptyState>
+}
+else
+{
+    <ResourceGrid TItem="Cell"
+                  Items="@_cells"
+                  OnRefresh="@LoadCells">
+        <FluentDataGrid Items="@_cells"
+                        Pagination="@_pagination"
+                        Class="forge-grid"
+                        GridTemplateColumns="0.8fr 0.8fr 1.5fr 0.8fr 0.6fr 0.6fr 0.8fr 0.5fr"
+                        OnRowClick="@((FluentDataGridRow<Cell> row) => ShowDetail(row.Item!))">
+            <PropertyColumn Property="@(c => c.Id)" Title="Cell ID" Sortable="true" />
+            <TemplateColumn Title="Type" Sortable="true" SortBy="@(GridSort<Cell>.ByAscending(c => c.Type))">
+                <CellTypeBadge Type="@context.Type" />
+            </TemplateColumn>
+            <PropertyColumn Property="@(c => c.Region)" Title="Region" Sortable="true" />
+            <TemplateColumn Title="Capacity">
+                <FluentStack Orientation="Orientation.Horizontal" VerticalAlignment="VerticalAlignment.Center" HorizontalGap="8">
+                    <FluentProgressBar Min="0" Max="100" Value="@CapacityPercent(context)" Style="width: 80px;" />
+                    <FluentText As="TextTag.Paragraph" Size="TextSize.Size300" Block="true">@context.Size</FluentText>
+                </FluentStack>
+            </TemplateColumn>
+            <TemplateColumn Title="DR Confidence">
+                @if (context.HealthScore is not null)
+                {
+                    var score = context.HealthScore.Overall;
+                    var drColor = StatusColors.ForScore(score, good: 80, fair: 50);
+                    <FluentBadge Appearance="BadgeAppearance.Filled" BackgroundColor="@drColor">
+                        @score.ToString("F0")%
+                    </FluentBadge>
+                }
+                else
+                {
+                    <FluentText As="TextTag.Paragraph" Size="TextSize.Size300" Block="true">—</FluentText>
+                }
+            </TemplateColumn>
+            <TemplateColumn Title="Status" Sortable="true" SortBy="@(GridSort<Cell>.ByAscending(c => c.Status))">
+                <CellStatusBadge Status="@context.Status" />
+            </TemplateColumn>
+            <TemplateColumn Title="Health">
+                @if (context.HealthScore is not null)
+                {
+                    <HealthGauge Score="@context.HealthScore" SizePx="120" />
+                }
+                else
+                {
+                    <FluentText As="TextTag.Paragraph" Size="TextSize.Size300" Block="true">No data</FluentText>
+                }
+            </TemplateColumn>
+            <TemplateColumn Title="Partner">
+                @(context.PartnerName ?? "—")
+            </TemplateColumn>
+        </FluentDataGrid>
+
+        <FluentPaginator State="@_pagination" />
+    </ResourceGrid>
+}
+
+@* ── Inline detail panel ── *@
+@if (_selected is not null)
+{
+    <FluentCard Style="padding: 16px; margin-top: 16px;">
+        <FluentStack Orientation="Orientation.Horizontal" VerticalAlignment="VerticalAlignment.Center" Style="margin-bottom: 12px;">
+            <FluentText As="TextTag.H5" Size="TextSize.Size400" Weight="TextWeight.Medium" Block="true">CELL @_selected.Id — @ForgeBrand.CellTypeLabel(_selected.Type)</FluentText>
+            <FluentSpacer />
+            <FluentButton Appearance="ButtonAppearance.Primary"
+                          OnClick="@(() => NavigateToOperations(_selected))">
+                View operations →
+            </FluentButton>
+            <FluentButton Appearance="ButtonAppearance.Subtle" OnClick="@CloseDetail" aria-label="Close"><FluentIcon Value="@(new Microsoft.FluentUI.AspNetCore.Components.Icons.Regular.Size16.Dismiss())" /></FluentButton>
+        </FluentStack>
+        <div class="forge-detail-grid">
+            <DetailRow Label="Cell ID" Value="@_selected.Id" />
+            <DetailRow Label="Type">
+                <CellTypeBadge Type="@_selected.Type" />
+            </DetailRow>
+            <DetailRow Label="Status">
+                <CellStatusBadge Status="@_selected.Status" />
+            </DetailRow>
+            <DetailRow Label="Customer ID" Value="@_selected.CustomerId" />
+            <DetailRow Label="Region" Value="@_selected.Region" />
+            <DetailRow Label="Size" Value="@_selected.Size" />
+            <DetailRow Label="Partner" Value="@(_selected.PartnerName ?? "—")" />
+            <DetailRow Label="Paired CELL" Value="@(_selected.PairedCellId ?? "—")" />
+            <DetailRow Label="Paired Region" Value="@(_selected.PairedRegion ?? "—")" />
+            <DetailRow Label="Pairing Mode" Value="@(_selected.PairingMode ?? "—")" />
+            <DetailRow Label="Created" Value="@_selected.CreatedAt.ToString("yyyy-MM-dd HH:mm 'UTC'")" />
+            <DetailRow Label="Last Health Check">
+                @(_selected.LastHealthCheck?.ToString("yyyy-MM-dd HH:mm 'UTC'") ?? "—")
+            </DetailRow>
+            @if (_selected.HealthScore is not null)
+            {
+                var h = _selected.HealthScore;
+                <DetailRow Label="Overall Health" Value="@($"{h.Overall:F1}%")" />
+                <DetailRow Label="Infrastructure" Value="@($"{h.Infrastructure:F1}%")" />
+                <DetailRow Label="Plugin" Value="@($"{h.Plugin:F1}%")" />
+                <DetailRow Label="Network" Value="@($"{h.Network:F1}%")" />
+                <DetailRow Label="Data" Value="@($"{h.Data:F1}%")" />
+            }
+        </div>
+    </FluentCard>
+}
+
+@code {
+    private bool _loading = true;
+    private string? _error;
+    private IQueryable<Cell> _cells = Enumerable.Empty<Cell>().AsQueryable();
+    private PaginationState _pagination = new() { ItemsPerPage = 25 };
+    private Cell? _selected;
+
+    private void ShowDetail(Cell c) => _selected = c;
+    private void CloseDetail() => _selected = null;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadCells();
+    }
+
+    private async Task LoadCells()
+    {
+        _loading = true;
+        _error = null;
+        try
+        {
+            var list = await CellService.ListAsync();
+            _cells = list.AsQueryable();
+        }
+        catch (Exception ex)
+        {
+            _error = PortalErrors.LoadFailed(Log, "CELLs", ex);
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    private void NavigateToOperations(Cell cell)
+    {
+        Navigation.NavigateTo($"/operations?cellId={cell.Id}");
+    }
+
+    private static int CapacityPercent(Cell cell) => cell.Size?.ToLowerInvariant() switch
+    {
+        CellSizes.Standard => 33,
+        CellSizes.Large => 66,
+        CellSizes.XLarge => 100,
+        _ => 50,
+    };
+
+    private static string FormatCellType(CellType type) => ForgeBrand.CellTypeLabel(type);
+}

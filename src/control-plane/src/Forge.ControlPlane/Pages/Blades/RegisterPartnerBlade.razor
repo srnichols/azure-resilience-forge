@@ -1,0 +1,77 @@
+@* Blade for registering a capability partner. It replaces the Register Partner FluentDialog on the Capability
+   Partners page: create and edit forms are blades (the portal UX guidelines, section 3). *@
+@inject ICatalogService CatalogService
+@inject INotificationService Notifications
+@inject IBladeService BladeService
+@inject ILogger<RegisterPartnerBlade> Log
+
+<Blade Title="Register Partner"
+       Subtitle="Add a backup or recovery partner whose modules can be submitted for review."
+       Size="BladeSize.Medium">
+    <ChildContent>
+        <FluentStack Orientation="Orientation.Vertical" VerticalGap="12">
+            <FluentTextInput @bind-Value="_name" Label="Partner name" Style="width: 100%;" />
+            <FluentSelect TOption="string" TValue="string" OptionValue="@(s => s)"
+                          Items="@Tiers"
+                          @bind-Value="_tier"
+                          Label="Tier"
+                          Style="width: 100%;" />
+            <FluentTextInput @bind-Value="_contact" Label="Contact email" Style="width: 100%;" />
+            <FluentTextArea @bind-Value="_notes" Label="Notes (optional)" Height="80px" Style="width: 100%;" />
+            @if (_error is not null)
+            {
+                <FluentMessageBar Intent="@MessageBarIntent.Error">@_error</FluentMessageBar>
+            }
+        </FluentStack>
+    </ChildContent>
+    <Footer>
+        <FluentButton Appearance="ButtonAppearance.Primary" OnClick="@Register" Disabled="@_busy">Register</FluentButton>
+        <FluentButton Appearance="ButtonAppearance.Subtle" OnClick="@Cancel" Disabled="@_busy">Cancel</FluentButton>
+    </Footer>
+</Blade>
+
+@code {
+    private static readonly string[] Tiers = ["preferred", "standard"];
+
+    /// <summary>Raised after a partner is registered, so the page can load its list again.</summary>
+    [Parameter] public EventCallback OnSaved { get; set; }
+
+    private string _name = string.Empty;
+    private string _tier = "standard";
+    private string _contact = string.Empty;
+    private string _notes = string.Empty;
+    private string? _error;
+    private bool _busy;
+
+    private async Task Register()
+    {
+        _error = null;
+        if (string.IsNullOrWhiteSpace(_name) || string.IsNullOrWhiteSpace(_contact))
+        {
+            _error = "Name and contact email are required.";
+            return;
+        }
+
+        _busy = true;
+        try
+        {
+            var partner = await CatalogService.RegisterPartnerAsync(_name, _tier, _contact, string.IsNullOrWhiteSpace(_notes) ? null : _notes);
+            await Notifications.ShowSuccessToastAsync($"Partner '{partner.Name}' registered.");
+
+            if (OnSaved.HasDelegate)
+                await OnSaved.InvokeAsync();
+
+            await BladeService.PopAsync();
+        }
+        catch (Exception ex)
+        {
+            _error = PortalErrors.ActionFailed(Log, "register the partner", ex);
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private Task Cancel() => BladeService.PopAsync();
+}

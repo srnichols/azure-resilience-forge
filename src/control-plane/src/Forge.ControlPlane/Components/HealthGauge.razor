@@ -1,0 +1,58 @@
+@using ApexCharts
+
+<div class="health-gauge" style="width: @(SizePx)px; height: @(SizePx)px;">
+    <ApexChart TItem="HealthDimension"
+               Options="_chartOptions">
+        <ApexPointSeries TItem="HealthDimension"
+                         Items="_dimensions"
+                         SeriesType="SeriesType.RadialBar"
+                         XValue="d => d.Label"
+                         YValue="d => (decimal)d.Score" />
+    </ApexChart>
+</div>
+
+@code {
+    /// <summary>4-dimension health score to visualize.</summary>
+    [Parameter, EditorRequired]
+    public CellHealthScore? Score { get; set; }
+
+    /// <summary>Widget size in pixels (default 200).</summary>
+    [Parameter]
+    public int SizePx { get; set; } = 200;
+
+    private ApexChartOptions<HealthDimension> _chartOptions = default!;
+    private List<HealthDimension> _dimensions = [];
+
+    protected override void OnParametersSet()
+    {
+        _dimensions = Score is null
+            ? [new("Infra", 0), new("Plugin", 0), new("Network", 0), new("Data", 0)]
+            :
+            [
+                new("Infra", Math.Round(Score.Infrastructure, 1)),
+                new("Plugin", Math.Round(Score.Plugin, 1)),
+                new("Network", Math.Round(Score.Network, 1)),
+                new("Data", Math.Round(Score.Data, 1)),
+            ];
+
+        _chartOptions = new ApexChartOptions<HealthDimension>
+        {
+            Chart = new Chart
+            {
+                Height = SizePx,
+                Background = "transparent",
+            },
+            PlotOptions = new PlotOptions
+            {
+                RadialBar = new PlotOptionsRadialBar
+                {
+                    Hollow = new Hollow { Size = "30%" },
+                },
+            },
+            Labels = _dimensions.Select(d => d.Label).ToList(),
+            Colors = [StatusColors.Info, StatusColors.Success, StatusColors.Warning, StatusColors.Error],
+        };
+    }
+
+    private record HealthDimension(string Label, double Score);
+}

@@ -1,0 +1,18 @@
+@* Brand-correct CELL type badge — color-coded per the Forge brand palette. *@
+
+@{
+    var color = ForgeBrand.CellTypeColor(Type);
+    var text = Compact ? ForgeBrand.CellTypeTag(Type) : ForgeBrand.CellTypeLabel(Type);
+    var style = $"display: inline-block; padding: 2px 10px; border-radius: 12px; " +
+                $"background: {color}; color: var(--on-status-fill); font-size: 11px; font-weight: 600; " +
+                $"line-height: 18px; white-space: nowrap;";
+}
+
+<span style="@style" title="@ForgeBrand.CellTypeDescription(Type)">@text</span>
+
+@code {
+    [Parameter, EditorRequired] public CellType Type { get; set; }
+
+    /// <summary>When true, render a shorter tag suitable for narrow columns.</summary>
+    [Parameter] public bool Compact { get; set; } = true;
+}

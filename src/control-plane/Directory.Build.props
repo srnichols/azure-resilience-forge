@@ -1,0 +1,15 @@
+<Project>
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <!-- Every recommended .NET analyzer rule reports a warning, which CI's -warnaserror makes an error.
+         The repository .editorconfig adds rules for app code and relaxes CA1707 for test names. -->
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <!-- Audit transitive dependencies too: direct-only mode hid High CVEs in Kiota and Cryptography.Xml.
+         net10.0 defaults to this; it stays explicit so a project on another target framework can't drop back to direct. -->
+    <NuGetAuditMode>all</NuGetAuditMode>
+  </PropertyGroup>
+
+</Project>

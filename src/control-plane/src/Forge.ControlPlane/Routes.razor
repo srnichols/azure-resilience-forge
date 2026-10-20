@@ -1,0 +1,12 @@
+<Router AppAssembly="typeof(Program).Assembly" NotFoundPage="typeof(Pages.NotFound)">
+    <Found Context="routeData">
+        @* Applies page [Authorize] roles to in-app navigation too; direct requests are already
+           checked by the authorization middleware. *@
+        <AuthorizeRouteView RouteData="routeData" DefaultLayout="typeof(Shared.MainLayout)">
+            <NotAuthorized>
+                <Forge.ControlPlane.Pages.AccessDenied />
+            </NotAuthorized>
+        </AuthorizeRouteView>
+        <FocusOnNavigate RouteData="routeData" Selector="h1" />
+    </Found>
+</Router>

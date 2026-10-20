@@ -1,0 +1,37 @@
+@* Color-coded topic badge. Derives colour from the prefix category defined in openbrain-memory-taxonomy.md. *@
+<FluentBadge Appearance="BadgeAppearance.Ghost"
+             BackgroundColor="@GetColor()"
+             title="@Topic">
+    @Topic
+</FluentBadge>
+
+@code {
+    [Parameter, EditorRequired]
+    public string Topic { get; set; } = string.Empty;
+
+    private string GetColor()
+    {
+        var prefix = Topic.Split(':')[0];
+        return prefix switch
+        {
+            "partner" => StatusColors.Info,        // Azure blue
+            "adapter-version" => StatusColors.Info,
+            "cell-type" => StatusColors.Success,      // Green
+            "workload" => StatusColors.Success,
+            "region-class" => StatusColors.Success,
+            "tier" => "var(--accent-deep-purple)",           // Purple
+            "drill-mode" => "var(--accent-deep-purple)",
+            "stage" => "var(--accent-deep-purple)",
+            "symptom" => StatusColors.Error,        // Orange-red (alert)
+            "severity" => StatusColors.Error,
+            "framework" => "var(--accent-teal-medium)",      // Teal
+            "procedure" => "var(--accent-teal-medium)",
+            "service" => "var(--accent-teal-medium)",
+            "shape" => "var(--accent-pink)",          // Magenta
+            "adr" => "var(--accent-grey)",            // Grey (docs)
+            "spec" => "var(--accent-grey)",
+            "workaround" => "var(--accent-dark-orange)",     // Dark orange
+            _ => "var(--accent-grey)",
+        };
+    }
+}

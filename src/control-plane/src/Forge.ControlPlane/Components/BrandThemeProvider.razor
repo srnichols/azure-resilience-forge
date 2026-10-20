@@ -1,0 +1,74 @@
+@implements IDisposable
+@inject IBrandingService Branding
+
+@* Emits CSS custom property overrides from the active partner brand.
+   When no partner brand is active, this renders nothing and Forge defaults apply. *@
+
+@if (Branding.Current.IsPartnerBrand)
+{
+    <HeadContent>
+        <style id="forge-partner-brand">
+            :root {
+                --partner-primary: @Branding.Current.Primary;
+                --partner-accent: @Branding.Current.Accent;
+                @if (Branding.Current.StatusSuccess is not null)
+                {
+                    @: --status-success: @Branding.Current.StatusSuccess;
+                }
+                @if (Branding.Current.StatusWarning is not null)
+                {
+                    @: --status-warning: @Branding.Current.StatusWarning;
+                }
+                @if (Branding.Current.StatusError is not null)
+                {
+                    @: --status-error: @Branding.Current.StatusError;
+                }
+            }
+
+            /* Header (a FluentLayoutItem): background, text colour and accent stripe */
+            @if (Branding.Current.HeaderBackground is not null)
+            {
+                @: .forge-header-branded { background: @Branding.Current.HeaderBackground !important; }
+            }
+            @if (Branding.Current.HeaderForeground is not null)
+            {
+                @: .forge-header-branded span,
+                @: .forge-header-branded code,
+                @: .forge-header-branded p { color: @Branding.Current.HeaderForeground !important; }
+            }
+            .forge-header-branded {
+                border-bottom: 3px solid @Branding.Current.Primary !important;
+            }
+
+            /* Buttons, badges, progress and the nav selection use the brand ramp that MainLayout
+               applies through IThemeService. Plain links and nav icons keep the partner tint. */
+            .forge-page-body a:not(.no-brand) {
+                color: @Branding.Current.Primary !important;
+            }
+            .forge-page-body a:not(.no-brand):hover {
+                color: @Branding.Current.Accent !important;
+            }
+            .forge-nav-pane svg {
+                fill: @Branding.Current.Accent !important;
+                color: @Branding.Current.Accent !important;
+            }
+        </style>
+    </HeadContent>
+}
+
+@code {
+    protected override void OnInitialized()
+    {
+        Branding.OnBrandChanged += OnBrandChanged;
+    }
+
+    private void OnBrandChanged()
+    {
+        InvokeAsync(StateHasChanged);
+    }
+
+    public void Dispose()
+    {
+        Branding.OnBrandChanged -= OnBrandChanged;
+    }
+}

@@ -1,0 +1,29 @@
+@* Azure Portal–style ResourceGrid<T>: wraps a page's FluentDataGrid with an optional filter box. The page
+   places its own FluentDataGrid inside ChildContent so Blazor's generic type inference works for the columns.
+   Downloads use CsvExportButton. *@
+@typeparam TItem
+
+<div class="forge-resource-grid">
+    @if (FilterBox is not null)
+    {
+        <div class="forge-resource-grid__filter">
+            @FilterBox
+        </div>
+    }
+
+    @ChildContent
+
+</div>
+
+@code {
+    [Parameter] public IQueryable<TItem>? Items { get; set; }
+    [Parameter] public RenderFragment? FilterBox { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public SelectionMode SelectionMode { get; set; } = SelectionMode.None;
+    [Parameter] public EventCallback OnRefresh { get; set; }
+
+    private readonly HashSet<TItem> _selectedItems = new();
+
+    /// <summary>Currently selected items (multi-select mode).</summary>
+    public IReadOnlySet<TItem> SelectedItems => _selectedItems;
+}

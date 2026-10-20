@@ -21,8 +21,10 @@ Thanks for helping build Azure Resilience Forge.
 | Content gate | `./scripts/Test-ContentGate.ps1` (no output means clean) |
 | PowerShell analysis | `Invoke-ScriptAnalyzer -Path . -Recurse -Severity Error` |
 | Pester tests | `Invoke-Pester -Path ./tests/unit` |
+| .NET build | `dotnet build AzureResilienceForge.slnx -c Release -warnaserror` |
+| .NET tests | `dotnet test AzureResilienceForge.slnx -c Release` |
 
-Bicep and .NET checks are added as that source is imported.
+Bicep checks are added as that source is imported.
 
 To check your own environment-specific values locally (for example, your subscription IDs), list them one per line in `.content-gate/local-denylist.txt`. Git ignores that file.
 

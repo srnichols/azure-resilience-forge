@@ -1,0 +1,96 @@
+@using Microsoft.AspNetCore.Components.Routing
+@implements IDisposable
+@inject NavigationManager Nav
+
+@* Auto-generated breadcrumb trail based on the current URL path.
+   Each segment is rendered as a link except for the last (current page). *@
+
+@if (_crumbs.Count > 0)
+{
+    <nav aria-label="Breadcrumb"
+         style="margin-bottom: 16px; font-size: 13px;">
+        <ol style="display: flex; flex-wrap: wrap; gap: 4px; list-style: none; padding: 0; margin: 0; align-items: center;">
+            <li>
+                <a href="/" class="forge-breadcrumb-link"
+                   style="color: var(--partner-primary, var(--accent-fill-rest)); text-decoration: none;"
+                   aria-label="Home">Home</a>
+            </li>
+            @for (var i = 0; i < _crumbs.Count; i++)
+            {
+                var crumb = _crumbs[i];
+                var isLast = i == _crumbs.Count - 1;
+                <li aria-hidden="true" style="opacity: 0.55;">/</li>
+                <li>
+                    @if (isLast)
+                    {
+                        <span style="opacity: 0.85; font-weight: 600;"
+                              aria-current="page">@crumb.Label</span>
+                    }
+                    else
+                    {
+                        <a href="@crumb.Href"
+                           style="color: var(--partner-primary, var(--accent-fill-rest)); text-decoration: none;">@crumb.Label</a>
+                    }
+                </li>
+            }
+        </ol>
+    </nav>
+}
+
+@code {
+    private readonly List<(string Label, string Href)> _crumbs = new();
+
+    protected override void OnInitialized()
+    {
+        Nav.LocationChanged += OnLocationChanged;
+        Rebuild();
+    }
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
+    {
+        Rebuild();
+        StateHasChanged();
+    }
+
+    private void Rebuild()
+    {
+        _crumbs.Clear();
+        var uri = new Uri(Nav.Uri);
+        var path = uri.AbsolutePath.Trim('/');
+        if (string.IsNullOrEmpty(path)) return;
+
+        var segments = path.Split('/', StringSplitOptions.RemoveEmptyEntries);
+        var href = "";
+        foreach (var seg in segments)
+        {
+            href += "/" + seg;
+            _crumbs.Add((Humanize(seg), href));
+        }
+    }
+
+    private static string Humanize(string segment) => segment switch
+    {
+        "cells" => "CELLs",
+        "dr-reports" => "DR Reports",
+        "cleanroom" => "Clean Room",
+        "customers" => "Customers",
+        "operations" => "Operations",
+        "agents" => "Agents",
+        "memory" => "Memory",
+        "quarantine" => "Quarantine",
+        "infrastructure" => "Infrastructure",
+        "plugins" => "Plugins",
+        "manifests" => "Manifests",
+        "templates" => "Templates",
+        "designer" => "Designer",
+        "capabilities" => "Capabilities",
+        "partners" => "Partners",
+        "modules" => "Modules",
+        "deployments" => "Deployments",
+        "config" => "Platform Config",
+        "onboarding" => "Onboarding",
+        _ => char.ToUpperInvariant(segment[0]) + segment[1..].Replace('-', ' ')
+    };
+
+    public void Dispose() => Nav.LocationChanged -= OnLocationChanged;
+}

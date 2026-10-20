@@ -1,0 +1,54 @@
+@* Reusable empty-state — use inside grids or list containers when there's no data. *@
+
+<FluentStack Orientation="Orientation.Vertical"
+             HorizontalAlignment="HorizontalAlignment.Center"
+             VerticalAlignment="VerticalAlignment.Center"
+             VerticalGap="12"
+             Style="@_containerStyle">
+    @if (IconContent is not null)
+    {
+        <div style="opacity: 0.3; line-height: 1;">@IconContent</div>
+    }
+    else if (Icon is not null)
+    {
+        <div style="font-size: 48px; opacity: 0.3; line-height: 1;">@Icon</div>
+    }
+    else
+    {
+        <div style="opacity: 0.3; line-height: 1;" aria-hidden="true">
+            <FluentIcon Value="@(new Microsoft.FluentUI.AspNetCore.Components.Icons.Regular.Size24.Box())"
+                        Width="48px" Height="48px" />
+        </div>
+    }
+    <FluentText As="TextTag.H5" Size="TextSize.Size400" Weight="TextWeight.Medium" Block="true" Style="margin: 0; opacity: 0.85; text-align: center;">
+        @Title
+    </FluentText>
+    @if (!string.IsNullOrWhiteSpace(Description))
+    {
+        <FluentText As="TextTag.Paragraph" Size="TextSize.Size300" Block="true" Style="margin: 0; opacity: 0.65; max-width: 420px; text-align: center;">
+            @Description
+        </FluentText>
+    }
+    @if (Actions is not null)
+    {
+        <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="8"
+                     HorizontalAlignment="HorizontalAlignment.Center"
+                     Style="margin-top: 4px;">
+            @Actions
+        </FluentStack>
+    }
+</FluentStack>
+
+@code {
+    [Parameter, EditorRequired] public string Title { get; set; } = string.Empty;
+    [Parameter] public string? Description { get; set; }
+    [Parameter] public string? Icon { get; set; }
+    [Parameter] public RenderFragment? IconContent { get; set; }
+    [Parameter] public RenderFragment? Actions { get; set; }
+    [Parameter] public bool Compact { get; set; }
+
+    private string _containerStyle =>
+        Compact
+            ? "padding: 32px 24px; min-height: 160px;"
+            : "padding: 64px 32px; min-height: 280px;";
+}

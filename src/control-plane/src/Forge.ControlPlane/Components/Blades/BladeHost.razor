@@ -1,0 +1,84 @@
+@implements IAsyncDisposable
+@inject IBladeService BladeService
+@inject IJSRuntime JS
+@inject ILogger<BladeHost> Log
+@using Microsoft.JSInterop
+
+@* Shows the blade stack as a modal layer. Markup can't make a layer modal, so forge-blades.js does the rest while any
+   blade is open: the page behind is inert, focus is in the top blade, Escape closes it, and focus goes back to where it was
+   when the last blade closes. *@
+@if (BladeService.Stack.Count > 0)
+{
+    <div class="forge-blade-overlay" @ref="_overlay" @onclick="OnOverlayClick">
+        <div class="forge-blade-stack" @onclick:stopPropagation>
+            @foreach (var entry in BladeService.Stack)
+            {
+                <DynamicComponent Type="@entry.BladeType" Parameters="@entry.Parameters" />
+            }
+        </div>
+    </div>
+}
+
+@code {
+    private ElementReference _overlay;
+    private DotNetObjectReference<BladeHost>? _self;
+
+    // The top blade the browser side has been told about, or null when it has been told none is open.
+    private string? _topId;
+
+    protected override void OnInitialized()
+    {
+        BladeService.StackChanged += OnStackChanged;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        var stack = BladeService.Stack;
+        var topId = stack.Count > 0 ? stack[stack.Count - 1].Id : null;
+        if (topId == _topId) return;
+
+        var wasOpen = _topId is not null;
+        _topId = topId;
+
+        if (topId is null)
+        {
+            await JS.TryCallAsync(Log, "forgeBlades.close", "give the page back after the blades closed");
+        }
+        else if (!wasOpen)
+        {
+            _self ??= DotNetObjectReference.Create(this);
+            await JS.TryCallAsync(Log, "forgeBlades.open", "make the blade layer modal", _overlay, _self);
+        }
+        else
+        {
+            await JS.TryCallAsync(Log, "forgeBlades.focusTop", "move focus to the top blade");
+        }
+    }
+
+    /// <summary>Called by the script when Escape is pressed inside the blade layer.</summary>
+    [JSInvokable]
+    public Task CloseTop() => BladeService.PopAsync();
+
+    private void OnStackChanged(object? sender, EventArgs e)
+    {
+        InvokeAsync(StateHasChanged);
+    }
+
+    private async Task OnOverlayClick()
+    {
+        await BladeService.PopAsync();
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        BladeService.StackChanged -= OnStackChanged;
+
+        // The host can go while a blade is open (the layout is torn down): don't leave the page inert.
+        if (_topId is not null)
+        {
+            await JS.TryCallAsync(Log, "forgeBlades.close", "give the page back after the blades closed");
+        }
+
+        _self?.Dispose();
+    }
+}

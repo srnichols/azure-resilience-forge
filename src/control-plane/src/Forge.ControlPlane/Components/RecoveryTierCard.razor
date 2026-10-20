@@ -1,0 +1,66 @@
+@{
+    var (price, rto, drFreq, features) = Tier switch
+    {
+        "Gold" => ("~$5,000/mo", "15 min", "Weekly",
+            new[] { "Persistent Recovery Twin", "Confidential VMs (AMD SEV-SNP)", "Continuous replication", "Shadow Identity w/ PIM", "Full chaos engineering suite" }),
+        "Silver" => ("~$2,000/mo", "1 hour", "Monthly",
+            new[] { "Ephemeral Recovery Twin", "Standard VMs", "Hourly replication", "Basic Shadow Identity", "Smoke test validation" }),
+        _ => ("~$500/mo", "4 hours", "Quarterly",
+            new[] { "Digital Twin only", "Standard VMs", "Daily replication", "No Shadow Identity", "Minimal validation" }),
+    };
+    var borderColor = StatusColors.ForRecoveryTier(Tier);
+}
+
+<FluentCard Style="@($"border-top: 4px solid {borderColor}; {(Selected ? $"outline: 2px solid {borderColor};" : "")} cursor: pointer; padding: 20px; min-width: 260px;")"
+             @onclick="@(() => OnSelected.InvokeAsync(Tier))">
+    <FluentStack Orientation="Orientation.Vertical" VerticalGap="8">
+        <FluentStack Orientation="Orientation.Horizontal"
+                     HorizontalAlignment="HorizontalAlignment.SpaceBetween"
+                     VerticalAlignment="VerticalAlignment.Center">
+            <FluentText As="TextTag.H4" Size="TextSize.Size500" Weight="TextWeight.Medium" Block="true">@Tier</FluentText>
+            @if (Selected)
+            {
+                <FluentBadge Appearance="BadgeAppearance.Filled" BackgroundColor="@borderColor">Selected</FluentBadge>
+            }
+        </FluentStack>
+
+        <FluentText As="TextTag.H5" Size="TextSize.Size400" Weight="TextWeight.Medium" Block="true" Style="color: var(--neutral-foreground-hint);">@price</FluentText>
+
+        <FluentDivider Style="width: 100%;" />
+
+        <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="24">
+            <FluentStack Orientation="Orientation.Vertical" VerticalGap="2">
+                <FluentText As="TextTag.Paragraph" Size="TextSize.Size300" Block="true" Style="color: var(--neutral-foreground-hint); font-size: 12px;">RTO</FluentText>
+                <FluentText As="TextTag.Paragraph" Size="TextSize.Size300" Block="true" Weight="TextWeight.Semibold">@rto</FluentText>
+            </FluentStack>
+            <FluentStack Orientation="Orientation.Vertical" VerticalGap="2">
+                <FluentText As="TextTag.Paragraph" Size="TextSize.Size300" Block="true" Style="color: var(--neutral-foreground-hint); font-size: 12px;">DR Frequency</FluentText>
+                <FluentText As="TextTag.Paragraph" Size="TextSize.Size300" Block="true" Weight="TextWeight.Semibold">@drFreq</FluentText>
+            </FluentStack>
+        </FluentStack>
+
+        <FluentDivider Style="width: 100%;" />
+
+        <FluentText As="TextTag.Paragraph" Size="TextSize.Size300" Block="true" Style="color: var(--neutral-foreground-hint); font-size: 12px;">Features</FluentText>
+        <ul style="margin: 0; padding-left: 20px; font-size: 13px;">
+            @foreach (var feat in features)
+            {
+                <li>@feat</li>
+            }
+        </ul>
+    </FluentStack>
+</FluentCard>
+
+@code {
+    /// <summary>Tier name: Gold, Silver, or Bronze.</summary>
+    [Parameter, EditorRequired]
+    public string Tier { get; set; } = "Bronze";
+
+    /// <summary>Whether this tier card is currently selected.</summary>
+    [Parameter]
+    public bool Selected { get; set; }
+
+    /// <summary>Callback when the card is clicked to select this tier.</summary>
+    [Parameter]
+    public EventCallback<string> OnSelected { get; set; }
+}

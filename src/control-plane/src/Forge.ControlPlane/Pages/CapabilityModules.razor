@@ -1,0 +1,160 @@
+@page "/capabilities/modules"
+@attribute [Microsoft.AspNetCore.Authorization.Authorize(Roles = ForgeRoles.PlatformAdmin)]
+@inject ICatalogService CatalogService
+@inject INotificationService Notifications
+@inject IBladeService BladeService
+@inject ILogger<CapabilityModules> Log
+
+<PageTitle>Capability Modules — Forge Operations Portal</PageTitle>
+
+<PageHeader Title="Capability Modules"
+            Subtitle="Azure Verified Modules and partner capability packages available to CELLs." />
+
+<CommandBar>
+    <Primary>
+        <FluentButton Appearance="ButtonAppearance.Primary" OnClick="@OpenSubmit">+ Submit Module</FluentButton>
+        <FluentButton Appearance="ButtonAppearance.Subtle" OnClick="@LoadAsync">Refresh</FluentButton>
+    </Primary>
+    <Secondary>
+        <FluentSelect TOption="string" TValue="string" OptionValue="@(s => s)"
+                      Items="@_partnerFilterOptions"
+                      OptionText="@(id => PartnerLabel(id))"
+                      @bind-Value="_partnerFilter"
+                      @bind-Value:after="@LoadAsync"
+                      Label="Filter by partner"
+                      Style="min-width: 220px;" />
+    </Secondary>
+</CommandBar>
+
+@if (_loading)
+{
+    <FluentSpinner />
+}
+else if (_error is not null)
+{
+    <FluentMessageBar Title="Error" Intent="@MessageBarIntent.Error">@_error</FluentMessageBar>
+}
+else if (!_modules.Any())
+{
+    <EmptyState Icon="Document"
+                Title="No modules"
+                Description="Submit a module to begin the review pipeline." />
+}
+else
+{
+    <FluentDataGrid Items="@_modules.AsQueryable()" Class="forge-grid"
+                    GridTemplateColumns="@($"1.4fr 1fr 0.6fr 0.7fr 1.2fr 0.8fr minmax({GridColumns.TwoButtonsMinimum}, 1fr)")">
+        <PropertyColumn Property="@(m => m.Name)" Title="Module" Sortable="true" />
+        <TemplateColumn Title="Partner" Sortable="true">
+            @PartnerLabel(context.PartnerId)
+        </TemplateColumn>
+        <PropertyColumn Property="@(m => m.Version)" Title="Version" Sortable="true" />
+        <PropertyColumn Property="@(m => m.Kind)" Title="Kind" Sortable="true" />
+        <TemplateColumn Title="Attachment points">
+            @string.Join(", ", context.AttachmentPoints)
+        </TemplateColumn>
+        <TemplateColumn Title="Status">
+            @switch (context.ReviewStatus)
+            {
+                case ModuleReviewStatus.Approved:
+                    <FluentBadge Appearance="BadgeAppearance.Filled" Color="BadgeColor.Success">approved</FluentBadge>
+                    break;
+                case ModuleReviewStatus.Rejected:
+                    <FluentBadge Appearance="BadgeAppearance.Filled" Color="BadgeColor.Danger">rejected</FluentBadge>
+                    break;
+                case ModuleReviewStatus.InReview:
+                    <FluentBadge Appearance="BadgeAppearance.Filled" Color="BadgeColor.Warning">in-review</FluentBadge>
+                    break;
+                default:
+                    <FluentBadge Appearance="BadgeAppearance.Filled" Color="BadgeColor.Informative">@context.ReviewStatus</FluentBadge>
+                    break;
+            }
+        </TemplateColumn>
+        <TemplateColumn Title="Actions">
+            @if (context.ReviewStatus is ModuleReviewStatus.Submitted or ModuleReviewStatus.InReview)
+            {
+                <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="4">
+                    <FluentButton Appearance="ButtonAppearance.Subtle" OnClick="@(() => ApproveAsync(context))">Approve</FluentButton>
+                    <FluentButton Appearance="ButtonAppearance.Subtle" OnClick="@(() => RejectAsync(context))">Reject</FluentButton>
+                </FluentStack>
+            }
+        </TemplateColumn>
+    </FluentDataGrid>
+}
+
+@code {
+    private const string AllPartners = "";
+
+    private bool _loading = true;
+    private string? _error;
+    private List<CapabilityModule> _modules = new();
+    private List<CapabilityPartner> _partners = new();
+    private string _partnerFilter = AllPartners;
+    private string[] _partnerFilterOptions = Array.Empty<string>();
+
+    protected override async Task OnInitializedAsync()
+    {
+        _partners = (await CatalogService.ListPartnersAsync()).ToList();
+        _partnerFilterOptions = new[] { AllPartners }.Concat(_partners.Select(p => p.Id)).ToArray();
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        _error = null;
+        try
+        {
+            var partnerId = string.IsNullOrEmpty(_partnerFilter) ? null : _partnerFilter;
+            _modules = (await CatalogService.ListModulesAsync(partnerId)).ToList();
+        }
+        catch (Exception ex)
+        {
+            _error = PortalErrors.LoadFailed(Log, "capability modules", ex);
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    private string PartnerLabel(string? id)
+    {
+        if (string.IsNullOrEmpty(id))
+        {
+            return "All partners";
+        }
+        var p = _partners.FirstOrDefault(x => x.Id == id);
+        return p?.Name ?? id;
+    }
+
+    private Task OpenSubmit()
+        => BladeService.PushAsync<Blades.SubmitModuleBlade>(new { Partners = _partners, OnSaved = EventCallback.Factory.Create(this, LoadAsync) });
+
+    private Task ApproveAsync(CapabilityModule m)
+        => DecideAsync(m, "approve the module", "approved", () => CatalogService.ApproveModuleAsync(m.Id, reviewNotes: null));
+
+    private Task RejectAsync(CapabilityModule m)
+        => DecideAsync(m, "reject the module", "rejected", () => CatalogService.RejectModuleAsync(m.Id, reviewNotes: "Rejected via portal review."));
+
+    private async Task DecideAsync(CapabilityModule m, string action, string pastTense, Func<Task<CapabilityModule>> decide)
+    {
+        try
+        {
+            await decide();
+            await Notifications.ShowSuccessToastAsync($"Module '{m.Name}' {pastTense}.");
+        }
+        catch (ConflictException ex)
+        {
+            // Usually another reviewer decided it first. Say so; the reload below shows how it stands now.
+            await Notifications.ShowErrorToastAsync(PortalErrors.ActionFailed(Log, action, ex));
+        }
+        catch (Exception ex)
+        {
+            await Notifications.ShowErrorToastAsync(PortalErrors.ActionFailed(Log, action, ex));
+            return;
+        }
+
+        await LoadAsync();
+    }
+}

@@ -12,6 +12,8 @@ All notable changes to this project are documented in this file. The format foll
 - Content gate (`scripts/Test-ContentGate.ps1`) with tests, and a CI workflow that also runs a gitleaks secret scan.
 - Content gate decodes text payloads in base64 data URIs, such as icons embedded in SVG diagrams, and reports their findings with an `(embedded)` suffix. Private deny-list literals prefixed with `~` match anywhere, including inside identifiers.
 - Content gate allow-list entries that start with `token:` permit a private-literal match only when it sits entirely inside a named longer token, such as an ASP.NET Core Data Protection API name. The literal on its own is still reported.
+- Control plane (`src/control-plane/`): a .NET 10 Blazor operations portal with a GraphQL API, an MCP server (stateless Streamable HTTP) and a WebSocket event hub, with its xUnit, bUnit and Pester tests, a Dockerfile, and Bicep (`src/control-plane/infra/`). It runs in demo mode on in-memory sample data with no Azure resources. The sample backup partners in the catalog, the brand picker, and the demo scenarios are fictional publishers (Litware, Tailspin, Proseware, and Wingtip).
+- `CI - .NET` workflow: builds the solution with warnings as errors, runs the tests with coverage, and builds the container image without pushing it.
 
 ### Fixed
 

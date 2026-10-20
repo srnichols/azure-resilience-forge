@@ -1,0 +1,254 @@
+@page "/pipeline"
+@using Forge.ControlPlane.Events
+@using Forge.ControlPlane.Models
+@implements IDisposable
+@inject ForgeEventHub EventHub
+
+<PageTitle>Pipeline — Forge Operations Portal</PageTitle>
+
+<PageHeader Title="Recovery Pipeline"
+            Subtitle="Live view of backups walking the five Forge stations: Ingest, Scan, Forensics, Validate, Recover." />
+
+<CommandBar>
+    <Primary>
+        <FluentButton Appearance="ButtonAppearance.Subtle"
+                      Title="Reset the pipeline view"
+                      OnClick="@ResetPipeline">
+            Reset
+        </FluentButton>
+    </Primary>
+    <Secondary>
+        <FluentBadge Appearance="BadgeAppearance.Filled" Color="BadgeColor.Informative">
+            @(_liveConnected ? "Live" : "Idle") · @_eventCount events
+        </FluentBadge>
+    </Secondary>
+</CommandBar>
+
+<div class="pipeline-stations" role="list" aria-label="Forge pipeline stations">
+    @foreach (var station in _stations)
+    {
+        <div class="pipeline-station @StatusClass(station.Status)"
+             role="listitem"
+             aria-label="@($"{station.Name} station — {station.Status}")">
+            <div class="station-icon">
+                <FluentIcon Value="@station.Icon" Color="@IconColor(station.Status)" />
+            </div>
+            <div class="station-name">@station.Name</div>
+            <div class="station-tool">@station.ToolHint</div>
+            <div class="station-status">
+                <FluentBadge Appearance="BadgeAppearance.Filled" Color="@StatusBadgeColor(station.Status)">
+                    @station.Status.ToString()
+                </FluentBadge>
+            </div>
+            @if (!string.IsNullOrEmpty(station.LastDetail))
+            {
+                <div class="station-detail" title="@station.LastDetail">@station.LastDetail</div>
+            }
+        </div>
+    }
+</div>
+
+<div class="pipeline-log">
+    <FluentText As="TextTag.H5" Size="TextSize.Size400" Weight="TextWeight.Medium" Block="true">Activity</FluentText>
+    @if (_log.Count == 0)
+    {
+        <EmptyState Icon="Ops"
+                    Title="No pipeline activity yet"
+                    Description="Fire a station tool (or run a drill) and events will stream in here as backups move through the pipeline." />
+    }
+    else
+    {
+        <FluentDataGrid Items="@_log.AsQueryable()" Class="forge-grid" GridTemplateColumns="0.8fr 1.4fr 2.8fr">
+            <PropertyColumn Title="Time" Property="@(e => e.Time)" />
+            <PropertyColumn Title="Station" Property="@(e => e.Station)" />
+            <PropertyColumn Title="Event" Property="@(e => e.Description)" />
+        </FluentDataGrid>
+    }
+</div>
+
+@code {
+    private sealed class StationView
+    {
+        public required string Key { get; init; }
+        public required string Name { get; init; }
+        public required string ToolHint { get; init; }
+        public required Icon Icon { get; init; }
+        public required string[] Keywords { get; init; }
+        public StationStatus Status { get; set; } = StationStatus.Pending;
+        public string? LastDetail { get; set; }
+    }
+
+    private enum StationStatus { Pending, Active, Complete }
+
+    // The grid keys a row by its value, and a drill reports several steps in the same second with the same
+    // description, so the sequence number is what tells two such rows apart.
+    private sealed record LogRow(int Sequence, string Time, string Station, string Description);
+
+    private readonly List<StationView> _stations =
+    [
+        new StationView { Key = "ingest", Name = "Ingest", ToolHint = "Azure Backup · MARS",
+            Icon = new Microsoft.FluentUI.AspNetCore.Components.Icons.Regular.Size24.CloudArrowUp(),
+            Keywords = ["ingest", "backup", "mars", "restorepoint", "restore-point"] },
+        new StationView { Key = "scan", Name = "Scan", ToolHint = "Defender · Purview",
+            Icon = new Microsoft.FluentUI.AspNetCore.Components.Icons.Regular.Size24.ShieldTask(),
+            Keywords = ["scan", "malware", "defender", "purview", "classif", "quarantine"] },
+        new StationView { Key = "forensics", Name = "Forensics", ToolHint = "Sentinel · Security Copilot",
+            Icon = new Microsoft.FluentUI.AspNetCore.Components.Icons.Regular.Size24.Search(),
+            Keywords = ["forensic", "sentinel", "copilot", "investigat", "incident", "hunt"] },
+        new StationView { Key = "validate", Name = "Validate", ToolHint = "Recovery Twin · Chaos Studio",
+            Icon = new Microsoft.FluentUI.AspNetCore.Components.Icons.Regular.Size24.Beaker(),
+            Keywords = ["validate", "drill", "chaos", "recoverytwin", "recovery-twin", "healthcheck", "health-check"] },
+        new StationView { Key = "recover", Name = "Recover", ToolHint = "Confidential VM · Ledger",
+            Icon = new Microsoft.FluentUI.AspNetCore.Components.Icons.Regular.Size24.LockClosedKey(),
+            Keywords = ["recover", "attest", "ledger", "signature", "sign", "cutover"] },
+    ];
+
+    private readonly List<LogRow> _log = [];
+    private int _eventCount;
+    private bool _liveConnected;
+
+    protected override void OnInitialized()
+    {
+        EventHub.EventBroadcast += OnEvent;
+        _liveConnected = true;
+    }
+
+    private void OnEvent(TaskEvent evt)
+    {
+        // Blazor Server: marshal back onto the render sync context before mutating state.
+        _ = InvokeAsync(() =>
+        {
+            ApplyEvent(evt);
+            StateHasChanged();
+        });
+    }
+
+    private void ApplyEvent(TaskEvent evt)
+    {
+        _eventCount++;
+        var haystack = $"{evt.Type} {evt.Source}".ToLowerInvariant();
+        var index = _stations.FindIndex(s => s.Keywords.Any(k => haystack.Contains(k)));
+
+        var stationName = index >= 0 ? _stations[index].Name : "—";
+        _log.Insert(0, new LogRow(_eventCount, evt.Timestamp.ToLocalTime().ToString("HH:mm:ss"), stationName, evt.Type));
+        while (_log.Count > 50)
+            _log.RemoveAt(_log.Count - 1);
+
+        if (index < 0)
+            return;
+
+        // Everything up to the matched station is complete; the matched one is active.
+        for (var i = 0; i < _stations.Count; i++)
+        {
+            if (i < index)
+                _stations[i].Status = StationStatus.Complete;
+            else if (i == index)
+                _stations[i].Status = StationStatus.Active;
+        }
+
+        _stations[index].LastDetail = evt.Type;
+
+        // A terminal/complete event on a station promotes it to Complete.
+        if (haystack.Contains("complete") || haystack.Contains("success") || haystack.Contains("passed"))
+            _stations[index].Status = StationStatus.Complete;
+    }
+
+    private void ResetPipeline()
+    {
+        foreach (var station in _stations)
+        {
+            station.Status = StationStatus.Pending;
+            station.LastDetail = null;
+        }
+        _log.Clear();
+        _eventCount = 0;
+    }
+
+    private static string StatusClass(StationStatus status) => status switch
+    {
+        StationStatus.Active => "is-active",
+        StationStatus.Complete => "is-complete",
+        _ => "is-pending"
+    };
+
+    private static Color IconColor(StationStatus status) => status switch
+    {
+        StationStatus.Active => Color.Primary,
+        StationStatus.Complete => Color.Success,
+        _ => Color.Default
+    };
+
+    // Fluent UI 4 drew active stations in the accent colour and the rest in grey
+    private static BadgeColor StatusBadgeColor(StationStatus status) => status switch
+    {
+        StationStatus.Active => BadgeColor.Brand,
+        _ => BadgeColor.Informative
+    };
+
+    public void Dispose()
+    {
+        EventHub.EventBroadcast -= OnEvent;
+    }
+}
+
+<style>
+    .pipeline-stations {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 12px;
+        margin: 16px 0 24px 0;
+    }
+
+    .pipeline-station {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+        padding: 16px 12px;
+        border-radius: var(--control-corner-radius, 6px);
+        border: 1px solid var(--neutral-stroke-rest);
+        background: var(--neutral-layer-1);
+        text-align: center;
+        transition: border-color 200ms ease, box-shadow 200ms ease, transform 200ms ease;
+    }
+
+    .pipeline-station.is-pending {
+        opacity: 0.7;
+    }
+
+    .pipeline-station.is-active {
+        border-color: var(--accent-fill-rest);
+        box-shadow: 0 0 0 1px var(--accent-fill-rest);
+        transform: translateY(-2px);
+    }
+
+    .pipeline-station.is-complete {
+        border-color: var(--neutral-stroke-strong);
+    }
+
+    .station-icon {
+        font-size: 24px;
+    }
+
+    .station-name {
+        font-weight: 600;
+    }
+
+    .station-tool {
+        font-size: 12px;
+        color: var(--neutral-foreground-hint);
+    }
+
+    .station-detail {
+        font-size: 11px;
+        color: var(--neutral-foreground-hint);
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .pipeline-log {
+        margin-top: 8px;
+    }
+</style>

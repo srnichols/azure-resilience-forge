@@ -1,0 +1,46 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>Forge.ControlPlane.Tests</RootNamespace>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="bunit" />
+    <PackageReference Include="coverlet.collector" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+    <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit.v3.mtp-off" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Moq" />
+    <!-- Overrides the vulnerable 10.0.10 that the DataProtection packages bring (see Directory.Packages.props). -->
+    <PackageReference Include="System.Security.Cryptography.Xml" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Forge.ControlPlane\Forge.ControlPlane.csproj" />
+    <ProjectReference Include="..\..\Forge.ControlPlane.Seed\Forge.ControlPlane.Seed.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The Bicep templates that deploy the app's Cosmos containers, for CosmosContainerParityTests. -->
+    <None Include="..\..\infra\control-plane.bicep" Link="Bicep\control-plane.bicep" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\..\bicep\foundation\dev-data-plane\main.bicep" Link="Bicep\dev-data-plane.bicep" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The app's source, for the tests that keep the status strings and colours in their constants (NoHandTyped*Tests). -->
+    <None Include="..\..\src\Forge.ControlPlane\**\*.cs;..\..\src\Forge.ControlPlane\**\*.razor"
+          Exclude="..\..\src\Forge.ControlPlane\bin\**;..\..\src\Forge.ControlPlane\obj\**"
+          Link="Source\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+    <!-- The portal stylesheet, so StatusColorsTests can check that each token names a variable it defines. -->
+    <None Include="..\..\src\Forge.ControlPlane\wwwroot\css\forge-portal.css"
+          Link="Source\forge-portal.css" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+    <!-- The portal's scripts, so BrowserScriptContractTests can check that the components and the scripts agree on the names they call each other by. -->
+    <None Include="..\..\src\Forge.ControlPlane\wwwroot\js\*.js"
+          Link="Source\js\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+  </ItemGroup>
+
+</Project>

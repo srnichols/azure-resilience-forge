@@ -1,0 +1,180 @@
+@page "/config"
+@attribute [Microsoft.AspNetCore.Authorization.Authorize(Roles = ForgeRoles.PlatformAdmin)]
+@inject INotificationService Notifications
+@inject TimeProvider Time
+
+<PageTitle>Platform Configuration — Forge Operations Portal</PageTitle>
+
+<PageHeader Title="Platform Configuration"
+            Subtitle="Default TTLs, budgets, feature flags, and global policies for the Forge control plane." />
+
+<FluentStack Orientation="Orientation.Vertical" VerticalGap="24">
+
+    @* ── Default TTLs ── *@
+    <FluentCard Style="padding: 20px;">
+        <FluentText As="TextTag.H5" Size="TextSize.Size400" Weight="TextWeight.Medium" Block="true" Style="margin-bottom: 12px;">
+            CELL Time-to-Live Defaults
+        </FluentText>
+        <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="24" Wrap="true">
+            <FluentNumberInput @bind-Value="_ephemeralTtlMinutes"
+                               Label="Ephemeral CELL TTL (minutes)"
+                               Min="60" Max="1440" Step="30"
+                               Style="width: 250px;" />
+            <FluentNumberInput @bind-Value="_validationTwinTtlMinutes"
+                               Label="Validation Twin TTL (minutes)"
+                               Min="60" Max="1440" Step="30"
+                               Style="width: 250px;" />
+            <FluentNumberInput @bind-Value="_forensicTtlMinutes"
+                               Label="Forensic CELL TTL (minutes)"
+                               Min="120" Max="2880" Step="60"
+                               Style="width: 250px;" />
+        </FluentStack>
+    </FluentCard>
+
+    @* ── Budget Thresholds ── *@
+    <FluentCard Style="padding: 20px;">
+        <FluentText As="TextTag.H5" Size="TextSize.Size400" Weight="TextWeight.Medium" Block="true" Style="margin-bottom: 12px;">
+            Budget Alert Thresholds
+        </FluentText>
+        <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="24" Wrap="true">
+            <FluentNumberInput @bind-Value="_budgetWarningPercent"
+                               Label="Warning Threshold (%)"
+                               Min="10" Max="100" Step="5"
+                               Style="width: 200px;" />
+            <FluentNumberInput @bind-Value="_budgetCriticalPercent"
+                               Label="Critical Threshold (%)"
+                               Min="10" Max="100" Step="5"
+                               Style="width: 200px;" />
+            <FluentNumberInput @bind-Value="_monthlyBudgetDefault"
+                               Label="Default Monthly Budget ($)"
+                               Min="1000" Max="500000" Step="1000"
+                               Style="width: 200px;" />
+        </FluentStack>
+    </FluentCard>
+
+    @* ── Alert Configuration ── *@
+    <FluentCard Style="padding: 20px;">
+        <FluentText As="TextTag.H5" Size="TextSize.Size400" Weight="TextWeight.Medium" Block="true" Style="margin-bottom: 12px;">
+            Alert Configuration
+        </FluentText>
+        <FluentStack Orientation="Orientation.Vertical" VerticalGap="12">
+            <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="24" Wrap="true">
+                <FluentNumberInput @bind-Value="_healthCheckIntervalSeconds"
+                                   Label="Health Check Interval (seconds)"
+                                   Min="30" Max="600" Step="30"
+                                   Style="width: 250px;" />
+                <FluentNumberInput @bind-Value="_alertCooldownMinutes"
+                                   Label="Alert Cooldown (minutes)"
+                                   Min="5" Max="60" Step="5"
+                                   Style="width: 250px;" />
+            </FluentStack>
+            <FluentCheckbox @bind-Value="_enableSlackAlerts"
+                            Label="Enable Slack Notifications" />
+            <FluentCheckbox @bind-Value="_enableEmailAlerts"
+                            Label="Enable Email Notifications" />
+        </FluentStack>
+    </FluentCard>
+
+    @* ── Plugin Settings ── *@
+    <FluentCard Style="padding: 20px;">
+        <FluentText As="TextTag.H5" Size="TextSize.Size400" Weight="TextWeight.Medium" Block="true" Style="margin-bottom: 12px;">
+            Plugin Pipeline Settings
+        </FluentText>
+        <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="24" Wrap="true">
+            <FluentNumberInput @bind-Value="_pluginTimeoutSeconds"
+                               Label="Plugin Timeout (seconds)"
+                               Min="30" Max="600" Step="30"
+                               Style="width: 250px;" />
+            <FluentNumberInput @bind-Value="_pluginMaxRetries"
+                               Label="Max Retries"
+                               Min="0" Max="10" Step="1"
+                               Style="width: 200px;" />
+            <FluentNumberInput @bind-Value="_pluginMaxMemoryMb"
+                               Label="Max Memory per Plugin (MB)"
+                               Min="256" Max="8192" Step="256"
+                               Style="width: 250px;" />
+        </FluentStack>
+    </FluentCard>
+
+    @* ── Save ── *@
+    <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="12">
+        <FluentButton Appearance="ButtonAppearance.Primary"
+                      OnClick="@SaveSettings"
+                      Disabled="@_saving">
+            @(_saving ? "Saving…" : "Save Configuration")
+        </FluentButton>
+        <FluentButton Appearance="ButtonAppearance.Subtle"
+                      OnClick="@ResetDefaults">
+            Reset to Defaults
+        </FluentButton>
+    </FluentStack>
+
+    @if (_saved)
+    {
+        <FluentMessageBar Intent="@MessageBarIntent.Success" Style="margin-top: 8px;">
+            Configuration saved successfully.
+        </FluentMessageBar>
+    }
+</FluentStack>
+
+@code {
+    // TTL defaults (minutes)
+    private int _ephemeralTtlMinutes = 480;
+    private int _validationTwinTtlMinutes = 480;
+    private int _forensicTtlMinutes = 1440;
+
+    // Budget thresholds
+    private int _budgetWarningPercent = 80;
+    private int _budgetCriticalPercent = 95;
+    private int _monthlyBudgetDefault = 10000;
+
+    // Alert configuration
+    private int _healthCheckIntervalSeconds = 60;
+    private int _alertCooldownMinutes = 15;
+    private bool _enableSlackAlerts = true;
+    private bool _enableEmailAlerts = true;
+
+    // Plugin settings
+    private int _pluginTimeoutSeconds = 120;
+    private int _pluginMaxRetries = 3;
+    private int _pluginMaxMemoryMb = 4096;
+
+    private bool _saving;
+    private bool _saved;
+
+    private async Task SaveSettings()
+    {
+        _saving = true;
+        _saved = false;
+        try
+        {
+            // Simulated save — in production, this persists to Cosmos DB
+            await Task.Delay(TimeSpan.FromMilliseconds(300), Time);
+            _saved = true;
+            await Notifications.ShowSuccessToastAsync("Platform configuration updated.");
+        }
+        finally
+        {
+            _saving = false;
+        }
+    }
+
+    private async Task ResetDefaults()
+    {
+        _ephemeralTtlMinutes = 480;
+        _validationTwinTtlMinutes = 480;
+        _forensicTtlMinutes = 1440;
+        _budgetWarningPercent = 80;
+        _budgetCriticalPercent = 95;
+        _monthlyBudgetDefault = 10000;
+        _healthCheckIntervalSeconds = 60;
+        _alertCooldownMinutes = 15;
+        _enableSlackAlerts = true;
+        _enableEmailAlerts = true;
+        _pluginTimeoutSeconds = 120;
+        _pluginMaxRetries = 3;
+        _pluginMaxMemoryMb = 4096;
+        _saved = false;
+        await Notifications.ShowInfoToastAsync("Configuration reset to defaults.");
+    }
+}

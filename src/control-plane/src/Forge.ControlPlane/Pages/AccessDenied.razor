@@ -1,0 +1,21 @@
+@page "/access-denied"
+@layout MainLayout
+
+@* Shown when a signed-in user lacks the role a page needs: the sign-in cookie redirects direct
+   requests here (ForgeAuthentication.AccessDeniedPath), and Routes renders it in place of the
+   page during in-app navigation. *@
+
+<PageTitle>Access denied — Forge Operations Portal</PageTitle>
+
+<PageHeader Title="Access denied" Subtitle="Your account doesn't have the role this page needs." />
+
+<EmptyState Title="You don't have access to this page"
+            Description="Ask a platform administrator for the role this page needs, or go back to the dashboard.">
+    <IconContent>
+        <FluentIcon Value="@(new Microsoft.FluentUI.AspNetCore.Components.Icons.Regular.Size24.LockClosed())"
+                    Width="48px" Height="48px" />
+    </IconContent>
+    <Actions>
+        <FluentLink Href="/">Go to the dashboard</FluentLink>
+    </Actions>
+</EmptyState>

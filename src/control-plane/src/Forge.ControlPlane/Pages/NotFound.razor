@@ -1,0 +1,20 @@
+@page "/not-found"
+@layout MainLayout
+
+@* Rendered by the router for unknown in-app URLs (Router NotFoundPage) and, through
+   UseStatusCodePagesWithReExecute, for direct requests that would otherwise get an empty 404. *@
+
+<PageTitle>Page not found — Forge Operations Portal</PageTitle>
+
+<PageHeader Title="Page not found" Subtitle="The address doesn't match any page in the portal." />
+
+<EmptyState Title="We couldn't find that page"
+            Description="The link may be out of date, or the item it pointed to may have been removed.">
+    <IconContent>
+        <FluentIcon Value="@(new Microsoft.FluentUI.AspNetCore.Components.Icons.Regular.Size24.DocumentSearch())"
+                    Width="48px" Height="48px" />
+    </IconContent>
+    <Actions>
+        <FluentLink Href="/">Go to the dashboard</FluentLink>
+    </Actions>
+</EmptyState>

@@ -1,0 +1,70 @@
+@using ApexCharts
+
+<div class="confidence-trend" style="width: 100%; min-height: @(HeightPx)px;">
+    @if (_dataPoints.Count == 0)
+    {
+        <FluentText As="TextTag.Paragraph" Size="TextSize.Size300" Block="true">No DR validation data available.</FluentText>
+    }
+    else
+    {
+        <ApexChart TItem="ConfidencePoint"
+                   Options="_chartOptions">
+            <ApexPointSeries TItem="ConfidencePoint"
+                             Items="_dataPoints"
+                             SeriesType="SeriesType.Line"
+                             Name="DR Confidence Score"
+                             XValue="p => p.Label"
+                             YValue="p => (decimal?)p.Score" />
+        </ApexChart>
+    }
+</div>
+
+@code {
+    /// <summary>Operations with DR confidence results to chart.</summary>
+    [Parameter, EditorRequired]
+    public IReadOnlyList<Operation> Operations { get; set; } = [];
+
+    /// <summary>Chart height in pixels.</summary>
+    [Parameter]
+    public int HeightPx { get; set; } = 300;
+
+    private List<ConfidencePoint> _dataPoints = [];
+    private ApexChartOptions<ConfidencePoint> _chartOptions = default!;
+
+    protected override void OnParametersSet()
+    {
+        _dataPoints = Operations
+            .Where(o => o.ConfidenceResult is not null)
+            .OrderBy(o => o.ConfidenceResult!.AssessedAt)
+            .Select(o => new ConfidencePoint(
+                o.ConfidenceResult!.AssessedAt.ToString("MMM dd"),
+                Math.Round(o.ConfidenceResult.ConfidenceScore, 1),
+                o.Id))
+            .ToList();
+
+        _chartOptions = new ApexChartOptions<ConfidencePoint>
+        {
+            Chart = new Chart
+            {
+                Height = HeightPx,
+                Background = "transparent",
+                Toolbar = new Toolbar { Show = false },
+            },
+            Stroke = new Stroke { Curve = Curve.Smooth, Width = 3 },
+            Colors = [StatusColors.Info],
+            Yaxis =
+            [
+                new YAxis
+                {
+                    Min = 0,
+                    Max = 100,
+                    Title = new AxisTitle { Text = "Confidence %" },
+                },
+            ],
+            Markers = new Markers { Size = 5 },
+            Tooltip = new Tooltip { Enabled = true },
+        };
+    }
+
+    private record ConfidencePoint(string Label, double Score, string OperationId);
+}

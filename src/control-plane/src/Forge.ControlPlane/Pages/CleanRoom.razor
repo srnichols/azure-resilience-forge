@@ -1,0 +1,150 @@
+@page "/cleanroom"
+@inject IRecoveryService RecoveryService
+@inject ILogger<CleanRoom> Log
+@using FluentColor = Microsoft.FluentUI.AspNetCore.Components.Color
+
+<PageTitle>Clean Room — Forge Operations Portal</PageTitle>
+
+<PageHeader Title="Clean Room Sessions"
+            Subtitle="Active recovery sessions, restore-point selection, and 4-check attestation proofs." />
+
+@if (_loading)
+{
+    <FluentSpinner />
+}
+else if (_error is not null)
+{
+    <FluentMessageBar Title="Error loading sessions" Intent="@MessageBarIntent.Error">
+        @_error
+    </FluentMessageBar>
+}
+else if (!_sessions.Any())
+{
+    <EmptyState Title="No Clean Room sessions"
+                Description="Clean Room sessions appear during incident response and scheduled DR drills with 4-check attestation.">
+        <IconContent>
+            <FluentIcon Value="@(new Microsoft.FluentUI.AspNetCore.Components.Icons.Regular.Size48.LockClosed())" />
+        </IconContent>
+    </EmptyState>
+}
+else
+{
+    <FluentCard Style="padding: 16px;">
+        <FluentDataGrid Items="@_sessions"
+                        Pagination="@_pagination"
+                        Class="forge-grid"
+                        GridTemplateColumns="0.7fr 0.8fr 0.7fr 1fr 0.5fr 0.6fr 0.8fr"
+                        OnRowClick="@((FluentDataGridRow<CleanRoomSession> row) => ShowDetail(row.Item!))">
+            <PropertyColumn Property="@(s => s.Id)" Title="Session ID" Sortable="true" />
+            <PropertyColumn Property="@(s => s.CellId)" Title="Cell ID" Sortable="true" />
+            <PropertyColumn Property="@(s => s.CustomerId)" Title="Customer" Sortable="true" />
+            <TemplateColumn Title="Reason">
+                <FluentText As="TextTag.Paragraph" Size="TextSize.Size300" Block="true" Style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 280px;"
+                             title="@context.ActivationReason">
+                    @context.ActivationReason
+                </FluentText>
+            </TemplateColumn>
+            <TemplateColumn Title="Status" Sortable="true" SortBy="@(GridSort<CleanRoomSession>.ByAscending(s => s.Status))">
+                <FluentBadge Appearance="BadgeAppearance.Filled"
+                             BackgroundColor="@StatusColors.ForCleanRoomSession(context.Status)">
+                    @context.Status
+                </FluentBadge>
+            </TemplateColumn>
+            <TemplateColumn Title="Attestation">
+                @if (context.AttestationToken is not null)
+                {
+                    <FluentBadge Appearance="BadgeAppearance.Filled" BackgroundColor="@StatusColors.Success">
+                        Attested
+                    </FluentBadge>
+                }
+                else if (context.Status == CleanRoomStatus.Active)
+                {
+                    <FluentBadge Appearance="BadgeAppearance.Filled" BackgroundColor="@StatusColors.Warning">
+                        Pending
+                    </FluentBadge>
+                }
+                else
+                {
+                    <FluentText As="TextTag.Paragraph" Size="TextSize.Size300" Block="true" Color="Color.Default">—</FluentText>
+                }
+            </TemplateColumn>
+            <TemplateColumn Title="Activated" Sortable="true" SortBy="@(GridSort<CleanRoomSession>.ByDescending(s => s.ActivatedAt))">
+                @context.ActivatedAt.ToString("yyyy-MM-dd HH:mm")
+            </TemplateColumn>
+        </FluentDataGrid>
+
+        <FluentPaginator State="@_pagination" />
+    </FluentCard>
+}
+
+@* ── Inline detail panel ── *@
+@if (_selected is not null)
+{
+    <FluentCard Style="padding: 16px; margin-top: 16px;">
+        <FluentStack Orientation="Orientation.Horizontal" VerticalAlignment="VerticalAlignment.Center" Style="margin-bottom: 12px;">
+            <FluentText As="TextTag.H5" Size="TextSize.Size400" Weight="TextWeight.Medium" Block="true">Clean Room — @_selected.Id</FluentText>
+            <FluentText As="TextTag.Paragraph" Size="TextSize.Size300" Block="true" Style="margin-left: 8px; opacity: 0.7;">CELL @_selected.CellId • Customer @_selected.CustomerId</FluentText>
+            <FluentSpacer />
+            <FluentButton Appearance="ButtonAppearance.Subtle" OnClick="@CloseDetail" aria-label="Close"><FluentIcon Value="@(new Microsoft.FluentUI.AspNetCore.Components.Icons.Regular.Size16.Dismiss())" /></FluentButton>
+        </FluentStack>
+        <div class="forge-detail-grid">
+            <DetailRow Label="Session ID" Value="@_selected.Id" />
+            <DetailRow Label="CELL" Value="@_selected.CellId" />
+            <DetailRow Label="Customer" Value="@_selected.CustomerId" />
+            <DetailRow Label="Status">
+                <FluentBadge Appearance="BadgeAppearance.Filled" BackgroundColor="@StatusColors.ForCleanRoomSession(_selected.Status)">
+                    @_selected.Status
+                </FluentBadge>
+            </DetailRow>
+            <DetailRow Label="Activation Reason" Value="@_selected.ActivationReason" />
+            <DetailRow Label="Activated At" Value="@_selected.ActivatedAt.ToString("yyyy-MM-dd HH:mm:ss 'UTC'")" />
+            <DetailRow Label="Completed At" Value="@(_selected.CompletedAt?.ToString("yyyy-MM-dd HH:mm:ss 'UTC'") ?? "—")" />
+            <DetailRow Label="Shadow Identity" Value="@(_selected.ShadowIdentityProvisioned ? "Provisioned" : "Not provisioned")" />
+            <DetailRow Label="Attestation">
+                @if (_selected.AttestationToken is not null)
+                {
+                    <FluentBadge Appearance="BadgeAppearance.Filled" BackgroundColor="@StatusColors.Success">Attested</FluentBadge>
+                    <div style="font-family: var(--font-monospace); font-size: 12px; opacity: 0.75; margin-top: 4px; word-break: break-all;">
+                        @_selected.AttestationToken
+                    </div>
+                }
+                else if (_selected.Status == CleanRoomStatus.Active)
+                {
+                    <FluentBadge Appearance="BadgeAppearance.Filled" BackgroundColor="@StatusColors.Warning">Pending</FluentBadge>
+                }
+                else
+                {
+                    <text>—</text>
+                }
+            </DetailRow>
+        </div>
+    </FluentCard>
+}
+
+@code {
+    private bool _loading = true;
+    private string? _error;
+    private IQueryable<CleanRoomSession> _sessions = Enumerable.Empty<CleanRoomSession>().AsQueryable();
+    private PaginationState _pagination = new() { ItemsPerPage = 25 };
+    private CleanRoomSession? _selected;
+
+    private void ShowDetail(CleanRoomSession session) => _selected = session;
+    private void CloseDetail() => _selected = null;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var list = (await RecoveryService.ListAllAsync()).ToList();
+            _sessions = list.OrderByDescending(s => s.ActivatedAt).AsQueryable();
+        }
+        catch (Exception ex)
+        {
+            _error = PortalErrors.LoadFailed(Log, "clean room sessions", ex);
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+}

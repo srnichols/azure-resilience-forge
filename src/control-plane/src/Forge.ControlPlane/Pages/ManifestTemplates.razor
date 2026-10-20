@@ -1,0 +1,106 @@
+@page "/manifests/templates"
+@inject IManifestService ManifestService
+@inject ICustomerService CustomerService
+@inject IBladeService BladeService
+@inject NavigationManager Navigation
+@inject ILogger<ManifestTemplates> Log
+
+<PageTitle>Manifest Templates — Forge Operations Portal</PageTitle>
+
+<PageHeader Title="Manifest Templates"
+            Subtitle="Pre-built Recovery Kit templates — instantiate one for a customer to seed a new BCDR Manifest." />
+
+<CommandBar>
+    <Primary>
+        <FluentButton Appearance="ButtonAppearance.Subtle"
+                      Title="Refresh"
+                      OnClick="@LoadAsync">
+            Refresh
+        </FluentButton>
+        <FluentButton Appearance="ButtonAppearance.Subtle"
+                      Title="Open Designer"
+                      OnClick="@(() => Navigation.NavigateTo("/manifests/designer"))">
+            Open Designer
+        </FluentButton>
+    </Primary>
+</CommandBar>
+
+@if (_loading)
+{
+    <FluentSpinner />
+}
+else if (_error is not null)
+{
+    <FluentMessageBar Title="Error loading templates" Intent="@MessageBarIntent.Error">@_error</FluentMessageBar>
+}
+else if (!_templates.Any())
+{
+    <EmptyState Icon="Document"
+                Title="No templates registered"
+                Description="The control plane has no Recovery Kit templates available." />
+}
+else
+{
+    <FluentGrid Spacing="3">
+        @foreach (var t in _templates)
+        {
+            <FluentGridItem xs="12" sm="6" lg="4">
+                <FluentCard Style="padding: 24px; height: 100%; display: flex; flex-direction: column; gap: 12px;">
+                    <FluentText As="TextTag.H5" Size="TextSize.Size400" Weight="TextWeight.Medium" Block="true">@t.Name</FluentText>
+                    <FluentBadge Appearance="BadgeAppearance.Filled" Color="BadgeColor.Informative">@t.Id</FluentBadge>
+                    <FluentText As="TextTag.Paragraph" Size="TextSize.Size300" Block="true" Style="flex: 1; color: var(--neutral-foreground-rest);">
+                        @t.Description
+                    </FluentText>
+                    @if (_canCreate)
+                    {
+                        <FluentButton Appearance="ButtonAppearance.Primary"
+                                      OnClick="@(() => OpenInstantiate(t))">
+                            Create from template
+                        </FluentButton>
+                    }
+                </FluentCard>
+            </FluentGridItem>
+        }
+    </FluentGrid>
+}
+
+@code {
+    private bool _loading = true;
+    private string? _error;
+    private List<ManifestTemplate> _templates = new();
+    private List<Customer> _customers = new();
+    private bool _canCreate;
+
+    [CascadingParameter]
+    private Task<AuthenticationState>? AuthenticationState { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        _canCreate = await ForgeRoles.CanChangeAsync(AuthenticationState);
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        _error = null;
+        try
+        {
+            var templates = await ManifestService.ListTemplatesAsync();
+            var customers = await CustomerService.ListAsync();
+            _templates = templates.ToList();
+            _customers = customers.ToList();
+        }
+        catch (Exception ex)
+        {
+            _error = PortalErrors.LoadFailed(Log, "manifest templates", ex);
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    private Task OpenInstantiate(ManifestTemplate template)
+        => BladeService.PushAsync<Blades.InstantiateTemplateBlade>(new { Template = template, Customers = _customers });
+}

@@ -1,0 +1,224 @@
+@page "/memory"
+@attribute [Microsoft.AspNetCore.Authorization.Authorize(Roles = ForgeRoles.ReadAccess)]
+@inject IMemoryExplorerService MemoryService
+@inject ILogger<Memory> Log
+
+<PageTitle>Memory Explorer — Forge</PageTitle>
+
+<PageHeader Title="Memory Explorer"
+            Subtitle="Browse the OpenBrain semantic memory fabric — all thoughts redacted to generic patterns." />
+
+<FluentStack Orientation="Orientation.Vertical" VerticalGap="16">
+
+    @* ─── Preset search chips (AC-030) ─── *@
+    <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="8" Wrap="true">
+        @foreach (var preset in _presets)
+        {
+            <FluentButton Appearance="ButtonAppearance.Outline"
+                          OnClick="@(() => ApplyPreset(preset))">
+                @preset.Label
+            </FluentButton>
+        }
+    </FluentStack>
+
+    @* ─── Namespace rail ─── *@
+    <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="6" Wrap="true">
+        @foreach (var ns in _namespaces)
+        {
+            <NamespaceChip Summary="@ns"
+                           IsSelected="@(_selectedNamespace == ns.Namespace)"
+                           OnClick="@(() => SelectNamespace(ns.Namespace))" />
+        }
+        @if (!string.IsNullOrEmpty(_selectedNamespace))
+        {
+            <FluentButton Appearance="ButtonAppearance.Transparent"
+                          Class="forge-link-button"
+                          OnClick="@(() => SelectNamespace(null))">
+                X clear
+            </FluentButton>
+        }
+    </FluentStack>
+
+    @* ─── Search controls ─── *@
+    <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="8" VerticalAlignment="VerticalAlignment.Bottom">
+        <FluentTextInput @bind-Value="_searchQuery"
+                         Placeholder="Free-text search across thought content..."
+                         Style="min-width: 300px" />
+        <FluentTextInput @bind-Value="_topicFilter"
+                         Placeholder="Topic filter (e.g. symptom:timeout)"
+                         Style="min-width: 250px" />
+        <FluentButton Appearance="ButtonAppearance.Primary" OnClick="@RunSearch">Search</FluentButton>
+    </FluentStack>
+
+    @* ─── Loading / Error / Results ─── *@
+    @if (_loading)
+    {
+        <FluentProgressBar />
+    }
+    else if (_error is not null)
+    {
+        <FluentMessageBar Title="Error" Intent="MessageBarIntent.Error">@_error</FluentMessageBar>
+    }
+    else
+    {
+        <FluentDataGrid Items="@_thoughts.AsQueryable()" TGridItem="MemoryThought"
+                        Class="forge-grid"
+                        GridTemplateColumns="1fr 150px 2fr 200px"
+                        OnRowClick="@((FluentDataGridRow<MemoryThought> row) => ShowDetail(row.Item!))">
+            <PropertyColumn Title="Namespace" Property="@(t => t.Namespace)" Sortable="true" />
+            <TemplateColumn Title="Topics" Context="thought">
+                <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="4" Wrap="true">
+                    @foreach (var topic in thought.Topics.Take(3))
+                    {
+                        <TopicChip Topic="@topic" />
+                    }
+                    @if (thought.Topics.Count > 3)
+                    {
+                        <FluentBadge Appearance="BadgeAppearance.Ghost">+@(thought.Topics.Count - 3)</FluentBadge>
+                    }
+                </FluentStack>
+            </TemplateColumn>
+            <TemplateColumn Title="Content" Context="thought">
+                <span style="cursor: pointer; text-decoration: underline dotted" @onclick="@(() => ShowDetail(thought))">
+                    @Truncate(thought.Content, 120)
+                </span>
+            </TemplateColumn>
+            <PropertyColumn Title="Created" Property="@(t => t.CreatedAt)" Format="yyyy-MM-dd HH:mm" Sortable="true" />
+        </FluentDataGrid>
+
+        @if (!_thoughts.Any())
+        {
+            <FluentMessageBar Intent="MessageBarIntent.Info">No thoughts found matching your search criteria.</FluentMessageBar>
+        }
+    }
+</FluentStack>
+
+@* ─── Inline thought detail panel ─── *@
+@if (_selectedThought is not null)
+{
+    <FluentCard Style="padding: 16px; margin-top: 16px;">
+        <FluentStack Orientation="Orientation.Horizontal" VerticalAlignment="VerticalAlignment.Center" Style="margin-bottom: 12px;">
+            <FluentText As="TextTag.H5" Size="TextSize.Size400" Weight="TextWeight.Medium" Block="true">Thought Detail</FluentText>
+            <FluentSpacer />
+            <FluentButton Appearance="ButtonAppearance.Subtle" OnClick="@(() => { _selectedThought = null; })" aria-label="Close"><FluentIcon Value="@(new Microsoft.FluentUI.AspNetCore.Components.Icons.Regular.Size16.Dismiss())" /></FluentButton>
+        </FluentStack>
+        <FluentStack Orientation="Orientation.Vertical" VerticalGap="8">
+            <FluentText As="TextTag.Paragraph" Size="TextSize.Size300" Block="true"><strong>ID:</strong> @_selectedThought.Id</FluentText>
+            <FluentText As="TextTag.Paragraph" Size="TextSize.Size300" Block="true"><strong>Namespace:</strong> @_selectedThought.Namespace</FluentText>
+            <FluentText As="TextTag.Paragraph" Size="TextSize.Size300" Block="true"><strong>Source:</strong> @(_selectedThought.Source ?? "—")</FluentText>
+            <FluentText As="TextTag.Paragraph" Size="TextSize.Size300" Block="true"><strong>Created:</strong> @_selectedThought.CreatedAt.ToString("yyyy-MM-dd HH:mm:ss")</FluentText>
+            <FluentText As="TextTag.Paragraph" Size="TextSize.Size300" Block="true"><strong>Topics:</strong></FluentText>
+            <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="4" Wrap="true">
+                @foreach (var topic in _selectedThought.Topics)
+                {
+                    <TopicChip Topic="@topic" />
+                }
+            </FluentStack>
+            <FluentText As="TextTag.Paragraph" Size="TextSize.Size300" Block="true"><strong>Content:</strong></FluentText>
+            <div style="background: var(--neutral-fill-secondary-rest); padding: 12px; border-radius: 4px; white-space: pre-wrap; font-size: 13px;">
+                @_selectedThought.Content
+            </div>
+            <AuthorizeView Roles="@ForgeRoles.PlatformAdmin" Context="authCtx">
+                <Authorized>
+                    <FluentButton Appearance="ButtonAppearance.Outline"
+                                  OnClick="@(() => QuarantineThought(_selectedThought))">
+                        Send to Quarantine
+                    </FluentButton>
+                </Authorized>
+            </AuthorizeView>
+        </FluentStack>
+    </FluentCard>
+}
+
+@code {
+    private List<MemoryNamespaceSummary> _namespaces = [];
+    private List<MemoryThought> _thoughts = [];
+    private string? _selectedNamespace;
+    private string _searchQuery = "";
+    private string _topicFilter = "";
+    private bool _loading = true;
+    private string? _error;
+    private MemoryThought? _selectedThought;
+
+    private static readonly MemorySearchPreset[] _presets =
+    [
+        new("Recent DART incidents", "forge/dart", ["symptom:"], null),
+        new("Plugin timeouts (7d)", "forge/plugins", ["symptom:timeout"], null),
+        new("Drill confidence drops", "forge/drills", ["symptom:slow-restore"], null),
+        new("Sweeper findings", "forge/sweeper", [], null),
+        new("Architecture ADRs", "forge/architecture", ["adr:"], null),
+    ];
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _namespaces = (await MemoryService.ListNamespacesAsync()).ToList();
+            _thoughts = (await MemoryService.SearchAsync(limit: 25)).ToList();
+        }
+        catch (Exception ex)
+        {
+            _error = PortalErrors.LoadFailed(Log, "operator memory", ex);
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    private async Task RunSearch()
+    {
+        _loading = true;
+        _error = null;
+        try
+        {
+            var topics = string.IsNullOrWhiteSpace(_topicFilter)
+                ? null
+                : (IReadOnlyList<string>)_topicFilter.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries).ToList();
+
+            _thoughts = (await MemoryService.SearchAsync(
+                ns: _selectedNamespace,
+                topics: topics,
+                query: string.IsNullOrWhiteSpace(_searchQuery) ? null : _searchQuery,
+                limit: 50
+            )).ToList();
+        }
+        catch (Exception ex)
+        {
+            _error = PortalErrors.LoadFailed(Log, "the search results", ex);
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    private async Task SelectNamespace(string? ns)
+    {
+        _selectedNamespace = _selectedNamespace == ns ? null : ns;
+        await RunSearch();
+    }
+
+    private void ApplyPreset(MemorySearchPreset preset)
+    {
+        _selectedNamespace = preset.Namespace;
+        _topicFilter = string.Join(", ", preset.Topics);
+        _searchQuery = preset.FreeText ?? "";
+        _ = RunSearch();
+    }
+
+    private void ShowDetail(MemoryThought thought)
+    {
+        _selectedThought = thought;
+    }
+
+    private async Task QuarantineThought(MemoryThought thought)
+    {
+        await MemoryService.SendToQuarantineAsync(thought.Id, "Manual review by operator");
+        _selectedThought = null;
+        await RunSearch();
+    }
+
+    private static string Truncate(string text, int maxLength)
+        => text.Length <= maxLength ? text : text[..maxLength] + "…";
+}

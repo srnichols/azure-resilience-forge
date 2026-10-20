@@ -1,0 +1,114 @@
+@* Blade for submitting a capability module for review. It replaces the Submit Module FluentDialog on the Capability
+   Modules page: create and edit forms are blades (the portal UX guidelines, section 3). *@
+@inject ICatalogService CatalogService
+@inject INotificationService Notifications
+@inject IBladeService BladeService
+@inject ILogger<SubmitModuleBlade> Log
+
+<Blade Title="Submit Module"
+       Subtitle="Send a module to the review pipeline."
+       Size="BladeSize.Medium">
+    <ChildContent>
+        <FluentStack Orientation="Orientation.Vertical" VerticalGap="12">
+            <FluentSelect TOption="string" TValue="string" OptionValue="@(s => s)"
+                          Items="@ActivePartners.Select(p => p.Id)"
+                          OptionText="@(id => PartnerName(id))"
+                          @bind-Value="_partnerId"
+                          Label="Partner"
+                          Style="width: 100%;" />
+            <FluentTextInput @bind-Value="_name" Label="Module name" Style="width: 100%;" />
+            <FluentTextInput @bind-Value="_version" Label="Version (SemVer)" Placeholder="1.0.0" Style="width: 100%;" />
+            <FluentSelect TOption="string" TValue="string" OptionValue="@(s => s)"
+                          Items="@Kinds"
+                          @bind-Value="_kind"
+                          Label="Kind"
+                          Style="width: 100%;" />
+            <FluentTextInput @bind-Value="_attachmentCsv"
+                             Label="Attachment points (comma-separated)"
+                             Placeholder="onIngest, onScan, onRecover"
+                             Style="width: 100%;" />
+            <FluentTextInput @bind-Value="_avmRef" Label="AVM reference (optional)" Style="width: 100%;" />
+            @if (!ActivePartners.Any())
+            {
+                <FluentMessageBar Intent="@MessageBarIntent.Warning">No partner is active. Register or reactivate a partner before submitting a module.</FluentMessageBar>
+            }
+            @if (_error is not null)
+            {
+                <FluentMessageBar Intent="@MessageBarIntent.Error">@_error</FluentMessageBar>
+            }
+        </FluentStack>
+    </ChildContent>
+    <Footer>
+        <FluentButton Appearance="ButtonAppearance.Primary" OnClick="@Submit" Disabled="@_busy">Submit</FluentButton>
+        <FluentButton Appearance="ButtonAppearance.Subtle" OnClick="@Cancel" Disabled="@_busy">Cancel</FluentButton>
+    </Footer>
+</Blade>
+
+@code {
+    private static readonly string[] Kinds = ["data-plane", "scan", "forensics", "runbook", "avm"];
+
+    /// <summary>The registered partners. Only the active ones are offered.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<CapabilityPartner> Partners { get; set; } = [];
+
+    /// <summary>Raised after a module is submitted, so the page can load its list again.</summary>
+    [Parameter] public EventCallback OnSaved { get; set; }
+
+    private string _partnerId = string.Empty;
+    private string _name = string.Empty;
+    private string _version = "1.0.0";
+    private string _kind = "data-plane";
+    private string _attachmentCsv = string.Empty;
+    private string _avmRef = string.Empty;
+    private string? _error;
+    private bool _busy;
+
+    // A suspended partner can't submit, so the form doesn't offer it; the service refuses it either way.
+    private IEnumerable<CapabilityPartner> ActivePartners => Partners.Where(p => p.Status == PartnerStatus.Active);
+
+    protected override void OnInitialized() => _partnerId = ActivePartners.FirstOrDefault()?.Id ?? string.Empty;
+
+    private string PartnerName(string id) => Partners.FirstOrDefault(p => p.Id == id)?.Name ?? id;
+
+    private async Task Submit()
+    {
+        _error = null;
+        if (string.IsNullOrWhiteSpace(_partnerId) || string.IsNullOrWhiteSpace(_name))
+        {
+            _error = "Partner and name are required.";
+            return;
+        }
+
+        var attachmentPoints = _attachmentCsv
+            .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .ToList();
+
+        if (attachmentPoints.Count == 0)
+        {
+            _error = "At least one attachment point is required.";
+            return;
+        }
+
+        _busy = true;
+        try
+        {
+            var avmRef = string.IsNullOrWhiteSpace(_avmRef) ? null : _avmRef;
+            var module = await CatalogService.SubmitModuleAsync(_partnerId, _name, _version, _kind, attachmentPoints, avmRef);
+            await Notifications.ShowSuccessToastAsync($"Module '{module.Name}' v{module.Version} submitted.");
+
+            if (OnSaved.HasDelegate)
+                await OnSaved.InvokeAsync();
+
+            await BladeService.PopAsync();
+        }
+        catch (Exception ex)
+        {
+            _error = PortalErrors.ActionFailed(Log, "submit the module", ex);
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private Task Cancel() => BladeService.PopAsync();
+}

@@ -1,0 +1,198 @@
+@page "/infrastructure"
+@inject ICellService CellService
+@inject ILogger<Infrastructure> Log
+@using FluentColor = Microsoft.FluentUI.AspNetCore.Components.Color
+
+<PageTitle>Infrastructure — Forge Operations Portal</PageTitle>
+
+<PageHeader Title="Infrastructure Discovery"
+            Subtitle="Azure subscription scan — discovered resources, classification, and recovery priority." />
+
+@if (_loading)
+{
+    <FluentSpinner />
+}
+else if (_error is not null)
+{
+    <FluentMessageBar Title="Error loading infrastructure" Intent="@MessageBarIntent.Error">
+        @_error
+    </FluentMessageBar>
+}
+else
+{
+    @* ── Regional Summary Cards — adaptive grid (2/3/4+ cols by viewport) ── *@
+    <div class="forge-metric-grid">
+        @foreach (var region in _regionGroups)
+        {
+            <FluentCard Class="forge-metric-card">
+                <FluentText As="TextTag.H5" Size="TextSize.Size400" Weight="TextWeight.Medium" Block="true">@region.Region</FluentText>
+                <FluentText As="TextTag.Paragraph" Size="TextSize.Size300" Block="true" Color="Color.Default">@region.CellCount CELL(s)</FluentText>
+                <FluentProgressBar Min="0" Max="100" Value="@region.CapacityPercent" Style="margin-top: 8px;" />
+                <FluentText As="TextTag.Paragraph" Size="TextSize.Size300" Block="true" Style="font-size: 12px;">@region.CapacityPercent% capacity</FluentText>
+            </FluentCard>
+        }
+    </div>
+
+    @* ── Resource Group Grid ── *@
+    <FluentCard Style="padding: 16px;">
+        <FluentText As="TextTag.H5" Size="TextSize.Size400" Weight="TextWeight.Medium" Block="true" Style="margin-bottom: 12px;">Resource Groups by Classification</FluentText>
+
+        <FluentDataGrid Items="@_resourceGroups"
+                        Pagination="@_pagination"
+                        Class="forge-grid"
+                        GridTemplateColumns="1fr 0.8fr 0.8fr 0.6fr 0.8fr 0.5fr"
+                        OnRowClick="@((FluentDataGridRow<ResourceGroupInfo> row) => ShowDetail(row.Item!))">
+            <PropertyColumn Property="@(r => r.Name)" Title="Resource Group" Sortable="true" />
+            <TemplateColumn Title="Classification" Sortable="true" SortBy="@(GridSort<ResourceGroupInfo>.ByAscending(r => r.Classification))">
+                <FluentBadge Appearance="BadgeAppearance.Filled"
+                             BackgroundColor="@ClassificationColor(context.Classification)">
+                    @context.Classification
+                </FluentBadge>
+            </TemplateColumn>
+            <PropertyColumn Property="@(r => r.Region)" Title="Region" Sortable="true" />
+            <PropertyColumn Property="@(r => r.ResourceCount)" Title="Resources" Sortable="true" />
+            <TemplateColumn Title="Capacity">
+                <FluentStack Orientation="Orientation.Horizontal" VerticalAlignment="VerticalAlignment.Center" HorizontalGap="8">
+                    <FluentProgressBar Min="0" Max="100" Value="@context.CapacityPercent" Style="width: 80px;" />
+                    <FluentText As="TextTag.Paragraph" Size="TextSize.Size300" Block="true">@context.CapacityPercent%</FluentText>
+                </FluentStack>
+            </TemplateColumn>
+            <TemplateColumn Title="Status">
+                <FluentBadge Appearance="BadgeAppearance.Filled"
+                             BackgroundColor="@StatusColors.ForPassFail(context.IsHealthy)">
+                    @(context.IsHealthy ? "Healthy" : "Degraded")
+                </FluentBadge>
+            </TemplateColumn>
+        </FluentDataGrid>
+
+        <FluentPaginator State="@_pagination" />
+    </FluentCard>
+}
+
+@* ── Inline detail panel ── *@
+@if (_selected is not null)
+{
+    <FluentCard Style="padding: 16px; margin-top: 16px;">
+        <FluentStack Orientation="Orientation.Horizontal" VerticalAlignment="VerticalAlignment.Center" Style="margin-bottom: 12px;">
+            <FluentText As="TextTag.H5" Size="TextSize.Size400" Weight="TextWeight.Medium" Block="true">@_selected.Name — @_selected.Classification · @_selected.Region</FluentText>
+            <FluentSpacer />
+            <FluentButton Appearance="ButtonAppearance.Subtle" OnClick="@CloseDetail" aria-label="Close"><FluentIcon Value="@(new Microsoft.FluentUI.AspNetCore.Components.Icons.Regular.Size16.Dismiss())" /></FluentButton>
+        </FluentStack>
+        <div class="forge-detail-grid">
+            <DetailRow Label="Resource Group" Value="@_selected.Name" />
+            <DetailRow Label="Classification">
+                <FluentBadge Appearance="BadgeAppearance.Filled"
+                             BackgroundColor="@ClassificationColor(_selected.Classification)">
+                    @_selected.Classification
+                </FluentBadge>
+            </DetailRow>
+            <DetailRow Label="Region" Value="@_selected.Region" />
+            <DetailRow Label="Resource Count" Value="@_selected.ResourceCount.ToString()" />
+            <DetailRow Label="Capacity" Value="@($"{_selected.CapacityPercent}%")" />
+            <DetailRow Label="Status">
+                <FluentBadge Appearance="BadgeAppearance.Filled"
+                             BackgroundColor="@StatusColors.ForPassFail(_selected.IsHealthy)">
+                    @(_selected.IsHealthy ? "Healthy" : "Degraded")
+                </FluentBadge>
+            </DetailRow>
+            <DetailRow Label="Associated CELL" Value="@_selected.CellId" />
+        </div>
+    </FluentCard>
+}
+
+@code {
+    private bool _loading = true;
+    private string? _error;
+    private IQueryable<ResourceGroupInfo> _resourceGroups = Enumerable.Empty<ResourceGroupInfo>().AsQueryable();
+    private List<RegionSummary> _regionGroups = [];
+    private PaginationState _pagination = new() { ItemsPerPage = 25 };
+    private ResourceGroupInfo? _selected;
+
+    private void ShowDetail(ResourceGroupInfo r) => _selected = r;
+    private void CloseDetail() => _selected = null;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var cells = (await CellService.ListAsync()).ToList();
+
+            // Build resource group records from CELL data
+            var rgList = cells.Select(c => new ResourceGroupInfo(
+                Name: $"rg-forge-{c.CustomerId[5..]}-{FormatCellTypeShort(c.Type)}-{c.Region}",
+                Classification: ClassifyCell(c.Type),
+                Region: c.Region,
+                ResourceCount: EstimateResourceCount(c.Size),
+                CapacityPercent: CapacityPercent(c.Size),
+                IsHealthy: c.Status is CellStatus.Active or CellStatus.Provisioning,
+                CellId: c.Id
+            )).ToList();
+
+            _resourceGroups = rgList.AsQueryable();
+
+            _regionGroups = cells
+                .GroupBy(c => c.Region)
+                .Select(g => new RegionSummary(
+                    g.Key,
+                    g.Count(),
+                    (int)g.Average(c => CapacityPercent(c.Size))))
+                .OrderBy(r => r.Region)
+                .ToList();
+        }
+        catch (Exception ex)
+        {
+            _error = PortalErrors.LoadFailed(Log, "infrastructure", ex);
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    private static string ClassifyCell(CellType type) => type switch
+    {
+        CellType.RecoveryTwinPersistent or CellType.RecoveryTwinEphemeral => "cell-core",
+        CellType.ValidationTwin => "validation",
+        CellType.Forensic => "forensic",
+        CellType.Analytics => "analytics",
+        _ => "other",
+    };
+
+    private static string FormatCellTypeShort(CellType type) => type switch
+    {
+        CellType.RecoveryTwinPersistent => "rcvtwin",
+        CellType.RecoveryTwinEphemeral => "rcvtwin-eph",
+        CellType.ValidationTwin => "dt",
+        CellType.Forensic => "frnsc",
+        CellType.Analytics => "anlyt",
+        _ => "cell",
+    };
+
+    private static int EstimateResourceCount(string? size) => size?.ToLowerInvariant() switch
+    {
+        CellSizes.Standard => 12,
+        CellSizes.Large => 24,
+        CellSizes.XLarge => 48,
+        _ => 12,
+    };
+
+    private static int CapacityPercent(string? size) => size?.ToLowerInvariant() switch
+    {
+        CellSizes.Standard => 33,
+        CellSizes.Large => 66,
+        CellSizes.XLarge => 100,
+        _ => 50,
+    };
+
+    private static string ClassificationColor(string classification) => classification switch
+    {
+        "cell-core" => StatusColors.Info,
+        "validation" => "var(--accent-teal)",
+        "forensic" => "var(--accent-purple)",
+        "analytics" => "var(--accent-magenta)",
+        _ => StatusColors.Neutral,
+    };
+
+    private record ResourceGroupInfo(string Name, string Classification, string Region, int ResourceCount, int CapacityPercent, bool IsHealthy, string CellId);
+    private record RegionSummary(string Region, int CellCount, int CapacityPercent);
+}

@@ -1,0 +1,104 @@
+@* ------------------------------------------------------------------
+   BrandPicker — demo-mode header dropdown that swaps the active
+   partner brand in real time. Rendered only when Forge:DemoMode is on
+   (ADR-023).
+   ------------------------------------------------------------------ *@
+
+@using Forge.ControlPlane.Models
+@using Microsoft.Extensions.Options
+@implements IDisposable
+@inject IBrandingService Branding
+@inject ICatalogService Catalog
+@inject INotificationService Notifications
+@inject IOptions<ForgeOptions> Forge
+@inject NavigationManager Nav
+@inject ILogger<BrandPicker> Log
+
+@if (Forge.Value.DemoMode)
+{
+    @* FluentMenu renders in the top layer, so the header's overflow clipping can't hide it. *@
+    <FluentButton Appearance="ButtonAppearance.Subtle"
+                  Id="brand-picker-button"
+                  Title="Switch partner brand"
+                  Style="font-size: 12px; min-width: 150px;">
+        <FluentIcon Value="@(new Microsoft.FluentUI.AspNetCore.Components.Icons.Regular.Size20.PaintBrush())"
+                    Style="margin-right: 6px;" />
+        <span class="forge-header-optional" style="opacity: 0.9;">Brand:</span>
+        <span class="forge-header-label" style="margin-left: 6px; font-weight: 600;">@_currentLabel</span>
+    </FluentButton>
+
+    <FluentMenu Trigger="brand-picker-button" Height="80vh">
+        <FluentMenuList Style="min-width: 360px; max-width: 420px;">
+            @foreach (var option in _options)
+            {
+                var isActive = option.PartnerId == _currentPartnerId;
+                <FluentMenuItem OnClick="@(() => SwitchAsync(option.PartnerId))"
+                                Style="height: auto; min-height: 56px; padding: 10px 14px;">
+                    <div style="display: flex; flex-direction: column; gap: 2px; line-height: 1.3; width: 100%;">
+                        <div style="font-weight: @(isActive ? 600 : 500); font-size: 13px;">
+                            @(isActive ? "● " : "")@option.Label
+                        </div>
+                        <div style="font-size: 11px; opacity: 0.75; white-space: normal;">@option.Description</div>
+                    </div>
+                </FluentMenuItem>
+            }
+        </FluentMenuList>
+    </FluentMenu>
+}
+
+@code {
+    private string _currentLabel = "Forge";
+    private string? _currentPartnerId;
+
+    private record BrandOption(string? PartnerId, string Label, string Description);
+
+    private readonly List<BrandOption> _options = new()
+    {
+        new(null,             "Forge (default)",     "Neutral Azure Resilience Forge brand."),
+        new("ptnr-litware",   "Litware Backup",          "Green palette on a dark header."),
+        new("ptnr-proseware", "Proseware Cloud",         "Teal palette on a navy header."),
+        new("ptnr-tailspin",  "Tailspin Backup",         "Cyan palette on an indigo header."),
+        new("ptnr-wingtip",   "Wingtip Backup & Recovery", "Green palette on a near-black header."),
+    };
+
+    protected override void OnInitialized()
+    {
+        Branding.OnBrandChanged += HandleBrandChanged;
+        UpdateLabels();
+    }
+
+    public void Dispose()
+    {
+        Branding.OnBrandChanged -= HandleBrandChanged;
+    }
+
+    private void HandleBrandChanged()
+    {
+        UpdateLabels();
+        InvokeAsync(StateHasChanged);
+    }
+
+    private void UpdateLabels()
+    {
+        _currentPartnerId = Branding.Current.IsPartnerBrand ? Branding.Current.PartnerId : null;
+        _currentLabel = Branding.Current.IsPartnerBrand
+            ? Branding.Current.ShortName
+            : "Forge";
+    }
+
+    private async Task SwitchAsync(string? partnerId)
+    {
+        try
+        {
+            await Branding.SetPartnerBrandAsync(partnerId);
+            UpdateLabels();
+            await Notifications.ShowSuccessToastAsync($"Switched brand to '{_currentLabel}'");
+            // Force a full reload so MainLayout re-resolves accent + logo.
+            Nav.NavigateTo(Nav.Uri, forceLoad: true);
+        }
+        catch (Exception ex)
+        {
+            await Notifications.ShowErrorToastAsync(PortalErrors.ActionFailed(Log, "switch the brand", ex));
+        }
+    }
+}

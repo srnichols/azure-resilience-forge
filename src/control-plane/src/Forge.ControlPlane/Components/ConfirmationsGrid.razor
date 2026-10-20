@@ -1,0 +1,120 @@
+@* ------------------------------------------------------------------
+   ConfirmationsGrid — pending agent confirmations with Approve and
+   Reject, shared by the Agents, Agent detail and Confirmation queue
+   pages. While a decision is in flight both buttons are disabled; a
+   decision that fails shows a toast instead of breaking the page.
+   ------------------------------------------------------------------ *@
+@inject IAgentCatalogService AgentCatalog
+@inject INotificationService Notifications
+@inject TimeProvider Time
+@inject ILogger<ConfirmationsGrid> Log
+
+<FluentDataGrid Items="@Items" GridTemplateColumns="@(ShowAgent ? $"0.8fr 0.6fr 1.5fr 0.5fr 0.5fr {ActionsColumn}" : $"0.6fr 1.5fr 0.5fr 0.5fr {ActionsColumn}")">
+    @if (ShowAgent)
+    {
+        <TemplateColumn Title="Agent" Sortable="true" SortBy="@(GridSort<AgentConfirmation>.ByAscending(c => c.AgentSlug))">
+            <FluentLink Href="@($"/agents/{context.AgentSlug}")">@context.AgentSlug</FluentLink>
+        </TemplateColumn>
+    }
+    <PropertyColumn Property="@(c => c.Action)" Title="Action" Sortable="true" />
+    <PropertyColumn Property="@(c => c.ImpactSummary)" Title="Impact Summary" />
+    <TemplateColumn Title="Age" Context="conf">
+        <FluentText As="TextTag.Paragraph" Size="TextSize.Size300" Block="true">@RelativeTime.Age(conf.CreatedAt, Time.GetUtcNow())</FluentText>
+    </TemplateColumn>
+    <TemplateColumn Title="TTL" Context="conf">
+        @{
+            var ttl = conf.TtlRemainingAt(Time.GetUtcNow());
+        }
+        <FluentBadge Appearance="BadgeAppearance.Filled" BackgroundColor="@TtlColor(ttl)">
+            @RelativeTime.Remaining(ttl)
+        </FluentBadge>
+    </TemplateColumn>
+    <TemplateColumn Title="Actions" Context="conf">
+        <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="4">
+            <FluentButton Appearance="ButtonAppearance.Primary"
+                          Disabled="@_deciding"
+                          OnClick="@(() => DecideAsync(conf.Id, approve: true))">
+                Approve
+            </FluentButton>
+            <FluentButton Appearance="ButtonAppearance.Outline"
+                          Disabled="@_deciding"
+                          OnClick="@(() => DecideAsync(conf.Id, approve: false))">
+                Reject
+            </FluentButton>
+        </FluentStack>
+    </TemplateColumn>
+</FluentDataGrid>
+
+@code {
+    // Approve and Reject side by side need room; a bare fr share clipped Reject at 1440px (see GridColumns).
+    private static readonly string ActionsColumn = $"minmax({GridColumns.TwoButtonsMinimum}, 0.7fr)";
+
+    /// <summary>The confirmations to list.</summary>
+    [Parameter, EditorRequired]
+    public IQueryable<AgentConfirmation> Items { get; set; } = default!;
+
+    /// <summary>Whether to show the Agent column; off on a single agent's page.</summary>
+    [Parameter]
+    public bool ShowAgent { get; set; } = true;
+
+    /// <summary>
+    /// Raised after a decision is recorded, or refused because the confirmation was already decided, so the page
+    /// reloads its confirmations.
+    /// </summary>
+    [Parameter]
+    public EventCallback OnDecided { get; set; }
+
+    [CascadingParameter]
+    private Task<AuthenticationState>? AuthenticationState { get; set; }
+
+    private bool _deciding;
+
+    private async Task DecideAsync(string confirmationId, bool approve)
+    {
+        if (_deciding)
+        {
+            return;
+        }
+
+        var action = approve ? "approve the confirmation" : "reject the confirmation";
+        if (!await ForgeRoles.CanChangeAsync(AuthenticationState))
+        {
+            await Notifications.ShowErrorToastAsync($"Only a platform administrator can {action}.");
+            return;
+        }
+
+        _deciding = true;
+        try
+        {
+            try
+            {
+                if (approve)
+                {
+                    await AgentCatalog.ApproveConfirmationAsync(confirmationId);
+                }
+                else
+                {
+                    await AgentCatalog.RejectConfirmationAsync(confirmationId);
+                }
+            }
+            catch (ConflictException ex)
+            {
+                // Usually another administrator decided it first. Say so; the reload below removes its row.
+                await Notifications.ShowErrorToastAsync(PortalErrors.ActionFailed(Log, action, ex));
+            }
+
+            await OnDecided.InvokeAsync();
+        }
+        catch (Exception ex)
+        {
+            await Notifications.ShowErrorToastAsync(PortalErrors.ActionFailed(Log, action, ex));
+        }
+        finally
+        {
+            _deciding = false;
+        }
+    }
+
+    private static string TtlColor(TimeSpan ttl) =>
+        ttl.TotalHours < 4 ? StatusColors.Error : ttl.TotalHours < 12 ? StatusColors.Warning : StatusColors.Success;
+}

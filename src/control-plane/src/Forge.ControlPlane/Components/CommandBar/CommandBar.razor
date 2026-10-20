@@ -1,0 +1,31 @@
+@* Azure Portal–style CommandBar — sticky below breadcrumb with Primary / Secondary / Overflow slots. *@
+
+<div class="forge-command-bar" role="toolbar" aria-label="Command bar">
+    <div class="forge-command-bar__primary">
+        @Primary
+    </div>
+    <div class="forge-command-bar__spacer"></div>
+    @if (Secondary is not null)
+    {
+        <div class="forge-command-bar__secondary">
+            @Secondary
+        </div>
+    }
+    @if (Overflow is not null)
+    {
+        <div class="forge-command-bar__overflow">
+            @Overflow
+        </div>
+    }
+</div>
+
+@code {
+    /// <summary>Primary actions (left-aligned) — Create, Refresh, Delete, etc.</summary>
+    [Parameter] public RenderFragment? Primary { get; set; }
+
+    /// <summary>Secondary actions (right-aligned) — Export, Columns, etc.</summary>
+    [Parameter] public RenderFragment? Secondary { get; set; }
+
+    /// <summary>Overflow menu for additional actions.</summary>
+    [Parameter] public RenderFragment? Overflow { get; set; }
+}

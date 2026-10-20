@@ -1,0 +1,38 @@
+@{
+    var (color, label, outline) = (Status, HasRecentFailures, HasPendingConfirmation) switch
+    {
+        (_, _, true) when Status == AgentStatus.Enabled => (StatusColors.Warning, "Pending Confirmation", true),
+        (AgentStatus.Enabled, false, _)                 => (StatusColors.Success, "Healthy", false),
+        (AgentStatus.Enabled, true, _)                  => (StatusColors.Warning, "Degraded", false),
+        (AgentStatus.Disabled, _, _)                    => (StatusColors.Neutral, "Disabled", false),
+        (AgentStatus.KillSwitched, _, _)                => (StatusColors.Critical, "Kill-switched", false),
+        _                                               => (StatusColors.Neutral, Status.ToString(), false),
+    };
+}
+
+@if (outline)
+{
+    <FluentBadge Appearance="BadgeAppearance.Ghost"
+                 BackgroundColor="transparent"
+                 Style="@($"border: 2px solid {color}; color: {color};")">
+        @label
+    </FluentBadge>
+}
+else
+{
+    <FluentBadge Appearance="BadgeAppearance.Filled"
+                 BackgroundColor="@color">
+        @label
+    </FluentBadge>
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public AgentStatus Status { get; set; }
+
+    [Parameter]
+    public bool HasRecentFailures { get; set; }
+
+    [Parameter]
+    public bool HasPendingConfirmation { get; set; }
+}

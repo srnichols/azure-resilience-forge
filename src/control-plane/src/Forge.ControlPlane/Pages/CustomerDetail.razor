@@ -1,0 +1,131 @@
+@page "/customers/{CustomerId}"
+@inject ICustomerService CustomerService
+@inject ICellService CellService
+@inject NavigationManager Navigation
+@inject ILogger<CustomerDetail> Log
+
+<PageTitle>Customer Detail — Forge Operations Portal</PageTitle>
+
+<PageHeader Title="@(_customer?.Name ?? "Customer Detail")"
+            Subtitle="@($"Tenant profile, protection tier, and assigned CELLs.")" />
+
+<CommandBar>
+    <Primary>
+        <FluentButton Appearance="ButtonAppearance.Subtle"
+                      OnClick="@(() => Navigation.NavigateTo("/customers"))">
+            ← Back to Customers
+        </FluentButton>
+        <FluentButton Appearance="ButtonAppearance.Subtle"
+                      Title="Refresh"
+                      OnClick="@LoadCustomer">
+            Refresh
+        </FluentButton>
+    </Primary>
+</CommandBar>
+
+@if (_loading)
+{
+    <FluentSpinner />
+}
+else if (_error is not null)
+{
+    <FluentMessageBar Title="Error loading customer" Intent="@MessageBarIntent.Error">
+        @_error
+    </FluentMessageBar>
+}
+else if (_customer is not null)
+{
+    <FluentCard Style="padding: 16px; margin-bottom: 24px;">
+        <FluentText As="TextTag.H5" Size="TextSize.Size400" Weight="TextWeight.Medium" Block="true" Style="margin-bottom: 12px;">Tenant Profile</FluentText>
+        <div class="forge-detail-grid">
+            <DetailRow Label="Customer ID" Value="@_customer.Id" />
+            <DetailRow Label="Name" Value="@_customer.Name" />
+            <DetailRow Label="Owner (Entra ID user)" Value="@(_customer.OwnerUpn ?? "—")" />
+            <DetailRow Label="Recovery Tier">
+                <FluentBadge Appearance="BadgeAppearance.Filled"
+                             BackgroundColor="@StatusColors.ForRecoveryTier(_customer.Tier)">
+                    @_customer.Tier
+                </FluentBadge>
+            </DetailRow>
+            <DetailRow Label="Data Residency" Value="@_customer.DataResidency" />
+            <DetailRow Label="Deployment Model" Value="@_customer.DeploymentModel" />
+            <DetailRow Label="Status">
+                @if (_customer.IsOnboarded)
+                {
+                    <FluentBadge Appearance="BadgeAppearance.Filled" Color="BadgeColor.Success">Onboarded</FluentBadge>
+                }
+                else
+                {
+                    <FluentBadge Appearance="BadgeAppearance.Filled" Color="BadgeColor.Informative">Pending</FluentBadge>
+                }
+            </DetailRow>
+            <DetailRow Label="Created" Value="@_customer.CreatedAt.ToString("yyyy-MM-dd HH:mm 'UTC'")" />
+        </div>
+    </FluentCard>
+
+    @if (_cells.Any())
+    {
+        <FluentCard Style="padding: 16px;">
+            <FluentText As="TextTag.H5" Size="TextSize.Size400" Weight="TextWeight.Medium" Block="true" Style="margin-bottom: 12px;">Assigned CELLs</FluentText>
+            <FluentDataGrid Items="@_cells"
+                            Class="forge-grid"
+                            GridTemplateColumns="0.8fr 0.8fr 1fr 0.6fr 0.6fr 0.8fr"
+                            OnRowClick="@((FluentDataGridRow<Cell> row) => Navigation.NavigateTo($"/cells?id={row.Item!.Id}"))">
+                <PropertyColumn Property="@(c => c.Id)" Title="Cell ID" Sortable="true" />
+                <TemplateColumn Title="Type">
+                    <CellTypeBadge Type="@context.Type" />
+                </TemplateColumn>
+                <PropertyColumn Property="@(c => c.Region)" Title="Region" Sortable="true" />
+                <PropertyColumn Property="@(c => c.Size)" Title="Size" />
+                <TemplateColumn Title="Status">
+                    <CellStatusBadge Status="@context.Status" />
+                </TemplateColumn>
+                <TemplateColumn Title="Partner">
+                    @(context.PartnerName ?? "—")
+                </TemplateColumn>
+            </FluentDataGrid>
+        </FluentCard>
+    }
+}
+
+@code {
+    [Parameter] public string CustomerId { get; set; } = string.Empty;
+
+    private bool _loading = true;
+    private string? _error;
+    private Customer? _customer;
+    private IQueryable<Cell> _cells = Enumerable.Empty<Cell>().AsQueryable();
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadCustomer();
+    }
+
+    private async Task LoadCustomer()
+    {
+        _loading = true;
+        _error = null;
+        try
+        {
+            var customers = await CustomerService.ListAsync();
+            _customer = customers.FirstOrDefault(c => c.Id == CustomerId);
+            if (_customer is null)
+            {
+                _error = $"Customer '{CustomerId}' not found.";
+            }
+            else
+            {
+                var allCells = await CellService.ListAsync();
+                _cells = allCells.Where(c => c.CustomerId == CustomerId).AsQueryable();
+            }
+        }
+        catch (Exception ex)
+        {
+            _error = PortalErrors.LoadFailed(Log, "the customer", ex);
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+}

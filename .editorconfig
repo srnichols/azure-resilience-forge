@@ -12,3 +12,25 @@ indent_size = 4
 
 [*.md]
 trim_trailing_whitespace = false
+
+# Control-plane app code logs through [LoggerMessage] methods: no allocation or
+# formatting when a level is off. CI builds with -warnaserror, so a plain
+# ILogger.LogX call (CA1848) or an unguarded expensive argument (CA1873) fails it.
+# The other rules keep the performance and correctness fixes from regressing:
+# seal what isn't derived from (CA1852), one lookup instead of ContainsKey + indexer
+# (CA1854), cache JsonSerializerOptions (CA1869), dispose what you own (CA1001), and
+# compare strings with an explicit StringComparison (CA1310).
+[src/control-plane/{src,Forge.ControlPlane.Seed}/**.cs]
+dotnet_diagnostic.CA1848.severity = warning
+dotnet_diagnostic.CA1873.severity = warning
+dotnet_diagnostic.CA1852.severity = warning
+dotnet_diagnostic.CA1854.severity = warning
+dotnet_diagnostic.CA1869.severity = warning
+dotnet_diagnostic.CA1001.severity = warning
+dotnet_diagnostic.CA1310.severity = warning
+
+# Test names read Method_Scenario_Expected, so the no-underscores naming rule (CA1707)
+# stays off for the test project. Directory.Build.props enables the rest of the
+# recommended analyzer set everywhere.
+[src/control-plane/tests/**.cs]
+dotnet_diagnostic.CA1707.severity = none

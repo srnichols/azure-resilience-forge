@@ -1,0 +1,31 @@
+@page "/Error"
+@layout MainLayout
+@attribute [Microsoft.AspNetCore.Authorization.AllowAnonymous]
+@attribute [ExcludeFromInteractiveRouting]
+@using System.Diagnostics
+
+@* Target of UseExceptionHandler outside Development: unhandled request errors re-execute here.
+   Interactive render errors are caught by the ErrorBoundary in MainLayout instead.
+   Anonymous, so a failed sign-in can't loop back to sign-in; static, so it needs no circuit. *@
+
+<PageTitle>Error — Forge Operations Portal</PageTitle>
+
+<PageHeader Title="Something went wrong" Subtitle="An error occurred while processing your request." />
+
+<FluentMessageBar Title="The request failed" Intent="@MessageBarIntent.Error" AllowDismiss="false">
+    The error has been logged. Try again, or go back to the <FluentLink Href="/">dashboard</FluentLink>.
+    @if (!string.IsNullOrEmpty(_requestId))
+    {
+        <div style="margin-top: 8px;">Request ID: <code>@_requestId</code></div>
+    }
+</FluentMessageBar>
+
+@code {
+    [CascadingParameter]
+    private HttpContext? HttpContext { get; set; }
+
+    private string? _requestId;
+
+    protected override void OnInitialized() =>
+        _requestId = Activity.Current?.Id ?? HttpContext?.TraceIdentifier;
+}

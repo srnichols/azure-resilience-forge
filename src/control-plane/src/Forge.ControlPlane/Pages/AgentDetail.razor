@@ -1,0 +1,207 @@
+@page "/agents/{Slug}"
+@attribute [Microsoft.AspNetCore.Authorization.Authorize]
+@inject IAgentCatalogService AgentCatalog
+@inject NavigationManager Navigation
+@inject ILogger<AgentDetail> Log
+@using FluentColor = Microsoft.FluentUI.AspNetCore.Components.Color
+
+<PageTitle>@(_agent?.Name ?? "Agent") — Forge Operations Portal</PageTitle>
+
+@if (_loading)
+{
+    <FluentSpinner />
+}
+else if (_error is not null)
+{
+    <FluentMessageBar Title="Error loading agent" Intent="@MessageBarIntent.Error">
+        @_error
+    </FluentMessageBar>
+}
+else if (_agent is null)
+{
+    <FluentMessageBar Title="Agent not found" Intent="@MessageBarIntent.Warning">
+        No agent with slug "@Slug" exists in the registry.
+    </FluentMessageBar>
+    <FluentButton Appearance="ButtonAppearance.Primary" OnClick="@(() => Navigation.NavigateTo("/agents"))"
+                  Style="margin-top: 16px;">
+        ← Back to Agents
+    </FluentButton>
+}
+else
+{
+    @* ── Header ── *@
+    <PageHeader Title="@_agent.Name"
+                Subtitle="@($"{_agent.Slug} · {_agent.Owner}")">
+        <Actions>
+            <FluentButton Appearance="ButtonAppearance.Subtle" OnClick="@(() => Navigation.NavigateTo("/agents"))">
+                ← Back to Agents
+            </FluentButton>
+            <AgentStatusBadge Status="@_agent.Status" HasRecentFailures="@(_agent.RecentFailures24h > 0)"
+                              HasPendingConfirmation="@_hasPendingConfirmation" />
+        </Actions>
+    </PageHeader>
+
+    @* ── Overview Card ── *@
+    <FluentCard Style="padding: 16px; margin-bottom: 24px;">
+        <FluentText As="TextTag.H5" Size="TextSize.Size400" Weight="TextWeight.Medium" Block="true" Style="margin-bottom: 12px;">Overview</FluentText>
+
+        <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="48" Wrap="true">
+            <FluentStack Orientation="Orientation.Vertical" VerticalGap="8">
+                <FluentText As="TextTag.Paragraph" Size="TextSize.Size300" Block="true"><strong>Slug:</strong> @_agent.Slug</FluentText>
+                <FluentText As="TextTag.Paragraph" Size="TextSize.Size300" Block="true">
+                    <strong>Type:</strong>
+                    <FluentBadge Appearance="BadgeAppearance.Filled"
+                                 BackgroundColor="@(_agent.Type == AgentType.Operator ? StatusColors.Info : "var(--accent-purple)")">
+                        @(_agent.Type == AgentType.Operator ? "Type 1 — Operator" : "Type 2 — Autonomous")
+                    </FluentBadge>
+                </FluentText>
+                <FluentText As="TextTag.Paragraph" Size="TextSize.Size300" Block="true"><strong>Owner:</strong> @_agent.Owner</FluentText>
+                <FluentText As="TextTag.Paragraph" Size="TextSize.Size300" Block="true"><strong>Schedule:</strong> @(_agent.Schedule ?? "—")</FluentText>
+            </FluentStack>
+
+            <FluentStack Orientation="Orientation.Vertical" VerticalGap="8">
+                <FluentText As="TextTag.Paragraph" Size="TextSize.Size300" Block="true"><strong>Model:</strong> @(_agent.ModelSku ?? "—")</FluentText>
+                <FluentText As="TextTag.Paragraph" Size="TextSize.Size300" Block="true"><strong>Rate Limit:</strong> @(_agent.RateLimitEnvelope ?? "—")</FluentText>
+                <FluentText As="TextTag.Paragraph" Size="TextSize.Size300" Block="true"><strong>Data Classification Ceiling:</strong> @(_agent.DataClassificationCeiling ?? "—")</FluentText>
+                <FluentText As="TextTag.Paragraph" Size="TextSize.Size300" Block="true"><strong>Last Run:</strong> @(_agent.LastRunAt?.ToString("yyyy-MM-dd HH:mm:ss") ?? "Never")</FluentText>
+                <FluentText As="TextTag.Paragraph" Size="TextSize.Size300" Block="true"><strong>Failures (24h):</strong>
+                    @if (_agent.RecentFailures24h > 0)
+                    {
+                        <FluentBadge Appearance="BadgeAppearance.Filled" BackgroundColor="@StatusColors.Error">@_agent.RecentFailures24h</FluentBadge>
+                    }
+                    else
+                    {
+                        <span>0</span>
+                    }
+                </FluentText>
+            </FluentStack>
+        </FluentStack>
+    </FluentCard>
+
+    @* ── Tool Allowlist ── *@
+    <FluentCard Style="padding: 16px; margin-bottom: 24px;">
+        <FluentText As="TextTag.H5" Size="TextSize.Size400" Weight="TextWeight.Medium" Block="true" Style="margin-bottom: 12px;">
+            Allowed Tools (@_agent.AllowedTools.Count)
+        </FluentText>
+        <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="4" Wrap="true">
+            @foreach (var tool in _agent.AllowedTools)
+            {
+                <FluentBadge Appearance="BadgeAppearance.Filled" Color="BadgeColor.Informative">@tool</FluentBadge>
+            }
+        </FluentStack>
+    </FluentCard>
+
+    @* ── OpenBrain Namespaces ── *@
+    <FluentCard Style="padding: 16px; margin-bottom: 24px;">
+        <FluentText As="TextTag.H5" Size="TextSize.Size400" Weight="TextWeight.Medium" Block="true" Style="margin-bottom: 12px;">OpenBrain Namespaces</FluentText>
+
+        <FluentText As="TextTag.Paragraph" Size="TextSize.Size300" Block="true" Style="margin-bottom: 4px;"><strong>Read:</strong></FluentText>
+        <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="4" Wrap="true" Style="margin-bottom: 12px;">
+            @foreach (var ns in _agent.OpenBrainReadNamespaces)
+            {
+                <FluentBadge Appearance="BadgeAppearance.Filled" Color="BadgeColor.Informative">@ns</FluentBadge>
+            }
+        </FluentStack>
+
+        @if (_agent.OpenBrainWriteNamespaces.Count > 0)
+        {
+            <FluentText As="TextTag.Paragraph" Size="TextSize.Size300" Block="true" Style="margin-bottom: 4px;"><strong>Write:</strong></FluentText>
+            <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="4" Wrap="true">
+                @foreach (var ns in _agent.OpenBrainWriteNamespaces)
+                {
+                    <FluentBadge Appearance="BadgeAppearance.Filled" BackgroundColor="var(--accent-purple)">@ns</FluentBadge>
+                }
+            </FluentStack>
+        }
+    </FluentCard>
+
+    @* ── Pending Confirmations for this Agent ── *@
+    <AuthorizeView Roles="@ForgeRoles.PlatformAdmin">
+        <Authorized>
+            @if (_agentConfirmations.Any())
+            {
+                <FluentCard Style="padding: 16px; margin-bottom: 24px;">
+                    <FluentText As="TextTag.H5" Size="TextSize.Size400" Weight="TextWeight.Medium" Block="true" Style="margin-bottom: 12px;">
+                        Pending Confirmations (@_agentConfirmations.Count())
+                    </FluentText>
+
+                    <ConfirmationsGrid Items="@_agentConfirmations" ShowAgent="false" OnDecided="@RefreshConfirmations" />
+                </FluentCard>
+            }
+        </Authorized>
+    </AuthorizeView>
+
+    @* ── Agent Audit Trail ── *@
+    <FluentCard Style="padding: 16px;">
+        <FluentText As="TextTag.H5" Size="TextSize.Size400" Weight="TextWeight.Medium" Block="true" Style="margin-bottom: 12px;">
+            Audit Trail
+        </FluentText>
+
+        <FluentDataGrid Items="@_agentAudit"
+                        Pagination="@_auditPagination"
+                        GridTemplateColumns="0.8fr 0.8fr 0.5fr 0.8fr 1.2fr">
+            <TemplateColumn Title="Time" Sortable="true" SortBy="@(GridSort<AgentAuditEntry>.ByDescending(e => e.Timestamp))">
+                <FluentText As="TextTag.Paragraph" Size="TextSize.Size300" Block="true">@context.Timestamp.ToString("yyyy-MM-dd HH:mm:ss")</FluentText>
+            </TemplateColumn>
+            <PropertyColumn Property="@(e => e.Action)" Title="Action" Sortable="true" />
+            <TemplateColumn Title="Severity" Sortable="true" SortBy="@(GridSort<AgentAuditEntry>.ByAscending(e => e.Severity))">
+                <FluentBadge Appearance="BadgeAppearance.Filled" BackgroundColor="@StatusColors.ForSeverity(context.Severity)">
+                    @context.Severity
+                </FluentBadge>
+            </TemplateColumn>
+            <PropertyColumn Property="@(e => e.Target)" Title="Target" />
+            <PropertyColumn Property="@(e => e.Details)" Title="Details" />
+        </FluentDataGrid>
+
+        <FluentPaginator State="@_auditPagination" />
+    </FluentCard>
+}
+
+@code {
+    [Parameter]
+    public string Slug { get; set; } = "";
+
+    private bool _loading = true;
+    private string? _error;
+    private ForgeAgent? _agent;
+    private bool _hasPendingConfirmation;
+    private IQueryable<AgentConfirmation> _agentConfirmations = Enumerable.Empty<AgentConfirmation>().AsQueryable();
+    private IQueryable<AgentAuditEntry> _agentAudit = Enumerable.Empty<AgentAuditEntry>().AsQueryable();
+    private PaginationState _auditPagination = new() { ItemsPerPage = 15 };
+
+    // OnParametersSetAsync, not OnInitializedAsync: moving from one agent to another (from search, say)
+    // reuses this component with a new Slug.
+    protected override async Task OnParametersSetAsync()
+    {
+        _loading = true;
+        _error = null;
+        try
+        {
+            _agent = await AgentCatalog.GetAgentAsync(Slug);
+
+            if (_agent is not null)
+            {
+                await RefreshConfirmations();
+
+                var audit = await AgentCatalog.GetRecentAuditAsync(limit: 50, actorFilter: $"agent/{Slug}");
+                _agentAudit = audit.AsQueryable();
+            }
+        }
+        catch (Exception ex)
+        {
+            _error = PortalErrors.LoadFailed(Log, "the agent", ex);
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    private async Task RefreshConfirmations()
+    {
+        var confirmations = await AgentCatalog.ListConfirmationsAsync();
+        var agentConfs = confirmations.Where(c => c.AgentSlug == Slug).ToList();
+        _agentConfirmations = agentConfs.AsQueryable();
+        _hasPendingConfirmation = agentConfs.Count > 0;
+    }
+}

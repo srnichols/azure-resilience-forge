@@ -1,0 +1,282 @@
+@page "/operations"
+@inject IDrValidationService DrService
+@inject ICustomerService CustomerService
+@inject ICellService CellService
+@inject ILogger<Operations> Log
+
+<PageTitle>Operations — Forge Operations Portal</PageTitle>
+
+<PageHeader Title="Operations"
+            Subtitle="DR validations, provisioning, incident activations, and drift remediations across all CELLs." />
+
+<CommandBar>
+    <Primary>
+        <FluentSelect TOption="string" TValue="string"
+                      @bind-Value="_typeFilter"
+                      Label="Type"
+                      Style="min-width: 200px;">
+            <FluentOption TValue="string" Value="@string.Empty">All Types</FluentOption>
+            <FluentOption TValue="string" Value="@("onboard")">Onboard</FluentOption>
+            <FluentOption TValue="string" Value="@("dr-validation")">DR Validation</FluentOption>
+            <FluentOption TValue="string" Value="@("incident")">Incident Activation</FluentOption>
+            <FluentOption TValue="string" Value="@("cell-refresh")">Cell Refresh</FluentOption>
+            <FluentOption TValue="string" Value="@("cell-provisioning")">Cell Provisioning</FluentOption>
+            <FluentOption TValue="string" Value="@("drift-remediation")">Drift Remediation</FluentOption>
+            <FluentOption TValue="string" Value="@("attestation")">Attestation</FluentOption>
+            <FluentOption TValue="string" Value="@("plugin-restart")">Plugin Restart</FluentOption>
+        </FluentSelect>
+        <FluentButton Appearance="ButtonAppearance.Primary" OnClick="@LoadOperations">
+            Filter
+        </FluentButton>
+        <FluentButton Appearance="ButtonAppearance.Subtle"
+                      Title="Refresh"
+                      OnClick="@LoadOperations">
+            Refresh
+        </FluentButton>
+    </Primary>
+</CommandBar>
+
+@if (_loading)
+{
+    <FluentSpinner />
+}
+else if (_error is not null)
+{
+    <FluentMessageBar Title="Error loading operations" Intent="@MessageBarIntent.Error">
+        @_error
+    </FluentMessageBar>
+}
+else if (!_operations.Any())
+{
+    <EmptyState Icon="Ops"
+                Title="No operations recorded"
+                Description="DR validations, provisioning, and incidents will appear here once a CELL triggers them." />
+}
+else
+{
+    <ResourceGrid TItem="Operation"
+                  Items="@_operations"
+                  OnRefresh="@LoadOperations">
+        <FluentDataGrid Items="@_operations" Pagination="@_pagination"
+                        Class="forge-grid"
+                        GridTemplateColumns="0.5fr 0.8fr 0.6fr 0.8fr 0.6fr 0.6fr 0.5fr 0.5fr"
+                        OnRowClick="@((FluentDataGridRow<Operation> row) => ShowDetail(row.Item!))">
+            <PropertyColumn Property="@(o => o.Id)" Title="ID" Sortable="true" />
+            <TemplateColumn Title="Type" Sortable="true" SortBy="@(GridSort<Operation>.ByAscending(o => o.OperationType))">
+                <FluentBadge Appearance="BadgeAppearance.Filled"
+                             BackgroundColor="@GetTypeBadgeColor(context.OperationType)">
+                    @FormatOperationType(context.OperationType)
+                </FluentBadge>
+            </TemplateColumn>
+            <TemplateColumn Title="Customer">
+                @(GetCustomerName(context.CustomerId))
+            </TemplateColumn>
+            <PropertyColumn Property="@(o => o.CellId)" Title="CELL" Sortable="true" />
+            <TemplateColumn Title="Status" Sortable="true" SortBy="@(GridSort<Operation>.ByAscending(o => o.Status))">
+                <FluentBadge Appearance="BadgeAppearance.Filled" BackgroundColor="@StatusColors.ForOperation(context.Status)">
+                    @context.Status
+                </FluentBadge>
+            </TemplateColumn>
+            <TemplateColumn Title="Duration" Sortable="true" SortBy="@(GridSort<Operation>.ByAscending(o => o.DurationMs ?? 0))">
+                @if (context.DurationMs.HasValue)
+                {
+                    @FormatDuration(context.DurationMs.Value)
+                }
+                else if (context.Status == OperationStatus.InProgress)
+                {
+                    <span style="color: var(--neutral-foreground-hint);">Running…</span>
+                }
+                else
+                {
+                    <span style="color: var(--neutral-foreground-hint);">—</span>
+                }
+            </TemplateColumn>
+            <TemplateColumn Title="Confidence" Sortable="true"
+                            SortBy="@(GridSort<Operation>.ByDescending(o => o.ConfidenceResult != null ? o.ConfidenceResult.ConfidenceScore : -1))">
+                @if (context.ConfidenceResult is not null)
+                {
+                    var score = context.ConfidenceResult.ConfidenceScore;
+                    var scoreColor = StatusColors.ForScore(score);
+                    <FluentBadge Appearance="BadgeAppearance.Filled" BackgroundColor="@scoreColor">
+                        @($"{score:F1}%")
+                    </FluentBadge>
+                }
+                else
+                {
+                    <span style="color: var(--neutral-foreground-hint);">—</span>
+                }
+            </TemplateColumn>
+            <TemplateColumn Title="Started" Sortable="true" SortBy="@(GridSort<Operation>.ByDescending(o => o.StartedAt))">
+                @context.StartedAt.ToString("yyyy-MM-dd HH:mm")
+            </TemplateColumn>
+        </FluentDataGrid>
+
+        <FluentPaginator State="@_pagination" />
+    </ResourceGrid>
+}
+
+@* ── Inline detail panel ── *@
+@if (_selected is not null)
+{
+    <FluentCard Style="padding: 16px; margin-top: 16px;">
+        <FluentStack Orientation="Orientation.Horizontal" VerticalAlignment="VerticalAlignment.Center" Style="margin-bottom: 12px;">
+            <FluentText As="TextTag.H5" Size="TextSize.Size400" Weight="TextWeight.Medium" Block="true">Operation @_selected.Id — @FormatOperationType(_selected.OperationType)</FluentText>
+            <FluentSpacer />
+            <FluentButton Appearance="ButtonAppearance.Subtle" OnClick="@CloseDetail" aria-label="Close"><FluentIcon Value="@(new Microsoft.FluentUI.AspNetCore.Components.Icons.Regular.Size16.Dismiss())" /></FluentButton>
+        </FluentStack>
+        <div class="forge-detail-grid">
+            <DetailRow Label="ID" Value="@_selected.Id" />
+            <DetailRow Label="Type" Value="@FormatOperationType(_selected.OperationType)" />
+            <DetailRow Label="Status">
+                <FluentBadge Appearance="BadgeAppearance.Filled" BackgroundColor="@StatusColors.ForOperation(_selected.Status)">
+                    @_selected.Status
+                </FluentBadge>
+            </DetailRow>
+            <DetailRow Label="Customer" Value="@GetCustomerName(_selected.CustomerId)" />
+            <DetailRow Label="Customer ID" Value="@_selected.CustomerId" />
+            <DetailRow Label="CELL" Value="@_selected.CellId" />
+            <DetailRow Label="Started" Value="@_selected.StartedAt.ToString("yyyy-MM-dd HH:mm:ss 'UTC'")" />
+            <DetailRow Label="Completed">
+                @(_selected.CompletedAt?.ToString("yyyy-MM-dd HH:mm:ss 'UTC'") ?? "—")
+            </DetailRow>
+            <DetailRow Label="Duration">
+                @if (_selected.DurationMs.HasValue)
+                {
+                    @FormatDuration(_selected.DurationMs.Value)
+                }
+                else if (_selected.Status == OperationStatus.InProgress)
+                {
+                    <span style="color: var(--neutral-foreground-hint);">Running…</span>
+                }
+                else
+                {
+                    <span style="color: var(--neutral-foreground-hint);">—</span>
+                }
+            </DetailRow>
+            @if (_selected.ConfidenceResult is not null)
+            {
+                var c = _selected.ConfidenceResult;
+                <DetailRow Label="DR Confidence">
+                    <FluentBadge Appearance="BadgeAppearance.Filled"
+                                 BackgroundColor="@StatusColors.ForScore(c.ConfidenceScore)">
+                        @($"{c.ConfidenceScore:F1}%")
+                    </FluentBadge>
+                </DetailRow>
+                <DetailRow Label="RTO Achieved" Value="@($"{c.RtoAchievedMinutes:F1} minutes")" />
+                <DetailRow Label="RPO Achieved" Value="@($"{c.RpoAchievedMinutes:F1} minutes")" />
+                <DetailRow Label="Apps Tested" Value="@($"{c.ApplicationsPassed} / {c.ApplicationsTested} passed")" />
+                @if (c.Findings.Count > 0)
+                {
+                    <DetailRow Label="Findings">
+                        <FluentStack Orientation="Orientation.Vertical" VerticalGap="2">
+                            @foreach (var f in c.Findings)
+                            {
+                                <div style="font-size: 12px;">• @f</div>
+                            }
+                        </FluentStack>
+                    </DetailRow>
+                }
+            }
+            @if (!string.IsNullOrWhiteSpace(_selected.ErrorMessage))
+            {
+                <DetailRow Label="Error">
+                    <div style="color: var(--status-error); white-space: pre-wrap;">@_selected.ErrorMessage</div>
+                </DetailRow>
+            }
+        </div>
+    </FluentCard>
+}
+
+@code {
+    private bool _loading = true;
+    private string? _error;
+    private IQueryable<Operation> _operations = Enumerable.Empty<Operation>().AsQueryable();
+    private PaginationState _pagination = new() { ItemsPerPage = 25 };
+    private string _typeFilter = "";
+    private Dictionary<string, string> _customerNames = new();
+    private Operation? _selected;
+
+    private void ShowDetail(Operation op) => _selected = op;
+    private void CloseDetail() => _selected = null;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadCustomerNames();
+        await LoadOperations();
+    }
+
+    private async Task LoadCustomerNames()
+    {
+        try
+        {
+            var customers = await CustomerService.ListAsync();
+            _customerNames = customers.ToDictionary(c => c.Id, c => c.Name);
+        }
+        catch (Exception ex)
+        {
+            // The grid shows customer IDs instead of names.
+            PortalErrors.OptionalLoadFailed(Log, "customer names", ex);
+        }
+    }
+
+    private async Task LoadOperations()
+    {
+        _loading = true;
+        _error = null;
+        try
+        {
+            var filter = string.IsNullOrWhiteSpace(_typeFilter) ? null : _typeFilter;
+            var list = await DrService.ListAllAsync(filter);
+            _operations = list.AsQueryable();
+        }
+        catch (Exception ex)
+        {
+            _error = PortalErrors.LoadFailed(Log, "operations", ex);
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    private string GetCustomerName(string customerId) =>
+        _customerNames.TryGetValue(customerId, out var name) ? name : customerId;
+
+    private static string FormatOperationType(string type) => type switch
+    {
+        "cell-provisioning" => "Cell Provisioning",
+        "plugin-restart" => "Plugin Restart",
+        "drift-remediation" => "Drift Remediation",
+        "attestation" => "Attestation",
+        "incident-activation" => "Incident Activation",
+        "cell-refresh" => "Cell Refresh",
+        "onboard" => "Onboard",
+        _ when type.StartsWith("dr-validation") => "DR Validation",
+        _ when type.StartsWith("dr-scheduled") => "DR Scheduled",
+        _ => type,
+    };
+
+    private static string GetTypeBadgeColor(string type) => type switch
+    {
+        _ when type.StartsWith("dr-validation") => StatusColors.Info,
+        _ when type.StartsWith("dr-scheduled") => "var(--accent-dark-blue)",
+        "cell-provisioning" => StatusColors.Success,
+        "plugin-restart" => StatusColors.Warning,
+        "incident-activation" => StatusColors.Error,
+        "drift-remediation" => "var(--accent-purple)",
+        "attestation" => "var(--accent-teal-alt)",
+        "cell-refresh" => "var(--accent-teal-dark)",
+        "onboard" => StatusColors.Success,
+        _ => StatusColors.Neutral,
+    };
+
+    private static string FormatDuration(long durationMs)
+    {
+        var ts = TimeSpan.FromMilliseconds(durationMs);
+        if (ts.TotalHours >= 1)
+            return $"{ts.Hours}h {ts.Minutes}m";
+        if (ts.TotalMinutes >= 1)
+            return $"{ts.Minutes}m {ts.Seconds}s";
+        return $"{ts.Seconds}s";
+    }
+}

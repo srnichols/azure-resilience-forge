@@ -1,0 +1,218 @@
+@page "/plugins"
+@attribute [Microsoft.AspNetCore.Authorization.Authorize]
+@inject IPluginService PluginService
+@inject ILogger<PluginHealth> Log
+@using FluentColor = Microsoft.FluentUI.AspNetCore.Components.Color
+
+<PageTitle>Plugin Health — Forge Operations Portal</PageTitle>
+
+<PageHeader Title="Plugin Health"
+            Subtitle="Partner plugin liveness — heartbeats, consecutive failures, and stage-specific health." />
+
+<CommandBar>
+    <Primary>
+        <FluentSelect TOption="string" TValue="string"
+                      Label="Partner"
+                      Items="@_partnerOptions"
+                      OptionText="@(p => p)"
+                      OptionValue="@(p => p)"
+                      @bind-Value="_selectedPartner"
+                      @bind-Value:after="ApplyFilter"
+                      Style="min-width: 200px;" />
+        <FluentSelect TOption="string" TValue="string"
+                      Label="Status"
+                      Items="@_statusOptions"
+                      OptionText="@(s => s)"
+                      OptionValue="@(s => s)"
+                      @bind-Value="_selectedStatus"
+                      @bind-Value:after="ApplyFilter"
+                      Style="min-width: 160px;" />
+        <FluentButton Appearance="ButtonAppearance.Subtle"
+                      Title="Refresh"
+                      OnClick="@LoadPlugins">
+            Refresh
+        </FluentButton>
+    </Primary>
+</CommandBar>
+
+@if (_loading)
+{
+    <FluentSpinner />
+}
+else if (_error is not null)
+{
+    <FluentMessageBar Title="Error loading plugins" Intent="@MessageBarIntent.Error">
+        @_error
+    </FluentMessageBar>
+}
+else
+{
+    @* ── Plugin Instances Grid ── *@
+    <FluentCard Style="padding: 16px;">
+        <FluentStack Orientation="Orientation.Horizontal" VerticalAlignment="VerticalAlignment.Center" Style="margin-bottom: 12px;">
+            <FluentText As="TextTag.H5" Size="TextSize.Size400" Weight="TextWeight.Medium" Block="true">
+                Plugin Instances<InfoTooltip Text="Healthy: heartbeat within SLA. Degraded: ≥3 consecutive failures (restart may be auto-triggered). Failed: ≥5 consecutive failures (human intervention required)." />
+            </FluentText>
+        </FluentStack>
+        <ResourceGrid TItem="PluginInstance"
+                      Items="@_filteredPlugins"
+                      OnRefresh="@LoadPlugins">
+            <FluentDataGrid Items="@_filteredPlugins"
+                            Pagination="@_pagination"
+                            Class="forge-grid"
+                            GridTemplateColumns="0.8fr 0.8fr 0.7fr 0.5fr 0.6fr 0.5fr 0.5fr 0.8fr"
+                            OnRowClick="@((FluentDataGridRow<PluginInstance> row) => ShowDetail(row.Item!))">
+                <PropertyColumn Property="@(p => p.Id)" Title="Plugin ID" Sortable="true" />
+                <PropertyColumn Property="@(p => p.CellId)" Title="Cell ID" Sortable="true" />
+                <PropertyColumn Property="@(p => p.PartnerName)" Title="Partner" Sortable="true" />
+                <TemplateColumn Title="Stage" Sortable="true" SortBy="@(GridSort<PluginInstance>.ByAscending(p => p.Stage))">
+                    @context.Stage.ToString()
+                </TemplateColumn>
+                <TemplateColumn Title="Status" Sortable="true" SortBy="@(GridSort<PluginInstance>.ByAscending(p => p.Status))">
+                    <FluentBadge Appearance="BadgeAppearance.Filled"
+                                 BackgroundColor="@StatusColors.ForPlugin(context.Status)">
+                        @context.Status
+                    </FluentBadge>
+                </TemplateColumn>
+                <TemplateColumn Title="Failures" Sortable="true" SortBy="@(GridSort<PluginInstance>.ByDescending(p => p.ConsecutiveFailures))">
+                    @if (context.ConsecutiveFailures > 0)
+                    {
+                        <FluentBadge Appearance="BadgeAppearance.Filled" BackgroundColor="@StatusColors.Error">
+                            @context.ConsecutiveFailures
+                        </FluentBadge>
+                    }
+                    else
+                    {
+                        <FluentText As="TextTag.Paragraph" Size="TextSize.Size300" Block="true">0</FluentText>
+                    }
+                </TemplateColumn>
+                <TemplateColumn Title="CPU / Mem">
+                    <FluentText As="TextTag.Paragraph" Size="TextSize.Size300" Block="true">@EstimateCpu(context)% / @EstimateMemory(context) MB</FluentText>
+                </TemplateColumn>
+                <TemplateColumn Title="Last Health Check">
+                    @if (context.LastHeartbeat.HasValue)
+                    {
+                        <FluentText As="TextTag.Paragraph" Size="TextSize.Size300" Block="true">@context.LastHeartbeat.Value.ToString("yyyy-MM-dd HH:mm")</FluentText>
+                    }
+                    else
+                    {
+                        <FluentText As="TextTag.Paragraph" Size="TextSize.Size300" Block="true" Color="Color.Default">Never</FluentText>
+                    }
+                </TemplateColumn>
+            </FluentDataGrid>
+
+            <FluentPaginator State="@_pagination" />
+        </ResourceGrid>
+    </FluentCard>
+}
+
+@* ── Inline detail panel ── *@
+@if (_selected is not null)
+{
+    <FluentCard Style="padding: 16px; margin-top: 16px;">
+        <FluentStack Orientation="Orientation.Horizontal" VerticalAlignment="VerticalAlignment.Center" Style="margin-bottom: 12px;">
+            <FluentText As="TextTag.H5" Size="TextSize.Size400" Weight="TextWeight.Medium" Block="true">Plugin @_selected.Id — @_selected.PartnerName · @_selected.Stage</FluentText>
+            <FluentSpacer />
+            <FluentButton Appearance="ButtonAppearance.Subtle" OnClick="@CloseDetail" aria-label="Close"><FluentIcon Value="@(new Microsoft.FluentUI.AspNetCore.Components.Icons.Regular.Size16.Dismiss())" /></FluentButton>
+        </FluentStack>
+        <div class="forge-detail-grid">
+            <DetailRow Label="Plugin ID" Value="@_selected.Id" />
+            <DetailRow Label="Cell ID" Value="@_selected.CellId" />
+            <DetailRow Label="Partner" Value="@_selected.PartnerName" />
+            <DetailRow Label="Pipeline Stage" Value="@_selected.Stage.ToString()" />
+            <DetailRow Label="Status">
+                <FluentBadge Appearance="BadgeAppearance.Filled" BackgroundColor="@StatusColors.ForPlugin(_selected.Status)">
+                    @_selected.Status
+                </FluentBadge>
+            </DetailRow>
+            <DetailRow Label="Consecutive Failures">
+                @if (_selected.ConsecutiveFailures > 0)
+                {
+                    <FluentBadge Appearance="BadgeAppearance.Filled" BackgroundColor="@StatusColors.Error">
+                        @_selected.ConsecutiveFailures
+                    </FluentBadge>
+                }
+                else
+                {
+                    <text>0</text>
+                }
+            </DetailRow>
+            <DetailRow Label="CPU (estimated)" Value="@($"{EstimateCpu(_selected)}%")" />
+            <DetailRow Label="Memory (estimated)" Value="@($"{EstimateMemory(_selected)} MB")" />
+            <DetailRow Label="Container App" Value="@(_selected.ContainerAppId ?? "—")" />
+            <DetailRow Label="Deployed" Value="@_selected.DeployedAt.ToString("yyyy-MM-dd HH:mm 'UTC'")" />
+            <DetailRow Label="Last Heartbeat">
+                @(_selected.LastHeartbeat?.ToString("yyyy-MM-dd HH:mm:ss 'UTC'") ?? "Never")
+            </DetailRow>
+        </div>
+    </FluentCard>
+}
+
+@code {
+    private bool _loading = true;
+    private string? _error;
+    private List<PluginInstance> _allPlugins = [];
+    private IQueryable<PluginInstance> _filteredPlugins = Enumerable.Empty<PluginInstance>().AsQueryable();
+    private PaginationState _pagination = new() { ItemsPerPage = 25 };
+    private PluginInstance? _selected;
+
+    private void ShowDetail(PluginInstance p) => _selected = p;
+    private void CloseDetail() => _selected = null;
+
+    private string _selectedPartner = "All";
+    private string _selectedStatus = "All";
+    private string[] _partnerOptions = ["All"];
+    private string[] _statusOptions = ["All", .. PluginStatus.All];
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadPlugins();
+    }
+
+    private async Task LoadPlugins()
+    {
+        _loading = true;
+        _error = null;
+        try
+        {
+            _allPlugins = (await PluginService.ListAsync()).ToList();
+            _partnerOptions = ["All", .. _allPlugins.Select(p => p.PartnerName).Distinct().OrderBy(n => n)];
+            ApplyFilter();
+        }
+        catch (Exception ex)
+        {
+            _error = PortalErrors.LoadFailed(Log, "plugins", ex);
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    private void ApplyFilter()
+    {
+        IEnumerable<PluginInstance> filtered = _allPlugins;
+        if (_selectedPartner != "All")
+            filtered = filtered.Where(p => p.PartnerName == _selectedPartner);
+        if (_selectedStatus != "All")
+            filtered = filtered.Where(p => p.Status == _selectedStatus);
+        _filteredPlugins = filtered.AsQueryable();
+    }
+
+    // Simulated metrics — in production these come from Container Apps metrics
+    private static int EstimateCpu(PluginInstance plugin) => plugin.Status switch
+    {
+        PluginStatus.Healthy => Random.Shared.Next(10, 35),
+        PluginStatus.Degraded => Random.Shared.Next(60, 85),
+        PluginStatus.Failed => 0,
+        _ => Random.Shared.Next(20, 50),
+    };
+
+    private static int EstimateMemory(PluginInstance plugin) => plugin.Status switch
+    {
+        PluginStatus.Healthy => Random.Shared.Next(128, 512),
+        PluginStatus.Degraded => Random.Shared.Next(512, 1024),
+        PluginStatus.Failed => 0,
+        _ => Random.Shared.Next(256, 768),
+    };
+}

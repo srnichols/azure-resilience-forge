@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/" />
+  <Folder Name="/src/control-plane/">
+    <Project Path="src/control-plane/Forge.ControlPlane.Seed/Forge.ControlPlane.Seed.csproj" />
+  </Folder>
+  <Folder Name="/src/control-plane/src/">
+    <Project Path="src/control-plane/src/Forge.ControlPlane/Forge.ControlPlane.csproj" />
+  </Folder>
+  <Folder Name="/src/control-plane/tests/">
+    <Project Path="src/control-plane/tests/Forge.ControlPlane.Tests/Forge.ControlPlane.Tests.csproj" />
+  </Folder>
+</Solution>
