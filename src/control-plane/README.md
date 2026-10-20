@@ -92,6 +92,8 @@ docker build -t forge-control-plane -f Dockerfile .
 docker run -p 8080:8080 -e ASPNETCORE_ENVIRONMENT=Staging -e Forge__DemoMode=true forge-control-plane
 ```
 
+The image carries the third-party notices, with the text of every license the app's packages use, at `/app/THIRD-PARTY-NOTICES.md` (the file is [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) in this folder). `scripts/Update-ThirdPartyNotices.ps1` at the repository root regenerates it, and CI checks that the built image has it.
+
 ## Environment Configuration
 
 | Variable | Description | Default |

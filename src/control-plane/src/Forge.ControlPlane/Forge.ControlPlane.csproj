@@ -64,4 +64,11 @@
     <InternalsVisibleTo Include="Forge.ControlPlane.Tests" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- The third-party notices travel with the app: every publish, and so the container image, carries this file at
+         the root of the app folder. scripts/Update-ThirdPartyNotices.ps1 generates it, and ci-dotnet.yml checks that
+         the image has it. -->
+    <Content Include="..\..\THIRD-PARTY-NOTICES.md" Link="THIRD-PARTY-NOTICES.md" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>
