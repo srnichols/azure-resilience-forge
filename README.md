@@ -101,7 +101,7 @@ The license will be finalized before public release.
 
 ### Third-party components
 
-Forge's dashboard charts use ApexCharts.js, which is free for organizations under $2 million USD in annual revenue, operating budget or funding (counting their parent company and affiliates), and paid at or above that. The portal's **Licenses** page (System, then Licenses; administrators only) says which case applies and links to ApexCharts to upgrade. See [Third-party licenses](site/src/content/docs/manual/reference/third-party-licenses.md).
+Forge's dashboard charts use ApexCharts.js, which is free for organizations under $2 million USD in annual revenue, operating budget or funding (counting their parent company and affiliates), and paid at or above that. The portal's **Licenses** page (System, then Licenses; administrators only) says which case applies and links to ApexCharts to upgrade. See [Third-party licenses](site/src/content/docs/manual/reference/third-party-licenses.md). Every other component is listed, with its license, in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
 ## Trademarks
 
