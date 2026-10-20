@@ -61,11 +61,31 @@ public sealed partial class ChartsLicenseTests
     }
 
     [Fact]
-    public void Describe_TheFreeStanding_SaysWhoItIsFreeFor()
+    public void Describe_TheFreeStanding_NamesTheFreeLimit()
     {
         var summary = ChartsLicense.Describe(ChartsLicenseEdition.Community).Summary;
 
         Assert.Contains(ChartsLicense.FreeThreshold, summary, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void FreeEligibility_CountsTheWholeGroup_AndDoesNotExemptNonProfitsOrSchools()
+    {
+        // ApexCharts applies one limit to the organization, its parent company, affiliates and entities under common
+        // control, and to non-profits and schools (which count their operating budget).
+        var eligibility = ChartsLicense.FreeEligibility;
+
+        Assert.Contains(ChartsLicense.FreeThreshold, eligibility, StringComparison.Ordinal);
+        Assert.Contains("parent company", eligibility, StringComparison.Ordinal);
+        Assert.Contains("affiliates", eligibility, StringComparison.Ordinal);
+        Assert.Contains("common control", eligibility, StringComparison.Ordinal);
+        Assert.Contains("non-profits and schools included", eligibility, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void FreeThreshold_NamesItsCurrency()
+    {
+        Assert.EndsWith("USD", ChartsLicense.FreeThreshold, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -129,5 +149,14 @@ public sealed partial class ChartsLicenseTests
 
         Assert.Contains($"{ChartsLicense.Library} {ChartsLicense.BundledVersion}", page, StringComparison.Ordinal);
         Assert.Contains(ChartsLicense.TermsCheckedOnText, page, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void TheDocumentationPage_SaysWhoTheFreeLicenseIsForTheWayThePageDoes()
+    {
+        // Markdown wraps lines and the table cell may start with a capital, so compare with whitespace collapsed and case ignored.
+        var page = Regex.Replace(File.ReadAllText(Path.Combine(Copies, "third-party-licenses.md")), @"\s+", " ");
+
+        Assert.Contains(ChartsLicense.FreeEligibility, page, StringComparison.OrdinalIgnoreCase);
     }
 }

@@ -14,17 +14,17 @@ This page summarizes the terms that ApexCharts publishes at [apexcharts.com/lice
 ## The short version
 
 - The portal draws its charts with **ApexCharts.js 5.3.6**, which comes inside the MIT-licensed `Blazor-ApexCharts` package.
-- ApexCharts.js has two licenses. The **Community License** is free for individuals, non-profits, educators, and organizations with **under $2 million** in annual revenue, operating budget, funding, or equivalent financial resources. At or above that, ApexCharts requires a **paid license**.
-- If you're under the threshold, there's nothing to do.
-- If you aren't, the portal's **Licenses** page shows you where to buy a license and how to record it.
+- ApexCharts.js has two licenses. The **Community License** is free for organizations that, together with their parent company, affiliates and any entity under common control, are under $2 million USD in annual revenue, operating budget, funding or equivalent financial resources (non-profits and schools included), and for individuals using it for a qualifying purpose. At or above that threshold, ApexCharts requires a **paid license**.
+- If you qualify for the free license, there's nothing to buy. Keep ApexCharts' copyright and license notices intact, and move to a paid license if you grow past the limit.
+- If you don't, the portal's **Licenses** page shows you where to buy a license and how to record it.
 - Forge doesn't check or enforce any of this. The ApexCharts.js version it bundles has no license key to enter. Forge records the license you say you hold, so your administrators and auditors can see it.
 
 ## Which license do I need?
 
 | Your situation | License | What to do |
 | --- | --- | --- |
-| You're an individual, non-profit, or educator, or your organization is under $2 million | Community (free) | Nothing. It's the default. |
-| Your organization is at or above $2 million, counting its parent company, affiliates, and any entity under common control | Commercial (paid) | Buy a Commercial license from ApexCharts, then record it. |
+| You qualify for the free license: your organization, its parent company, affiliates, and entities under common control are all under $2 million USD (non-profits and schools count their operating budget), or you're an individual using ApexCharts for a qualifying purpose | Community (free) | Nothing to buy. It's the default. Keep ApexCharts' notices intact, and move to a paid license if you grow past the limit. |
+| You're at or above $2 million USD, counting your parent company, affiliates, and any entity under common control. Non-profits and schools above it are included | Commercial (paid) | Buy a Commercial license from ApexCharts, then record it. |
 | You ship Forge inside a product or platform that other people use or configure | OEM / Redistribution (paid) | Ask ApexCharts whether this license applies to you. If it does, buy it, then record it. |
 
 ## Upgrade from the portal

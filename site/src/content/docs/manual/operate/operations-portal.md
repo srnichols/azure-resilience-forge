@@ -132,7 +132,7 @@ _Figure: Deployment status, with sample data._
 
 _Figure: The Licenses page. Administrators only._
 
-**Licenses** shows which license the portal's charts library (ApexCharts.js) is used under. The library is free for organizations under $2 million and paid above that. The page says which case applies, links to ApexCharts to upgrade or read the terms, and explains how to record the license you hold. See [Third-party licenses](/azure-resilience-forge/manual/reference/third-party-licenses/).
+**Licenses** shows which license the portal's charts library (ApexCharts.js) is used under. The library is free for organizations under $2 million USD and paid at or above that. The page says which case applies, links to ApexCharts to upgrade or read the terms, and explains how to record the license you hold. See [Third-party licenses](/azure-resilience-forge/manual/reference/third-party-licenses/).
 
 ## Endpoints
 

@@ -24,8 +24,18 @@ public static class ChartsLicense
     /// <summary>The <see cref="Library"/> version that <see cref="ReviewedWrapperVersion"/> bundles.</summary>
     public const string BundledVersion = "5.3.6";
 
-    /// <summary>The revenue, budget or funding level at and above which ApexCharts requires a paid license.</summary>
-    public const string FreeThreshold = "$2 million";
+    /// <summary>The revenue, budget or funding level at and above which ApexCharts requires a paid license, written the way ApexCharts writes it.</summary>
+    public const string FreeThreshold = "$2 million USD";
+
+    /// <summary>
+    /// Who the free Community License is for. The Licenses page and the documentation use this phrase word for word, and
+    /// ChartsLicenseTests keeps them in step. ApexCharts counts the whole group (the organization, its parent company,
+    /// affiliates and entities under common control) and applies the same limit to non-profits and schools, which count
+    /// their operating budget.
+    /// </summary>
+    public const string FreeEligibility =
+        "organizations that, together with their parent company, affiliates and any entity under common control, are under "
+        + FreeThreshold + " in annual revenue, operating budget, funding or equivalent financial resources (non-profits and schools included)";
 
     /// <summary>The configuration key that records the license (<c>Forge:Licensing:ChartsEdition</c>).</summary>
     public const string Setting = ForgeOptions.SectionName + ":Licensing:" + nameof(ForgeLicensingOptions.ChartsEdition);
@@ -55,9 +65,8 @@ public static class ChartsLicense
         ChartsLicenseEdition.Community => new(
             edition,
             "Community License (free)",
-            "This deployment is recorded as using the free Community License. That holds only while your organization, "
-            + $"with its parent company and affiliates, stays under {FreeThreshold} in annual revenue, operating budget, "
-            + "funding or equivalent financial resources. At or above that, ApexCharts requires a paid license."),
+            "This deployment is recorded as using the free Community License. That holds only while you stay under "
+            + "ApexCharts' free limit of " + FreeThreshold + ". At or above it, a paid license is required."),
         ChartsLicenseEdition.Commercial => new(
             edition,
             "Commercial license (paid)",

@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Bunit;
 using Forge.ControlPlane.Licensing;
 using Forge.ControlPlane.Pages;
@@ -32,6 +33,27 @@ public sealed class LicensesPageTests : PageTestBase
         Assert.Contains("Which license do I need?", cut.Markup, StringComparison.Ordinal);
         Assert.Contains(ChartsLicense.FreeThreshold, cut.Markup, StringComparison.Ordinal);
         Assert.Contains("OEM", cut.Markup, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Licenses_FreeCase_AppliesTheLimitToTheWholeGroup_NonProfitsAndSchoolsIncluded()
+    {
+        var cut = RenderWith(ChartsLicenseEdition.Community);
+
+        var text = Regex.Replace(cut.Markup, @"\s+", " ");
+        Assert.Contains(ChartsLicense.FreeEligibility, text, StringComparison.Ordinal);
+        // ApexCharts counts a non-profit's operating budget against the same limit, so no size of non-profit is free outright.
+        Assert.DoesNotContain("non-profit or educator", text, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public void Licenses_FreeCase_SaysWhatKeepingTheFreeLicenseTakes()
+    {
+        var cut = RenderWith(ChartsLicenseEdition.Community);
+
+        var text = Regex.Replace(cut.Markup, @"\s+", " ");
+        Assert.Contains("notices intact", text, StringComparison.Ordinal);
+        Assert.Contains("if you grow past the limit", text, StringComparison.Ordinal);
     }
 
     [Fact]

@@ -12,9 +12,12 @@ namespace Forge.ControlPlane.Tests.Hosting;
 public sealed class LicensesHostingTests
 {
     [Fact]
-    public async Task DeployedDemo_ShowsTheFreeLicense_WhenNothingIsRecorded()
+    public async Task DeployedDemo_ShowsTheFreeLicense_WhenTheCommunityLicenseIsRecorded()
     {
-        await using var factory = TestHosts.Create("Staging", demoMode: true);
+        // Pinned, so a developer's own Forge__Licensing__ChartsEdition (the documentation tells them to set it for local
+        // runs) can't change the answer. What an unset setting means is covered where it is bound: ForgeLicensingOptionsTests.
+        await using var factory = TestHosts.Create("Staging", demoMode: true)
+            .WithWebHostBuilder(builder => builder.UseSetting(ChartsLicense.Setting, nameof(ChartsLicenseEdition.Community)));
         using var client = factory.CreateClient();
 
         using var response = await client.GetAsync("/licenses", TestContext.Current.CancellationToken);

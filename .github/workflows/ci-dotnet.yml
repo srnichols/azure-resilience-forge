@@ -5,6 +5,8 @@ on:
     paths:
       - 'src/control-plane/**'
       - 'src/bicep/foundation/dev-data-plane/**'
+      # ChartsLicenseTests reads this page, so a change to it alone has to run them.
+      - 'site/src/content/docs/manual/reference/third-party-licenses.md'
       - 'AzureResilienceForge.slnx'
       - 'global.json'
       - '.editorconfig'
@@ -14,6 +16,8 @@ on:
     paths:
       - 'src/control-plane/**'
       - 'src/bicep/foundation/dev-data-plane/**'
+      # ChartsLicenseTests reads this page, so a change to it alone has to run them.
+      - 'site/src/content/docs/manual/reference/third-party-licenses.md'
       - 'AzureResilienceForge.slnx'
       - 'global.json'
       - '.editorconfig'
