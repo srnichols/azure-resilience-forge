@@ -137,7 +137,7 @@ In the preview, `workflow_dr_drill` runs against the control plane's data with s
    | `cellId` | `cell-con-eus-01` | The source Forge Cell to validate |
    | `region` | `eastus2` | Region for the ephemeral Validation Twin |
    | `customerId` | `cust-contoso` | Customer that owns the source cell |
-   | `testProfile` | `full` | One of `full`, `smoke`, `chaos`, or `minimal`. Always set it explicitly: in the preview build, the tool's default value isn't accepted. |
+   | `testProfile` | `full` | Optional. One of `full` (the default), `smoke`, `chaos`, or `minimal`. Leave it out to use `full`. |
 
 4. Watch the **Pipeline** view update as the workflow reports progress.
 

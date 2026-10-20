@@ -30,6 +30,9 @@ This glossary defines the public vocabulary used across the Forge Manual and Arc
 **Data Collection Rule (DCR)**
 : Azure Monitor configuration that routes logs or custom telemetry into a Log Analytics workspace table.
 
+**Demo mode**
+: A control-plane setting (`Forge:DemoMode`) for exploring Forge without sign-in or Azure. It signs every visitor in as a demo operator with the `platform.admin` and `operator` roles, keeps data in memory, and loads a sample scenario. It's on in the Development environment, and the control plane refuses to start with it on in the Production environment.
+
 **Deployment Stamps pattern**
 : A repeatable Azure architecture pattern where a workload is deployed as independent stamps. Forge uses the idea for isolated recovery environments.
 
@@ -79,7 +82,7 @@ This glossary defines the public vocabulary used across the Forge Manual and Arc
 : A Forge Cell used to restore a workload for recovery. It may be persistent or ephemeral.
 
 **Sample scenario**
-: A set of sample data that the control plane loads in Development mode, such as **Default — mixed fleet** or **Ransomware — active incident**. Select one with the portal's **Scenario** picker.
+: A set of sample data that the control plane loads in demo mode, such as **Default — mixed fleet** or **Ransomware — active incident**. Select one with the portal's **Scenario** picker.
 
 **Validation Twin**
 : An ephemeral Forge Cell used to run scheduled or on-demand validation drills.

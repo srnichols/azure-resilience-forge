@@ -139,16 +139,16 @@ _Figure: Deployment status, with sample data._
 
 ## Sign-in and roles
 
-Deployed environments use Microsoft Entra ID. Your account needs one of these roles:
+Deployed environments use Microsoft Entra ID. Any signed-in user can open most pages and read them. Changing anything needs a role:
 
 | Role | Allows |
 | --- | --- |
-| `authenticated` | Read access |
-| `operator` | Operational actions, such as starting drills |
-| `platform.admin` | Configuration, destructive actions, agent enablement, and confirmation-queue approvals |
+| `platform.admin` | Every change, such as starting drills and changing cells, customers, and manifests. Also the administration pages (platform configuration, capability modules and partners, customer onboarding, the confirmation queue, and quarantine) and agent enablement. |
+| `operator` | Read access to every page and to the read-only MCP tools. Operators can't change anything. |
+| `Forge.Automation` | The same read access for pipelines and other unattended callers. It's an application role, and it never changes anything. |
 
-:::danger[Never expose Development mode]
-In Development mode (`ASPNETCORE_ENVIRONMENT=Development`), the portal turns off authentication, gives every visitor all three roles, and loads in-memory sample data. Use Development mode only on your own machine or a private network. Development data isn't evidence.
+:::danger[Never expose demo mode]
+In Development mode (`ASPNETCORE_ENVIRONMENT=Development`), the portal runs in demo mode. It skips sign-in, treats every visitor as a demo operator with the `platform.admin` and `operator` roles, and loads in-memory sample data. Use it only on your own machine or a private network. The control plane refuses to start with demo mode on in the Production environment. Demo data isn't evidence.
 :::
 
 ## Daily triage workflow
