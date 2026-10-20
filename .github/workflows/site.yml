@@ -22,7 +22,7 @@ concurrency:
 jobs:
   build:
     name: Build and validate
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 15
     defaults:
       run:
@@ -57,7 +57,7 @@ jobs:
     name: Deploy to GitHub Pages
     needs: build
     if: github.event_name != 'pull_request' && vars.SITE_PUBLISH == 'true'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 10
     permissions:
       pages: write

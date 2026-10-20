@@ -28,7 +28,7 @@ concurrency:
 jobs:
   analyze-and-test:
     name: PSScriptAnalyzer and Pester
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 20
     steps:
       - name: Check out repository
