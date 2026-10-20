@@ -1,9 +1,8 @@
 <svg viewBox="0 0 1100 820" fill="none" xmlns="http://www.w3.org/2000/svg" style="font-family:'Segoe UI',sans-serif;">
 
             <!-- Azure Platform Badge -->
-            <rect x="930" y="4" width="160" height="22" rx="4" fill="#0078d4"/>
-            <image href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MCA1MCI+DQogIDwhLS0gT2ZmaWNpYWwgQXp1cmUgYnJhbmQtc3R5bGUgbG9nbyAtLT4NCiAgPHJlY3Qgd2lkdGg9IjUwIiBoZWlnaHQ9IjUwIiByeD0iNiIgZmlsbD0iIzAwNzhkNCIvPg0KICA8cGF0aCBkPSJNMTQgMzUgTDIyIDE1IEwzMCAxNSBMMjAgMjkgTDMzIDI5IEwxNCAzNVoiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuOSIvPg0KICA8cGF0aCBkPSJNMjYgMTUgTDMzIDE1IEwzOCAzNSBMMzAgMzUgTDI2IDE1WiIgZmlsbD0iIzUwZTZmZiIgb3BhY2l0eT0iMC44NSIvPg0KPC9zdmc+DQo=" x="933" y="5" width="20" height="20"/>
-            <text x="1020" y="19" fill="#fff" font-size="10" font-weight="600" text-anchor="middle">Microsoft Azure</text>
+            <rect x="980" y="4" width="110" height="22" rx="4" fill="#0078d4"/>
+            <text x="1035" y="19" fill="#fff" font-size="10" font-weight="600" text-anchor="middle">Microsoft Azure</text>
 
             <!-- Title -->
             <text x="550" y="24" text-anchor="middle" fill="#323130" font-size="16" font-weight="700">Validation drill — restore, validate, score, and clean up</text>
