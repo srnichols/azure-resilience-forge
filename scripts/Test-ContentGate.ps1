@@ -20,9 +20,13 @@
     icons embedded in diagrams, are decoded and checked with the same rules. Those
     findings carry an "(embedded)" suffix on the rule name.
 
-    Matches listed in .content-gate/allowlist.txt are ignored. Other matches are
-    partially masked so the output does not re-expose what it found. Findings are
-    written to the pipeline as objects. The script never modifies files.
+    Matches listed in .content-gate/allowlist.txt are ignored. An entry that starts
+    with token: is a regular expression for a longer token, such as a framework API
+    name, that contains a private literal as a substring. A match is ignored only when
+    it sits entirely inside a token that the expression matches, so the literal on its
+    own is still reported. Other matches are partially masked so the output does not
+    re-expose what it found. Findings are written to the pipeline as objects. The
+    script never modifies files.
 
 .PARAMETER Path
     Root folder to scan. Defaults to the repository root.
@@ -255,6 +259,32 @@ function Test-AllowedValue {
     return $false
 }
 
+function Test-AllowedToken {
+    [CmdletBinding()]
+    [OutputType([bool])]
+    param(
+        [Parameter(Mandatory)]
+        [AllowEmptyString()]
+        [string]$Text,
+
+        [Parameter(Mandatory)]
+        [System.Text.RegularExpressions.Match]$Hit,
+
+        [Parameter(Mandatory)]
+        [AllowEmptyCollection()]
+        [regex[]]$TokenAllowList
+    )
+
+    foreach ($tokenPattern in $TokenAllowList) {
+        foreach ($token in $tokenPattern.Matches($Text)) {
+            if ($Hit.Index -ge $token.Index -and ($Hit.Index + $Hit.Length) -le ($token.Index + $token.Length)) {
+                return $true
+            }
+        }
+    }
+    return $false
+}
+
 function Get-RuleHit {
     [CmdletBinding()]
     [OutputType([pscustomobject])]
@@ -268,14 +298,20 @@ function Get-RuleHit {
 
         [Parameter(Mandatory)]
         [AllowEmptyCollection()]
-        [regex[]]$AllowList
+        [regex[]]$AllowList,
+
+        [Parameter(Mandatory)]
+        [AllowEmptyCollection()]
+        [regex[]]$TokenAllowList
     )
 
     foreach ($candidate in $Rule) {
         foreach ($hit in $candidate.Regex.Matches($Text)) {
-            if (-not (Test-AllowedValue -Value $hit.Value -AllowList $AllowList)) {
-                [pscustomobject]@{ Name = $candidate.Name; Redact = $candidate.Redact; Value = $hit.Value }
+            if ((Test-AllowedValue -Value $hit.Value -AllowList $AllowList) -or
+                (Test-AllowedToken -Text $Text -Hit $hit -TokenAllowList $TokenAllowList)) {
+                continue
             }
+            [pscustomobject]@{ Name = $candidate.Name; Redact = $candidate.Redact; Value = $hit.Value }
         }
     }
 }
@@ -313,9 +349,17 @@ $rules = @(
     Get-PatternRule -FilePath (Join-Path -Path $configFolder -ChildPath 'patterns.txt')
     Get-DenyListRule -LocalFilePath (Join-Path -Path $configFolder -ChildPath 'local-denylist.txt')
 )
+$tokenPrefix = 'token:'
+$allowEntries = @(Get-ConfigLine -FilePath (Join-Path -Path $configFolder -ChildPath 'allowlist.txt'))
 [regex[]]$allowList = @(
-    Get-ConfigLine -FilePath (Join-Path -Path $configFolder -ChildPath 'allowlist.txt') |
+    $allowEntries |
+        Where-Object { -not $_.StartsWith($tokenPrefix, [System.StringComparison]::OrdinalIgnoreCase) } |
         ForEach-Object { [regex]::new($_, $regexOptions) }
+)
+[regex[]]$tokenAllowList = @(
+    $allowEntries |
+        Where-Object { $_.StartsWith($tokenPrefix, [System.StringComparison]::OrdinalIgnoreCase) } |
+        ForEach-Object { [regex]::new($_.Substring($tokenPrefix.Length), $regexOptions) }
 )
 
 $scannedFileCount = 0
@@ -351,9 +395,9 @@ foreach ($relativePath in Get-CandidateFile -Root $root -All:$AllFiles) {
     for ($lineIndex = 0; $lineIndex -lt $lines.Length; $lineIndex++) {
         $line = $lines[$lineIndex]
         $hits = @(
-            Get-RuleHit -Text $line -Rule $rules -AllowList $allowList
+            Get-RuleHit -Text $line -Rule $rules -AllowList $allowList -TokenAllowList $tokenAllowList
             foreach ($embeddedLine in Get-EmbeddedTextLine -Line $line) {
-                foreach ($embeddedHit in Get-RuleHit -Text $embeddedLine -Rule $rules -AllowList $allowList) {
+                foreach ($embeddedHit in Get-RuleHit -Text $embeddedLine -Rule $rules -AllowList $allowList -TokenAllowList $tokenAllowList) {
                     $embeddedHit.Name = '{0} (embedded)' -f $embeddedHit.Name
                     $embeddedHit
                 }

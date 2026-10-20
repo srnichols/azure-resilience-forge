@@ -11,6 +11,7 @@ All notable changes to this project are documented in this file. The format foll
 - Repository scaffolding: governance documents, contributor documentation, and issue and pull request templates.
 - Content gate (`scripts/Test-ContentGate.ps1`) with tests, and a CI workflow that also runs a gitleaks secret scan.
 - Content gate decodes text payloads in base64 data URIs, such as icons embedded in SVG diagrams, and reports their findings with an `(embedded)` suffix. Private deny-list literals prefixed with `~` match anywhere, including inside identifiers.
+- Content gate allow-list entries that start with `token:` permit a private-literal match only when it sits entirely inside a named longer token, such as an ASP.NET Core Data Protection API name. The literal on its own is still reported.
 
 ### Fixed
 

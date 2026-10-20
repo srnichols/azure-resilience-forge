@@ -41,6 +41,8 @@ The **Content Gate** workflow runs the gate, its tests, and a [gitleaks](https:/
 
 [`.content-gate/allowlist.txt`](../.content-gate/allowlist.txt) permits specific matches. Every entry needs a comment that explains why it's safe.
 
+An entry that starts with `token:` describes a longer token, such as a framework API name, that contains a private literal as a substring. A match is permitted only when it sits entirely inside a token that the expression matches, so the literal on its own is still reported.
+
 ## If something sensitive gets committed
 
 Deleting it in a new commit isn't enough, because it stays in history.
