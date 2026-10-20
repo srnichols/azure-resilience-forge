@@ -2,15 +2,19 @@
 title: Forge Cells and twins
 description: Learn how Forge Cells, Recovery Twins, Validation Twins, sizes, tenancy, and pairing modes fit together.
 sidebar:
-  order: 3
+  order: 5
   badge:
     text: In development
     variant: caution
 ---
 
-A **Forge Cell** is an isolated Azure recovery environment. It combines governance, networking, identity, storage, monitoring, and compute modules into a unit that can host a recovery workload, validation drill, forensic investigation, or analysis workflow.
+A **Forge Cell** is a sealed, temporary environment in Azure where a restore is tested or a recovery is run. It combines governance, networking, identity, storage, monitoring, and compute modules into one unit that can host a recovery workload, validation drill, forensic investigation, or analysis workflow.
 
-A **twin** is the operating pattern that uses a Forge Cell for a specific purpose.
+A **twin** is a Forge Cell doing one job. The cell is the environment, and the twin name says what it's for: validating, recovering, investigating, or analyzing.
+
+![A Forge Cell built from six modules (governance, networking, identity, storage, monitoring, and compute), and the four jobs it can do: Validation Twin, Recovery Twin, Forensic Twin, and Analytics Twin](../../../../assets/diagrams/cell-and-twins-1.svg)
+
+_Figure: One Forge Cell, four jobs._
 
 ## Cell building blocks
 
@@ -30,7 +34,7 @@ Forge Cell infrastructure is in development. The current Bicep contract organize
 | Twin | Typical lifetime | Primary use |
 | --- | --- | --- |
 | Recovery Twin | Persistent, ephemeral, or hybrid | Restore workloads for recovery or recovery rehearsal. |
-| Validation Twin | Ephemeral | Run a scheduled or on-demand drill, then clean up. |
+| Validation Twin | Ephemeral | Run an on-demand drill, then clean up. Scheduled drills are planned. |
 | Forensic Twin | Incident-scoped | Inspect suspected backups or restored systems without touching production. |
 | Analytics Twin | Task-scoped or persistent | Analyze recovered or archival data away from production. |
 | Breach Twin | Pattern, not a separate module | Combine forensic and analytics workflows during an incident. |

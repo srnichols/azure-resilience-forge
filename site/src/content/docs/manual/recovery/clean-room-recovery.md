@@ -16,6 +16,12 @@ Clean-room recovery is the process of restoring a workload into an isolated Reco
 
 The workflow is **in development**. Playbooks and orchestration contracts exist, but end-to-end recovery with real backup platforms hasn't been validated for release.
 
+In plain terms: a clean room is the real-incident version of a drill. A drill is practice, and nothing goes back to production. In a clean room, a person confirms that the restored copy is clean and approves it, and only then does a clean copy go back to production.
+
+![Two lanes of steps. A drill restores, scans, tests, scores and keeps the evidence, then cleans up the cell. A clean room restores, scans, confirms the copy is clean, has a person decide, and only then promotes a clean copy to production.](../../../../assets/diagrams/drill-vs-incident-1.svg)
+
+_Figure: A drill is practice. A clean room is the real thing._
+
 ## Recovery flow
 
 | Step | Purpose | Output |

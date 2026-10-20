@@ -2,7 +2,7 @@
 title: Prerequisites
 description: Prepare Azure permissions, tools, and local environment before trying Forge deployment previews.
 sidebar:
-  order: 1
+  order: 2
 ---
 
 Before you run a Forge deployment preview, prepare the Azure permissions, tools, and local environment. The current deployment procedures are preview guidance and have not been validated end to end, so start in a non-production subscription.

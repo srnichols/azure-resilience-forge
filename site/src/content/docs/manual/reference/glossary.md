@@ -10,19 +10,19 @@ This glossary defines the public vocabulary used across the Forge Manual and Arc
 ## Terms
 
 **Analytics Twin**
-: An isolated environment for analysis of recovered or protected data. In older source material this may appear as an Analytics CELL.
+: A Forge Cell used to analyze recovered or archived data away from production.
 
 **Azure Resilience Forge**
-: A free, open-source community project for Azure customers. Forge runs isolated recovery drills, measures actual recovery time objective (RTO) and recovery point objective (RPO), checks restored data for threats, and stores evidence.
+: A free community project for Azure customers, planned as open source. Forge is designed to run isolated recovery drills, measure recovery time objective (RTO) and recovery point objective (RPO), check restored data for threats, and store evidence.
 
 **Clean room**
-: A hardened Recovery Twin used during an incident to restore and validate a candidate clean restore point before promotion.
+: A Forge Cell used in a real incident to restore a copy, check it, and have a person approve it before it goes back to production. It's a hardened Recovery Twin.
 
 **Clean-room session**
 : One clean-room recovery, tracked in the portal's **Clean Room** page with its Forge Cell, reason, status (`active`, `attesting`, `completed`, or `failed`), and attestation.
 
 **Control plane**
-: The .NET service layer that hosts the Blazor operations portal, GraphQL API, MCP server, WebSocket event hub, health endpoint, and discovery document.
+: The web app and API that start drills and show the results. It's a .NET service that hosts the Blazor operations portal, GraphQL API, MCP server, WebSocket event hub, health endpoint, and discovery document.
 
 **Customer**
 : In the control plane, an organization or business unit whose workloads Forge protects. A customer has an owner, a recovery tier, a data residency, and one or more Forge Cells.
@@ -36,6 +36,9 @@ This glossary defines the public vocabulary used across the Forge Manual and Arc
 **Deployment Stamps pattern**
 : A repeatable Azure architecture pattern where a workload is deployed as independent stamps. Forge uses the idea for isolated recovery environments.
 
+**Evidence**
+: The record a drill leaves behind: results, scores, timings, and findings, kept in your own Log Analytics or Microsoft Sentinel workspace with a signed record. In development.
+
 **Forensic Twin**
 : An isolated investigation environment with read-only mounts, zero egress, audit logging, and evidence packaging.
 
@@ -43,13 +46,16 @@ This glossary defines the public vocabulary used across the Forge Manual and Arc
 : Short form for Azure Resilience Forge after the first mention.
 
 **Forge Cell**
-: An isolated recovery environment containing network, identity, storage, monitoring, compute, and optional modules. A Forge Cell may host a Recovery Twin, Validation Twin, Forensic Twin, or Analytics Twin.
+: A sealed, temporary environment in Azure where a restore is tested or a recovery is run. It has its own network, identity, storage, monitoring, and compute, plus optional modules. A Forge Cell can be a Recovery Twin, Validation Twin, Forensic Twin, or Analytics Twin.
 
 **GraphQL API**
 : Control-plane API exposed at `/graphql` for portal and integration queries.
 
 **In development**
 : Code exists in the repository but hasn't been released or validated end to end.
+
+**Manifest**
+: A short YAML file that describes a Forge Cell and the recovery targets and drill schedule that go with it. See the [manifest schema](/azure-resilience-forge/manual/reference/manifest-schema/).
 
 **Microsoft Entra ID**
 : Microsoft's identity platform. Forge uses Microsoft Entra ID for authentication and role-based access to the control plane.
@@ -70,25 +76,40 @@ This glossary defines the public vocabulary used across the Forge Manual and Arc
 : Designed, but not built.
 
 **Plug-in**
-: A sandboxed adapter that lets a backup platform or supporting tool participate in Forge pipeline stations.
+: A small add-on that lets a backup product take part in a drill. It runs in a sandbox, so it can't reach production. In development.
 
 **Plug-in pipeline**
 : The five-station pipeline used by plug-ins: Ingest, Scan, Forensics, Validate, Recover.
 
 **Recovery confidence score**
-: A preview score from 0 to 100 that summarizes data, infrastructure, recovery, and security health for a validation result. The preview portal labels it **DR Confidence**.
+: A number from 0 to 100 that sums up how well a drill went. In the preview it combines data, infrastructure, recovery, and security health. The preview portal labels it **DR Confidence**.
+
+**Recovery point objective (RPO)**
+: How much recent data you can afford to lose, measured as a length of time. A drill reports how old the restored data is.
+
+**Recovery time objective (RTO)**
+: How long you can afford to be down. A drill measures how long recovery takes.
 
 **Recovery Twin**
-: A Forge Cell used to restore a workload for recovery. It may be persistent or ephemeral.
+: A Forge Cell used to restore a workload for recovery or for a recovery rehearsal. It may be persistent or ephemeral.
 
 **Sample scenario**
 : A set of sample data that the control plane loads in demo mode, such as **Default — mixed fleet** or **Ransomware — active incident**. Select one with the portal's **Scenario** picker.
 
+**Stage**
+: One script in the PowerShell drill pipeline. There are six. A stage isn't the same as a station.
+
+**Station**
+: One of five jobs a plug-in can do in the control plane's pipeline view: Ingest, Scan, Forensics, Validate, and Recover.
+
+**Twin**
+: A Forge Cell doing one job. See Recovery Twin, Validation Twin, Forensic Twin, and Analytics Twin.
+
 **Validation Twin**
-: An ephemeral Forge Cell used to run scheduled or on-demand validation drills.
+: An ephemeral Forge Cell used to run validation drills on demand. Scheduled drills are planned.
 
 **Validation drill**
-: A controlled recovery exercise that deploys an isolated environment, restores data, scans it, runs smoke tests, scores the outcome, and cleans up.
+: A rehearsal of a recovery. It deploys an isolated environment, restores data, scans it, runs smoke tests, scores the outcome, and cleans up.
 
 **WebSocket event hub**
 : Control-plane event stream exposed at `/ws/events` for real-time portal and agent updates.
@@ -101,25 +122,22 @@ This glossary defines the public vocabulary used across the Forge Manual and Arc
 | Planned | Designed, but not built |
 | Future | An idea on the roadmap |
 
-## Terms to avoid
+## Names you'll see in the preview portal
 
-The preview operations portal still uses some of these labels. Documentation uses the replacement terms.
+The preview operations portal still uses some older labels. The documentation uses the names in the second column.
 
-| Avoid | Use |
+| In the portal | In the documentation |
 | --- | --- |
-| ACRF, ARF, BCDR Digital Twin | Azure Resilience Forge, then Forge |
 | CELL | Forge Cell |
-| AIRE | Recovery Twin |
-| Digital Twin drill | Validation Twin or validation drill |
 | Forensic CELL | Forensic Twin |
 | Analytics CELL | Analytics Twin |
-| plugin | plug-in |
-| DR Confidence Score | recovery confidence score |
-| INGEST, SCAN, FORENSICS, VALIDATE, RECOVER | Ingest, Scan, Forensics, Validate, Recover |
+| DR Confidence | recovery confidence score |
+| Plugins, Plugin Health | plug-ins, plug-in health |
 
 ## Related
 
 - [What is Forge?](/azure-resilience-forge/manual/foundations/what-is-forge/)
+- [Why use Forge](/azure-resilience-forge/manual/foundations/why-forge/)
 - [Forge cells and twins](/azure-resilience-forge/manual/foundations/forge-cells-and-twins/)
 - [Architecture center](/azure-resilience-forge/architecture/)
 - [Data model reference](/azure-resilience-forge/architecture/reference/data-model/)

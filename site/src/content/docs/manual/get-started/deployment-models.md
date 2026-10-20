@@ -2,7 +2,7 @@
 title: Deployment models
 description: Choose between standalone on-premises-to-Azure and cloud-to-Azure deployment models.
 sidebar:
-  order: 3
+  order: 4
 ---
 
 Forge runs in an Azure subscription you control. This page describes the standalone deployment models.

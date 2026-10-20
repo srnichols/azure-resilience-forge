@@ -125,7 +125,7 @@ The script refuses to run if `TwinRg` equals `SourceCellRg`.
 The control plane has its own drill workflow, `workflow_dr_drill`, which you start from an MCP client. Its steps are select cell, deploy an ephemeral Validation Twin, restore, smoke test, inject faults, compute a score, and destroy the twin.
 
 :::note
-In the preview, `workflow_dr_drill` runs against the control plane's data with simulated results. It doesn't call the PowerShell pipeline on this page, and it doesn't create Azure resources. Use it to see how drills appear in the portal. To try it without an Azure deployment, see [Explore the portal with sample data](/azure-resilience-forge/manual/get-started/explore-the-portal/).
+In the preview, `workflow_dr_drill` runs against the control plane's data with simulated results. It doesn't call the PowerShell pipeline on this page, and it doesn't create Azure resources. Use it to see how drills appear in the portal. To try it without an Azure deployment, see [Try Forge in 10 minutes](/azure-resilience-forge/manual/get-started/explore-the-portal/).
 :::
 
 1. Open the portal and go to **Pipeline**.

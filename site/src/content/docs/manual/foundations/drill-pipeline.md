@@ -2,7 +2,7 @@
 title: The drill pipeline
 description: Understand the in-development validation drill pipeline, stations, scoring, and planned drift checks.
 sidebar:
-  order: 4
+  order: 6
   badge:
     text: In development
     variant: caution
@@ -11,6 +11,22 @@ sidebar:
 The validation drill pipeline is the repeatable workflow that turns a backup into evidence. It creates or uses an isolated Validation Twin, restores data, checks that data and the environment, then produces a recovery confidence score.
 
 The implementation is in development. It has been exercised with a mock backup plug-in, not with real production backups.
+
+![Five plain steps (create the cell, restore, check the restore, test the application, score and clean up) mapped to the six stages of the pipeline, with a timeline showing the recovery point as the recent data you would lose and the recovery time as how long you are down](../../../../assets/diagrams/drill-steps-and-clock-1.svg)
+
+_Figure: A drill in five steps, and what recovery time and recovery point mean._
+
+## Steps, stages, and stations
+
+Three words describe the same drill at different levels, so it helps to keep them apart.
+
+| Word | What it means | How many |
+| --- | --- | --- |
+| Step | The plain-language view of a drill: create the cell, restore, check, test, score and clean up. This is how the rest of the documentation talks about a drill. | 5 |
+| Stage | One script in the PowerShell pipeline that runs a drill. | 6 |
+| Station | One of the five jobs a plug-in can do in the control plane's pipeline view: Ingest, Scan, Forensics, Validate, and Recover. | 5 |
+
+The steps and stages line up like this: step 1 is stage 1, step 2 is stage 2, step 3 is stages 3 and 4, step 4 is stage 5, and step 5 is stage 6. Cleanup isn't one of the six stages. Every Validation Twin records an expiry time, and a separate cleanup script, `Invoke-TtlCleanup.ps1`, deletes it when you run it. [First validation drill](/azure-resilience-forge/manual/recovery/first-validation-drill/#postflight-cleanup) shows how to confirm that it's gone.
 
 ## Pipeline stages
 
@@ -61,7 +77,7 @@ Scores are returned on a 0-100 scale with grades:
 | 50-69.9 | Fair |
 | 0-49.9 | Poor |
 
-The current pass threshold is 70. A missing dimension fails closed instead of returning a misleading success.
+The current pass threshold is 70. A missing dimension fails closed instead of returning a misleading success. A score of 70 or more is a pass, but a pass doesn't by itself mean that every recovery target was met, because the score blends several dimensions. Read the recovery time and recovery point results as well.
 
 :::note[Portal scores]
 The confidence values in the operations portal come from the control plane's drill workflow, which uses an interim formula (RTO 30%, RPO 30%, and application test pass rate 40%) with simulated inputs in the preview. The two scoring paths will be unified before the first release.

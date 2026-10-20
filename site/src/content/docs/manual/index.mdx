@@ -5,13 +5,17 @@ description: Practical guide to deploying, operating, and extending Azure Resili
 
 import { Aside, CardGrid, LinkCard } from '@astrojs/starlight/components';
 
-Azure Resilience Forge is a free, open-source harness and dashboard that helps Azure customers prove workloads can be recovered. Forge runs isolated validation drills, measures actual recovery time objective (RTO) and recovery point objective (RPO), checks restored data before trust, and keeps evidence in your Azure environment.
+Azure Resilience Forge is a free harness and dashboard that's designed to help Azure customers prove workloads can be recovered. Forge is designed to run isolated validation drills, measure recovery time objective (RTO) and recovery point objective (RPO), check restored data before trust, and keep evidence in your Azure environment.
 
 The manual is for platform engineers, recovery teams, security operations, and contributors who need to understand what Forge is, deploy it safely, operate it day to day, or extend it through manifests and plug-ins.
 
 <Aside type="caution" title="Preview">
 	Forge is in active development and hasn't shipped its first release. Procedures in this manual are written from the current repository and source specifications, but deployment paths haven't been validated end to end yet.
 </Aside>
+
+## New to Forge?
+
+Start with [What is Forge?](/azure-resilience-forge/manual/foundations/what-is-forge/). It takes about five minutes and explains the idea in plain English. Then read [Why use Forge](/azure-resilience-forge/manual/foundations/why-forge/) for the gaps it fills, and [Try Forge in 10 minutes](/azure-resilience-forge/manual/get-started/explore-the-portal/) to see the portal running on your own machine. You don't need an Azure subscription for any of that.
 
 ## How to use this manual
 
@@ -25,12 +29,12 @@ If you already know the concepts, use it as a task guide. Each page labels statu
 	<LinkCard
 		title="Foundations"
 		href="/azure-resilience-forge/manual/foundations/what-is-forge/"
-		description="Learn what Forge is, what it is not, the design principles, Forge Cells, twins, and the drill pipeline."
+		description="Learn what Forge is in plain English, why you would use it, what works today, and the design principles, Forge Cells, twins, and drill pipeline."
 	/>
 	<LinkCard
 		title="Get started"
 		href="/azure-resilience-forge/manual/get-started/prerequisites/"
-		description="Prepare Azure permissions, install tools, choose a deployment model, and run the preview quickstart."
+		description="Try the portal on your own machine, prepare Azure permissions, install tools, choose a deployment model, and run the preview quickstart."
 	/>
 	<LinkCard
 		title="Deploy"
@@ -61,6 +65,8 @@ If you already know the concepts, use it as a task guide. Each page labels statu
 
 ## What the manual assumes
 
+You don't need any of this to read the Foundations section or to try Forge in 10 minutes. To deploy Forge, the manual assumes that:
+
 - You work in an Azure subscription where you can create resource groups, role assignments, managed identities, networking, storage, and monitoring resources.
 - You understand basic Azure infrastructure as code with Bicep.
 - You know that Forge complements Microsoft services such as Resiliency in Azure, Azure Backup, Azure Site Recovery, Microsoft Defender for Cloud, and Microsoft Sentinel.
@@ -68,7 +74,7 @@ If you already know the concepts, use it as a task guide. Each page labels statu
 
 ## Current status
 
-Forge Cell infrastructure, the validation drill pipeline, the control plane, Microsoft Sentinel content, and the plug-in sandbox are in development. Drift detection and the recoverability dashboard are planned. The REST API, `forge` CLI, and SDKs are planned; the repository currently emphasizes Bicep, PowerShell, GraphQL, Model Context Protocol (MCP), and WebSocket interfaces.
+Forge Cell infrastructure, the validation drill pipeline, the control plane, Microsoft Sentinel content, and the plug-in sandbox are in development. Drift detection and the recoverability dashboard are planned. The REST API, `forge` CLI, and SDKs are planned; the repository currently emphasizes Bicep, PowerShell, GraphQL, Model Context Protocol (MCP), and WebSocket interfaces. [What works today](/azure-resilience-forge/manual/foundations/what-works-today/) has the full picture in plain English.
 
 ## Related
 

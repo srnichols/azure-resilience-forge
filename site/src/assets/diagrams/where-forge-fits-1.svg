@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 500" role="img" aria-labelledby="t d" font-family="'Segoe UI Variable Text','Segoe UI',system-ui,-apple-system,sans-serif">
+<title id="t">Where Forge fits next to Azure services</title>
+<desc id="d">Four columns. Protect: Azure Backup and Azure Site Recovery answer whether you have a copy you can restore. See your posture: Resiliency in Azure shows protection gaps and health. Detect threats: Microsoft Defender for Cloud and Microsoft Sentinel. Rehearse and prove: Forge answers whether the whole application comes back in time and clean, and whether you can show it. Forge reads from and drives the other services; it does not replace them.</desc>
+<defs><marker id="a-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M1 1 9 5 1 9z" fill="#0f6cbd"/></marker><marker id="a-grey" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M1 1 9 5 1 9z" fill="#616161"/></marker><marker id="a-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M1 1 9 5 1 9z" fill="#107c10"/></marker><marker id="a-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M1 1 9 5 1 9z" fill="#b10e1c"/></marker></defs>
+<rect width="960" height="500" rx="10" fill="#ffffff"/>
+<text x="30" y="38" font-size="22" font-weight="700" fill="#242424" text-anchor="start">Where Forge fits next to Azure services</text>
+<text x="30" y="62" font-size="14" font-weight="400" fill="#616161" text-anchor="start">Each service has a main job. Forge's main job is to rehearse and prove.</text>
+<rect x="30" y="96" width="210" height="290" rx="12" fill="#f5f5f5" stroke="#c8c6c4" stroke-width="1.5"/>
+<text x="135.0" y="128" font-size="16" font-weight="700" fill="#242424" text-anchor="middle">Protect</text>
+<line x1="54" y1="144" x2="216" y2="144" stroke="#c8c6c4" stroke-width="1.5" stroke-linecap="round"/>
+<text x="135.0" y="176" font-size="15" font-weight="600" fill="#242424" text-anchor="middle">Azure Backup</text>
+<text x="135.0" y="197" font-size="15" font-weight="600" fill="#242424" text-anchor="middle">Azure Site Recovery</text>
+<text x="135.0" y="262" font-size="14" font-weight="400" fill="#616161" text-anchor="middle" font-style="italic">Do I have a copy</text>
+<text x="135.0" y="281" font-size="14" font-weight="400" fill="#616161" text-anchor="middle" font-style="italic">I can restore?</text>
+<rect x="52" y="338" width="166" height="28" rx="14" fill="#ffffff" stroke="#c8c6c4" stroke-width="1.2"/>
+<text x="135.0" y="357" font-size="14" font-weight="600" fill="#616161" text-anchor="middle">Also runs test failovers</text>
+<rect x="260" y="96" width="210" height="290" rx="12" fill="#f5f5f5" stroke="#c8c6c4" stroke-width="1.5"/>
+<text x="365.0" y="128" font-size="16" font-weight="700" fill="#242424" text-anchor="middle">See your posture</text>
+<line x1="284" y1="144" x2="446" y2="144" stroke="#c8c6c4" stroke-width="1.5" stroke-linecap="round"/>
+<text x="365.0" y="176" font-size="15" font-weight="600" fill="#242424" text-anchor="middle">Resiliency in Azure</text>
+<text x="365.0" y="262" font-size="14" font-weight="400" fill="#616161" text-anchor="middle" font-style="italic">Where are my protection</text>
+<text x="365.0" y="281" font-size="14" font-weight="400" fill="#616161" text-anchor="middle" font-style="italic">gaps? How healthy is</text>
+<text x="365.0" y="300" font-size="14" font-weight="400" fill="#616161" text-anchor="middle" font-style="italic">my setup?</text>
+<rect x="282" y="338" width="166" height="28" rx="14" fill="#ffffff" stroke="#c8c6c4" stroke-width="1.2"/>
+<text x="365.0" y="357" font-size="14" font-weight="600" fill="#616161" text-anchor="middle">Also runs zone drills</text>
+<rect x="490" y="96" width="210" height="290" rx="12" fill="#f5f5f5" stroke="#c8c6c4" stroke-width="1.5"/>
+<text x="595.0" y="128" font-size="16" font-weight="700" fill="#242424" text-anchor="middle">Detect threats</text>
+<line x1="514" y1="144" x2="676" y2="144" stroke="#c8c6c4" stroke-width="1.5" stroke-linecap="round"/>
+<text x="595.0" y="176" font-size="15" font-weight="600" fill="#242424" text-anchor="middle">Microsoft Defender</text>
+<text x="595.0" y="197" font-size="15" font-weight="600" fill="#242424" text-anchor="middle">for Cloud</text>
+<text x="595.0" y="218" font-size="15" font-weight="600" fill="#242424" text-anchor="middle">Microsoft Sentinel</text>
+<text x="595.0" y="262" font-size="14" font-weight="400" fill="#616161" text-anchor="middle" font-style="italic">Is something malicious</text>
+<text x="595.0" y="281" font-size="14" font-weight="400" fill="#616161" text-anchor="middle" font-style="italic">happening? Where do</text>
+<text x="595.0" y="300" font-size="14" font-weight="400" fill="#616161" text-anchor="middle" font-style="italic">the logs go?</text>
+<rect x="720" y="96" width="210" height="290" rx="12" fill="#ebf3fc" stroke="#0f6cbd" stroke-width="2.5"/>
+<text x="825.0" y="128" font-size="16" font-weight="700" fill="#0c3b5e" text-anchor="middle">Rehearse and prove</text>
+<line x1="744" y1="144" x2="906" y2="144" stroke="#0f6cbd" stroke-width="1.5" stroke-linecap="round"/>
+<text x="825.0" y="176" font-size="15" font-weight="600" fill="#0c3b5e" text-anchor="middle">Azure Resilience</text>
+<text x="825.0" y="197" font-size="15" font-weight="600" fill="#0c3b5e" text-anchor="middle">Forge</text>
+<text x="825.0" y="262" font-size="14" font-weight="400" fill="#616161" text-anchor="middle" font-style="italic">Does the whole application</text>
+<text x="825.0" y="281" font-size="14" font-weight="400" fill="#616161" text-anchor="middle" font-style="italic">come back in time, and</text>
+<text x="825.0" y="300" font-size="14" font-weight="400" fill="#616161" text-anchor="middle" font-style="italic">clean? Can I show it?</text>
+<rect x="742" y="338" width="166" height="28" rx="14" fill="#fff4ce" stroke="#835b00" stroke-width="1.2"/>
+<text x="825.0" y="357" font-size="14" font-weight="600" fill="#835b00" text-anchor="middle">In development</text>
+<line x1="135.0" y1="388" x2="135.0" y2="420" stroke="#0f6cbd" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="365.0" y1="388" x2="365.0" y2="420" stroke="#0f6cbd" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="595.0" y1="388" x2="595.0" y2="420" stroke="#0f6cbd" stroke-width="2.5" stroke-linecap="round"/>
+<path d="M135.0 420 H825.0 V392" fill="none" stroke="#0f6cbd" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#a-blue)"/>
+<text x="480" y="458" font-size="14" font-weight="600" fill="#0c3b5e" text-anchor="middle">Forge is designed to read from these services and drive them. It does not replace them.</text>
+</svg>

@@ -1,0 +1,74 @@
+---
+title: Why use Forge
+description: The gaps Forge fills next to Azure Backup, Azure Site Recovery, Resiliency in Azure, and Microsoft Defender for Cloud, in plain English.
+sidebar:
+  order: 2
+---
+
+:::caution[In development]
+This page describes what Forge is designed to do. [What works today](/azure-resilience-forge/manual/foundations/what-works-today/) says what has been built and tested.
+:::
+
+Azure already gives you strong tools to protect workloads and to see how well they're protected. Forge doesn't replace them. It adds an end-to-end rehearsal on top: restore a backup into a sealed environment, check it, test the application, measure the recovery, and keep the evidence.
+
+Some of those Azure services include drills of their own. This page says where they overlap with Forge, and where Forge adds something.
+
+## Six questions a backup doesn't answer on its own
+
+| Question | Why it's hard to answer | What Forge does about it |
+| --- | --- | --- |
+| Does the restore actually work? | Restore tests are manual and slow, so they're easy to postpone. | Runs drills on demand, so a broken restore shows up in a drill and not in an incident. Scheduled drills are planned. |
+| How long will recovery take, and how much data would we lose? | Your recovery time objective (RTO) and recovery point objective (RPO) are targets you set. Nobody measures them until the day it matters. | Reports both in every drill, next to your targets. |
+| Does the whole application come back? | Restoring a machine isn't the same as restoring a working application. | Runs your own smoke tests against the restored workload. |
+| Is the restored data clean? | A backup can contain the malware you're trying to recover from. [Azure Backup can flag suspect Azure VM restore points](https://learn.microsoft.com/azure/backup/threat-detection-overview) by using scans of the source machine when the backup is taken. That doesn't check what a restore produces. | Checks the restore for integrity problems and asks Microsoft Defender for Cloud about it before anything trusts it. For a real incident, a clean room adds a person's approval before anything goes back to production. |
+| Is it safe to test? | Testing a restore near production can disturb production, or let an infected restore reach it. | Restores into a sealed Forge Cell with no network path to production, then cleans the cell up. |
+| Can we prove it? | Evidence is often a screenshot, a spreadsheet, or a note. | Keeps the results in your own Log Analytics or Microsoft Sentinel workspace, with a signed record. |
+
+## Where Forge fits
+
+![Four columns. Protect: Azure Backup and Azure Site Recovery. See your posture: Resiliency in Azure. Detect threats: Microsoft Defender for Cloud and Microsoft Sentinel. Rehearse and prove: Azure Resilience Forge, which reads data from the other services and drives them.](../../../../assets/diagrams/where-forge-fits-1.svg)
+
+_Figure: Each service has a main job, and Forge's is the last one. Where services overlap, the table below says so._
+
+| Service | What it does today | Where Forge fits |
+| --- | --- | --- |
+| [Azure Backup](https://learn.microsoft.com/azure/backup/backup-overview) | Backs up workloads to vaults and restores them. It protects backups from deletion and tampering, and it can flag Azure VM restore points that may be compromised. | Forge doesn't back anything up. It drives a restore into a sealed cell and checks the whole result: the data, the application, the timing, and the evidence. |
+| [Azure Site Recovery](https://learn.microsoft.com/azure/site-recovery/site-recovery-overview) | Replicates virtual machines. A [test failover](https://learn.microsoft.com/azure/site-recovery/site-recovery-test-failover-to-azure) is a disaster recovery drill into an isolated virtual network that validates your replication and recovery plan. | **This overlaps.** A test failover already rehearses a VM failover. Forge can use it as an input (planned) and adds the application checks, the security check, timings, and evidence in one place. It also covers workloads that are protected by backup instead of replication. Forge's own recovery side (clean rooms and standing Recovery Twins) also overlaps with failover, and Site Recovery is the established service for it. |
+| [Resiliency in Azure](https://learn.microsoft.com/azure/resiliency/resiliency-overview) | Shows protection gaps and resiliency posture across backup and replication. It also runs [zone-outage drills](https://learn.microsoft.com/azure/resiliency/availability-zone-down-drills-about) and orchestrates recovery. | **This overlaps.** Resiliency shows where you're exposed and rehearses zone failures. Forge rehearses restoring from backup. Use Resiliency to find unprotected workloads, then use Forge to prove the protected ones restore. |
+| [Microsoft Defender for Cloud](https://learn.microsoft.com/azure/defender-for-cloud/defender-for-cloud-introduction) | Detects threats and posture problems across Azure workloads. | Forge uses Defender findings in the drill's check and in the score. |
+| [Microsoft Sentinel](https://learn.microsoft.com/azure/sentinel/overview) and Log Analytics | Collect security data, run analytics, and host workbooks. | Forge writes drill results there, next to your other operational and security data. |
+
+Forge's side of each row is in development or planned. The descriptions of the Azure services come from their public Microsoft Learn pages and can change, so check those pages for what each service covers today. [Microsoft services](/azure-resilience-forge/architecture/platform/microsoft-services/) gives the status of each integration.
+
+## Three short examples
+
+These examples use made-up companies and numbers to show the idea.
+
+**Contoso has to show an auditor that it can recover.** The auditor asks how Contoso knows its order system can be restored within four hours. Today the answer is a runbook and a note from last year's test. With Forge, Contoso runs a monthly drill and keeps every result, so the answer is a dated record with a measured recovery time.
+
+**Fabrikam finds out a restore is too slow.** A drill measures 95 minutes to bring the order system back, against a 60-minute target. Fabrikam finds the slow step and fixes it in a quiet week instead of during an outage.
+
+**Northwind has a ransomware scare.** Northwind suspects that its newest backups contain the attacker's tools. It restores older recovery points into a clean room, scans them in isolation, and promotes only a copy that a person has approved. Clean-room recovery is in development.
+
+![Two lanes of steps. A drill restores, scans, tests, scores and keeps the evidence, then cleans up the cell. A clean room restores, scans, confirms the copy is clean, has a person decide, and only then promotes a clean copy to production.](../../../../assets/diagrams/drill-vs-incident-1.svg)
+
+_Figure: A drill is practice. A clean room is the real thing._
+
+## When Forge may not be worth it
+
+- If you already rehearse restores on a schedule and keep the evidence, Forge may add little.
+- Forge shows you where a recovery plan is weak. It doesn't fix a weak backup design for you.
+- Forge is in development. Don't depend on it for production recovery yet.
+
+## What to expect on cost and effort
+
+Forge has no license fee, and the license is being finalized before the first release. You pay for the Azure resources Forge uses. A drill's Forge Cell costs money while it exists. Every cell records an expiry time (480 minutes by default, 30 to 1,440 allowed), and a cleanup script deletes it when you run it. Nothing in this repository sweeps expired cells for you yet, so after a real drill, check that the cell is gone. The always-on parts cost money too: the control plane (Azure Container Apps), its data store, Key Vault, and the Log Analytics or Microsoft Sentinel workspace that holds your results. The cost depends on the size of the workload and the length of the drill. See [Cost management](/azure-resilience-forge/manual/operate/cost-management/).
+
+You deploy Forge into your own subscription with Bicep, so you need permission to create resource groups and role assignments. See [Prerequisites](/azure-resilience-forge/manual/get-started/prerequisites/).
+
+## Related
+
+- [What is Forge?](/azure-resilience-forge/manual/foundations/what-is-forge/)
+- [What works today](/azure-resilience-forge/manual/foundations/what-works-today/)
+- [Microsoft services](/azure-resilience-forge/architecture/platform/microsoft-services/)
+- [Clean-room recovery](/azure-resilience-forge/manual/recovery/clean-room-recovery/)

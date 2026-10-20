@@ -2,12 +2,14 @@
 title: Quickstart
 description: Preview the fastest path to a first Forge Cell deployment in a non-production subscription.
 sidebar:
-  order: 2
+  order: 3
 ---
 
 :::caution[Preview]
 This procedure hasn't been validated end to end yet. Commands and parameters may change before the first release.
 :::
+
+This quickstart deploys an empty Forge Cell. It doesn't restore a backup, run a drill, or produce a score. To see what a drill looks like, start with [Try Forge in 10 minutes](/azure-resilience-forge/manual/get-started/explore-the-portal/), which needs no Azure subscription.
 
 Use this quickstart to understand the intended flow for deploying a first Forge Cell. Run it only in a non-production subscription.
 
@@ -34,7 +36,7 @@ The Validation Twin template is subscription-scoped and creates its own resource
 | --- | --- | --- |
 | `location` | `westus3` | You want a different region |
 | `resourceGroupName` | `rg-forge-vtwin-dev-001` | The name collides with an existing resource group |
-| `ttlMinutes` | `90` | Your drill needs more time before automatic teardown |
+| `ttlMinutes` | `90` | Your drill needs more time before the cell's expiry time. The cell isn't deleted automatically. |
 | `monthlyBudgetUSD` | `200` | You want a different budget alert threshold |
 
 To learn how Validation Twins differ from other cell types, see [Forge Cells and twins](/azure-resilience-forge/manual/foundations/forge-cells-and-twins/).
