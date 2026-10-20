@@ -47,6 +47,14 @@ public sealed class LicensesPageTests : PageTestBase
     }
 
     [Fact]
+    public void Licenses_PointsAtTheNoticesFile_ForEveryOtherComponent()
+    {
+        var cut = RenderWith(ChartsLicenseEdition.Community);
+
+        Assert.Contains("THIRD-PARTY-NOTICES.md", cut.Markup, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Licenses_FreeCase_SaysWhatKeepingTheFreeLicenseTakes()
     {
         var cut = RenderWith(ChartsLicenseEdition.Community);

@@ -75,7 +75,13 @@ After the app restarts, the Licenses page shows the paid license and no longer o
 
 ## Other components
 
-The other packages Forge uses carry their own licenses. A third-party notices file that covers them is planned before the first public release.
+Everything else Forge is built from has its own license. [`THIRD-PARTY-NOTICES.md`](https://github.com/srnichols/azure-resilience-forge/blob/main/THIRD-PARTY-NOTICES.md) in the repository lists every .NET and npm package that the control plane and this website are built from, with its license. It also points out the few that deserve a closer look:
+
+- **The GraphQL IDE (Nitro)** is under the ChilliCream License 1.0, a custom license rather than a standard open-source one. It lets you use, copy, and distribute the software if you keep its notices and give anyone who gets a copy its terms.
+- **The Azure architecture icons** in the diagrams are Microsoft's. They're used under [Microsoft's icon terms](https://learn.microsoft.com/azure/architecture/icons/) for architectural diagrams, training materials, and documentation.
+- **Two website build tools**, `sharp` (through its libvips image library) and `lightningcss`, have copyleft licenses. They run on the build machine, and none of their code is in the published pages.
+
+The file is generated from the packages the repository restores. After you add or update a dependency, run `dotnet restore AzureResilienceForge.slnx` and then `./scripts/Update-ThirdPartyNotices.ps1`, and commit the result.
 
 ## For contributors: keeping this page accurate
 
