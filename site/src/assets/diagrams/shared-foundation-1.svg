@@ -1,8 +1,7 @@
 <svg viewBox="0 0 1060 700" fill="none" xmlns="http://www.w3.org/2000/svg" style="font-family:'Segoe UI',sans-serif;">
             <!-- Azure Platform Badge -->
-            <rect x="890" y="4" width="160" height="22" rx="4" fill="#0078d4"/>
-            <image href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MCA1MCI+DQogIDwhLS0gT2ZmaWNpYWwgQXp1cmUgYnJhbmQtc3R5bGUgbG9nbyAtLT4NCiAgPHJlY3Qgd2lkdGg9IjUwIiBoZWlnaHQ9IjUwIiByeD0iNiIgZmlsbD0iIzAwNzhkNCIvPg0KICA8cGF0aCBkPSJNMTQgMzUgTDIyIDE1IEwzMCAxNSBMMjAgMjkgTDMzIDI5IEwxNCAzNVoiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuOSIvPg0KICA8cGF0aCBkPSJNMjYgMTUgTDMzIDE1IEwzOCAzNSBMMzAgMzUgTDI2IDE1WiIgZmlsbD0iIzUwZTZmZiIgb3BhY2l0eT0iMC44NSIvPg0KPC9zdmc+DQo=" x="893" y="5" width="20" height="20"/>
-            <text x="980" y="19" fill="#fff" font-size="10" font-weight="600" text-anchor="middle">Microsoft Azure</text>
+            <rect x="940" y="4" width="110" height="22" rx="4" fill="#0078d4"/>
+            <text x="995" y="19" fill="#fff" font-size="10" font-weight="600" text-anchor="middle">Microsoft Azure</text>
 
             <defs><symbol id="flow-num" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#0078d4"/></symbol></defs>
 
