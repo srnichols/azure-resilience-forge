@@ -19,3 +19,10 @@ updates:
           - 'astro'
           - '@astrojs/*'
           - 'starlight-*'
+    ignore:
+      # @astrojs/check accepts TypeScript 5 or 6 only (peer range "^5.0.0 || ^6.0.0"), so TypeScript 7 fails
+      # npm ci with ERESOLVE (Dependabot's 6.0.3 to 7.0.2 update failed the site build on that). Remove this
+      # entry when a release of @astrojs/check lists TypeScript 7 in its peer range.
+      - dependency-name: typescript
+        versions:
+          - '7.x'
