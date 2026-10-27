@@ -1,16 +1,9 @@
 name: CI - .NET
 
 on:
+  # No paths filter on pull requests: the main ruleset requires this check, and a required check that a
+  # filter skips never reports, which would block every pull request that doesn't match the filter.
   pull_request:
-    paths:
-      - 'src/control-plane/**'
-      - 'src/bicep/foundation/dev-data-plane/**'
-      # ChartsLicenseTests reads this page, so a change to it alone has to run them.
-      - 'site/src/content/docs/manual/reference/third-party-licenses.md'
-      - 'AzureResilienceForge.slnx'
-      - 'global.json'
-      - '.editorconfig'
-      - '.github/workflows/ci-dotnet.yml'
   push:
     branches: [main]
     paths:
