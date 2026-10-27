@@ -1,10 +1,9 @@
 name: Site
 
 on:
+  # No paths filter on pull requests: the main ruleset requires this check, and a required check that a
+  # filter skips never reports, which would block every pull request that doesn't match the filter.
   pull_request:
-    paths:
-      - 'site/**'
-      - '.github/workflows/site.yml'
   push:
     branches: [main]
     paths:
