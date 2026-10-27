@@ -15,7 +15,7 @@ This procedure hasn't been validated end to end yet. Commands and parameters may
 A validation drill proves that a workload can be restored into an isolated Validation Twin, scanned, tested, scored, and cleaned up. The current PowerShell pipeline is **in development** and has only been exercised with a mock backup plug-in, not with real backup platform restores.
 
 :::note[What has run on real Azure]
-The deploy and cleanup ends of this pipeline have run on real Azure in a test subscription. A drill deployed a Validation Twin, stages 2 to 5 ran on the mock plug-in, the score was graded **Simulated** and marked not quotable, and a cleanup then removed the twin in about five minutes. An orphan check found nothing left. Because the mock plug-in supplied stages 2 to 5, that score isn't evidence that anything can be recovered.
+The deploy and cleanup ends of this pipeline have run on real Azure in a test subscription. A drill deployed a Validation Twin, stages 2 to 5 ran on the mock plug-in, the score was graded **Simulated** and marked not quotable, and a cleanup then removed the twin in about five minutes. Because the mock plug-in supplied stages 2 to 5, that score isn't evidence that anything can be recovered.
 :::
 
 Use this page for a controlled non-production drill.
