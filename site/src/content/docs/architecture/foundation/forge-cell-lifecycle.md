@@ -11,7 +11,7 @@ sidebar:
 A Forge Cell is temporary by default. Forge creates it for a validation drill or recovery workflow, restores data into it, validates the workload, records evidence, and removes the infrastructure when the work is done.
 
 :::caution[Preview]
-The validation drill pipeline is in development. The six-stage flow exists and includes automatic cleanup, but it has been exercised with a mock backup plug-in rather than real backup platforms.
+The validation drill pipeline is in development. The six-stage flow exists, and a separate cleanup script removes the cell when you run it. The flow has been exercised with a mock backup plug-in rather than real backup platforms.
 :::
 
 ![Forge Cell lifecycle showing schedule, provision, rehydrate, validate, report, and destroy stages](../../../../assets/diagrams/cell-lifecycle-1.svg)
@@ -57,6 +57,6 @@ _Figure: Forge Cell lifecycle from request through cleanup._
 | Scan | In development | Clean-restore checks are part of the design and implementation work. |
 | Validate and score | In development | Recovery confidence scoring is implemented as pipeline logic, with some inputs still simulated. |
 | Report | In development | Sentinel content and evidence modules exist. |
-| Cleanup | In development | Automatic cleanup is part of the drill pipeline. |
+| Cleanup | In development | A separate cleanup script removes a cell when you run it. The drill driver doesn't run it for you. |
 
 For the drill pattern built on this lifecycle, see [Validation drill](/azure-resilience-forge/architecture/patterns/validation-drill/). For the operations view, see [Operations portal](/azure-resilience-forge/manual/operate/operations-portal/).

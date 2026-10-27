@@ -49,7 +49,7 @@ The engineering specification defines a six-stage pipeline. The current implemen
 | Validate | Boot services and run workload health tests from the manifest. | Test results, pass/fail status, RTO, and RPO. |
 | Score and clean up | Compute the recovery confidence score, write results, and destroy the cell. | `BCDRValidationResult_CL`, report artifacts, and teardown status. |
 
-The pipeline should always clean up. If a stage fails, the failure is preserved in the result and the teardown stage still runs unless the cell must be retained temporarily for debugging.
+The pipeline should always clean up, but in the current implementation the drill driver doesn't remove the twin itself: you run a separate cleanup script, including after a failed drill. If a stage fails, the failure is preserved in the result.
 
 ## Recovery confidence score
 
@@ -92,7 +92,7 @@ Forge writes the score and stage details to Microsoft Sentinel custom tables so 
 | Area | Status | Notes |
 | --- | --- | --- |
 | Forge Cell infrastructure | In development | Deployed and redeployed idempotently in a test subscription. |
-| Validation drill pipeline | In development | Six-stage PowerShell pipeline with automatic cleanup; exercised with a mock backup plug-in only. |
+| Validation drill pipeline | In development | Six-stage PowerShell pipeline and a separate cleanup script that you run; exercised with a mock backup plug-in only. |
 | Recovery confidence score | In development | Algorithm is specified; implementation is being integrated. |
 | Sentinel results | In development | Custom tables and workbooks exist, but reporting continues to evolve. |
 | Real backup vendor restores | Future | The plug-in contract is vendor-neutral; production adapters are not validated end to end. |

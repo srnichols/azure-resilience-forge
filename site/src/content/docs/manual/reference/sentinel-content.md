@@ -8,7 +8,7 @@ sidebar:
     variant: caution
 ---
 
-Forge includes Microsoft Sentinel content for recovery validation, plug-in monitoring, clean-room recovery, forensic investigation, and agent audit. The content is **in development**.
+Forge includes Microsoft Sentinel content for recovery validation, plug-in monitoring, clean-room recovery, forensic investigation, and agent audit. The content is **in development**. [What has been tested](#what-has-been-tested) says what has run.
 
 ## Custom tables
 
@@ -49,10 +49,10 @@ The development build still uses vendor-specific names for some tables, rules, a
 | `credential-exposure-detection.yaml` | Detects credentials in scanned backup data | High |
 | `defender-posture-recovery-correlation.yaml` | Alerts when recovered workload posture is below threshold | High |
 | `defender-ti-ioc-matching.yaml` | Matches threat indicators in backup data | High |
-| `forensic-evidence-tampering.yaml` | Detects write attempts against read-only forensic evidence | Critical |
+| `forensic-evidence-tampering.yaml` | Detects write attempts against read-only forensic evidence | High |
 | `forensic-ioc-correlation.yaml` | Correlates forensic backup hashes with threat indicators | High |
 | `vault-defender-correlation.yaml` | Correlates storage security alerts with active incidents | High |
-| `vault-integrity-violation.yaml` | Detects write attempts against immutable storage | Critical |
+| `vault-integrity-violation.yaml` | Detects write attempts against immutable storage | High |
 | `multi-partner-anomaly.yaml` | Detects anomalous backup behavior across configured sources | Medium |
 | `multi-partner-backup-status.yaml` | Detects backup job failures across configured sources | Medium |
 | `multi-partner-ransomware.yaml` | Detects ransomware indicators across configured sources | High |
@@ -64,6 +64,10 @@ The development build still uses vendor-specific names for some tables, rules, a
 | `stale-shadow-identity.yaml` | Detects temporary identities remaining after deactivation | Medium |
 | `suspicious-keyvault-access.yaml` | Detects unusual secret-store access patterns | High |
 | `suspicious-shadow-login.yaml` | Detects suspicious logins by temporary identities | High |
+
+:::note[Severity]
+Microsoft Sentinel has four alert severities: Informational, Low, Medium, and High. It has no Critical severity, so rules that were written to raise Critical alerts use High instead. The `vault-defender-correlation.yaml` rule keeps its severity at High, and it puts CRITICAL in the alert name when it correlates an alert with an active incident for the same Forge Cell.
+:::
 
 ## Workbooks
 
@@ -85,11 +89,27 @@ The development build still uses vendor-specific names for some tables, rules, a
 | --- | --- |
 | `auto-isolate-cell.json` | Isolates a recovery environment after a high-severity alert |
 | `clean-restore-point-select.json` | Recommends a clean restore point from backup history and threat findings |
+| `clean-room-activate.json` | Requests approval, then provisions a clean-room recovery environment. It fails closed: if approval is denied, times out, or errors, nothing is provisioned |
 | `post-recovery-attestation.json` | Runs post-recovery checks and records an attestation result |
+| `refresh-cell-lifecycle-state.json` | Refreshes a watchlist of each Forge Cell's lifecycle state on a daily schedule |
 | `staging-promotion-gate.json` | Gates staging promotion with tests, posture checks, and approval |
 | `trigger-dr-validation.json` | Provisions an ephemeral environment, runs validation, and reports results |
 
+## What has been tested
+
+Forge ran this content in a test workspace, using sample rows posted to the custom tables. It hasn't been run in a customer or production workspace.
+
+| Area | What happened |
+| --- | --- |
+| Analytics rules: import | 22 of the 24 rules imported. The other two, `clean-room-unauthorized-access.yaml` and `defender-posture-recovery-correlation.yaml`, read columns that the Forge Cell lifecycle table doesn't define. |
+| Analytics rules: alerts | The sample rows raised alerts from a few of the rules. Most rules haven't been run against data. |
+| Playbooks: deployment | All 7 playbooks deployed, each with a managed identity. |
+| Playbooks: runs | A valid request to the clean-room activation playbook failed closed at the approval step and provisioned nothing, so the path from approval to provisioning hasn't run on real Azure. The attestation playbook stopped at its checks, so the steps that build, hash, and store its report haven't run on real Azure. |
+| Restore-point scoring | The scoring steps of `clean-restore-point-select.json`, run as a copy on the real Azure Logic Apps engine, matched a separate reference implementation on 23 of 23 test cases. |
+
 ## Deployment notes
+
+Forge doesn't include a script that deploys this content to a workspace yet, so you import it yourself.
 
 1. Create custom tables before DCR ingestion.
 2. Deploy DCRs and grant managed identity roles.
@@ -97,6 +117,8 @@ The development build still uses vendor-specific names for some tables, rules, a
 4. Import workbooks.
 5. Deploy playbooks with managed identity.
 6. Attach automation rules only after testing in a non-production workspace.
+
+Each playbook runs as its own managed identity and calls Azure services with HTTP actions, so grant that identity the roles its steps need. A new role assignment can take several minutes to reach a managed identity, so a call that fails with a 403 right after the assignment may succeed later.
 
 ## Related
 

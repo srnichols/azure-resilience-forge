@@ -14,6 +14,10 @@ This procedure hasn't been validated end to end yet. Commands and parameters may
 
 A validation drill proves that a workload can be restored into an isolated Validation Twin, scanned, tested, scored, and cleaned up. The current PowerShell pipeline is **in development** and has only been exercised with a mock backup plug-in, not with real backup platform restores.
 
+:::note[What has run on real Azure]
+The deploy and cleanup ends of this pipeline have run on real Azure in a test subscription. A drill deployed a Validation Twin, stages 2 to 5 ran on the mock plug-in, the score was graded **Simulated** and marked not quotable, and a cleanup then removed the twin in about five minutes. An orphan check found nothing left. Because the mock plug-in supplied stages 2 to 5, that score isn't evidence that anything can be recovered.
+:::
+
 Use this page for a controlled non-production drill.
 
 ## What the drill does
@@ -106,16 +110,20 @@ The script refuses to run if `TwinRg` equals `SourceCellRg`.
 
 ## Interpret the result
 
+The last line of the output says how to read the result.
+
 | Signal | Meaning |
 | --- | --- |
-| All stages pass | The preview pipeline completed |
-| One or more stages fail | Review the failed stage and rerun only after remediation |
-| Twin resource group remains | Cleanup didn't complete; verify TTL cleanup or delete manually |
+| Last line says `SIMULATED` | All stages passed, but stages 2 to 5 used the mock plug-in; the score isn't quotable and isn't a recovery result |
+| Last line says `UNVERIFIED` | All stages passed, but the plug-in didn't mark its evidence as live; the score isn't a recovery result |
+| Last line says `PASSED` | All stages passed, and every stage that feeds the score used live evidence |
+| Last line says `FAILED` or `INCOMPLETE` | A stage failed or was skipped; review it and rerun only after remediation |
+| Twin resource group remains | The drill driver doesn't remove the twin; run the cleanup script, then confirm the group is gone |
 | Source resource count changed | Stop and investigate before rerunning |
 
 ## Postflight cleanup
 
-1. Confirm the twin resource group is gone.
+1. Run the cleanup script, `Invoke-TtlCleanup.ps1`. At the end of a real run, the driver prints the exact command, because it doesn't remove the twin itself. Then confirm that the twin resource group is gone.
 2. Confirm the source resource count matches the preflight value.
 3. Query `BCDRValidationResult_CL` for the run result if Sentinel is configured.
 4. Save the run ID and findings in your operating notes.

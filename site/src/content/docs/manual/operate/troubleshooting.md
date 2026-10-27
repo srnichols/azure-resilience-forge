@@ -59,8 +59,10 @@ Use placeholders in commands until you substitute values from your environment.
 | `QuotaExceeded` during deployment | Regional vCPU quota is too low | Check `az vm list-usage` and request quota increase |
 | Private endpoint resolves to public IP | Private DNS zone missing or not linked | Verify `privatelink.*` zones and VNet links |
 | Microsoft Sentinel tables are empty | DCR, identity, or endpoint issue | Verify custom tables, DCR associations, RBAC, and ingestion DNS |
+| A playbook template passes validation or `what-if`, but the deployment fails | Azure Logic Apps check a workflow definition only when they create the workflow | Read the details of the failed deployment operation, fix the workflow definition it points to, and deploy again |
 | Azure Bastion can't connect | Bastion subnet or NSG problem | Confirm `AzureBastionSubnet` exists and is `/26` or larger |
 | Key Vault access denied | Managed identity lacks RBAC | Assign Key Vault Secrets User or required crypto role |
+| A managed identity gets a 403 right after you assign it a role | A new role assignment can take several minutes to reach a managed identity | Wait several minutes and try again; if it still fails, check the role and its scope |
 | Defender for Cloud stays on Free tier | Resource provider or plan not enabled | Register `Microsoft.Security` and enable relevant plans |
 | Budget alerts don't fire | Wrong scope or missing contacts | Review budget scope, thresholds, action groups, and start date |
 | Plug-in health endpoint returns 503 | Dependency or egress issue | Check Container Apps logs and egress allow-list |
