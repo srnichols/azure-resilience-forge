@@ -51,6 +51,10 @@ The engineering specification defines a six-stage pipeline. The current implemen
 
 The pipeline should always clean up, but in the current implementation the drill driver doesn't remove the twin itself: you run a separate cleanup script, including after a failed drill. If a stage fails, the failure is preserved in the result.
 
+:::note[Not connected yet]
+The pipeline doesn't send drill results to Microsoft Sentinel yet. That step is **planned**. Teardown is the separate cleanup script described above, not a pipeline stage. This applies wherever this page describes writing results to Sentinel or tearing down the cell.
+:::
+
 ## Recovery confidence score
 
 The score is a number from 0 to 100 that summarizes how well a drill went. The PowerShell drill pipeline computes it from four dimensions, each scored from 0 to 1:

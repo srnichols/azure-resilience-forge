@@ -104,7 +104,7 @@ Forge ran this content in a test workspace, using sample rows posted to the cust
 | Analytics rules: import | 22 of the 24 rules imported. The other two, `clean-room-unauthorized-access.yaml` and `defender-posture-recovery-correlation.yaml`, read columns that the Forge Cell lifecycle table doesn't define. |
 | Analytics rules: alerts | The sample rows raised alerts from a few of the rules. Most rules haven't been run against data. |
 | Playbooks: deployment | All 7 playbooks deployed, each with a managed identity. |
-| Playbooks: runs | A valid request to the clean-room activation playbook failed closed at the approval step and provisioned nothing, so the path from approval to provisioning hasn't run on real Azure. The attestation playbook stopped at its checks, so the steps that build, hash, and store its report haven't run on real Azure. |
+| Playbooks: runs | A valid request to the clean-room activation playbook failed closed at the approval step and provisioned nothing, so the path from approval to provisioning hasn't run on real Azure. The attestation playbook stopped at its checks, so the steps that build and store its report haven't run on real Azure. |
 | Restore-point scoring | The scoring steps of `clean-restore-point-select.json`, run as a copy on the real Azure Logic Apps engine, matched a separate reference implementation on 23 of 23 test cases. |
 
 ## Deployment notes
@@ -119,6 +119,8 @@ Forge doesn't include a script that deploys this content to a workspace yet, so 
 6. Attach automation rules only after testing in a non-production workspace.
 
 Each playbook runs as its own managed identity and calls Azure services with HTTP actions, so grant that identity the roles its steps need. A new role assignment can take several minutes to reach a managed identity, so a call that fails with a 403 right after the assignment may succeed later.
+
+The clean-room activation playbook sends its default approval email through an Office 365 Outlook connection, which the owner of the approval mailbox must authorize once after you deploy it; until then, the approval step fails and nothing is provisioned.
 
 ## Related
 

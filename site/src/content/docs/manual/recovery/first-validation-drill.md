@@ -125,7 +125,7 @@ The last line of the output says how to read the result.
 
 1. Run the cleanup script, `Invoke-TtlCleanup.ps1`. At the end of a real run, the driver prints the exact command, because it doesn't remove the twin itself. Then confirm that the twin resource group is gone.
 2. Confirm the source resource count matches the preflight value.
-3. Query `BCDRValidationResult_CL` for the run result if Sentinel is configured.
+3. Read the run result in the console output and in the stage 6 result file, `stage-6-result.json`, in the pipeline's artifacts folder. The file holds the score, its grade, and whether it's quotable. Sending results to Microsoft Sentinel is planned, so the pipeline doesn't write them to a Sentinel table yet.
 4. Save the run ID and findings in your operating notes.
 
 ## Watch a drill in the portal

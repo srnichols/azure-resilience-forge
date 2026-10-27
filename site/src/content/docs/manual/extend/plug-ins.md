@@ -58,7 +58,7 @@ The sandbox isolates plug-in code from production and from other cells. It uses 
 
 ## Create a plug-in package
 
-1. Define a manifest with metadata, version, supported stations, timeouts, resource needs, and egress allow-list.
+1. Define a manifest with the plug-in's identity and version, image, platform version range, resource limits, capabilities, egress allow-list, health contract, and signature method.
 2. Implement each station entry point.
 3. Add a health endpoint.
 4. Emit structured logs that don't include raw backup data.
@@ -69,32 +69,40 @@ The sandbox isolates plug-in code from production and from other cells. It uses 
 Minimal manifest shape:
 
 ```yaml
-apiVersion: forge.azure.com/v1
-kind: PluginManifest
-metadata:
-  name: contoso-backup
-  version: 0.1.0
-spec:
-  vendor: contoso
-  stages:
-    - name: ingest
-      entrypoint: /app/ingest
-      timeout: 30m
-      required: true
-    - name: scan
-      entrypoint: /app/scan
-      timeout: 60m
-      required: true
-  requirements:
-    minCpuCores: 1
-    minMemoryGb: 2
-    egressAllowList:
-      - api.contoso.example
-      - "*.vault.azure.net"
-  healthCheck:
-    path: /health
-    intervalSeconds: 30
+id: contoso-backup
+version: 0.1.0
+displayName: Contoso Backup
+description: Mounts Contoso backup data and scans it for threats.
+partner:
+  name: Contoso
+pillar: protect
+image:
+  registry: contosoregistry.azurecr.io
+  repository: plugins/contoso-backup
+  tag: "0.1.0"
+  digest: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+platform:
+  minVersion: ">=0.1.0"
+  maxVersion: "<1.0.0"
+resources:
+  cpu: 1
+  memoryGiB: 2
+  timeoutMinutes: 15
+healthContract: ./health-contract.json
+capabilities:
+  - backup-mount
+  - threat-scan
+egressAllowList:
+  - destination: api.contoso.example
+    port: 443
+    protocol: HTTPS
+    purpose: Backup platform API
+signature:
+  method: cosign-key
+  verifyScript: ./verify-signature.ps1
 ```
+
+Every field shown is required. `pillar` is `protect`, `secure`, or `analyze`, and `signature.method` is `cosign-key` or `cosign-keyless`.
 
 ## Install and validate
 
