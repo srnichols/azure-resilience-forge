@@ -15,7 +15,7 @@ This procedure hasn't been validated end to end yet. Commands and parameters may
 Forge plug-ins let backup platforms and supporting tools participate in validation and recovery workflows without changing the Forge Cell foundation. The plug-in contract is **in development**. Vendor adapters are prototypes or stubs, and the certification process is planned.
 
 :::note[What has run on real Azure]
-A stand-in reference plug-in, which isn't a backup product and returns sample data, was signed, installed in the sandbox, and uninstalled on real Azure in a test subscription. Its container app reported a healthy revision while it was installed. An earlier attempt found two defects. Both were fixed, and a later attempt on the fixed code completed. The run involved no backup platform and no real backup data.
+A stand-in reference plug-in, which isn't a backup product and returns sample data, was signed, installed in the sandbox, and uninstalled on real Azure in a test subscription. Its container app reported a healthy revision while it was installed. An earlier attempt found defects and didn't get past the install. The defects were fixed, and a later attempt on the fixed code completed. The run involved no backup platform and no real backup data.
 :::
 
 Use plug-ins when you need a backup platform to mount restore data, scan it, provide forensic evidence, validate workloads, or support recovery cutover.
