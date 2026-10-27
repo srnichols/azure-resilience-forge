@@ -33,6 +33,16 @@ To check your own environment-specific values locally (for example, your subscri
 
 Use [Conventional Commits](https://www.conventionalcommits.org/), for example `feat(drills): measure recovery time`, `fix(bicep): pin VM image`, or `docs(site): add quick start`.
 
+## Contribution terms
+
+By submitting a contribution you agree that it is licensed under the project's [MIT License](LICENSE) and that you have the right to submit it. There is no contributor license agreement. Everyone taking part follows the [Code of Conduct](CODE_OF_CONDUCT.md).
+
+## How review works
+
+The project has one maintainer, who reviews every pull request and is the only person who can approve and merge one. Review is best effort, and small, focused pull requests that follow the template are reviewed fastest. A change must pass every required check before it can be merged.
+
+To contribute, fork the repository, create a branch, make your change, run the local checks above, and open a pull request against `main`. Workflow runs for a pull request from a fork start only after the maintainer approves them.
+
 ## Coding standards
 
 - **Bicep:** `@description` on every parameter, `@secure()` on secrets, and no hardcoded names, locations, or SKUs.
