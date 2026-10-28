@@ -18,7 +18,7 @@ export default defineConfig({
 		starlight({
 			title: 'Azure Resilience Forge',
 			description:
-				'A free community harness and dashboard, planned as open source, that proves Azure workloads can be recovered: isolated recovery drills, measured RTO and RPO, malware-checked restores, and signed evidence.',
+				'A free, open source community harness and dashboard that proves Azure workloads can be recovered: isolated recovery drills, measured RTO and RPO, malware-checked restores, and signed evidence.',
 			logo: { src: './src/assets/forge-mark.svg' },
 			favicon: '/favicon.svg',
 			social: [{ icon: 'github', label: 'GitHub', href: repositoryUrl }],

@@ -1,1 +1,8 @@
 blank_issues_enabled: true
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/srnichols/azure-resilience-forge/security/advisories/new
+    about: Don't open a public issue for a vulnerability. Use a private report.
+  - name: Read the Forge Manual
+    url: https://srnichols.github.io/azure-resilience-forge/manual/
+    about: Concepts, deployment, and troubleshooting.

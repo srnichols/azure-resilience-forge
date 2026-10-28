@@ -4,7 +4,7 @@
 
 **Don't report security vulnerabilities through public GitHub issues, discussions, or pull requests.**
 
-While the repository is private, report vulnerabilities directly to the maintainers listed in [CODEOWNERS](.github/CODEOWNERS). After public release, use the **Report a vulnerability** button on the repository's **Security** tab.
+Use the **Report a vulnerability** button on the repository's **Security** tab. It opens a private report that only the maintainers can read.
 
 Include as much of the following as you can:
 

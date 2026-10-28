@@ -23,7 +23,7 @@ This guide runs the control plane in demo mode. Demo mode skips sign-in and trea
 ## What you need
 
 - The [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0), version 10.0.400 or later. The repository's `global.json` asks for it.
-- Git, and access to the repository. Forge is in a private preview, so `git clone` works only for people who have been invited. If it's refused, ask whoever shared Forge with you.
+- Git. The repository is public, so `git clone` needs no invitation.
 - PowerShell 7 for step 4. Any MCP client, such as GitHub Copilot, works instead.
 
 ## 1. Start the portal

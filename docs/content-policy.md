@@ -1,6 +1,6 @@
 # Content policy
 
-This repository will become public, and making a repository public exposes its entire commit history. Treat every commit as published.
+This repository is public, and anyone can read its entire commit history. Treat every commit as published.
 
 ## Never commit
 
@@ -45,8 +45,8 @@ An entry that starts with `token:` describes a longer token, such as a framework
 
 ## If something sensitive gets committed
 
-Deleting it in a new commit isn't enough, because it stays in history.
+Deleting it in a new commit isn't enough, because it stays in history, and anyone may already have cloned or forked it.
 
-1. Stop, and tell a maintainer.
-2. Rotate any exposed credential immediately.
-3. Rewrite history to remove it before the repository is made public.
+1. Stop, and tell a maintainer. Report a vulnerability or an exposed credential privately, as described in [SECURITY.md](../SECURITY.md).
+2. Rotate any exposed credential immediately, and treat it as compromised: removing it from history doesn't remove the copies that others hold.
+3. A maintainer removes it from history and asks GitHub Support to clear the cached views and pull request references that still show it. Existing clones and forks can't be cleaned.

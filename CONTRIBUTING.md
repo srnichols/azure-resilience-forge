@@ -4,7 +4,7 @@ Thanks for helping build Azure Resilience Forge.
 
 ## Before you start
 
-- Read the [content policy](docs/content-policy.md). It defines what must never be committed, because this repository will become public, history included.
+- Read the [content policy](docs/content-policy.md). It defines what must never be committed, because this repository is public, history included.
 - Open an issue to discuss significant changes before you start work.
 
 ## Development workflow

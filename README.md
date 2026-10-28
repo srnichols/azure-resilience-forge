@@ -11,7 +11,7 @@ It's designed to restore a backup into a temporary, sealed environment in your o
 > [!IMPORTANT]
 > **Status: pre-MVP, shared for early feedback.** Interfaces, templates, and documentation will change without notice. Don't use it for production recovery yet. No real backup has been restored end to end, and the drills you can run today use simulated results. [What works today](site/src/content/docs/manual/foundations/what-works-today.md) has the detail.
 >
-> The repository is private during the preview, so access is by invitation. The plan is to publish Forge as open source.
+> Forge is open source under the [MIT License](LICENSE). Issues and pull requests are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 > [!NOTE]
 > Azure Resilience Forge is a community project. It is **not an official Microsoft product** and isn't supported under any Microsoft standard support program or service. The Azure services it deploys are governed by their own terms, pricing, and SLAs.

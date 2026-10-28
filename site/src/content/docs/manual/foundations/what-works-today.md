@@ -52,7 +52,7 @@ The confidence scores and recovery times in the portal come from the control pla
 
 ## Project status
 
-The repository is private during the preview, and access is by invitation. The license is being finalized before the first release, and the plan is to publish Forge as open source. Forge isn't an official Microsoft product, and it isn't supported under any Microsoft support program. The Azure services it uses keep their own terms, pricing, and service commitments.
+The repository is public, and the code is released as open source under the MIT License. Forge isn't an official Microsoft product, and it isn't supported under any Microsoft support program. The Azure services it uses keep their own terms, pricing, and service commitments.
 
 ## Related
 
