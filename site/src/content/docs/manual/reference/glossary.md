@@ -24,6 +24,9 @@ This glossary defines the public vocabulary used across the Forge Manual and Arc
 **Control plane**
 : The web app and API that start drills and show the results. It's a .NET service that hosts the Blazor operations portal, GraphQL API, MCP server, WebSocket event hub, health endpoint, and discovery document.
 
+**Coverage**
+: What a scan module inspected: complete, partial, skipped, unavailable, or not applicable, with a reason when it isn't complete. A drill can't look cleaner than its coverage.
+
 **Customer**
 : In the control plane, an organization or business unit whose workloads Forge protects. A customer has an owner, a recovery tier, a data residency, and one or more Forge Cells.
 
@@ -47,6 +50,9 @@ This glossary defines the public vocabulary used across the Forge Manual and Arc
 
 **Forge Cell**
 : A sealed, temporary environment in Azure where a restore is tested or a recovery is run. It has its own network, identity, storage, monitoring, and compute, plus optional modules. A Forge Cell can be a Recovery Twin, Validation Twin, Forensic Twin, or Analytics Twin.
+
+**Gate, advisory, required**
+: The mode of a scan module. A gate module fails stage 4 on a high or critical finding. An advisory module reports and never blocks. A required module has to be a gate module, and it must be complete or stage 4 fails.
 
 **GraphQL API**
 : Control-plane API exposed at `/graphql` for portal and integration queries.
@@ -72,6 +78,9 @@ This glossary defines the public vocabulary used across the Forge Manual and Arc
 **Operations portal**
 : The Blazor user interface for operators to view cells, operations, reports, plug-ins, manifests, agent queues, and configuration.
 
+**Partial**
+: For one scan module, it inspected only part of what was in scope. For a drill, the overall result `partial` means that nothing failed but a scored scan module wasn't complete. It's never a pass.
+
 **Planned**
 : Designed, but not built.
 
@@ -85,19 +94,31 @@ This glossary defines the public vocabulary used across the Forge Manual and Arc
 : A number from 0 to 100 that sums up how well a drill went. In the preview it combines data, infrastructure, recovery, and security health. The preview portal labels it **DR Confidence**.
 
 **Recovery point objective (RPO)**
-: How much recent data you can afford to lose, measured as a length of time. A drill reports how old the restored data is.
+: How much recent data you can afford to lose, measured as a length of time. A drill is designed to report how old the restored data is.
 
 **Recovery time objective (RTO)**
-: How long you can afford to be down. A drill measures how long recovery takes.
+: How long you can afford to be down. A drill is designed to measure how long recovery takes.
 
 **Recovery Twin**
 : A Forge Cell used to restore a workload for recovery or for a recovery rehearsal. It may be persistent or ephemeral.
 
+**Restore provider**
+: The part of Forge that restores a recovery point into the Validation Twin in stage 2. The manifest's `source.backupProvider` picks it: an Azure service first, then an open-source tool, then a third-party adapter, and never a silent fall-through to another kind. No restore provider exists yet. In development.
+
 **Sample scenario**
 : A set of sample data that the control plane loads in demo mode, such as **Default — mixed fleet** or **Ransomware — active incident**. Select one with the portal's **Scenario** picker.
 
+**Scan module**
+: One check that stage 4 can run on restored data or the recovered environment, such as Defender for Storage malware scanning. It returns findings together with its coverage. It's a stage module, not a plug-in. In development.
+
+**Scan profile**
+: What a drill runs with for each scan module: whether it's on, its mode, whether it's required, and its options. It starts from the defaults of the Forge Cell type, and a JSON file given with `-ScanProfilePath` can override them.
+
 **Stage**
-: One script in the PowerShell drill pipeline. There are six. A stage isn't the same as a station.
+: One script in the PowerShell drill pipeline. There are six. A stage isn't the same as a station. Stage modules run inside a stage.
+
+**Stage module**
+: A switchable module that runs inside one stage of the drill pipeline and returns measurements, findings, and coverage. A scan module is a stage module for stage 4. A stage module isn't a plug-in. In development.
 
 **Station**
 : One of five jobs a plug-in can do in the control plane's pipeline view: Ingest, Scan, Forensics, Validate, and Recover.

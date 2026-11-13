@@ -23,7 +23,7 @@ Forge includes Microsoft Sentinel content for recovery validation, plug-in monit
 | `AcfrPluginHealth_CL` | Plug-in health checks, failures, and availability |
 | `AgentStateAudit_CL` | Agent-state backup, restore, and validation audit events |
 | `BCDRDriftDetection_CL` | Production-versus-recovery configuration drift results |
-| `BCDRValidationResult_CL` | Validation results, RTO/RPO, and health scores |
+| `BCDRValidationResult_CL` | Validation results, RTO/RPO, and health scores, with optional columns for scan module and stage module results |
 | `<Adapter>AnomalyAlert_CL` | Backup or data-protection anomaly observations |
 | `<Adapter>BackupStatus_CL` | Backup job status, timing, transfer, and recovery-point metrics |
 | `<Adapter>ThreatDetection_CL` | Threat and indicator findings from backup scans |
@@ -35,6 +35,17 @@ Backup-platform telemetry uses adapter-prefixed tables: each plug-in adapter wri
 :::note[Naming is being standardized]
 The development build still uses vendor-specific names for some tables, rules, and workbooks. They're being renamed to the vendor-neutral names on this page before the source is published.
 :::
+
+## Scan and stage module results
+
+`BCDRValidationResult_CL` has two optional columns for the modules that ran in a drill. Both hold counts, reason tokens, and measurements only. They carry no finding title, resource reference, or message.
+
+| Column | What it holds |
+| --- | --- |
+| `ScanEngineResults` | One object per drill. For each scan module, its mode, whether it was required, its coverage (the state, a reason, and the fraction of what was in scope), and the number of findings at each severity. The column keeps the name from when scan modules were called scan engines. |
+| `StageModuleResults` | One array per drill. For each module that ran, the stage, mode, coverage, finding counts, and measurements (name, value, and unit). The array also has entries for the protect step and the end-of-drill cleanup. It's limited to 20 measurements per module and 32 KB in all, and a `truncated` marker says when it was cut. |
+
+A row written before these columns existed has neither. The sender adds them only when the caller supplies them, and no pipeline script posts a row yet, so drill results reach your workspace only if you post them yourself.
 
 ## Analytics rules
 
