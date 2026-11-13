@@ -19,3 +19,4 @@ All notable changes to this project are documented in this file. The format foll
 
 - Site no longer names third-party backup vendors or shows vendor branding. Diagrams use a neutral backup-platform icon, plug-in catalog wording describes publishers rather than partners, and Sentinel reference names are vendor-neutral.
 - Icon captions, group labels, and step numbers in the persistent Recovery Twin diagram are visible again.
+- The control plane page and the service and tool matrices no longer say that Azure Cosmos DB stores cells, customers, manifests, and drill operations. Only the partner and capability catalog is stored there, and the rest is held in memory. The site description and the README plug-in row no longer describe planned capabilities as present.

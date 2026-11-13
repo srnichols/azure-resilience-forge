@@ -82,7 +82,7 @@ Some services aren't tied to a single station. They provide the hosting and netw
 | Tool | Where it applies | What Forge uses it for | Forge integration status |
 | --- | --- | --- | --- |
 | [Azure Container Apps](https://learn.microsoft.com/azure/container-apps/overview) | Ingest, Scan, Validate | Sandboxed plug-in workers and drill runner jobs. | In development |
-| [Azure Cosmos DB](https://learn.microsoft.com/azure/cosmos-db/introduction) | All stations | Control-plane state, drill metadata, and workflow records. | In development |
+| [Azure Cosmos DB](https://learn.microsoft.com/azure/cosmos-db/introduction) | All stations | The partner and capability catalog today. Other control-plane state is held in memory, and storing it here is planned. | In development |
 | [Azure Firewall](https://learn.microsoft.com/azure/firewall/overview) | All stations | Controlled egress from isolated cells and plug-in sandboxes. | In development |
 | [Azure Private Link](https://learn.microsoft.com/azure/private-link/private-link-overview) | All stations | Private connectivity to supported Azure services. | In development |
 | [Azure Bastion](https://learn.microsoft.com/azure/bastion/bastion-overview) | Forensics, Validate, Recover | Controlled operator RDP or SSH access without public IP addresses. | In development |
