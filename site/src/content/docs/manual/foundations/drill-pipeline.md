@@ -75,6 +75,8 @@ Scan modules are one kind of **stage module**: a switchable module that runs ins
 
 Stage 2 has a second mode for **restore providers**. With `-RestoreMode provider`, the driver asks a restore provider to restore the recovery point. The manifest's `source.backupProvider` picks it: an Azure service first, then an open-source tool, then a third-party adapter. If the manifest names a provider that can't be used, Forge doesn't try another kind, and stage 2 fails instead.
 
+By design, Forge conducts the restore and measures it. Your own backup service stays the data plane, Forge writes no backup data of its own, and it doesn't change your backup policy, vault settings, or replication settings during a drill.
+
 Around the provider, the framework supplies:
 
 - A pre-flight that checks the prerequisites before anything is created.
