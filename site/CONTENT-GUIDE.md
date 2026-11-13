@@ -45,6 +45,8 @@ Current implementation status lives in one place: the [What works today](./src/c
 
 Don't name third-party backup vendors or their products anywhere on the site, not even as examples of platforms that could integrate. Use generic wording such as "third-party backup platforms". Forge is the default brand: describe the portal's brand picker and plug-in catalog entries as samples of what a plug-in publisher could supply. The content gate's private deny-list enforces this.
 
+There is one exception for open-source tools that are literal values in the product, such as the open-source tool names that `backupProvider` accepts. Name them only in reference tables, next to the status of the capability. Never name them in positioning copy, and don't imply support, certification, or partnership.
+
 ## Terminology
 
 | Use | Instead of |
@@ -57,6 +59,7 @@ Don't name third-party backup vendors or their products anywhere on the site, no
 | plug-in, plug-in pipeline | plugin, Partner Plugin Pipeline |
 | recovery confidence score | DR Confidence Score |
 | stations: Ingest, Scan, Forensics, Validate, Recover | INGEST, SCAN, FORENSICS, VALIDATE, RECOVER |
+| scan module, stage module, restore provider | scan engine, or plug-in (a plug-in is a sandboxed add-on, not one of Forge's own modules) |
 | Deployment Stamps pattern | ASPA |
 
 Use exact Microsoft product names: Resiliency in Azure, Azure Backup, Azure Site Recovery, Microsoft Defender for Cloud, Microsoft Sentinel, Azure Chaos Studio, Azure Confidential Ledger, Azure Key Vault, Azure Container Apps, Microsoft Entra ID, Azure Resource Graph, Azure Bastion, Azure Firewall, Azure Private Link, Microsoft Purview, Microsoft Security Copilot, GitHub Copilot, and Azure Developer CLI (`azd`).
