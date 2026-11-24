@@ -14,6 +14,7 @@ All notable changes to this project are documented in this file. The format foll
 - Content gate allow-list entries that start with `token:` permit a private-literal match only when it sits entirely inside a named longer token, such as an ASP.NET Core Data Protection API name. The literal on its own is still reported.
 - Control plane (`src/control-plane/`): a .NET 10 Blazor operations portal with a GraphQL API, an MCP server (stateless Streamable HTTP) and a WebSocket event hub, with its xUnit, bUnit and Pester tests, a Dockerfile, and Bicep (`src/control-plane/infra/`). It runs in demo mode on in-memory sample data with no Azure resources. The sample backup partners in the catalog, the brand picker, and the demo scenarios are fictional publishers (Litware, Tailspin, Proseware, and Wingtip).
 - `CI - .NET` workflow: builds the solution with warnings as errors, runs the tests with coverage, and builds the container image without pushing it.
+- Manual pages now describe the scan modules, stage modules, and restore-provider contract that are in development: the status page, the drill pipeline, the manifest schema (`backupProvider`, `spec.restore`, and scan module entries), the Sentinel columns for module results, the glossary, and the Microsoft tool matrix. They say what has run (recorded answers and one reduced check on a disposable Azure account) and what hasn't (no malware detection verified, no restore provider).
 
 ### Fixed
 

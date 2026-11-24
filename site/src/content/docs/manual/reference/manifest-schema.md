@@ -18,13 +18,14 @@ The Forge manifest describes the intended shape of a Forge Cell and the policies
 | `kind` | Manifest kind, such as `CellManifest` |
 | `metadata` | Name, customer, tier, creation date, version |
 | `spec.cell` | Region, secondary region, availability zones, tenancy, recovery mode, size |
-| `spec.source` | Production resource group and backup platform reference |
+| `spec.source` | Production resource group and the backup provider (`backupProvider`) |
 | `spec.backupPolicies` | RPO, RTO, targets, schedule, and retention |
 | `spec.validation` | Drill schedule, smoke tests, optional chaos experiments |
+| `spec.restore` | Optional. The restore provider, its options, and the recovery point to use |
 | `spec.health` | Last validation result and recovery confidence dimensions |
 | `spec.compliance` | Data residency, classification, and evidence requirements |
 | `spec.blastRadius` | Isolation scope and affected customer list |
-| `spec.modules` | Optional capability modules enabled for the cell |
+| `spec.modules` | Optional capability modules enabled for the cell, including [scan modules](#scan-modules-in-the-manifest) |
 | `spec.pairing` | Optional multi-region pairing settings |
 
 ## Important values
@@ -37,6 +38,26 @@ The Forge manifest describes the intended shape of a Forge Cell and the policies
 | Cell size | `standard`, `large`, `xlarge` |
 | Validation cadence | `weekly`, `monthly`, `quarterly` |
 | Result | `pass`, `fail`, `partial`, `error` |
+
+## Backup provider
+
+`spec.source.backupProvider` says where the backups come from. The restore stage picks its provider from it: an Azure service first, then an open-source tool, then a third-party adapter. The value is one of these:
+
+| Value | Meaning |
+| --- | --- |
+| `azure-backup`, `azure-site-recovery`, `mars`, `mabs` | Azure services: Azure Backup, Azure Site Recovery, the Azure Recovery Services agent (MARS), and Azure Backup Server (MABS). |
+| `restic`, `kopia`, `velero`, `pgbackrest`, `walg` | Open-source tools that write to your own Azure storage. Planned. |
+| `partner:<id>` | A third-party adapter. The id is 2 to 63 lowercase letters, digits, and hyphens, and starts with a letter. |
+
+`backupPartner` is deprecated. It still validates, with a warning. When a manifest has both fields, `backupProvider` has to be `partner:` followed by the `backupPartner` value. A `spec.source` that names neither field is rejected.
+
+The manifest also accepts optional `spec.restore`, `spec.validation.integrity`, `spec.validation.functional` (with `testPacks`), `spec.recovery.blueprint`, `spec.evidence`, `spec.schedule`, and `spec.scenario` sections. They're accepted so that a manifest you write today stays valid. The capabilities behind them are in development or planned.
+
+## Scan modules in the manifest
+
+The `spec.modules` map switches the modules of a Forge Cell. An entry for a scan module takes `enabled` and, optionally, `mode` (`gate` or `advisory`), `required`, and `options`. `required: true` is valid only with `mode: gate`. Keys that aren't scan modules pass through untouched. What a scan module returns, its findings and its coverage, is a separate contract.
+
+In the current build, scan entries reach a drill only through a JSON scan profile that you give to stage 4 with `-ScanProfilePath`. Nothing reads `spec.modules` of a manifest for the scan stage yet, and the control plane doesn't validate scan entries. See [scan modules](/azure-resilience-forge/manual/foundations/drill-pipeline/#scan-modules).
 
 ## Schema and template files
 
@@ -78,7 +99,7 @@ spec:
 
   source:
     production: rg-forge-dev-eastus2
-    backupPartner: contoso-backup
+    backupProvider: azure-backup
 
   backupPolicies:
     - name: standard-validation

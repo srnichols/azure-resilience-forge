@@ -48,6 +48,19 @@ The script accepts `-WhatIf` because it uses PowerShell `SupportsShouldProcess`.
 
 `TtlMinutes` must be between 30 and 1440. The default in the script is 480 minutes.
 
+### Optional parameters for scan modules and restore providers
+
+| Parameter | What it does | Example |
+| --- | --- | --- |
+| `ScanProfilePath` | A JSON file that maps scan module IDs to `enabled`, `mode`, `required`, and `options`. It turns on [scan modules](/azure-resilience-forge/manual/foundations/drill-pipeline/#scan-modules) in stage 4 only, and the driver prints the scan plan first. | `.\scan-profile.json` |
+| `CellType` | The kind of Forge Cell whose scan defaults apply: `validation-twin`, `recovery-twin-ephemeral`, `recovery-twin-persistent`, `forensic`, or `analytics`. It also turns on scan modules. Without it, the scan plan and stage 4 use `validation-twin`. | `validation-twin` |
+| `StageProfilePath` | A JSON file, either a stage profile or a manifest, that makes the run orchestrated and is passed to every stage that takes it. | `.\stage-profile.json` |
+| `RestoreMode` | `legacy` (the default) or `provider`. Provider mode needs `StageProfilePath` and `CellType`, and it removes the resources that the restore created when the drill ends. | `provider` |
+| `ArtifactsDir` | The folder for the run's artifacts. Keep the default for a real drill: stages 1, 3, and 5 always use the default folder, so another folder makes stage 6 fail closed. | Default folder |
+| `WorkspaceResourceId` | The resource ID of a Log Analytics workspace. It's passed, with the start and end of the drill, to a stage that takes it. | Resource ID of your workspace |
+
+An orchestrated run (one with `StageProfilePath` or `RestoreMode provider`) accepts only run IDs of the form `dr-yyyyMMdd-xxxxxxxx`, where the last part is eight lowercase hexadecimal digits. In provider mode, a removal that fails at the end of the drill is recorded in `cleanup-result.json`, and a drill that would otherwise succeed exits with code 3. No restore provider exists yet, so provider mode has nothing to restore with.
+
 ## Preflight
 
 1. Confirm Azure CLI is signed in.
