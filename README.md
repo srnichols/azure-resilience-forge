@@ -28,7 +28,7 @@ A backup tells you that you have a copy. It doesn't tell you that the copy resto
 | Isolated recovery drills | Restores into an ephemeral, network-isolated **Forge Cell**, runs your smoke tests, measures recovery time and recovery point, then a cleanup script removes the cell. Drills start on demand. | In development |
 | Clean-restore checks | Checks restored data for integrity problems and asks Microsoft Defender for Cloud about it before it's trusted | In development |
 | Drill evidence | Drill reports, designed to be signed, and telemetry in your own Log Analytics or Microsoft Sentinel workspace | In development |
-| Plug-in framework | Sandboxed adapters that third-party backup platforms can publish | Future |
+| Plug-in framework | A five-station contract and a sandbox for adapters that third-party backup platforms can publish. No real adapter exists yet. | In development |
 
 ## Try it in 10 minutes
 
