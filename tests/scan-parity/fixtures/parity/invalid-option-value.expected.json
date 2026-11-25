@@ -1,0 +1,35 @@
+{
+  "fixture": "invalid-option-value",
+  "results": {
+    "validation-twin": {
+      "valid": false,
+      "errors": [
+        "Module 'defender-storage-scan': option 'maxScanGb' is invalid: 0 should be at least 1"
+      ]
+    },
+    "recovery-twin-ephemeral": {
+      "valid": false,
+      "errors": [
+        "Module 'defender-storage-scan': option 'maxScanGb' is invalid: 0 should be at least 1"
+      ]
+    },
+    "recovery-twin-persistent": {
+      "valid": false,
+      "errors": [
+        "Module 'defender-storage-scan': option 'maxScanGb' is invalid: 0 should be at least 1"
+      ]
+    },
+    "forensic": {
+      "valid": false,
+      "errors": [
+        "Module 'defender-storage-scan': option 'maxScanGb' is invalid: 0 should be at least 1"
+      ]
+    },
+    "analytics": {
+      "valid": false,
+      "errors": [
+        "Module 'defender-storage-scan': option 'maxScanGb' is invalid: 0 should be at least 1"
+      ]
+    }
+  }
+}

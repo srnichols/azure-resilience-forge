@@ -1,0 +1,17 @@
+{
+  "description": "Every module is complete with no finding, and the gates of the stages protect and score reported failure (protect is named twice and collapses): each gives stage-gate-failed and the drill fails although the number is 100.0.",
+  "stageResults": [
+    { "stage": "restore", "module": { "id": "restore-provider" }, "mode": "advisory", "required": false, "coverage": { "state": "complete", "fraction": 1 }, "findings": [] },
+    { "stage": "integrity", "module": { "id": "integrity-check" }, "mode": "advisory", "required": false, "coverage": { "state": "complete", "fraction": 1 }, "findings": [] },
+    { "stage": "protect", "module": { "id": "protection-posture" }, "mode": "gate", "required": true, "coverage": { "state": "complete", "fraction": 1 }, "findings": [] },
+    { "stage": "deploy", "module": { "id": "twin-builder" }, "mode": "advisory", "required": false, "coverage": { "state": "complete", "fraction": 1 }, "findings": [] },
+    { "stage": "functional", "module": { "id": "functional-probes" }, "mode": "advisory", "required": false, "coverage": { "state": "complete", "fraction": 1 }, "findings": [] },
+    { "stage": "scan", "module": { "id": "malware-scan" }, "mode": "gate", "required": true, "coverage": { "state": "complete", "fraction": 1 }, "findings": [] },
+    { "stage": "scan", "module": { "id": "posture-scan" }, "mode": "advisory", "required": false, "coverage": { "state": "complete", "fraction": 1 }, "findings": [] }
+  ],
+  "recommended": [],
+  "weights": { "malware-scan": 3, "posture-scan": 2 },
+  "gates": [ "score", "protect", "protect" ],
+  "targets": [],
+  "measurements": null
+}

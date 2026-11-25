@@ -20,7 +20,7 @@ public sealed class RecoveryService : IRecoveryService
     private readonly TimeProvider _time;
 
     /// <summary>4-check attestation record with integrity hash.</summary>
-    private sealed record AttestationRecord(
+    internal sealed record AttestationRecord(
         string SessionId,
         bool IdentityVerified,
         bool NetworkIsolated,
@@ -203,7 +203,7 @@ public sealed class RecoveryService : IRecoveryService
     // Private helpers
     // -----------------------------------------------------------------------
 
-    private static AttestationRecord PerformAttestation(CleanRoomSession session, DateTimeOffset now)
+    internal static AttestationRecord PerformAttestation(CleanRoomSession session, DateTimeOffset now)
     {
         // Compute integrity hash from session state
         var hashInput = $"{session.Id}|{session.CellId}|{session.CustomerId}|{session.ActivatedAt:O}|{session.ShadowIdentityProvisioned}";
@@ -219,9 +219,9 @@ public sealed class RecoveryService : IRecoveryService
             AttestedAt: now);
     }
 
-    private sealed record RestorePoint(string Id, DateTimeOffset Timestamp, string Type);
+    internal sealed record RestorePoint(string Id, DateTimeOffset Timestamp, string Type);
 
-    private static List<RestorePoint> GenerateAvailableRestorePoints(string cellId, DateTimeOffset targetTime, DateTimeOffset now)
+    internal static List<RestorePoint> GenerateAvailableRestorePoints(string cellId, DateTimeOffset targetTime, DateTimeOffset now)
     {
         // Simulate available restore points at regular intervals, none of them in the future
         var points = new List<RestorePoint>();

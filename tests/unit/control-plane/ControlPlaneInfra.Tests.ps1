@@ -1,5 +1,5 @@
 #requires -Version 7
-# Phase-5A Slice 8 — Control Plane Infrastructure Bicep tests
+# Control Plane infrastructure Bicep tests
 # Validates: Bicep compiles, Cosmos containers match CosmosContainerFactory, ACA scaling (0|1)-5,
 #            MI role assignments, no hardcoded secrets, Forge naming
 
@@ -111,10 +111,10 @@ Describe 'control-plane.bicep — Cosmos DB' {
 
 Describe 'control-plane.bicep — Container App Scaling' {
 
-    It 'parameterizes minReplicas: 1 in prod, scale-to-zero elsewhere' {
+    It 'parameterizes minReplicas by resilience tier and environment' {
         $p = Get-ArmParameter -Arm $Arm -Name 'minReplicas'
         $p | Should -Not -BeNullOrEmpty
-        $Src | Should -Match "param minReplicas int = environmentName == 'prod' \? 1 : 0"
+        $Src | Should -Match "param minReplicas int = resilienceTier == 'zone' \? 2 : \(environmentName == 'prod' \? 1 : 0\)"
         $Src | Should -Match 'minReplicas:\s*minReplicas'
     }
 
@@ -199,16 +199,16 @@ Describe 'control-plane.bicep — No Hardcoded Secrets' {
 
 Describe 'control-plane.bicep — Forge Naming Conventions' {
 
-    It 'follows cosmos-forge-{env}-{region} pattern' {
-        $Src | Should -Match "cosmos-forge-"
+    It 'uses a resource-group-unique Cosmos name' {
+        $Src | Should -Match "param cosmosAccountName string = take\('cosmos-forge-.*uniqueString\(resourceGroup\(\)\.id\)"
     }
 
     It 'follows ca-forge-cp-{env}-{region} pattern' {
         $Src | Should -Match "ca-forge-cp-"
     }
 
-    It 'follows acrforge{env}{region} pattern (no dashes)' {
-        $Src | Should -Match "acrforge"
+    It 'uses a resource-group-unique registry name without dashes' {
+        $Src | Should -Match "param containerRegistryName string = take\('acrforge.*uniqueString\(resourceGroup\(\)\.id\)"
     }
 
     It 'follows appi-forge-{env}-{region} pattern' {

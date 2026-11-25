@@ -16,7 +16,7 @@ using Forge.ControlPlane.GraphQL;
 var builder = WebApplication.CreateBuilder(args);
 
 // ---------------------------------------------------------------------------
-// Demo mode (ADR-023) — an explicit setting, not the environment name: it picks
+// Demo mode — an explicit setting, not the environment name: it picks
 // the in-memory backends, demo sign-in and demo scenario seeding below. On in
 // Development via appsettings.Development.json; refused in Production.
 // ---------------------------------------------------------------------------
@@ -57,34 +57,74 @@ builder.Services.AddFluentUIComponents(config =>
 
 // ---------------------------------------------------------------------------
 // Data Services — separated service implementations with business logic.
-// CellService is registered first (other services depend on it).
+// Demo mode is process-local by design; every other host uses the architecture policy Cosmos adapters.
 // ---------------------------------------------------------------------------
 // One clock for every service, page, tool and timer, so tests can drive time (FakeTimeProvider).
 builder.Services.AddSingleton(TimeProvider.System);
-// A CELL is only created for a customer that exists, but CustomerService already depends on CellService (it assigns
-// each customer's CELL), so the two can't be built from each other: CellService finds the customer service when it
-// first needs it.
-builder.Services.AddSingleton<ICellService>(services => new CellService(
-    services.GetRequiredService<TimeProvider>(),
-    () => services.GetRequiredService<ICustomerService>()));
-builder.Services.AddSingleton<ICustomerService, CustomerService>();
-builder.Services.AddSingleton<IDrValidationService, DrValidationService>();
-builder.Services.AddSingleton<IManifestService, ManifestService>();
-builder.Services.AddSingleton<IPluginService, PluginService>();
-builder.Services.AddSingleton<IRecoveryService, RecoveryService>();
-builder.Services.AddSingleton<IInfrastructureDiscoveryService, InfrastructureDiscoveryService>();
-builder.Services.AddSingleton<IAgentCatalogService, AgentCatalogService>();
-builder.Services.AddSingleton<IMemoryExplorerService, MemoryExplorerViewService>();
+// The input of ScoreV2 for a simulated operation: the control plane scores demo operations only, and a recorded
+// result is shown as recorded (public contract), so nothing here reads the results of a workspace.
+builder.Services.AddSingleton<IScoreInputSource, SimulatedScoreInputSource>();
+// The scan catalog is read once, here, so a descriptor that can't be read stops the app at startup with its file name
+// instead of failing the first call that needs it.
+builder.Services.AddSingleton<IScanCatalogService>(ScanCatalogService.FromDefaultDirectory());
 
-// Station 3 (FORENSICS) — Security Copilot investigation. Demo implementation
-// returns a canned investigation so the station works without SCU (plan D8).
-builder.Services.AddSingleton<ISecurityCopilotService, DemoSecurityCopilotService>();
+if (demoMode)
+{
+    // A CELL is only created for a customer that exists, but CustomerService already depends on CellService (it
+    // assigns each customer's CELL), so the two can't be built from each other. The CELL service finds its customer
+    // service on first use instead.
+    builder.Services.AddSingleton<ICellService>(services => new CellService(
+        services.GetRequiredService<TimeProvider>(),
+        () => services.GetRequiredService<ICustomerService>()));
+    builder.Services.AddSingleton<ICustomerService, CustomerService>();
+    builder.Services.AddSingleton<IDrValidationService>(services =>
+        ActivatorUtilities.CreateInstance<DrValidationService>(services, demoMode));
+    builder.Services.AddSingleton<IManifestService, ManifestService>();
+    builder.Services.AddSingleton<IPluginService, PluginService>();
+    builder.Services.AddSingleton<IRecoveryService, RecoveryService>();
+}
+else
+{
+    builder.Services.AddSingleton<ICellService>(services => new CosmosCellService(
+        services.GetRequiredService<CosmosRepository>(),
+        services.GetRequiredService<TimeProvider>(),
+        () => services.GetRequiredService<ICustomerService>()));
+    builder.Services.AddSingleton<ICustomerService, CosmosCustomerService>();
+    builder.Services.AddSingleton<IDrValidationService, CosmosDrValidationService>();
+    builder.Services.AddSingleton<IManifestService, CosmosManifestService>();
+    builder.Services.AddSingleton<IPluginService, CosmosPluginService>();
+    builder.Services.AddSingleton<IRecoveryService, CosmosRecoveryService>();
+}
+
+builder.Services.AddSingleton<IInfrastructureDiscoveryService, InfrastructureDiscoveryService>();
+// The agent catalog and the Memory Explorer hold sample entries only in demo mode: anywhere else they start empty,
+// because an agent inventory, an audit trail or a memory nobody recorded must not look real.
+builder.Services.AddSingleton<IAgentCatalogService>(services =>
+    ActivatorUtilities.CreateInstance<AgentCatalogService>(services, demoMode));
+builder.Services.AddSingleton<IMemoryExplorerService>(services =>
+    ActivatorUtilities.CreateInstance<MemoryExplorerViewService>(services, demoMode));
+
+// Station 3 (FORENSICS) — Security Copilot investigation. The demo implementation returns a canned investigation so
+// the station works without SCU (production capacity); any other host refuses rather than answer with a made-up investigation.
+if (demoMode)
+{
+    builder.Services.AddSingleton<ISecurityCopilotService, DemoSecurityCopilotService>();
+}
+else
+{
+    builder.Services.AddSingleton<ISecurityCopilotService, UnavailableSecurityCopilotService>();
+}
+
+// The tag that puts a health check in /health/ready, the readiness probe (see "Health checks" below).
+const string ReadinessTag = "ready";
 
 // ---------------------------------------------------------------------------
-// Phase-10 Slice D + Phase-11 Slice C1 — Manifest signing + WORM seal store.
+// Manifest signing and WORM seal storage.
 // Real deployments: Azure Key Vault signer (ECC P-256, ES256) + Blob seal store
 // (version-level immutability with per-blob legal hold).
 // Demo mode: in-memory signer + in-memory seal store.
+// Outside demo mode each one also gets a readiness check, built from the same settings and
+// the same credential: the replica takes traffic only once the vault and the container answer.
 // ---------------------------------------------------------------------------
 if (!demoMode)
 {
@@ -102,6 +142,11 @@ if (!demoMode)
 
     builder.Services.AddSingleton<IManifestSigner>(_ =>
         new KeyVaultManifestSigner(new Uri(keyVaultUri), signingKeyName, azureCredential));
+    builder.Services.AddHealthChecks().AddCheck(
+        "keyvault",
+        new KeyVaultReadinessCheck(
+            new Azure.Security.KeyVault.Keys.KeyClient(new Uri(keyVaultUri), azureCredential), signingKeyName),
+        tags: [ReadinessTag]);
 
     var sealStorageUrl = builder.Configuration["ManifestSeal:StorageUrl"]
         ?? Environment.GetEnvironmentVariable("MANIFEST_SEAL_STORAGE_URL");
@@ -124,6 +169,11 @@ if (!demoMode)
             sp.GetRequiredService<ILogger<BlobManifestSealStore>>(),
             sp.GetRequiredService<TimeProvider>());
     });
+    builder.Services.AddHealthChecks().AddCheck(
+        "seal-store",
+        new SealStoreReadinessCheck(
+            new BlobServiceClient(new Uri(sealStorageUrl), azureCredential).GetBlobContainerClient(sealContainerName)),
+        tags: [ReadinessTag]);
 }
 else
 {
@@ -132,11 +182,14 @@ else
 }
 
 // ---------------------------------------------------------------------------
-// Phase-11 Slice C2 — Partner ACR scope-map provisioner.
-// AzurePartnerAcrProvisioner only activates when PARTNER_ACR_REGISTRY_NAME is
-// populated. The Bicep emits an empty string when the registry SKU is not
-// Premium so dev / test / non-Premium prod cleanly fall back to the
-// in-memory stub.
+// Partner ACR scope-map provisioner.
+// Registering a partner creates its scope map first (CatalogService / CosmosCatalogService).
+//   Demo mode: the in-memory provisioner.
+//   Real, with PARTNER_ACR_REGISTRY_NAME (and subscription and resource group) set: the Azure provisioner. The Bicep
+//   emits the registry name only when the registry is Premium, which scope maps require, and the provisioner
+//   checks the SKU again before it creates anything.
+//   Real, without them: the unavailable provisioner, which refuses registration with what to configure. The
+//   in-memory one would tell a partner it has registry access that does not exist.
 // ---------------------------------------------------------------------------
 var partnerAcrSubscription = builder.Configuration["PartnerAcr:SubscriptionId"]
     ?? Environment.GetEnvironmentVariable("PARTNER_ACR_SUBSCRIPTION_ID");
@@ -145,8 +198,11 @@ var partnerAcrResourceGroup = builder.Configuration["PartnerAcr:ResourceGroupNam
 var partnerAcrRegistryName = builder.Configuration["PartnerAcr:RegistryName"]
     ?? Environment.GetEnvironmentVariable("PARTNER_ACR_REGISTRY_NAME");
 
-if (!demoMode
-    && !string.IsNullOrWhiteSpace(partnerAcrRegistryName)
+if (demoMode)
+{
+    builder.Services.AddSingleton<IPartnerAcrProvisioner, InMemoryPartnerAcrProvisioner>();
+}
+else if (!string.IsNullOrWhiteSpace(partnerAcrRegistryName)
     && !string.IsNullOrWhiteSpace(partnerAcrSubscription)
     && !string.IsNullOrWhiteSpace(partnerAcrResourceGroup))
 {
@@ -161,7 +217,7 @@ if (!demoMode
 }
 else
 {
-    builder.Services.AddSingleton<IPartnerAcrProvisioner, InMemoryPartnerAcrProvisioner>();
+    builder.Services.AddSingleton<IPartnerAcrProvisioner, UnavailablePartnerAcrProvisioner>();
 }
 
 if (!demoMode)
@@ -204,7 +260,7 @@ if (!demoMode)
     builder.Services.AddSingleton(factory);
     builder.Services.AddSingleton<CosmosRepository>();
 
-    // Phase-11 Slice B: durable partner + module catalog backed by Cosmos
+    // Durable partner and module catalog backed by Cosmos.
     // (catalogs container, /type partition key).
     builder.Services.AddSingleton<ICatalogService, CosmosCatalogService>();
 
@@ -249,6 +305,7 @@ builder.Services
         .AddTypeExtension<Forge.ControlPlane.GraphQL.Queries.OperationQueries>()
         .AddTypeExtension<Forge.ControlPlane.GraphQL.Queries.PluginQueries>()
         .AddTypeExtension<Forge.ControlPlane.GraphQL.Queries.ManifestQueries>()
+        .AddTypeExtension<Forge.ControlPlane.GraphQL.Queries.ScanQueries>()
         .AddTypeExtension<Forge.ControlPlane.GraphQL.Queries.RecoveryQueries>()
     .AddMutationType<Mutation>()
         .AddTypeExtension<Forge.ControlPlane.GraphQL.Mutations.CellMutations>()
@@ -277,7 +334,7 @@ builder.Services
 // Stateless (SDK 2.x default): no server sessions, so any replica can serve any
 // request and scale-to-zero cannot strand a client session.
 // Authorization filters apply each tool's [Authorize] roles to tools/list and
-// tools/call (ADR-018: read needs operator, change needs platform.admin).
+// tools/call.
 // ---------------------------------------------------------------------------
 builder.Services.AddMcpServer()
     .WithHttpTransport()
@@ -308,10 +365,10 @@ if (!string.IsNullOrEmpty(builder.Configuration["APPLICATIONINSIGHTS_CONNECTION_
 
 // ---------------------------------------------------------------------------
 // Health checks — /health/live: the process answers (liveness probe);
-// /health/ready: its dependencies answer (readiness probe — Cosmos outside demo
-// mode); /health: every check (smoke tests, Traffic Manager, availability test).
+// /health/ready: its dependencies answer (readiness probe — Cosmos DB, Key Vault and the
+// manifest seal container outside demo mode; the last two are registered with the signer and
+// the seal store above); /health: every check (smoke tests, Traffic Manager, availability test).
 // ---------------------------------------------------------------------------
-const string ReadinessTag = "ready";
 var healthChecks = builder.Services.AddHealthChecks();
 if (!demoMode)
 {

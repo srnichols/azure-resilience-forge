@@ -1,37 +1,40 @@
 # Release model
 
 > [!NOTE]
-> This document describes the target model for the MVP. Nothing below has been released yet.
+> This document describes the staged MVP release model. The control-plane source and a clean evaluation installer are available here; the full recovery-product release has not happened yet.
 
 ## Repositories
 
 | Repository | Purpose |
 |---|---|
-| `azure-resilience-forge` (this repository) | Product source, infrastructure as code, tests, release automation, website, and manual |
-| Deployment starter (future) | A thin GitHub template that contains only parameters and workflows pinned to a release. It will be created once versioned releases exist. |
+| Private product staging repository | Primary engineering workspace for plans, live-environment work, partner-sensitive material, and release preparation. It is never mirrored as a whole. |
+| `azure-resilience-forge` (this repository) | Partner-neutral product source, infrastructure as code, tests, release automation, website, and manual for each reviewed public release. |
+| Deployment starter (future) | A thin GitHub template that contains only parameters and workflows pinned to a release. |
 
-All development happens in this repository. There's no mirror or sync pipeline.
+Public content arrives through reviewed import pull requests, one release surface at a time. There is no automatic mirror or sync pipeline. Contributions made here are validated and may be ported into the private engineering tree by a maintainer. Personal deployment identifiers, internal planning material, partner-specific providers, live evidence, and environment-specific credentials are never imported.
 
 ## What each release produces
 
 | Artifact | Used by |
 |---|---|
-| Compiled ARM template (`azuredeploy.json`) and portal wizard (`createUiDefinition.json`) | The **Deploy to Azure** button |
-| Signed control-plane container image in a public registry | All deployment paths, because ARM templates can't build images |
-| Azure Developer CLI template (this repository at the release tag) | `azd init` and `azd up` |
+| Checked-in control-plane Bicep plus the parameterized installer in `deploy/` | Clean evaluation and private control-plane deployment paths |
+| Compiled ARM template (`azuredeploy.json`) and portal wizard (`createUiDefinition.json`) | The future **Deploy to Azure** button |
+| Signed control-plane container image in a public registry | Release deployment paths, because ARM templates cannot build images |
+| Azure Developer CLI template (this repository at the release tag) | Future `azd init` and `azd up` release path |
 | Release notes and upgrade guide | Operators |
 
-**Deploy to Azure** links always point to a release tag, never to `main`.
+The checked-in installer builds the image from the selected release tree and pushes it to the registry created by that deployment. A **Deploy to Azure** link must always point to a release tag, never to `main`.
 
 ## Deployment paths
 
 | Path | Audience | How to upgrade |
 |---|---|---|
-| **Deploy to Azure** button | Evaluations and pilots | Deploy a newer release |
-| `azd up` | Platform teams | Run `azd up` again at the new release tag |
-| GitHub Actions with Azure Deployment Stacks | Production and GitOps | Bump the pinned version, review `what-if`, and apply. Deployment stacks remove resources that a release drops. |
+| `deploy/Deploy-ControlPlane.ps1` | Current evaluation and control-plane pilot path | Review the new what-if, rebuild the image, and apply from the selected release tag |
+| **Deploy to Azure** button | Future evaluations and pilots | Deploy a newer release |
+| `azd up` | Future platform-team path | Run `azd up` again at the new release tag |
+| GitHub Actions with Azure Deployment Stacks | Future production and GitOps path | Bump the pinned version, review `what-if`, and apply. Deployment stacks remove resources that a release drops. |
 
-The portal button can't reliably create Microsoft Entra app registrations, so identity setup runs as an `azd` hook or a post-deployment script.
+The deployment installer and portal button cannot reliably create Microsoft Entra app registrations. Identity setup remains an operator-owned step; no public script creates a tenant, application, app role assignment, or secret.
 
 ## Cost-safe defaults
 

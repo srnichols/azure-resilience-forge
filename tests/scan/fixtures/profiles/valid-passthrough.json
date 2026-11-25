@@ -1,0 +1,6 @@
+{
+  "defender-ti": { "enabled": true },
+  "partner-scan": { "enabled": true, "partner": "litware" },
+  "cell-networking": { "enabled": true },
+  "chaos-studio": { "enabled": false }
+}

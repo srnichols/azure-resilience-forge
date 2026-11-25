@@ -10,7 +10,7 @@ using Xunit;
 namespace Forge.ControlPlane.Tests.Mcp;
 
 /// <summary>
-/// <see cref="WorkflowRun"/>, the part the six MCP workflows share (Batch 10c-2 / clean-code finding CC-5): how a
+/// <see cref="WorkflowRun"/>, the part the six MCP workflows share: how a
 /// failure is reported (the payload, the undos, the cancellation) and how a success is. The workflows' own event
 /// sequences are pinned by <see cref="WorkflowEventStreamTests"/>.
 /// </summary>

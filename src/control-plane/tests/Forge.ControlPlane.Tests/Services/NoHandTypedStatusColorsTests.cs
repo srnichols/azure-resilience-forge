@@ -4,7 +4,7 @@ using Xunit;
 namespace Forge.ControlPlane.Tests.Services;
 
 /// <summary>
-/// The status colour tokens are named once, in <c>StatusColors</c> (Batch 10c-3b / clean-code finding CC-6), and a page
+/// The status colour tokens are named once, in <c>StatusColors</c>, and a page
 /// asks it for the colour of a status. This scans the app's source (copied next to the tests by the test project) for a
 /// token typed as a whole string, such as <c>BackgroundColor="var(--status-error)"</c> or <c>"var(--status-info)"</c> in
 /// code, and fails with the file and line. CSS inside a <c>style</c> attribute (<c>style="color: var(--status-error)"</c>)

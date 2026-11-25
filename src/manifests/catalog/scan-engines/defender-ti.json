@@ -1,0 +1,52 @@
+{
+  "id": "defender-ti",
+  "displayName": "Threat-intelligence hash and indicator match",
+  "priority": "P1",
+  "group": "core-security",
+  "status": "in-development",
+  "implementation": { "script": "defender-ti.ps1" },
+  "class": "threat-intel",
+  "appliesTo": ["files"],
+  "verdictSource": "cloud-side",
+  "weight": 1,
+  "prerequisites": [
+    { "id": "customer-config", "kind": "customer-config", "description": "The scan context names the Log Analytics workspace (WorkspaceResourceId) that holds the Defender Threat Intelligence indicators and the partner results table that carries the file hashes; without a workspace the module reports unavailable(customer-config), without the connector unavailable(defender-ti-connector), and without a source of file hashes not-applicable(no-hash-source)" },
+    { "id": "rbac", "kind": "rbac", "description": "The scan runner can read the workspace that stores the indicators" }
+  ],
+  "defaults": {
+    "byCellType": {
+      "validation-twin": { "enabled": true, "mode": "advisory", "required": false },
+      "recovery-twin-ephemeral": { "enabled": true, "mode": "advisory", "required": false },
+      "recovery-twin-persistent": { "enabled": true, "mode": "advisory", "required": false },
+      "forensic": { "enabled": true, "mode": "advisory", "required": false },
+      "analytics": { "enabled": false, "mode": "advisory", "required": false }
+    }
+  },
+  "options": {
+    "defaults": { "lookbackHours": 24, "highConfidence": 80, "mediumConfidence": 50, "maxFindings": 100, "partnerHashTable": "LitwareThreatDetection_CL", "remediation": "none", "timeoutMinutes": 15 },
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "lookbackHours": { "type": "integer", "minimum": 1, "maximum": 720 },
+        "highConfidence": { "type": "number", "minimum": 0, "maximum": 100 },
+        "mediumConfidence": { "type": "number", "minimum": 0, "maximum": 100 },
+        "maxFindings": { "type": "integer", "minimum": 1, "maximum": 1000 },
+        "partnerHashTable": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_]{0,99}(?![\\s\\S])" },
+        "remediation": { "enum": ["none"] },
+        "timeoutMinutes": { "type": "integer", "minimum": 1, "maximum": 480 }
+      }
+    }
+  },
+  "billing": {
+    "model": "standing",
+    "unit": "GB ingested",
+    "notes": "Stored indicators are billed as log ingestion; the standard connector needs no extra licence"
+  },
+  "egress": [],
+  "identityRoles": [
+    { "kind": "builtin", "name": "Log Analytics Reader", "scope": "workspace", "reason": "Query the stored threat-intelligence indicators" }
+  ],
+  "docs": ["S01", "S05", "S06", "S10", "S12"],
+  "retires": []
+}

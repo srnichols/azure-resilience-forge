@@ -10,7 +10,7 @@ namespace Forge.ControlPlane.Mcp.Tools;
 public class ForensicsTools
 {
     [McpServerTool(Name = "forensics_investigate", ReadOnly = true),
-     Description("Run a Security Copilot AI investigation over a backup/recovery incident. Returns a natural-language summary, likely root cause, and recommended recovery priority. Lights up the FORENSICS station on the live pipeline view.")]
+     Description("Run a Security Copilot AI investigation over a backup/recovery incident. Returns a natural-language summary, likely root cause, and recommended recovery priority. Lights up the FORENSICS station on the live pipeline view. Demo mode only: on any other host it answers BUSINESS_RULE, because no live Security Copilot service is connected.")]
     public static async Task<CopilotInvestigation> Investigate(
         ISecurityCopilotService copilotService,
         [Description("Identifier of the incident or backup being investigated")] string incidentId,

@@ -12,7 +12,7 @@ public class TaskEventSubscription
     /// Events are published by mutations and workflow operations.
     /// </summary>
     /// <param name="taskEvent">The event delivered to the subscription topic.</param>
-    [Authorize]
+    [Authorize(Policy = ForgeAuthentication.ReadPolicy)]
     [Subscribe]
     public TaskEvent OnTaskEvent([EventMessage] TaskEvent taskEvent) => taskEvent;
 }

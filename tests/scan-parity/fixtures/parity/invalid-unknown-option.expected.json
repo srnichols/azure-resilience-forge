@@ -1,0 +1,35 @@
+{
+  "fixture": "invalid-unknown-option",
+  "results": {
+    "validation-twin": {
+      "valid": false,
+      "errors": [
+        "Module 'defender-posture': unknown option 'nope'"
+      ]
+    },
+    "recovery-twin-ephemeral": {
+      "valid": false,
+      "errors": [
+        "Module 'defender-posture': unknown option 'nope'"
+      ]
+    },
+    "recovery-twin-persistent": {
+      "valid": false,
+      "errors": [
+        "Module 'defender-posture': unknown option 'nope'"
+      ]
+    },
+    "forensic": {
+      "valid": false,
+      "errors": [
+        "Module 'defender-posture': unknown option 'nope'"
+      ]
+    },
+    "analytics": {
+      "valid": false,
+      "errors": [
+        "Module 'defender-posture': unknown option 'nope'"
+      ]
+    }
+  }
+}

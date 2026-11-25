@@ -1,5 +1,5 @@
 @page "/plugins"
-@attribute [Microsoft.AspNetCore.Authorization.Authorize]
+@attribute [Microsoft.AspNetCore.Authorization.Authorize(Roles = ForgeRoles.ReadAccess)]
 @inject IPluginService PluginService
 @inject ILogger<PluginHealth> Log
 @using FluentColor = Microsoft.FluentUI.AspNetCore.Components.Color
@@ -86,8 +86,8 @@ else
                         <FluentText As="TextTag.Paragraph" Size="TextSize.Size300" Block="true">0</FluentText>
                     }
                 </TemplateColumn>
-                <TemplateColumn Title="CPU / Mem">
-                    <FluentText As="TextTag.Paragraph" Size="TextSize.Size300" Block="true">@EstimateCpu(context)% / @EstimateMemory(context) MB</FluentText>
+                <TemplateColumn Title="Metrics">
+                    <FluentText As="TextTag.Paragraph" Size="TextSize.Size300" Block="true">Not connected</FluentText>
                 </TemplateColumn>
                 <TemplateColumn Title="Last Health Check">
                     @if (context.LastHeartbeat.HasValue)
@@ -137,8 +137,7 @@ else
                     <text>0</text>
                 }
             </DetailRow>
-            <DetailRow Label="CPU (estimated)" Value="@($"{EstimateCpu(_selected)}%")" />
-            <DetailRow Label="Memory (estimated)" Value="@($"{EstimateMemory(_selected)} MB")" />
+            <DetailRow Label="Resource metrics" Value="Not connected" />
             <DetailRow Label="Container App" Value="@(_selected.ContainerAppId ?? "—")" />
             <DetailRow Label="Deployed" Value="@_selected.DeployedAt.ToString("yyyy-MM-dd HH:mm 'UTC'")" />
             <DetailRow Label="Last Heartbeat">
@@ -198,21 +197,4 @@ else
             filtered = filtered.Where(p => p.Status == _selectedStatus);
         _filteredPlugins = filtered.AsQueryable();
     }
-
-    // Simulated metrics — in production these come from Container Apps metrics
-    private static int EstimateCpu(PluginInstance plugin) => plugin.Status switch
-    {
-        PluginStatus.Healthy => Random.Shared.Next(10, 35),
-        PluginStatus.Degraded => Random.Shared.Next(60, 85),
-        PluginStatus.Failed => 0,
-        _ => Random.Shared.Next(20, 50),
-    };
-
-    private static int EstimateMemory(PluginInstance plugin) => plugin.Status switch
-    {
-        PluginStatus.Healthy => Random.Shared.Next(128, 512),
-        PluginStatus.Degraded => Random.Shared.Next(512, 1024),
-        PluginStatus.Failed => 0,
-        _ => Random.Shared.Next(256, 768),
-    };
 }

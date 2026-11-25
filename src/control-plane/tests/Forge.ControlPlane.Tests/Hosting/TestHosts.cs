@@ -1,4 +1,6 @@
+using Forge.ControlPlane.Data;
 using Forge.ControlPlane.Services;
+using Forge.ControlPlane.Tests.Data;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;
@@ -6,6 +8,7 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
@@ -17,7 +20,7 @@ internal static class TestHosts
 {
     /// <summary>
     /// The app with an explicit environment and, optionally, an explicit <c>Forge:DemoMode</c>.
-    /// The deployed demo is <c>Staging</c> + demo mode (ADR-023). Framework files such as
+    /// The deployed demo is <c>Staging</c> + demo mode. Framework files such as
     /// <c>_framework/blazor.web.js</c> are served in every environment, as from a published app.
     /// </summary>
     public static WebApplicationFactory<Program> Create(string environment, bool? demoMode) =>
@@ -68,8 +71,8 @@ internal static class TestHosts
 
     /// <summary>
     /// A real (non-demo) Production deployment, with placeholder Azure endpoints. Clients are created
-    /// but never called: the startup Cosmos initializer is removed, the Cosmos readiness check is
-    /// stubbed, and Entra ID is replaced by <see cref="TestIdentityProvider"/>. Should a client ask for a token
+    /// but never called: the startup Cosmos initializer is removed, the readiness checks of Cosmos DB, Key Vault and the
+    /// seal store are stubbed, and Entra ID is replaced by <see cref="TestIdentityProvider"/>. Should a client ask for a token
     /// anyway, <see cref="AzureCredentialsOffline"/> makes it fail at once, so no test starts <c>az</c> or waits on Azure.
     /// </summary>
     public static WebApplicationFactory<Program> RealDeployment() =>
@@ -89,9 +92,13 @@ internal static class TestHosts
                     .ToList();
                 initializers.ForEach(d => services.Remove(d));
 
+                var fakeCosmos = new FakeCosmosContainer();
+                services.RemoveAll<CosmosRepository>();
+                services.AddSingleton(new CosmosRepository(_ => fakeCosmos.Container.Object));
+
                 services.PostConfigure<HealthCheckServiceOptions>(options =>
                 {
-                    foreach (var check in options.Registrations.Where(r => r.Name == "cosmos"))
+                    foreach (var check in options.Registrations.Where(r => r.Name is "cosmos" or "keyvault" or "seal-store"))
                     {
                         check.Factory = _ => new StubHealthyCheck();
                     }

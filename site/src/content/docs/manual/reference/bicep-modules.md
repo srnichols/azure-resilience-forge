@@ -10,6 +10,12 @@ sidebar:
 
 Forge infrastructure is authored in Bicep. The modules are **in development** and should be validated with lint, build, and what-if before any deployment. This page summarizes the foundation and workflow modules documented in the source tree. It excludes demo and internal integration folders.
 
+:::note[What has been tested]
+In a test subscription, 28 Bicep entry points were checked against Azure Resource Manager with `validate` and `what-if`. Of those, 27 passed both checks. The other, the `workflows/analytics/` template, had a defect that is now fixed. It passes `validate`, but `what-if` can't preview it. Nothing was deployed, and some parameter values were placeholders, so a pass doesn't show that a deployment would succeed.
+
+When the monitoring module creates the workspace, it enables Microsoft Sentinel on it through the Sentinel onboarding-state resource. A real deployment in a test subscription enabled Sentinel on a new workspace this way. An earlier version used the older solution resource, which didn't enable Sentinel. When you bring your own workspace, the module doesn't enable Sentinel, so you enable it yourself.
+:::
+
 ## Foundation modules
 
 | Module | Purpose | Key parameters |

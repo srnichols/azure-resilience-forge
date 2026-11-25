@@ -16,12 +16,12 @@ namespace Forge.ControlPlane.Tests.Hosting;
 internal static class TestIdentityProvider
 {
     public const string Instance = "https://login.microsoftonline.com/";
-    private const string FictionalTenantGuid = "00000000-0000-0000-0000-000000000001";
-    public const string TenantId = FictionalTenantGuid;
-    public const string ClientId = "00000000-0000-0000-0000-000000000002";
+    public const string TenantId = "configured-tenant";
+    public const string ForeignTenantId = "foreign-tenant";
+    public const string ClientId = "configured-client";
 
     /// <summary>The app that requested the token (an agent, a pipeline, or a CLI).</summary>
-    public const string CallerClientId = "00000000-0000-0000-0000-000000000003";
+    public const string CallerClientId = "caller-client";
     public const string Issuer = $"{Instance}{TenantId}/v2.0";
     public const string AuthorizationEndpoint = $"{Instance}{TenantId}/oauth2/v2.0/authorize";
     public const string EndSessionEndpoint = $"{Instance}{TenantId}/oauth2/v2.0/logout";
@@ -33,16 +33,23 @@ internal static class TestIdentityProvider
     /// client ID, and <c>ver</c> is 2.0. With app roles it carries a <c>roles</c> claim; without, it
     /// is a delegated token with only a <c>scp</c> claim, like a signed-in user with no role assigned.
     /// </summary>
-    public static string CreateToken(params string[] roles)
+    public static string CreateToken(params string[] roles) =>
+        CreateTokenForTenant(TenantId, roles);
+
+    public static string CreateTokenForTenant(string? tenantId, params string[] roles)
     {
         var claims = new Dictionary<string, object>
         {
             ["ver"] = "2.0",
-            ["tid"] = TenantId,
             ["azp"] = CallerClientId,
             ["oid"] = "00000000-0000-0000-0000-0000000000a1",
             ["name"] = "Test Agent",
         };
+        if (!string.IsNullOrWhiteSpace(tenantId))
+        {
+            claims["tid"] = tenantId;
+        }
+
         if (roles.Length > 0)
         {
             claims["roles"] = roles;

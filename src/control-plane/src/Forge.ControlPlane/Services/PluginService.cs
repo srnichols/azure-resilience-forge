@@ -173,8 +173,14 @@ public sealed class PluginService : IPluginService
     // Private helpers
     // -----------------------------------------------------------------------
 
-    private static string DetermineHealthStatus(PluginInstance plugin, DateTimeOffset now)
+    internal static string DetermineHealthStatus(PluginInstance plugin, DateTimeOffset now)
     {
+        if (plugin.Status == PluginStatus.Restarting)
+            return PluginStatus.Restarting;
+
+        if (!plugin.LastHeartbeat.HasValue)
+            return PluginStatus.Degraded;
+
         if (plugin.ConsecutiveFailures >= FailureThresholdForRestart)
             return PluginStatus.Failed;
 
@@ -199,7 +205,7 @@ public sealed class PluginService : IPluginService
         return Task.CompletedTask;
     }
 
-    private static string RegistrationKey(string cellId, string partnerName, PluginStage stage) =>
+    internal static string RegistrationKey(string cellId, string partnerName, PluginStage stage) =>
         $"{cellId}|{partnerName.ToLowerInvariant()}|{stage}";
 
     private void AddAuditEntry(string pluginId, string action, string actor)

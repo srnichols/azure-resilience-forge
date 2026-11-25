@@ -15,7 +15,7 @@ namespace Forge.ControlPlane.Tests.Components;
 
 /// <summary>
 /// The data-reset and re-skin controls, the DEMO badge and the sample-data Deployments page follow
-/// Forge:DemoMode — not the environment name — so a real deployment never shows them (ADR-023).
+/// Forge:DemoMode — not the environment name — so a real deployment never shows them.
 /// </summary>
 public sealed class DemoModeComponentTests : PageTestBase
 {
@@ -121,6 +121,39 @@ public sealed class DemoModeComponentTests : PageTestBase
         var palette = Render<CommandPalette>();
 
         Assert.Equal(demoMode, palette.Markup.Contains("Bicep deployment status", StringComparison.Ordinal));
+        Assert.Contains("Platform overview", palette.Markup, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void NavMenu_ListsTheSampleDataPagesOnlyInDemoMode(bool demoMode)
+    {
+        UseDemoMode(demoMode);
+        var auth = this.AddAuthorization();
+        auth.SetAuthorized("admin-user");
+        auth.SetRoles(ForgeRoles.PlatformAdmin);
+
+        var nav = Render<NavMenu>();
+
+        var links = nav.FindComponents<FluentNavItem>().Select(i => i.Instance.Href).ToList();
+        foreach (var href in new[] { "/agents", "/memory", "/memory/quarantine" })
+            Assert.Equal(demoMode, links.Contains(href));
+        Assert.Equal(demoMode, nav.FindComponents<FluentNavCategory>().Any(c => c.Instance.Title == "Intelligence"));
+        Assert.Contains("/cells", links);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void CommandPalette_OffersTheSampleDataPagesOnlyInDemoMode(bool demoMode)
+    {
+        UseDemoMode(demoMode);
+
+        var palette = Render<CommandPalette>();
+
+        foreach (var description in new[] { "Foundry agent status", "OpenBrain semantic memory", "Review quarantined thoughts" })
+            Assert.Equal(demoMode, palette.Markup.Contains(description, StringComparison.Ordinal));
         Assert.Contains("Platform overview", palette.Markup, StringComparison.Ordinal);
     }
 

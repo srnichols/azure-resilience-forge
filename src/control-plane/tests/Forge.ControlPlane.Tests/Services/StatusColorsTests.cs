@@ -7,7 +7,7 @@ using Xunit;
 namespace Forge.ControlPlane.Tests.Services;
 
 /// <summary>
-/// Which colour each status gets (Batch 10c-3b / clean-code finding CC-6). The tables are what the pages did before the
+/// Which colour each status gets. The tables are what the pages did before the
 /// rules moved into <see cref="StatusColors"/>, copy by copy, so that moving them changed nothing, with one deliberate
 /// exception: the DR Reports page coloured a clean-room session differently from the Clean Room page (completed was
 /// blue and active amber there, and a failed one had no colour), and both now use the Clean Room page's. Every member of

@@ -1,0 +1,12 @@
+{
+  "description": "Only the two data modules ran, so infraHealth, recoveryHealth and securityHealth have an empty D: each is 0 and gives empty-dimension, the overall is 30.0 and the drill fails.",
+  "stageResults": [
+    { "stage": "integrity", "module": { "id": "integrity-check" }, "mode": "advisory", "required": false, "coverage": { "state": "complete", "fraction": 1 }, "findings": [] },
+    { "stage": "restore", "module": { "id": "restore-provider" }, "mode": "advisory", "required": false, "coverage": { "state": "complete", "fraction": 1 }, "findings": [] }
+  ],
+  "recommended": [],
+  "weights": {},
+  "gates": [],
+  "targets": [],
+  "measurements": null
+}

@@ -99,7 +99,7 @@ Microsoft already provides the building blocks: Azure Backup, Azure Site Recover
 
 4. **Validate and measure.** Your smoke tests run against the restored workload. Forge records actual recovery time and recovery point against your targets, and can inject faults with Azure Chaos Studio. <Badge text="In development" variant="caution" />
 
-5. **Prove it, then clean up.** Forge writes the drill report and its telemetry to your own Log Analytics or Microsoft Sentinel workspace, and is designed to sign the report. Then a cleanup script deletes the cell, so spending stops. Every cell also records an expiry time, so you can find any that were left behind. <Badge text="In development" variant="caution" />
+5. **Prove it, then clean up.** Forge is designed to write the drill report and its telemetry to your own Log Analytics or Microsoft Sentinel workspace, and to sign the report. Sending results to a workspace is planned. Today the drill prints its result and writes a result file. Then you run a cleanup script that deletes the cell, so spending stops. Every cell also records an expiry time, so you can find any that were left behind. <Badge text="In development" variant="caution" />
 
 </Steps>
 

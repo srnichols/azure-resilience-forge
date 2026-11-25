@@ -36,7 +36,11 @@ public class GraphQLAuthorizationTests
 
         return await new ServiceCollection()
             .AddLogging()
-            .AddAuthorizationCore()
+            .AddAuthorizationCore(options => options.AddPolicy(
+                ForgeAuthentication.ReadPolicy,
+                policy => policy
+                    .RequireAuthenticatedUser()
+                    .RequireRole(ForgeRoles.ReadAccess.Split(','))))
             .AddSingleton(cells.Object)
             .AddGraphQLServer()
             .AddQueryType<Query>()
@@ -80,15 +84,32 @@ public class GraphQLAuthorizationTests
         Assert.False(leaked, raw);
     }
 
-    [Fact]
-    public async Task AuthorizedField_ResolvesForAuthenticatedCaller()
+    [Theory]
+    [InlineData(ForgeRoles.Operator)]
+    [InlineData(ForgeRoles.PlatformAdmin)]
+    [InlineData(ForgeRoles.Automation)]
+    public async Task AuthorizedField_ResolvesForAForgeReadRole(string role)
     {
         var user = new ClaimsPrincipal(new ClaimsIdentity(
-            [new Claim(ClaimTypes.Name, "operator")], authenticationType: "Test"));
+            [new Claim(ClaimTypes.Name, "caller"), new Claim(ClaimTypes.Role, role)], authenticationType: "Test"));
 
         var response = await ExecuteAsync(user);
 
         Assert.False(response.TryGetProperty("errors", out _));
         Assert.Equal("cell-1", response.GetProperty("data").GetProperty("cellById").GetProperty("id").GetString());
+    }
+
+    [Fact]
+    public async Task AuthorizedField_RejectsAuthenticatedCallerWithoutAForgeRole()
+    {
+        var user = new ClaimsPrincipal(new ClaimsIdentity(
+            [new Claim(ClaimTypes.Name, "caller")], authenticationType: "Test"));
+
+        var response = await ExecuteAsync(user);
+        var raw = response.GetRawText();
+
+        var error = Assert.Single(response.GetProperty("errors").EnumerateArray());
+        Assert.Equal("AUTH_NOT_AUTHORIZED", error.GetProperty("extensions").GetProperty("code").GetString());
+        Assert.True(response.GetProperty("data").GetProperty("cellById").ValueKind == JsonValueKind.Null, raw);
     }
 }

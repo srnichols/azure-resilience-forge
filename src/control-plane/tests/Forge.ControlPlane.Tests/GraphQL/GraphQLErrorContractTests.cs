@@ -10,7 +10,7 @@ using Xunit;
 namespace Forge.ControlPlane.Tests.GraphQL;
 
 /// <summary>
-/// What a GraphQL client is told when a request fails (Batch 10b-2 / arch-review finding A-8). Hot Chocolate answers
+/// What a GraphQL client is told when a request fails. Hot Chocolate answers
 /// every resolver exception with "Unexpected Execution Error", which gives a client nothing to correct. A service's
 /// deliberate refusal now carries its own message and a stable <c>extensions.code</c>; anything else keeps the generic
 /// message, with the code <c>INTERNAL_ERROR</c>, so an exception's own words never reach the client.

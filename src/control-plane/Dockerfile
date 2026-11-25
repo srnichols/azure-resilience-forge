@@ -6,7 +6,7 @@
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 
-# Override on networks that block nuget.org, e.g. --build-arg NUGET_SOURCE=<URL of your package feed's NuGet v3 index>
+# Override on networks that block nuget.org, e.g. --build-arg NUGET_SOURCE=https://api.nuget.org/nuget/v3/index.json
 ARG NUGET_SOURCE=https://api.nuget.org/v3/index.json
 
 # Copy project files first for layer caching

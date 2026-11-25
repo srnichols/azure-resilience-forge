@@ -33,8 +33,10 @@ Scan evaluates restored or staged content before Forge treats it as trustworthy.
 
 | Tool | What it does at this station | Forge integration status |
 | --- | --- | --- |
-| [Defender for Storage malware scanning](https://learn.microsoft.com/azure/defender-for-cloud/defender-for-storage-introduction) | Scans blob content used during the drill and returns malware verdicts where the feature is configured. | In development |
-| [Microsoft Defender for Cloud](https://learn.microsoft.com/azure/defender-for-cloud/defender-for-cloud-introduction) | Provides workload protection and security posture signals for restored resources. Forge can include those findings in drill evidence. | In development |
+| [Defender for Storage malware scanning](https://learn.microsoft.com/azure/defender-for-cloud/defender-for-storage-introduction) | A scan module starts an on-demand malware scan of the restored storage accounts and reads the verdict, where the feature is configured. It has run once against Azure, on a clean file. No malware detection has been verified. | In development |
+| [Microsoft Defender for Cloud](https://learn.microsoft.com/azure/defender-for-cloud/defender-for-cloud-introduction) | Provides workload protection and security posture signals for restored resources. A scan module reads the assessments, the Azure Policy states, and the alerts for the twin, and a resource that hasn't been assessed yet makes the result partial. Forge can include those findings in drill evidence. | In development |
+| Azure Backup threat detection (preview) | Reports a threat-detection verdict for each virtual machine restore point. A scan module reads it and never turns the feature on. It's off by default because the Azure feature is in preview. | In development |
+| Microsoft Defender Threat Intelligence | Provides threat indicators. A scan module matches file hashes from the restored data against them. It hasn't matched anything in a real workspace yet. | In development |
 | [Microsoft Sentinel and Log Analytics](https://learn.microsoft.com/azure/sentinel/overview) | Stores scan events, findings, and station outcomes so operators can review them with drill telemetry. | In development |
 | Microsoft Security Copilot | Summarizes security findings for review. Current Forge responses are simulated in the preview control plane. | In development |
 
@@ -82,7 +84,7 @@ Some services aren't tied to a single station. They provide the hosting and netw
 | Tool | Where it applies | What Forge uses it for | Forge integration status |
 | --- | --- | --- | --- |
 | [Azure Container Apps](https://learn.microsoft.com/azure/container-apps/overview) | Ingest, Scan, Validate | Sandboxed plug-in workers and drill runner jobs. | In development |
-| [Azure Cosmos DB](https://learn.microsoft.com/azure/cosmos-db/introduction) | All stations | Control-plane state, drill metadata, and workflow records. | In development |
+| [Azure Cosmos DB](https://learn.microsoft.com/azure/cosmos-db/introduction) | All stations | The partner and capability catalog today. Other control-plane state is held in memory, and storing it here is planned. | In development |
 | [Azure Firewall](https://learn.microsoft.com/azure/firewall/overview) | All stations | Controlled egress from isolated cells and plug-in sandboxes. | In development |
 | [Azure Private Link](https://learn.microsoft.com/azure/private-link/private-link-overview) | All stations | Private connectivity to supported Azure services. | In development |
 | [Azure Bastion](https://learn.microsoft.com/azure/bastion/bastion-overview) | Forensics, Validate, Recover | Controlled operator RDP or SSH access without public IP addresses. | In development |

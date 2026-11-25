@@ -2,6 +2,7 @@ using System.Collections.Concurrent;
 using System.Security.Cryptography;
 using System.Text;
 using Forge.ControlPlane.Models;
+using Microsoft.Extensions.Options;
 
 namespace Forge.ControlPlane.Services;
 
@@ -9,22 +10,53 @@ namespace Forge.ControlPlane.Services;
 /// DR validation drills: runs a drill (the in-memory version completes it at once, with simulated timings),
 /// computes the DR Confidence Score, and schedules recurring drills.
 /// </summary>
+/// <remarks>
+/// A simulated drill is only honest in demo mode. Anywhere else a drill started or scheduled here would report a
+/// score nobody measured, and a recovery product must not offer that as assurance, so without
+/// <c>simulateDrills</c> <see cref="TriggerAsync"/> and <see cref="ScheduleAsync"/> refuse. The default is off: a
+/// service built without the flag can't fabricate a result.
+/// </remarks>
 public sealed class DrValidationService : IDrValidationService
 {
+    /// <summary>The refusal outside demo mode (a <see cref="BusinessRuleException"/>, so MCP reports <c>BUSINESS_RULE</c>).</summary>
+    public const string SimulationRefusal =
+        "Drills can't be started or scheduled from the control plane outside demo mode: it only simulates them, "
+        + "and a result nobody measured must not stand for one. Run the drill pipeline instead.";
+
     private readonly ConcurrentDictionary<string, Operation> _operations = new();
     private readonly ICellService _cellService;
     private readonly TimeProvider _time;
+    private readonly bool _simulateDrills;
+    private readonly IOptions<ForgeOptions>? _options;
+    private readonly IScoreInputSource _scoreInputSource;
 
-    public DrValidationService(ICellService cellService, TimeProvider timeProvider)
+    /// <param name="cellService">The CELLs a drill runs against.</param>
+    /// <param name="timeProvider">The clock of every drill.</param>
+    /// <param name="simulateDrills">Whether this host is a demo, the only place that may simulate a drill.</param>
+    /// <param name="options">
+    /// The settings; <c>Forge:Scoring:Engine</c> picks the formula that scores an operation that carries no stored result.
+    /// Without it the interim formula scores, as before.
+    /// </param>
+    /// <param name="scoreInputSource">The input of ScoreV2 for a simulated operation; the simulated source when none is given.</param>
+    public DrValidationService(
+        ICellService cellService,
+        TimeProvider timeProvider,
+        bool simulateDrills = false,
+        IOptions<ForgeOptions>? options = null,
+        IScoreInputSource? scoreInputSource = null)
     {
         _cellService = cellService;
         _time = timeProvider;
+        _simulateDrills = simulateDrills;
+        _options = options;
+        _scoreInputSource = scoreInputSource ?? new SimulatedScoreInputSource();
     }
 
     public async Task<Operation> TriggerAsync(string cellId, string testProfile, CancellationToken ct = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(cellId);
         var profile = DrTestProfiles.Normalize(testProfile);
+        RefuseUnlessSimulating();
 
         var cell = await _cellService.GetByIdAsync(cellId, ct)
             ?? throw new NotFoundException($"Cell '{cellId}' not found.");
@@ -56,10 +88,24 @@ public sealed class DrValidationService : IDrValidationService
 
         // A succeeded operation that carries no score (restored demo data) is scored on the fly. The score is a
         // function of the operation alone, so every read answers the same, and nothing is stored: a read must not
-        // change what the operation list shows.
+        // change what the operation list shows. A stored result is shown as recorded, whichever engine is set (public contract).
         var confidence = op.ConfidenceResult
-            ?? (op.Status == OperationStatus.Succeeded ? ComputeConfidenceScore(op) : null);
+            ?? (op.Status == OperationStatus.Succeeded ? ScoreOperation(op) : null);
         return Task.FromResult(confidence);
+    }
+
+    public Task<DrScanCoverage?> GetScanCoverageAsync(string operationId, CancellationToken ct = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(operationId);
+        if (!_operations.TryGetValue(operationId, out var op))
+            throw new NotFoundException($"Operation '{ScanText.Safe(operationId)}' not found.");
+
+        // Coverage exists once a drill has succeeded, a drill whose gate failed included (it is a succeeded operation with a failing
+        // verdict); a pending, running or failed drill has none to read, and the answer says which of them this is.
+        if (op.Status != OperationStatus.Succeeded)
+            throw new BusinessRuleException($"Operation '{ScanText.Safe(operationId)}' has no scan coverage: coverage exists once the operation has succeeded, and its status is {op.Status}.");
+
+        return Task.FromResult(op.ScanCoverage);
     }
 
     public Task<IEnumerable<Operation>> ListAllAsync(string? typeFilter = null, CancellationToken ct = default)
@@ -87,6 +133,7 @@ public sealed class DrValidationService : IDrValidationService
         ArgumentException.ThrowIfNullOrWhiteSpace(cellId);
         ArgumentException.ThrowIfNullOrWhiteSpace(cronExpression);
         var profile = DrTestProfiles.Normalize(testProfile);
+        RefuseUnlessSimulating();
 
         // A schedule for a CELL that doesn't exist would never run, and nothing would say why.
         var cell = await _cellService.GetByIdAsync(cellId, ct).ConfigureAwait(false)
@@ -115,6 +162,15 @@ public sealed class DrValidationService : IDrValidationService
     // Private helpers
     // -----------------------------------------------------------------------
 
+    /// <summary>Refuses to start or schedule a drill that would be simulated when this host isn't a demo.</summary>
+    private void RefuseUnlessSimulating()
+    {
+        if (!_simulateDrills)
+        {
+            throw new BusinessRuleException(SimulationRefusal);
+        }
+    }
+
     /// <summary>
     /// Completes a drill at once with simulated timings; a real implementation would deploy, restore, test and tear
     /// down a CELL. The completion is applied to the current record, so it can't undo another change to it.
@@ -139,9 +195,34 @@ public sealed class DrValidationService : IDrValidationService
                     CompletedAt = op.StartedAt.AddMilliseconds(durationMs),
                     DurationMs = durationMs,
                 };
-                return completed with { ConfidenceResult = ComputeConfidenceScore(completed) };
+                return completed with { ConfidenceResult = ScoreOperation(completed) };
             },
             $"DR operation '{opId}' was removed before it completed.");
+    }
+
+    /// <summary>
+    /// Scores an operation that carries no stored result with the engine that <c>Forge:Scoring:Engine</c> names: ScoreV2
+    /// over the simulated input for <see cref="ScoreEngines.V2"/>, the interim formula otherwise. The setting is read at
+    /// each call and checked again here, because the options object can change after the startup check; an unknown value
+    /// throws rather than fall back, so a typo can't quietly pick a formula.
+    /// </summary>
+    private DrConfidenceResult ScoreOperation(Operation op) =>
+        ScoreOperation(op, _options?.Value.Scoring, _scoreInputSource);
+
+    internal static DrConfidenceResult ScoreOperation(
+        Operation op,
+        ForgeScoringOptions? scoring,
+        IScoreInputSource? scoreInputSource)
+    {
+        scoring ??= new ForgeScoringOptions();
+        scoring.EnsureValid();
+        if (scoring.Engine != ScoreEngines.V2)
+        {
+            return ComputeConfidenceScore(op);
+        }
+
+        var input = (scoreInputSource ?? new SimulatedScoreInputSource()).GetInput(op);
+        return ScoreV2Mapper.ToConfidenceResult(op.Id, op.CompletedAt ?? op.StartedAt, input, ScoreV2.Compute(input));
     }
 
     /// <summary>

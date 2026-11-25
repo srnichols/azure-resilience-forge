@@ -50,7 +50,7 @@ The preview MCP endpoint is `/mcp`. It uses the stateless Streamable HTTP transp
 
 ### Tool conventions
 
-- **Lists are paged.** `cell_list`, `customer_list`, `dr_history`, `plugin_list`, `plugin_audit`, `catalog_list_partners`, and `catalog_list_modules` return one page at a time: `items`, `total`, `limit`, `hasMore`, and `nextCursor`. Set `limit` (1 to 100) to size a page. It defaults to 25, or 10 for `dr_history`. Pass the previous `nextCursor` as `cursor` to get the next page, and leave `cursor` out for the first page. A cursor only works for the tool and filters that produced it. An empty page includes a `message` that says why it's empty and how to widen the search.
+- **Lists are paged.** `cell_list`, `customer_list`, `dr_history`, `plugin_list`, `plugin_audit`, `catalog_list_partners`, `catalog_list_modules`, and `scan_module_list` return one page at a time: `items`, `total`, `limit`, `hasMore`, and `nextCursor`. Set `limit` (1 to 100) to size a page. It defaults to 25, or 10 for `dr_history`. Pass the previous `nextCursor` as `cursor` to get the next page, and leave `cursor` out for the first page. A cursor only works for the tool and filters that produced it. An empty page includes a `message` that says why it's empty and how to widen the search.
 - **Errors start with a stable code.** A refused call returns a tool error whose text begins with `NOT_FOUND`, `VALIDATION`, `CONFLICT`, `BUSINESS_RULE`, or `UNAVAILABLE`, followed by a message you can act on, for example `NOT_FOUND: Cell 'cell-x' not found.` Unexpected failures return a generic message and are logged on the server, so internal details never reach the client.
 - **Optional arguments have defaults.** Leave an optional argument out to use its default. Sending `null` for an optional argument that doesn't accept it is refused, and the error names the argument.
 - **Roles decide who can call what.** Read-only tools need the `operator`, `platform.admin`, or `Forge.Automation` role. Tools that change state, and every workflow except `workflow_health_audit`, need `platform.admin`.
@@ -82,11 +82,22 @@ The preview MCP endpoint is `/mcp`. It uses the stateless Streamable HTTP transp
 
 | Tool | Purpose |
 | --- | --- |
-| `dr_trigger` | Start a validation drill for a selected scope. |
+| `dr_trigger` | Start a validation drill for a selected scope. In a non-demo host it is refused because no simulated result may stand for a measured drill. |
 | `dr_status` | Get the status of a validation operation. |
-| `dr_confidence` | Return the recovery confidence result for a validation operation. |
+| `dr_confidence` | Return the recovery confidence result for a completed validation operation. |
+| `dr_scan_coverage` | Read the scan verdict, coverage-aware security health, module coverage, and recommended modules for a succeeded drill. |
 | `dr_history` | List previous validation operations and scores. |
-| `dr_schedule` | Create or update a validation schedule. |
+| `dr_schedule` | Create or update a validation schedule. In a non-demo host it is refused until a real scheduler boundary exists. |
+
+### Scan tools
+
+| Tool | Purpose |
+| --- | --- |
+| `scan_module_list` | Page through the 16 scan-module descriptors, optionally filtered by priority, class, or status. |
+| `scan_module_get` | Get one scan module's options schema, prerequisites, egress, identity roles, billing, and affected documentation surfaces. |
+| `scan_profile_resolve` | Resolve one entry for every scan module for a CELL type, applying a manifest's `spec.modules` overrides when supplied. |
+
+All three scan tools are read-only. `scan_profile_resolve` reports `willRun` from the profile plus the descriptor's implementation script; it never claims that live prerequisites are met.
 
 ### Plug-in tools
 
@@ -147,7 +158,8 @@ GraphQL is the typed application interface used by the portal and automation cli
 | Cells | `getCells`, `getCellById`, `getCellHealth`, `getCellCapacity`, `getCellPairStatus` |
 | Customers | `getCustomers`, `getCustomerById` |
 | Manifests | `getManifestById`, `getManifestValidation`, `getManifestDiff`, `getManifestTemplates` |
-| Operations and validation | `getOperationStatus`, `getDrConfidence`, `getDrHistory` |
+| Operations and validation | `getOperationStatus`, `getDrConfidence`, `getDrHistory`, `drScanCoverage` |
+| Scan catalog and profiles | `scanModules`, `scanModule`, `scanProfile` |
 | Plug-ins | `getPlugins`, `getPluginHealth`, `getPluginAudit` |
 | Recovery | `getRecoveryStatus`, `getRestorePoints` |
 
@@ -176,6 +188,7 @@ Some interface responses are backed by simulated data while the implementation i
 | --- | --- | --- |
 | Infrastructure discovery | `infra_discover`, `infra_capacity`, `infra_classify` | Simulated in the preview. |
 | Recovery confidence inputs | `dr_confidence`, `getDrConfidence`, validation workflow reports | Some inputs are simulated in the preview. |
+| Provider-bound recovery and plug-in operations | Clean-room activation/attestation/completion, restore-point selection, plug-in restart, and connection testing | In demo mode these can use sample behavior. Outside demo mode, activation persists an `activating` request without claiming identity provisioning; plug-in registration is persisted as `degraded` until a real heartbeat exists, and restart persists only `restarting`. Attestation, restore-point selection, post-recovery verification, and connection testing return `BUSINESS_RULE` until a measured provider boundary exists. |
 | Microsoft Security Copilot responses | Forensic and security-assist portions of workflows | Simulated in the preview. |
 
 ## Planned interfaces

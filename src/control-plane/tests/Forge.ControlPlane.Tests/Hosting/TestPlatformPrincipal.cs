@@ -14,8 +14,7 @@ internal static class TestPlatformPrincipal
     public const string Name = "Ada Lovelace";
     public const string UserName = "ada@contoso.example";
     public const string ObjectId = "00000000-0000-0000-0000-0000000000b1";
-    private const string FictionalTenantGuid = "00000000-0000-0000-0000-0000000000c1";
-    public const string TenantId = FictionalTenantGuid;
+    public const string TenantId = "configured-tenant";
 
     /// <summary>A role claim from the token; demo mode must not take roles from the platform.</summary>
     public const string TokenRole = "Forge.Automation";

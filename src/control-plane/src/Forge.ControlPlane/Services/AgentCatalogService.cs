@@ -3,7 +3,11 @@ using Forge.ControlPlane.Models;
 
 namespace Forge.ControlPlane.Services;
 
-/// <summary>In-memory implementation of the agent catalog for development (ADR-018).</summary>
+/// <summary>
+/// In-memory implementation of the agent catalog for development. It holds sample agents, confirmations and
+/// audit entries only when <c>seedSampleData</c> is true (demo mode); on any other host the catalog starts empty, because
+/// entries nobody recorded must not read as a real agent inventory or audit trail.
+/// </summary>
 public class AgentCatalogService : IAgentCatalogService
 {
     // Immutable arrays, replaced whole under _gate. Readers get the array as it was, so a grid that renders while
@@ -14,13 +18,13 @@ public class AgentCatalogService : IAgentCatalogService
     private readonly ImmutableArray<AgentAuditEntry> _auditEntries;
     private readonly TimeProvider _time;
 
-    public AgentCatalogService(TimeProvider timeProvider)
+    public AgentCatalogService(TimeProvider timeProvider, bool seedSampleData = false)
     {
         _time = timeProvider;
         var now = timeProvider.GetUtcNow();
-        _agents = [.. SeedAgents(now)];
-        _confirmations = [.. SeedConfirmations(now)];
-        _auditEntries = [.. SeedAuditEntries(now)];
+        _agents = seedSampleData ? [.. SeedAgents(now)] : ImmutableArray<ForgeAgent>.Empty;
+        _confirmations = seedSampleData ? [.. SeedConfirmations(now)] : ImmutableArray<AgentConfirmation>.Empty;
+        _auditEntries = seedSampleData ? [.. SeedAuditEntries(now)] : ImmutableArray<AgentAuditEntry>.Empty;
     }
 
     public Task<IEnumerable<ForgeAgent>> ListAgentsAsync(CancellationToken ct = default)

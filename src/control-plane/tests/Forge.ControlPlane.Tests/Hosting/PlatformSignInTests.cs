@@ -7,7 +7,7 @@ using Xunit;
 namespace Forge.ControlPlane.Tests.Hosting;
 
 /// <summary>
-/// The deployed demo behind Container Apps built-in authentication (<c>Forge:Auth:PlatformSignIn</c>, ADR-023):
+/// The deployed demo behind Container Apps built-in authentication:
 ///   1. The identity the platform signed in is the portal's user, with the demo roles.
 ///   2. A request without that identity reached the app around the platform's sign-in (an excluded
 ///      path), so it is anonymous, never the demo operator. A malformed or oversized header is ignored

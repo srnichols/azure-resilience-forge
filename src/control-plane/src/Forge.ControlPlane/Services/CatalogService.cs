@@ -5,18 +5,20 @@ namespace Forge.ControlPlane.Services;
 
 /// <summary>
 /// In-memory implementation of <see cref="ICatalogService"/> seeded with the four
-/// canonical Forge backup partners and a small set of sample modules. Phase-11 Slice A.
-/// Slice B will promote to Cosmos `catalogs` container (PK <c>/type</c>).
+/// canonical Forge backup partners and a small set of sample modules. The Cosmos-backed implementation is selected
+/// outside demo mode and stores the same contract in the `catalogs` container (PK <c>/type</c>).
 /// </summary>
 public sealed class CatalogService : ICatalogService
 {
     private readonly ConcurrentDictionary<string, CapabilityPartner> _partners = new();
     private readonly ConcurrentDictionary<string, CapabilityModule> _modules = new();
     private readonly TimeProvider _time;
+    private readonly IPartnerAcrProvisioner _partnerRegistry;
 
-    public CatalogService(TimeProvider timeProvider)
+    public CatalogService(TimeProvider timeProvider, IPartnerAcrProvisioner partnerRegistry)
     {
         _time = timeProvider;
+        _partnerRegistry = partnerRegistry;
         Seed();
     }
 
@@ -30,11 +32,14 @@ public sealed class CatalogService : ICatalogService
     public Task<CapabilityPartner?> GetPartnerAsync(string partnerId, CancellationToken ct = default)
         => Task.FromResult<CapabilityPartner?>(_partners.GetValueOrDefault(partnerId));
 
-    public Task<CapabilityPartner> RegisterPartnerAsync(string name, string tier, string contactEmail, string? notes, CancellationToken ct = default)
+    public async Task<CapabilityPartner> RegisterPartnerAsync(string name, string tier, string contactEmail, string? notes, CancellationToken ct = default)
     {
         var partner = CatalogRules.NewPartner(new PartnerRegistration(name, tier, contactEmail, notes), _time.GetUtcNow());
+
+        // Registry access comes first, so a registry that can't take the partner leaves nothing stored.
+        await _partnerRegistry.EnsureScopeMapAsync(partner.Id, ct);
         _partners[partner.Id] = partner;
-        return Task.FromResult(partner);
+        return partner;
     }
 
     public Task<CapabilityPartner> SuspendPartnerAsync(string partnerId, CancellationToken ct = default)

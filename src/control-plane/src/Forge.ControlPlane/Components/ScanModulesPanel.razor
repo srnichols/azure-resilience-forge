@@ -1,0 +1,443 @@
+@implements IDisposable
+@inject IScanCatalogService Catalog
+@inject IManifestService Manifests
+@inject IBladeService BladeService
+@inject ILogger<ScanModulesPanel> Log
+@using System.Text.Json
+
+@* The scan modules of the catalog for one CELL type, with where every setting comes from. It is
+   a what-if: a change here is kept in memory, shown against the defaults, and written out as a snippet to paste into a manifest.
+   Nothing here changes a manifest, so it is open to every signed-in user, and it only reads: the catalog, and the scan profile
+   of the manifest that is open. A control that would make a combination the catalog refuses is disabled with the reason beside it. *@
+
+<FluentCard Style="padding: 16px; margin-top: 16px;">
+    <FluentStack Orientation="Orientation.Vertical" VerticalGap="12">
+        <FluentText As="TextTag.H6" Size="TextSize.Size300" Weight="TextWeight.Medium" Block="true">Scan modules</FluentText>
+        <FluentText As="TextTag.Paragraph" Size="TextSize.Size300" Block="true">The scan modules a drill can run for one CELL type, and where each setting comes from. Nothing here changes the manifest.</FluentText>
+        <FluentText As="TextTag.Paragraph" Size="TextSize.Size300" Block="true">A module will run when it is switched on and its descriptor names an implementation script; the script file itself is checked when a drill runs. A module that is switched on without one reads No: Not implemented yet.</FluentText>
+        <FluentText As="TextTag.Paragraph" Size="TextSize.Size300" Block="true">Prerequisites are checked when a drill runs, not here, so a module that is switched on can still be skipped at drill time.</FluentText>
+        <FluentText As="TextTag.Paragraph" Size="TextSize.Size300" Block="true">@BasisText</FluentText>
+
+        @if (_hasModules)
+        {
+            <FluentStack Orientation="Orientation.Vertical" VerticalGap="4">
+                <FluentSelect TOption="string" TValue="string" OptionValue="@(cellType => cellType)"
+                              Items="@ScanCellTypes.All"
+                              Value="@_cellType"
+                              ValueChanged="@ChangeCellTypeAsync"
+                              Label="CELL type"
+                              Style="min-width: 260px;" />
+                <FluentText As="TextTag.Paragraph" Size="TextSize.Size200" Block="true" Style="opacity: 0.75;">Changing the CELL type discards the changes you made here.</FluentText>
+            </FluentStack>
+        }
+
+        @if (_manifestProblem is not null)
+        {
+            <FluentMessageBar Intent="@MessageBarIntent.Warning" AllowDismiss="false">@_manifestProblem</FluentMessageBar>
+        }
+        @foreach (var warning in _warnings)
+        {
+            <FluentMessageBar Intent="@MessageBarIntent.Warning" AllowDismiss="false">@warning</FluentMessageBar>
+        }
+        @if (_refusal is not null)
+        {
+            <FluentMessageBar Intent="@MessageBarIntent.Error" AllowDismiss="false">@_refusal</FluentMessageBar>
+        }
+
+        <div>
+            <CommandBar>
+                <Primary>
+                    <FluentButton Appearance="ButtonAppearance.Subtle"
+                                  Title="Refresh"
+                                  OnClick="@RefreshAsync"
+                                  Disabled="@_loading">
+                        Refresh
+                    </FluentButton>
+                    <FluentButton Appearance="ButtonAppearance.Subtle"
+                                  Title="Reset changes"
+                                  OnClick="@ResetAsync"
+                                  Disabled="@(!_hasChanges)">
+                        Reset changes
+                    </FluentButton>
+                </Primary>
+            </CommandBar>
+        </div>
+
+        @if (!_hasModules)
+        {
+            <EmptyState Compact="true"
+                        Title="No scan modules in the catalog"
+                        Description="The catalog holds no scan module, so there is nothing to configure here." />
+        }
+        else if (_rows.Count == 0)
+        {
+            <FluentSpinner />
+        }
+        else
+        {
+            <ResourceGrid TItem="ModuleRow" Items="@_items">
+                <FluentDataGrid Items="@_items"
+                                Class="forge-grid"
+                                ItemKey="@(row => row.Id)"
+                                GridTemplateColumns="2.2fr 0.5fr 0.8fr 1.3fr 1.1fr 0.8fr 1fr"
+                                aria-label="Scan modules and their settings">
+                    <TemplateColumn Title="Module">
+                        <FluentButton Appearance="ButtonAppearance.Transparent"
+                                      Title="@($"Show details of {context.Module.DisplayName}")"
+                                      aria-label="@($"Show details of {context.Module.DisplayName}")"
+                                      OnClick="@(() => OpenAsync(context.Module))">
+                            @context.Module.DisplayName
+                        </FluentButton>
+                        <FluentText As="TextTag.Paragraph" Size="TextSize.Size200" Block="true" Style="opacity: 0.75; padding-left: 8px;">@context.Module.Id · @context.Module.Status</FluentText>
+                    </TemplateColumn>
+                    <TemplateColumn Title="Tier">
+                        @context.Module.Priority
+                    </TemplateColumn>
+                    <TemplateColumn Title="Enabled">
+                        <FluentSwitch Value="@context.Entry.Enabled"
+                                      ValueChanged="@(enabled => SetEnabledAsync(context, enabled))"
+                                      aria-label="@($"Enabled for {context.Id}")" />
+                    </TemplateColumn>
+                    <TemplateColumn Title="Mode">
+                        <FluentSelect TOption="string" TValue="string" OptionValue="@(mode => mode)"
+                                      Items="@ScanModes.All"
+                                      Value="@context.Entry.Mode"
+                                      ValueChanged="@(mode => SetModeAsync(context, mode))"
+                                      Disabled="@(context.ModeReason is not null)"
+                                      aria-label="@($"Mode for {context.Id}")"
+                                      aria-describedby="@(context.ModeReason is null ? null : context.ModeReasonId)"
+                                      Style="min-width: 120px;" />
+                        @if (context.ModeReason is { } modeReason)
+                        {
+                            <FluentText As="TextTag.Paragraph" Id="@context.ModeReasonId" Size="TextSize.Size200" Block="true" Style="opacity: 0.75;">@modeReason</FluentText>
+                        }
+                    </TemplateColumn>
+                    <TemplateColumn Title="Required">
+                        <FluentSwitch Value="@context.Entry.Required"
+                                      ValueChanged="@(required => SetRequiredAsync(context, required))"
+                                      Disabled="@(context.RequiredReason is not null)"
+                                      aria-label="@($"Required for {context.Id}")"
+                                      aria-describedby="@(context.RequiredReason is null ? null : context.RequiredReasonId)" />
+                        @if (context.RequiredReason is { } requiredReason)
+                        {
+                            <FluentText As="TextTag.Paragraph" Id="@context.RequiredReasonId" Size="TextSize.Size200" Block="true" Style="opacity: 0.75;">@requiredReason</FluentText>
+                        }
+                    </TemplateColumn>
+                    <TemplateColumn Title="Source">
+                        <StatusPill Kind="@(context.Entry.Source == ScanEntrySources.Override ? StatusPill.StatusKind.Info : StatusPill.StatusKind.Neutral)"
+                                    Label="@context.Entry.Source" />
+                    </TemplateColumn>
+                    <TemplateColumn Title="Will run">
+                        @WillRunText(context.Entry)
+                    </TemplateColumn>
+                </FluentDataGrid>
+            </ResourceGrid>
+
+            <FluentText As="TextTag.Paragraph" Size="TextSize.Size300" Block="true">Click in the box, press Ctrl+A to select all, then Ctrl+C to copy. Paste it into the manifest YAML, merging its entries into the spec.modules section if the manifest already has one.</FluentText>
+            @* The name has to be the Label: Fluent UI Blazor puts an aria-label that is spelled on the component on the host only, so the text area inside it was unnamed. *@
+            <FluentTextArea Value="@_snippet"
+                            ReadOnly="true"
+                            Label="Scan modules snippet"
+                            Height="220px"
+                            Style="@SnippetStyle" />
+        }
+    </FluentStack>
+</FluentCard>
+
+@code {
+    private const string SnippetStyle = "width: 100%; font-family: 'Cascadia Code', 'Consolas', monospace; font-size: 13px;";
+    private const string SwitchedOff = "Switched off: switch it on to change this.";
+
+    /// <summary>The manifest whose scan profile is shown. None means a draft, which starts from the defaults of the CELL type.</summary>
+    [Parameter] public string? ManifestId { get; set; }
+
+    private readonly CancellationTokenSource _cancel = new();
+    private string _cellType = ScanCellTypes.ValidationTwin;
+    private string? _loadedFor;
+    private bool _started;
+    private bool _loading = true;
+    private bool _hasModules;
+    private bool _hasChanges;
+    private int _generation;
+    private ScanProfileResolution? _defaults;
+    private ScanProfileResolution? _profile;
+
+    // The overrides the manifest has (empty for a draft) and the overrides now: what the panel shows is the catalog's answer for them.
+    private SortedDictionary<string, JsonElement> _baselineOverrides = new(StringComparer.Ordinal);
+    private SortedDictionary<string, JsonElement> _overrides = new(StringComparer.Ordinal);
+    private IReadOnlyList<string> _warnings = [];
+    private string? _manifestProblem;
+    private string? _refusal;
+    private string _snippet = string.Empty;
+    private List<ModuleRow> _rows = [];
+    private IQueryable<ModuleRow> _items = Enumerable.Empty<ModuleRow>().AsQueryable();
+
+    private string BasisText => string.IsNullOrWhiteSpace(ManifestId)
+        ? "No manifest is open, so this starts from the defaults of the CELL type."
+        : "Showing the scan profile of the manifest you opened. Settings the manifest spells out are marked override; the rest follow the defaults of the CELL type.";
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (_started && string.Equals(_loadedFor, ManifestId, StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        _started = true;
+        await LoadAsync(keepEdits: false);
+    }
+
+    private Task RefreshAsync() => LoadAsync(keepEdits: true);
+
+    private Task ResetAsync()
+    {
+        Apply(new SortedDictionary<string, JsonElement>(_baselineOverrides, StringComparer.Ordinal));
+        return Task.CompletedTask;
+    }
+
+    private async Task ChangeCellTypeAsync(string cellType)
+    {
+        if (!ScanCellTypes.Contains(cellType) || string.Equals(cellType, _cellType, StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        _cellType = cellType;
+
+        // The rows of the old CELL type are not shown under the new one while the manifest is read again.
+        _defaults = null;
+        _profile = null;
+        Rebuild();
+        await LoadAsync(keepEdits: false);
+    }
+
+    private Task SetEnabledAsync(ModuleRow row, bool enabled) => ChangeAsync(row, row.Entry with { Enabled = enabled });
+
+    private Task SetModeAsync(ModuleRow row, string mode) => ChangeAsync(row, row.Entry with { Mode = mode });
+
+    private Task SetRequiredAsync(ModuleRow row, bool required) => ChangeAsync(row, row.Entry with { Required = required });
+
+    // The edit is judged by the catalog, not by this panel: the overrides it would make are resolved, and a combination the catalog
+    // refuses is shown in the catalog's words and changes nothing. The controls disable the combinations, so this is the second wall.
+    private Task ChangeAsync(ModuleRow row, ScanProfileEntry edited)
+    {
+        var next = new SortedDictionary<string, JsonElement>(_overrides, StringComparer.Ordinal);
+        if (ScanOverrideSnippet.Differs(row.Default, edited))
+        {
+            next[row.Id] = ScanOverrideSnippet.OverrideOf(row.Default, edited);
+        }
+        else
+        {
+            next.Remove(row.Id);
+        }
+
+        Apply(next);
+        return Task.CompletedTask;
+    }
+
+    private Task OpenAsync(ScanModuleDetail module) => BladeService.PushAsync<ScanModuleBlade>(new { Module = module });
+
+    private async Task LoadAsync(bool keepEdits)
+    {
+        var generation = ++_generation;
+        _loadedFor = ManifestId;
+        _loading = true;
+        _refusal = null;
+        _manifestProblem = null;
+        try
+        {
+            _hasModules = Catalog.Modules.Count > 0;
+            if (!_hasModules)
+            {
+                _defaults = null;
+                _profile = null;
+                _baselineOverrides = new SortedDictionary<string, JsonElement>(StringComparer.Ordinal);
+                _overrides = new SortedDictionary<string, JsonElement>(StringComparer.Ordinal);
+                _warnings = [];
+                Rebuild();
+                return;
+            }
+
+            var edits = keepEdits ? EditsSinceLoad() : [];
+            var defaults = Catalog.ResolveProfile(_cellType);
+            var baseline = defaults;
+            string? problem = null;
+            if (!string.IsNullOrWhiteSpace(ManifestId))
+            {
+                try
+                {
+                    baseline = await Manifests.ResolveScanProfileAsync(ManifestId, _cellType, _cancel.Token);
+                }
+                catch (OperationCanceledException) when (_cancel.IsCancellationRequested)
+                {
+                    return;
+                }
+                catch (Exception ex)
+                {
+                    problem = $"{Sentence(PortalErrors.ActionFailed(Log, "resolve the scan profile of the manifest", ex))} The defaults for this CELL type are shown instead.";
+                }
+            }
+
+            if (generation != _generation)
+            {
+                return;
+            }
+
+            _defaults = defaults;
+            _manifestProblem = problem;
+            _warnings = baseline.Warnings;
+            _baselineOverrides = OverridesOf(defaults, baseline);
+            var next = new SortedDictionary<string, JsonElement>(_baselineOverrides, StringComparer.Ordinal);
+            foreach (var (id, value) in edits)
+            {
+                if (value is { } edited)
+                {
+                    next[id] = edited;
+                }
+                else
+                {
+                    next.Remove(id);
+                }
+            }
+
+            Apply(next, fallback: _baselineOverrides);
+        }
+        finally
+        {
+            if (generation == _generation)
+            {
+                _loading = false;
+            }
+        }
+    }
+
+    // What the person changed since the manifest was read, as the override each touched module has now (none for one put back to
+    // its default), so a refresh puts the same changes on top of whatever the manifest says now.
+    private List<(string Id, JsonElement? Value)> EditsSinceLoad()
+    {
+        var edits = new List<(string Id, JsonElement? Value)>();
+        foreach (var id in _baselineOverrides.Keys.Union(_overrides.Keys, StringComparer.Ordinal))
+        {
+            var before = _baselineOverrides.TryGetValue(id, out var was) ? was.GetRawText() : null;
+            var after = _overrides.TryGetValue(id, out var now) ? now.GetRawText() : null;
+            if (!string.Equals(before, after, StringComparison.Ordinal))
+            {
+                edits.Add((id, after is null ? null : now));
+            }
+        }
+
+        return edits;
+    }
+
+    private static SortedDictionary<string, JsonElement> OverridesOf(ScanProfileResolution defaults, ScanProfileResolution profile)
+    {
+        var found = new SortedDictionary<string, JsonElement>(StringComparer.Ordinal);
+        var baselines = defaults.Entries.ToDictionary(entry => entry.Id, StringComparer.Ordinal);
+        foreach (var entry in profile.Entries.Where(entry => entry.Source == ScanEntrySources.Override))
+        {
+            if (baselines.TryGetValue(entry.Id, out var baseline))
+            {
+                found[entry.Id] = ScanOverrideSnippet.OverrideOf(baseline, entry);
+            }
+        }
+
+        return found;
+    }
+
+    private void Apply(SortedDictionary<string, JsonElement> next, SortedDictionary<string, JsonElement>? fallback = null)
+    {
+        try
+        {
+            _profile = next.Count == 0 ? _defaults : Catalog.ResolveProfile(_cellType, next);
+            _overrides = next;
+            _refusal = null;
+        }
+        catch (Exception ex)
+        {
+            _refusal = PortalErrors.ActionFailed(Log, "apply that change", ex);
+            if (fallback is not null)
+            {
+                // The changes that were kept across a refresh no longer fit what the manifest says: show the manifest as it is.
+                _overrides = fallback;
+                _profile = fallback.Count == 0 ? _defaults : Catalog.ResolveProfile(_cellType, fallback);
+            }
+        }
+
+        Rebuild();
+    }
+
+    private void Rebuild()
+    {
+        if (_defaults is null || _profile is null)
+        {
+            _rows = [];
+            _snippet = string.Empty;
+            _hasChanges = false;
+        }
+        else
+        {
+            var entries = _profile.Entries.ToDictionary(entry => entry.Id, StringComparer.Ordinal);
+            var baselines = _defaults.Entries.ToDictionary(entry => entry.Id, StringComparer.Ordinal);
+            _rows = [.. Catalog.Modules
+                .Where(module => entries.ContainsKey(module.Id) && baselines.ContainsKey(module.Id))
+                .Select(module => new ModuleRow(module, baselines[module.Id], entries[module.Id]))];
+            _snippet = ScanOverrideSnippet.Build(_defaults, _profile);
+            _hasChanges = !SameOverrides(_baselineOverrides, _overrides);
+        }
+
+        _items = _rows.AsQueryable();
+    }
+
+    private static bool SameOverrides(SortedDictionary<string, JsonElement> left, SortedDictionary<string, JsonElement> right) =>
+        left.Count == right.Count
+        && left.All(pair => right.TryGetValue(pair.Key, out var other) && string.Equals(pair.Value.GetRawText(), other.GetRawText(), StringComparison.Ordinal));
+
+    private static string Sentence(string text)
+    {
+        var trimmed = text.TrimEnd();
+        return trimmed.Length > 0 && trimmed[^1] is not ('.' or '!' or '?') ? trimmed + "." : trimmed;
+    }
+
+    // What the Will run cell says: Yes, or No and the reason in words. It is plain text, so the answer never rests on a colour or a shape.
+    private static string WillRunText(ScanProfileEntry entry) =>
+        entry.WillRun ? "Yes" : entry.SkipReason is { } reason ? $"No: {SkipReasonText(reason)}" : "No";
+
+    private static string SkipReasonText(string reason) => reason switch
+    {
+        ScanSkipReasons.Disabled => "Switched off",
+        ScanSkipReasons.NotImplemented => "Not implemented yet",
+        _ => reason,
+    };
+
+    public void Dispose()
+    {
+        _cancel.Cancel();
+        _cancel.Dispose();
+    }
+
+    /// <summary>One module of the grid: the module, its default, and the entry the profile on the screen has for it.</summary>
+    private sealed record ModuleRow(ScanModuleDetail Module, ScanProfileEntry Default, ScanProfileEntry Entry)
+    {
+        public string Id => Module.Id;
+
+        public string ModeReasonId => $"scan-mode-why-{Module.Id}";
+
+        public string RequiredReasonId => $"scan-required-why-{Module.Id}";
+
+        // Why the mode cannot be changed, or null when it can. A module that is off ignores its mode; a classification or triage
+        // module is advisory only; and a required module runs in the gate mode.
+        public string? ModeReason =>
+            !Entry.Enabled ? SwitchedOff
+            : ScanModuleClasses.IsAdvisoryOnly(Module.Class) ? $"Advisory only: a {Module.Class} module never gates a drill."
+            : Entry.Required ? "Required: clear Required to change the mode."
+            : null;
+
+        // Why the required flag cannot be changed, or null when it can. The same module cannot be required if it is off, advisory only,
+        // or not in the gate mode.
+        public string? RequiredReason =>
+            !Entry.Enabled ? SwitchedOff
+            : ScanModuleClasses.IsAdvisoryOnly(Module.Class) ? $"Advisory only: a {Module.Class} module is never required."
+            : Entry.Mode != ScanModes.Gate ? "Needs the gate mode: set the mode to gate first."
+            : null;
+    }
+}

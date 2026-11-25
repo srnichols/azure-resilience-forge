@@ -19,7 +19,7 @@ public interface IPluginService
     /// <param name="ct">Cancels the request.</param>
     Task<PluginInstance?> GetHealthAsync(string pluginId, CancellationToken ct = default);
 
-    /// <summary>Restarts a plugin, clears consecutive failures, records audit entries, and returns after simulated recovery.</summary>
+    /// <summary>Requests a plugin restart and persists the restart state. Demo mode completes synchronously; a non-demo host waits for provider evidence.</summary>
     /// <param name="pluginId">The plugin id to restart.</param>
     /// <param name="ct">Cancels the request.</param>
     /// <exception cref="NotFoundException">The plugin id does not exist.</exception>
@@ -31,7 +31,7 @@ public interface IPluginService
     /// <exception cref="NotFoundException">The plugin id does not exist.</exception>
     Task<IEnumerable<PluginAuditEntry>> AuditAsync(string pluginId, CancellationToken ct = default);
 
-    /// <summary>Registers one partner plugin stage for a CELL and records an audit entry.</summary>
+    /// <summary>Registers one partner plugin stage for a CELL and records an audit entry. A non-demo registration remains degraded until a real heartbeat arrives.</summary>
     /// <param name="cellId">CELL id where the plugin is deployed.</param>
     /// <param name="partnerName">Supported partner name: <c>litware</c>, <c>tailspin</c>, <c>proseware</c>, or <c>wingtip</c>.</param>
     /// <param name="stage">Pipeline stage handled by the plugin.</param>
@@ -41,7 +41,7 @@ public interface IPluginService
     /// <exception cref="ConflictException">The same partner stage is already registered on the CELL.</exception>
     Task<PluginInstance> RegisterAsync(string cellId, string partnerName, PluginStage stage, CancellationToken ct = default);
 
-    /// <summary>Tests plugin connectivity, updates heartbeat on success, records audit, and returns JSON connection details.</summary>
+    /// <summary>Tests plugin connectivity through a configured provider. A host without that boundary refuses the operation instead of inventing latency or heartbeat evidence.</summary>
     /// <param name="pluginId">The plugin id to test.</param>
     /// <param name="ct">Cancels the request.</param>
     /// <exception cref="NotFoundException">The plugin id does not exist.</exception>

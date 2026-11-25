@@ -1,0 +1,50 @@
+{
+  "derivation": [
+    "dataHealth: restore-provider gives 1 x 1 x 1 = 1 and integrity-check, partial with fraction 0.75 and no finding, gives 1 x 0.75 x 1 = 0.75; (1 + 0.75) / 2 = 0.875.",
+    "securityHealth: malware-scan gives 3 x 0.5 x 1 = 1.5 and posture-scan gives 2 x 0.5 x 1 = 1.0; (1.5 + 1.0) / (3 + 2) = 0.5. infraHealth and recoveryHealth are 1.",
+    "The four sums in the order data, infra, recovery, security: 0.30 x 0.875 + 0.20 x 1 + 0.30 x 1 + 0.20 x 0.5 is 0.8624999999999999 in doubles, and times 100 it is exactly 86.25, which lies between 86.2 and 86.3.",
+    "The midpoint rounds to the even digit, so the overall is 86.2 and not 86.3 (rounding away from zero would give 86.3). The grade is Excellent and pass is true.",
+    "integrity-check, malware-scan and posture-scan are in D and not complete, so incomplete:integrity-check, incomplete:malware-scan and incomplete:posture-scan are listed in that ordinal order and overallResult is partial."
+  ],
+  "scoreVersion": "2.0",
+  "overall": 86.2,
+  "grade": "Excellent",
+  "pass": true,
+  "overallResult": "partial",
+  "dataHealth": 0.875,
+  "infraHealth": 1.0,
+  "recoveryHealth": 1.0,
+  "securityHealth": 0.5,
+  "dimensions": [
+    {
+      "name": "dataHealth", "weight": 0.3, "value": 0.875, "capped": false,
+      "components": [
+        { "kind": "module", "id": "restore-provider", "stage": "restore", "weight": 1, "coverage": 1, "score": 1, "included": true },
+        { "kind": "module", "id": "integrity-check", "stage": "integrity", "weight": 1, "coverage": 0.75, "score": 1, "included": true }
+      ]
+    },
+    {
+      "name": "infraHealth", "weight": 0.2, "value": 1.0, "capped": false,
+      "components": [
+        { "kind": "module", "id": "protection-posture", "stage": "protect", "weight": 1, "coverage": 1, "score": 1, "included": true },
+        { "kind": "module", "id": "twin-builder", "stage": "deploy", "weight": 1, "coverage": 1, "score": 1, "included": true }
+      ]
+    },
+    {
+      "name": "recoveryHealth", "weight": 0.3, "value": 1.0, "capped": false,
+      "components": [
+        { "kind": "module", "id": "functional-probes", "stage": "functional", "weight": 1, "coverage": 1, "score": 1, "included": true }
+      ]
+    },
+    {
+      "name": "securityHealth", "weight": 0.2, "value": 0.5, "capped": false,
+      "components": [
+        { "kind": "module", "id": "malware-scan", "stage": "scan", "weight": 3, "coverage": 0.5, "score": 1, "included": true },
+        { "kind": "module", "id": "posture-scan", "stage": "scan", "weight": 2, "coverage": 0.5, "score": 1, "included": true }
+      ]
+    }
+  ],
+  "caps": [],
+  "reasons": [ "incomplete:integrity-check", "incomplete:malware-scan", "incomplete:posture-scan" ],
+  "corroboration": []
+}

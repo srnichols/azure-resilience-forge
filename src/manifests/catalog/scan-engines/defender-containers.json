@@ -1,0 +1,49 @@
+{
+  "id": "defender-containers",
+  "displayName": "Defender for Containers image scan",
+  "priority": "P3",
+  "group": "advanced-security",
+  "status": "planned",
+  "class": "vulnerability",
+  "appliesTo": ["container"],
+  "verdictSource": "cloud-side",
+  "weight": 1,
+  "prerequisites": [
+    { "id": "defender-plan", "kind": "defender-plan", "description": "The Defender for Containers plan is enabled on the subscription" },
+    { "id": "rbac", "kind": "rbac", "description": "The scan runner can read image sub-assessments for the twin resource group and the registry" }
+  ],
+  "defaults": {
+    "byCellType": {
+      "validation-twin": { "enabled": false, "mode": "advisory", "required": false },
+      "recovery-twin-ephemeral": { "enabled": false, "mode": "advisory", "required": false },
+      "recovery-twin-persistent": { "enabled": false, "mode": "advisory", "required": false },
+      "forensic": { "enabled": false, "mode": "advisory", "required": false },
+      "analytics": { "enabled": false, "mode": "advisory", "required": false }
+    }
+  },
+  "options": {
+    "defaults": { "remediation": "none", "timeoutMinutes": 15 },
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "remediation": { "enum": ["none"] },
+        "timeoutMinutes": { "type": "integer", "minimum": 1, "maximum": 480 }
+      }
+    }
+  },
+  "billing": {
+    "model": "standing",
+    "unit": "Defender for Containers plan",
+    "notes": "The Containers plan is already in the baseline"
+  },
+  "egress": [],
+  "identityRoles": [
+    { "kind": "builtin", "name": "Reader", "scope": "twin-resource-group", "reason": "Read the state of the twin resources" },
+    { "kind": "builtin", "name": "Security Reader", "scope": "twin-resource-group", "reason": "Read image sub-assessments" },
+    { "kind": "builtin", "name": "Reader", "scope": "container-registry", "reason": "Read the registry that holds the restored images" },
+    { "kind": "builtin", "name": "Security Reader", "scope": "container-registry", "reason": "Read image sub-assessments of the registry" }
+  ],
+  "docs": ["S01", "S05", "S06", "S07", "S12", "S13"],
+  "retires": []
+}

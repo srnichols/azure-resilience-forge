@@ -9,7 +9,7 @@ sidebar:
 ---
 
 :::caution[Preview]
-This pattern is in development. The validation drill pipeline has been exercised with a mock backup plug-in, not with real backups end to end.
+This pattern is in development. The validation drill pipeline has been exercised with a mock backup plug-in, not with real backups end to end. Measured recovery time and recovery point aren't built yet: the stages report their own health scores.
 :::
 
 The validation drill is the flagship Azure Resilience Forge pattern. It creates an ephemeral **Validation Twin** in an isolated Forge Cell, restores a selected recovery point, scans the restore, boots the workload, measures recovery time objective (RTO) and recovery point objective (RPO), writes the result to your Microsoft Sentinel workspace, and tears down the cell.
@@ -46,10 +46,14 @@ The engineering specification defines a six-stage pipeline. The current implemen
 | Restore | Ask a backup plug-in to mount or restore the selected recovery point into the cell. | Restore status, mount logs, and backup reference. |
 | Verify integrity | Check that restored data is readable and consistent before application validation. | Checksums, row counts, file counts, or plug-in-specific checks. |
 | Scan | Run security checks before the workload is trusted. | Microsoft Defender findings and scan status where configured. |
-| Validate | Boot services and run workload health tests from the manifest. | Test results, pass/fail status, RTO, and RPO. |
+| Validate | Boot services and run workload health tests from the manifest. | Test results and pass/fail status. Measured RTO and RPO are planned. |
 | Score and clean up | Compute the recovery confidence score, write results, and destroy the cell. | `BCDRValidationResult_CL`, report artifacts, and teardown status. |
 
-The pipeline should always clean up. If a stage fails, the failure is preserved in the result and the teardown stage still runs unless the cell must be retained temporarily for debugging.
+The pipeline should always clean up, but in the current implementation the drill driver doesn't remove the twin itself: you run a separate cleanup script, including after a failed drill. If a stage fails, the failure is preserved in the result.
+
+:::note[Not connected yet]
+The pipeline doesn't send drill results to Microsoft Sentinel yet. That step is **planned**. Teardown is the separate cleanup script described above, not a pipeline stage. This applies wherever this page describes writing results to Sentinel or tearing down the cell.
+:::
 
 ## Recovery confidence score
 
@@ -58,12 +62,12 @@ The score is a number from 0 to 100 that summarizes how well a drill went. The P
 | Dimension | Weight | Inputs |
 | --- | ---: | --- |
 | Data health | 30% | Successful restores compared with attempted restores, and data integrity. |
-| Infrastructure health | 20% | Drift score and cell readiness signals. |
-| Recovery health | 30% | Whether RTO and RPO targets were met. |
+| Infrastructure health | 20% | Cell readiness and infrastructure checks that the stages report. Drift scoring is planned. |
+| Recovery health | 30% | Recovery and functional outcomes that the stages report. Measured RTO and RPO aren't an input yet. |
 | Security health | 20% | Identity and network test results, plus scan outcomes. |
 
 :::note[Scoring is being unified]
-The engineering specification weights infrastructure health at 25% and security health at 15%. The control plane's drill workflow, which feeds the portal's **DR Confidence** values, currently uses a simpler interim formula: RTO 30%, RPO 30%, and application test pass rate 40%, with simulated inputs in the preview. These will converge on a single scoring model before the first release.
+The control plane's drill workflow, which feeds the portal's **DR Confidence** values, uses a simpler interim formula: RTO 30%, RPO 30%, and application test pass rate 40%, with simulated inputs in the preview. These will converge on a single scoring model before the first release.
 :::
 
 Forge writes the score and stage details to Microsoft Sentinel custom tables so workbooks can show trends over time. The current Sentinel content is in development and includes custom tables, analytics rules, workbooks, and playbooks.
@@ -92,7 +96,7 @@ Forge writes the score and stage details to Microsoft Sentinel custom tables so 
 | Area | Status | Notes |
 | --- | --- | --- |
 | Forge Cell infrastructure | In development | Deployed and redeployed idempotently in a test subscription. |
-| Validation drill pipeline | In development | Six-stage PowerShell pipeline with automatic cleanup; exercised with a mock backup plug-in only. |
+| Validation drill pipeline | In development | Six-stage PowerShell pipeline and a separate cleanup script that you run; exercised with a mock backup plug-in only. |
 | Recovery confidence score | In development | Algorithm is specified; implementation is being integrated. |
 | Sentinel results | In development | Custom tables and workbooks exist, but reporting continues to evolve. |
 | Real backup vendor restores | Future | The plug-in contract is vendor-neutral; production adapters are not validated end to end. |

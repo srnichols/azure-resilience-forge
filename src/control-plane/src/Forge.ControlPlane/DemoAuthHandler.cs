@@ -6,7 +6,7 @@ using Microsoft.Extensions.Options;
 namespace Forge.ControlPlane;
 
 /// <summary>
-/// Demo-mode authentication handler (<see cref="ForgeOptions.DemoMode"/>, ADR-023). Every identity it
+/// Demo-mode authentication handler. Every identity it
 /// signs in gets the demo roles (<c>platform.admin</c> and <c>operator</c>), so [Authorize] on pages,
 /// GraphQL resolvers and MCP tools passes. Registered only when demo mode is on, and demo mode is
 /// refused in the Production environment.

@@ -1,0 +1,48 @@
+{
+  "id": "defender-sensitive-data",
+  "displayName": "Defender sensitive-data discovery",
+  "priority": "P2",
+  "group": "data-governance",
+  "status": "planned",
+  "class": "classification",
+  "appliesTo": ["files"],
+  "verdictSource": "cloud-side",
+  "weight": 1,
+  "prerequisites": [
+    { "id": "defender-plan", "kind": "defender-plan", "description": "Defender sensitive-data discovery is enabled on the subscription (Defender CSPM or Defender for Storage)" },
+    { "id": "rbac", "kind": "rbac", "description": "The scan runner can read security recommendations and alerts for the twin resource group" },
+    { "id": "region", "kind": "region", "description": "The region of the storage account supports sensitive-data discovery" }
+  ],
+  "defaults": {
+    "byCellType": {
+      "validation-twin": { "enabled": false, "mode": "advisory", "required": false },
+      "recovery-twin-ephemeral": { "enabled": false, "mode": "advisory", "required": false },
+      "recovery-twin-persistent": { "enabled": false, "mode": "advisory", "required": false },
+      "forensic": { "enabled": false, "mode": "advisory", "required": false },
+      "analytics": { "enabled": false, "mode": "advisory", "required": false }
+    }
+  },
+  "options": {
+    "defaults": { "remediation": "none", "timeoutMinutes": 15 },
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "remediation": { "enum": ["none"] },
+        "timeoutMinutes": { "type": "integer", "minimum": 1, "maximum": 480 }
+      }
+    }
+  },
+  "billing": {
+    "model": "none",
+    "unit": "none",
+    "notes": "No cost beyond the baseline plans; discovery is sampled, so a Purview scan is the complete answer"
+  },
+  "egress": [],
+  "identityRoles": [
+    { "kind": "builtin", "name": "Reader", "scope": "twin-resource-group", "reason": "Read the state of the twin resources" },
+    { "kind": "builtin", "name": "Security Reader", "scope": "twin-resource-group", "reason": "Read sensitive-data recommendations and alerts" }
+  ],
+  "docs": ["S01", "S05", "S06", "S07", "S12", "S13"],
+  "retires": []
+}

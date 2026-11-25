@@ -1,0 +1,28 @@
+{
+  "description": "The five severities of the table each decide the score of a module (the minimum over its findings): critical 0, high 0.25, medium 0.6, low 0.85, info 1. Every module is complete and advisory; the dimensions are 0.5, 0.55, 0.6 and 0.91 and the overall is 62.2.",
+  "stageResults": [
+    { "stage": "restore", "module": { "id": "restore-provider" }, "mode": "advisory", "required": false, "coverage": { "state": "complete", "fraction": 1 },
+      "findings": [ { "id": "f-001", "severity": "critical", "category": "posture", "title": "A critical finding" } ] },
+    { "stage": "integrity", "module": { "id": "integrity-check" }, "mode": "advisory", "required": false, "coverage": { "state": "complete", "fraction": 1 },
+      "findings": [ { "id": "f-002", "severity": "info", "category": "posture", "title": "An info finding" } ] },
+    { "stage": "protect", "module": { "id": "protection-posture" }, "mode": "advisory", "required": false, "coverage": { "state": "complete", "fraction": 1 },
+      "findings": [ { "id": "f-003", "severity": "high", "category": "posture", "title": "A high finding" } ] },
+    { "stage": "deploy", "module": { "id": "twin-builder" }, "mode": "advisory", "required": false, "coverage": { "state": "complete", "fraction": 1 },
+      "findings": [ { "id": "f-004", "severity": "low", "category": "posture", "title": "A low finding" } ] },
+    { "stage": "functional", "module": { "id": "functional-probes" }, "mode": "advisory", "required": false, "coverage": { "state": "complete", "fraction": 1 },
+      "findings": [
+        { "id": "f-005", "severity": "info", "category": "posture", "title": "An info finding" },
+        { "id": "f-006", "severity": "medium", "category": "posture", "title": "A medium finding" },
+        { "id": "f-007", "severity": "low", "category": "posture", "title": "Another low finding" }
+      ] },
+    { "stage": "scan", "module": { "id": "malware-scan" }, "mode": "advisory", "required": false, "coverage": { "state": "complete", "fraction": 1 },
+      "findings": [ { "id": "f-008", "severity": "low", "category": "posture", "title": "A low finding" } ] },
+    { "stage": "scan", "module": { "id": "posture-scan" }, "mode": "advisory", "required": false, "coverage": { "state": "complete", "fraction": 1 },
+      "findings": [ { "id": "f-009", "severity": "info", "category": "posture", "title": "An info finding" } ] }
+  ],
+  "recommended": [],
+  "weights": { "malware-scan": 3, "posture-scan": 2 },
+  "gates": [],
+  "targets": [],
+  "measurements": null
+}

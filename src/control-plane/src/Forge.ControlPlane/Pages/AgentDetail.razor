@@ -1,5 +1,5 @@
 @page "/agents/{Slug}"
-@attribute [Microsoft.AspNetCore.Authorization.Authorize]
+@attribute [Microsoft.AspNetCore.Authorization.Authorize(Roles = ForgeRoles.ReadAccess)]
 @inject IAgentCatalogService AgentCatalog
 @inject NavigationManager Navigation
 @inject ILogger<AgentDetail> Log

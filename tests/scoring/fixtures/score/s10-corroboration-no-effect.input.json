@@ -1,0 +1,26 @@
+{
+  "description": "Every module of the six stages is complete with no finding, and stage score holds the three corroboration modules (one in gate mode with a high finding, one required and unavailable) and two collectors. The corroboration modules are listed under corroboration and the collectors are not; every number and the verdict are those of a drill without any of them.",
+  "stageResults": [
+    { "stage": "score", "module": { "id": "wara-benchmark" }, "mode": "gate", "required": false, "coverage": { "state": "partial", "fraction": 0.5 },
+      "findings": [ { "id": "f-001", "severity": "high", "category": "posture", "title": "A high finding" }, { "id": "f-002", "severity": "info", "category": "posture", "title": "An info finding" }, { "id": "f-003", "severity": "info", "category": "posture", "title": "Another info finding" } ] },
+    { "stage": "restore", "module": { "id": "restore-provider" }, "mode": "advisory", "required": false, "coverage": { "state": "complete", "fraction": 1 }, "findings": [] },
+    { "stage": "score", "module": { "id": "rto-collector" }, "mode": "advisory", "required": false, "coverage": { "state": "partial", "fraction": 0.25 },
+      "findings": [ { "id": "f-004", "severity": "critical", "category": "posture", "title": "A critical finding of a collector" } ] },
+    { "stage": "integrity", "module": { "id": "integrity-check" }, "mode": "advisory", "required": false, "coverage": { "state": "complete", "fraction": 1 }, "findings": [] },
+    { "stage": "score", "module": { "id": "secure-score-signal" }, "mode": "gate", "required": true, "coverage": { "state": "unavailable", "fraction": 0 },
+      "findings": [ { "id": "f-005", "severity": "critical", "category": "posture", "title": "A critical finding" } ] },
+    { "stage": "protect", "module": { "id": "protection-posture" }, "mode": "advisory", "required": false, "coverage": { "state": "complete", "fraction": 1 }, "findings": [] },
+    { "stage": "deploy", "module": { "id": "twin-builder" }, "mode": "advisory", "required": false, "coverage": { "state": "complete", "fraction": 1 }, "findings": [] },
+    { "stage": "score", "module": { "id": "advisor-signal" }, "mode": "advisory", "required": false, "coverage": { "state": "complete", "fraction": 1 },
+      "findings": [ { "id": "f-006", "severity": "low", "category": "posture", "title": "A low finding" } ] },
+    { "stage": "functional", "module": { "id": "functional-probes" }, "mode": "advisory", "required": false, "coverage": { "state": "complete", "fraction": 1 }, "findings": [] },
+    { "stage": "scan", "module": { "id": "malware-scan" }, "mode": "gate", "required": true, "coverage": { "state": "complete", "fraction": 1 }, "findings": [] },
+    { "stage": "score", "module": { "id": "rpo-collector" }, "mode": "gate", "required": true, "coverage": { "state": "unavailable", "fraction": 0 }, "findings": [] },
+    { "stage": "scan", "module": { "id": "posture-scan" }, "mode": "advisory", "required": false, "coverage": { "state": "complete", "fraction": 1 }, "findings": [] }
+  ],
+  "recommended": [],
+  "weights": { "malware-scan": 3, "posture-scan": 2 },
+  "gates": [],
+  "targets": [],
+  "measurements": null
+}

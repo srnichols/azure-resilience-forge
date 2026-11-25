@@ -1,0 +1,35 @@
+{
+  "description": "Every module is complete with no finding and the targets of the workload drill are met: every dimension is 1 and the overall is 100.0.",
+  "stageResults": [
+    { "stage": "scan", "module": { "id": "malware-scan" }, "mode": "gate", "required": true, "coverage": { "state": "complete", "fraction": 1 }, "findings": [] },
+    { "stage": "restore", "module": { "id": "restore-provider" }, "mode": "advisory", "required": false, "coverage": { "state": "complete", "fraction": 1 }, "findings": [] },
+    { "stage": "functional", "module": { "id": "functional-probes" }, "mode": "advisory", "required": false, "coverage": { "state": "complete", "fraction": 1 }, "findings": [] },
+    { "stage": "protect", "module": { "id": "protection-posture" }, "mode": "advisory", "required": false, "coverage": { "state": "complete", "fraction": 1 }, "findings": [] },
+    { "stage": "scan", "module": { "id": "posture-scan" }, "mode": "advisory", "required": false, "coverage": { "state": "complete", "fraction": 1 }, "findings": [] },
+    { "stage": "integrity", "module": { "id": "integrity-check" }, "mode": "advisory", "required": false, "coverage": { "state": "complete", "fraction": 1 }, "findings": [] },
+    { "stage": "deploy", "module": { "id": "twin-builder" }, "mode": "advisory", "required": false, "coverage": { "state": "complete", "fraction": 1 }, "findings": [] }
+  ],
+  "recommended": [],
+  "weights": { "malware-scan": 3, "posture-scan": 2 },
+  "gates": [],
+  "targets": [
+    { "workload": "drill", "rto": "30m", "rpo": "1h" }
+  ],
+  "measurements": {
+    "schemaVersion": "1.0",
+    "t0": "2026-10-22T10:00:00Z",
+    "clocks": {
+      "rtoData": { "valueSeconds": 1200, "startedAt": "2026-10-22T10:00:00Z", "endedAt": "2026-10-22T10:20:00Z", "source": "platform", "confidence": "high", "bound": "exact" },
+      "rtoApp": { "valueSeconds": 1500, "startedAt": "2026-10-22T10:00:00Z", "endedAt": "2026-10-22T10:25:00Z", "source": "forge-timer", "confidence": "medium", "bound": "exact" },
+      "rpo": { "valueSeconds": 600, "startedAt": "2026-10-22T09:50:00Z", "endedAt": "2026-10-22T10:00:00Z", "source": "platform", "confidence": "high", "bound": "exact" }
+    },
+    "comparison": [
+      { "workload": "drill", "metric": "rpo", "basis": "rpo", "targetSeconds": 3600, "valueSeconds": 600, "verdict": "met", "source": "platform", "confidence": "high", "bound": "exact" },
+      { "workload": "drill", "metric": "rto", "basis": "rto-app", "targetSeconds": 1800, "valueSeconds": 1500, "verdict": "met", "source": "forge-timer", "confidence": "medium", "bound": "exact" }
+    ],
+    "drill": {
+      "rto": { "workload": "drill", "metric": "rto", "basis": "rto-app", "targetSeconds": 1800, "valueSeconds": 1500, "verdict": "met", "source": "forge-timer", "confidence": "medium", "bound": "exact" },
+      "rpo": { "workload": "drill", "metric": "rpo", "basis": "rpo", "targetSeconds": 3600, "valueSeconds": 600, "verdict": "met", "source": "platform", "confidence": "high", "bound": "exact" }
+    }
+  }
+}

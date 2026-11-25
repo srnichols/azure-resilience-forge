@@ -1,0 +1,162 @@
+{
+  "scoreVersion": "2.0",
+  "overall": 80.0,
+  "grade": "Good",
+  "pass": true,
+  "overallResult": "fail",
+  "dataHealth": 1.0,
+  "infraHealth": 1.0,
+  "recoveryHealth": 0.3333,
+  "securityHealth": 1.0,
+  "dimensions": [
+    {
+      "name": "dataHealth",
+      "weight": 0.3,
+      "value": 1.0,
+      "capped": false,
+      "components": [
+        {
+          "kind": "module",
+          "id": "restore-provider",
+          "stage": "restore",
+          "weight": 1.0,
+          "coverage": 1.0,
+          "score": 1.0,
+          "included": true
+        },
+        {
+          "kind": "module",
+          "id": "integrity-check",
+          "stage": "integrity",
+          "weight": 1.0,
+          "coverage": 1.0,
+          "score": 1.0,
+          "included": true
+        }
+      ]
+    },
+    {
+      "name": "infraHealth",
+      "weight": 0.2,
+      "value": 1.0,
+      "capped": false,
+      "components": [
+        {
+          "kind": "module",
+          "id": "protection-posture",
+          "stage": "protect",
+          "weight": 1.0,
+          "coverage": 1.0,
+          "score": 1.0,
+          "included": true
+        },
+        {
+          "kind": "module",
+          "id": "twin-builder",
+          "stage": "deploy",
+          "weight": 1.0,
+          "coverage": 1.0,
+          "score": 1.0,
+          "included": true
+        }
+      ]
+    },
+    {
+      "name": "recoveryHealth",
+      "weight": 0.3,
+      "value": 0.3333,
+      "capped": false,
+      "components": [
+        {
+          "kind": "module",
+          "id": "functional-probes",
+          "stage": "functional",
+          "weight": 1.0,
+          "coverage": 1.0,
+          "score": 1.0,
+          "included": true
+        },
+        {
+          "kind": "target",
+          "id": "cache:rto",
+          "weight": 1.0,
+          "coverage": 0.0,
+          "score": 0.0,
+          "included": true
+        },
+        {
+          "kind": "target",
+          "id": "db:rpo",
+          "weight": 1.0,
+          "coverage": 1.0,
+          "score": 1.0,
+          "included": true
+        },
+        {
+          "kind": "target",
+          "id": "db:rto",
+          "weight": 1.0,
+          "coverage": 1.0,
+          "score": 0.0,
+          "included": true
+        },
+        {
+          "kind": "target",
+          "id": "web:rpo",
+          "weight": 1.0,
+          "coverage": 0.0,
+          "score": 0.0,
+          "included": true
+        },
+        {
+          "kind": "target",
+          "id": "web:rto",
+          "weight": 1.0,
+          "coverage": 0.0,
+          "score": 0.0,
+          "included": true
+        }
+      ]
+    },
+    {
+      "name": "securityHealth",
+      "weight": 0.2,
+      "value": 1.0,
+      "capped": false,
+      "components": [
+        {
+          "kind": "module",
+          "id": "malware-scan",
+          "stage": "scan",
+          "weight": 3.0,
+          "coverage": 1.0,
+          "score": 1.0,
+          "included": true
+        },
+        {
+          "kind": "module",
+          "id": "posture-scan",
+          "stage": "scan",
+          "weight": 2.0,
+          "coverage": 1.0,
+          "score": 1.0,
+          "included": true
+        }
+      ]
+    }
+  ],
+  "caps": [
+    {
+      "dimension": "recoveryHealth",
+      "cap": 0.5,
+      "applied": false
+    }
+  ],
+  "reasons": [
+    "target-missed:db:rto",
+    "target-unknown:cache:rto:estimate",
+    "target-unknown:web:rpo:not-measured",
+    "target-unknown:web:rto:lower-bound"
+  ],
+  "corroboration": []
+}

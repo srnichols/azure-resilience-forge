@@ -1,0 +1,52 @@
+{
+  "id": "isolation-proof",
+  "displayName": "Network verifier isolation proof",
+  "priority": "P2",
+  "group": "environment-assurance",
+  "status": "planned",
+  "class": "isolation",
+  "appliesTo": ["environment"],
+  "verdictSource": "control-plane",
+  "weight": 1,
+  "prerequisites": [
+    {
+      "id": "region-unsupported",
+      "kind": "region",
+      "description": "The network manager that hosts the verifier workspace is in a supported region; the region of the analysed twin does not matter",
+      "values": ["australiaeast", "centralus", "eastus", "eastus2", "eastus2euap", "northeurope", "southcentralus", "uksouth", "westeurope", "westus", "westus2"]
+    },
+    { "id": "customer-config", "kind": "customer-config", "description": "A network manager exists in its own resource group; the module uses it and never creates it" },
+    { "id": "rbac", "kind": "rbac", "description": "The scan runner can read the topology of the twin resource group" }
+  ],
+  "defaults": {
+    "byCellType": {
+      "validation-twin": { "enabled": false, "mode": "advisory", "required": false },
+      "recovery-twin-ephemeral": { "enabled": false, "mode": "advisory", "required": false },
+      "recovery-twin-persistent": { "enabled": false, "mode": "advisory", "required": false },
+      "forensic": { "enabled": false, "mode": "advisory", "required": false },
+      "analytics": { "enabled": false, "mode": "advisory", "required": false }
+    }
+  },
+  "options": {
+    "defaults": { "remediation": "none", "timeoutMinutes": 15 },
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "remediation": { "enum": ["none"] },
+        "timeoutMinutes": { "type": "integer", "minimum": 1, "maximum": 480 }
+      }
+    }
+  },
+  "billing": {
+    "model": "episodic",
+    "unit": "verifier analysis",
+    "notes": "The price is not recorded here; it comes from the network verifier pricing page when the module ships"
+  },
+  "egress": [],
+  "identityRoles": [
+    { "kind": "builtin", "name": "Reader", "scope": "twin-resource-group", "reason": "Read the topology of the twin: peerings, gateways and routes" }
+  ],
+  "docs": ["S01", "S05", "S06", "S07", "S12", "S13"],
+  "retires": []
+}

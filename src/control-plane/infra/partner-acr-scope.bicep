@@ -1,5 +1,5 @@
 // ---------------------------------------------------------------------------
-// Partner ACR scope-map module — Phase-11 Slice C2
+// Partner ACR scope-map module
 // ---------------------------------------------------------------------------
 // Provisions a least-privilege scope map for a single partner. Each registered
 // partner gets one scope map that restricts container-image push / pull to a

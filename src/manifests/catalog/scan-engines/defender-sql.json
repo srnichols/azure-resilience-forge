@@ -1,0 +1,47 @@
+{
+  "id": "defender-sql",
+  "displayName": "Defender for Databases on restored SQL",
+  "priority": "P2",
+  "group": "data-governance",
+  "status": "planned",
+  "class": "vulnerability",
+  "appliesTo": ["database"],
+  "verdictSource": "cloud-side",
+  "weight": 1,
+  "prerequisites": [
+    { "id": "defender-plan", "kind": "defender-plan", "description": "Defender for Databases is enabled on the subscription; it is not in the baseline, so enabling it is a new plan and cost decision" },
+    { "id": "rbac", "kind": "rbac", "description": "The scan runner can read the vulnerability assessment results of the restored databases" }
+  ],
+  "defaults": {
+    "byCellType": {
+      "validation-twin": { "enabled": false, "mode": "advisory", "required": false },
+      "recovery-twin-ephemeral": { "enabled": false, "mode": "advisory", "required": false },
+      "recovery-twin-persistent": { "enabled": false, "mode": "advisory", "required": false },
+      "forensic": { "enabled": false, "mode": "advisory", "required": false },
+      "analytics": { "enabled": false, "mode": "advisory", "required": false }
+    }
+  },
+  "options": {
+    "defaults": { "remediation": "none", "timeoutMinutes": 15 },
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "remediation": { "enum": ["none"] },
+        "timeoutMinutes": { "type": "integer", "minimum": 1, "maximum": 480 }
+      }
+    }
+  },
+  "billing": {
+    "model": "standing",
+    "unit": "protected server or instance per month",
+    "notes": "A new Defender plan and an owner decision; billed while the plan is on"
+  },
+  "egress": [],
+  "identityRoles": [
+    { "kind": "builtin", "name": "Reader", "scope": "twin-resource-group", "reason": "Read the state of the twin resources" },
+    { "kind": "builtin", "name": "Security Reader", "scope": "twin-resource-group", "reason": "Read vulnerability assessment results" }
+  ],
+  "docs": ["S01", "S05", "S06", "S07", "S12", "S13"],
+  "retires": []
+}

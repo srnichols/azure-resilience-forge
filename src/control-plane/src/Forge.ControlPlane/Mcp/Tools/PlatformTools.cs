@@ -25,6 +25,7 @@ public class PlatformTools
         ["platform"] = "Platform health and capability discovery",
         ["plugin"] = "Partner plugin health and lifecycle",
         ["recovery"] = "Clean room activation and attestation",
+        ["scan"] = "Scan engine modules, profiles and coverage",
         ["workflow"] = "Composite multi-step operations",
     }.ToFrozenDictionary(StringComparer.Ordinal);
 

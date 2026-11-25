@@ -9,7 +9,7 @@ public interface IRecoveryService
     /// <param name="ct">Cancels the request.</param>
     Task<IEnumerable<CleanRoomSession>> ListAllAsync(CancellationToken ct = default);
 
-    /// <summary>Activates one clean room session for a CELL and provisions its shadow identity state.</summary>
+    /// <summary>Creates a clean-room activation request. Demo mode reports an active sample; a non-demo host records `activating` without claiming identity provisioning.</summary>
     /// <param name="cellId">The CELL id to recover.</param>
     /// <param name="reason">Operator-supplied activation reason.</param>
     /// <param name="ct">Cancels the request.</param>
@@ -24,14 +24,14 @@ public interface IRecoveryService
     /// <param name="ct">Cancels the request.</param>
     Task<CleanRoomSession?> GetStatusAsync(string sessionId, CancellationToken ct = default);
 
-    /// <summary>Runs the clean room attestation checks, updates session status, and returns JSON with check results and an integrity hash.</summary>
+    /// <summary>Runs configured clean-room attestation checks. A host without a recovery evidence provider refuses the operation.</summary>
     /// <param name="sessionId">The active recovery session id.</param>
     /// <param name="ct">Cancels the request.</param>
     /// <exception cref="NotFoundException">The recovery session id does not exist.</exception>
     /// <exception cref="BusinessRuleException">The recovery session is not active.</exception>
     Task<object> AttestAsync(string sessionId, CancellationToken ct = default);
 
-    /// <summary>Chooses the restore point nearest the requested time and returns JSON with the selected point and delta in minutes.</summary>
+    /// <summary>Chooses a measured restore point nearest the requested time. A host without a backup-provider boundary refuses the operation.</summary>
     /// <param name="cellId">The CELL id whose backup restore points should be evaluated.</param>
     /// <param name="targetTime">Optional target restore time; defaults to one hour before now.</param>
     /// <param name="ct">Cancels the request.</param>
@@ -39,7 +39,7 @@ public interface IRecoveryService
     /// <exception cref="NotFoundException">The CELL id does not exist.</exception>
     Task<object> SelectRestorePointAsync(string cellId, DateTimeOffset? targetTime = null, CancellationToken ct = default);
 
-    /// <summary>Completes post-recovery verification, closes the session, and returns JSON with integrity and WORM reference details.</summary>
+    /// <summary>Completes post-recovery verification using measured integrity and WORM evidence. A host without that provider refuses the operation.</summary>
     /// <param name="sessionId">The recovery session id to verify.</param>
     /// <param name="ct">Cancels the request.</param>
     /// <exception cref="NotFoundException">The recovery session id does not exist.</exception>

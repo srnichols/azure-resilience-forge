@@ -14,6 +14,10 @@ This procedure hasn't been validated end to end yet. Commands and parameters may
 
 A validation drill proves that a workload can be restored into an isolated Validation Twin, scanned, tested, scored, and cleaned up. The current PowerShell pipeline is **in development** and has only been exercised with a mock backup plug-in, not with real backup platform restores.
 
+:::note[What has run on real Azure]
+The deploy and cleanup ends of this pipeline have run on real Azure in a test subscription. A drill deployed a Validation Twin, stages 2 to 5 ran on the mock plug-in, the score was graded **Simulated** and marked not quotable, and a cleanup then removed the twin in about five minutes. Because the mock plug-in supplied stages 2 to 5, that score isn't evidence that anything can be recovered.
+:::
+
 Use this page for a controlled non-production drill.
 
 ## What the drill does
@@ -43,6 +47,19 @@ The script accepts `-WhatIf` because it uses PowerShell `SupportsShouldProcess`.
 | `TtlMinutes` | No | `480` |
 
 `TtlMinutes` must be between 30 and 1440. The default in the script is 480 minutes.
+
+### Optional parameters for scan modules and restore providers
+
+| Parameter | What it does | Example |
+| --- | --- | --- |
+| `ScanProfilePath` | A JSON file that maps scan module IDs to `enabled`, `mode`, `required`, and `options`. It turns on [scan modules](/azure-resilience-forge/manual/foundations/drill-pipeline/#scan-modules) in stage 4 only, and the driver prints the scan plan first. | `.\scan-profile.json` |
+| `CellType` | The kind of Forge Cell whose scan defaults apply: `validation-twin`, `recovery-twin-ephemeral`, `recovery-twin-persistent`, `forensic`, or `analytics`. It also turns on scan modules. Without it, the scan plan and stage 4 use `validation-twin`. | `validation-twin` |
+| `StageProfilePath` | A JSON file, either a stage profile or a manifest, that makes the run orchestrated and is passed to every stage that takes it. | `.\stage-profile.json` |
+| `RestoreMode` | `legacy` (the default) or `provider`. Provider mode needs `StageProfilePath` and `CellType`, and it removes the resources that the restore created when the drill ends. | `provider` |
+| `ArtifactsDir` | The folder for the run's artifacts. Keep the default for a real drill: stages 1, 3, and 5 always use the default folder, so another folder makes stage 6 fail closed. | Default folder |
+| `WorkspaceResourceId` | The resource ID of a Log Analytics workspace. It's passed, with the start and end of the drill, to a stage that takes it. | Resource ID of your workspace |
+
+An orchestrated run (one with `StageProfilePath` or `RestoreMode provider`) accepts only run IDs of the form `dr-yyyyMMdd-xxxxxxxx`, where the last part is eight lowercase hexadecimal digits. In provider mode, a removal that fails at the end of the drill is recorded in `cleanup-result.json`, and a drill that would otherwise succeed exits with code 3. No restore provider exists yet, so provider mode has nothing to restore with.
 
 ## Preflight
 
@@ -106,18 +123,22 @@ The script refuses to run if `TwinRg` equals `SourceCellRg`.
 
 ## Interpret the result
 
+The last line of the output says how to read the result.
+
 | Signal | Meaning |
 | --- | --- |
-| All stages pass | The preview pipeline completed |
-| One or more stages fail | Review the failed stage and rerun only after remediation |
-| Twin resource group remains | Cleanup didn't complete; verify TTL cleanup or delete manually |
+| Last line says `SIMULATED` | All stages passed, but stages 2 to 5 used the mock plug-in; the score isn't quotable and isn't a recovery result |
+| Last line says `UNVERIFIED` | All stages passed, but the plug-in didn't mark its evidence as live; the score isn't a recovery result |
+| Last line says `PASSED` | All stages passed, and every stage that feeds the score used live evidence |
+| Last line says `FAILED` or `INCOMPLETE` | A stage failed or was skipped; review it and rerun only after remediation |
+| Twin resource group remains | The drill driver doesn't remove the twin; run the cleanup script, then confirm the group is gone |
 | Source resource count changed | Stop and investigate before rerunning |
 
 ## Postflight cleanup
 
-1. Confirm the twin resource group is gone.
+1. Run the cleanup script, `Invoke-TtlCleanup.ps1`. At the end of a real run, the driver prints the exact command, because it doesn't remove the twin itself. Then confirm that the twin resource group is gone.
 2. Confirm the source resource count matches the preflight value.
-3. Query `BCDRValidationResult_CL` for the run result if Sentinel is configured.
+3. Read the run result in the console output and in the stage 6 result file, `stage-6-result.json`, in the pipeline's artifacts folder. The file holds the score, its grade, and whether it's quotable. Sending results to Microsoft Sentinel is planned, so the pipeline doesn't write them to a Sentinel table yet.
 4. Save the run ID and findings in your operating notes.
 
 ## Watch a drill in the portal

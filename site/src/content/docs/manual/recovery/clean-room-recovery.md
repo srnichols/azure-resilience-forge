@@ -31,7 +31,7 @@ _Figure: A drill is practice. A clean room is the real thing._
 | Activate clean room | Deploy or configure a hardened Recovery Twin | Isolated cell and audit record |
 | Mount backup | Attach approved restore data | Mounted data or workload images |
 | Validate recovery | Run threat, network, identity, and posture checks | Attestation score and findings |
-| Preserve evidence | Store signed reports and hashes | Chain-of-custody record |
+| Preserve evidence | Store the report in immutable storage and record a base64-encoded copy of it; signing and a cryptographic hash are planned | Chain-of-custody record |
 
 ## Inputs to gather
 
@@ -91,7 +91,7 @@ Preserve:
 - Approval and verification method.
 - Recovery operation timestamps.
 - Validation checks and pass/fail results.
-- Attestation report hash.
+- A base64-encoded copy of the attestation report (a cryptographic hash is planned).
 - Any manual override reason.
 
 ## Follow a session in the portal
@@ -108,7 +108,7 @@ Open **Clean Room** to see every session with its Forge Cell, reason, status, an
 
 _Figure: Clean-room sessions, with the details panel open._
 
-A session moves through `active`, `attesting`, and then `completed` or `failed`. Attestation stays **Pending** until the checks in [Validate before promotion](#validate-before-promotion) pass.
+A non-demo control-plane request starts in `activating`. A configured recovery provider must supply the measured transition to `active`, the identity checks, and attestation evidence before promotion can proceed; otherwise the provider-dependent operations refuse to invent a result. This preview does not complete those provider transitions. Demo scenarios display sample `active`, `attesting`, and `completed` or `failed` states, and attestation stays **Pending** until the checks in [Validate before promotion](#validate-before-promotion) pass.
 
 ## Related
 

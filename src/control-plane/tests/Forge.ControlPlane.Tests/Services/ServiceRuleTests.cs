@@ -111,7 +111,7 @@ public sealed class ServiceRuleTests
     [InlineData("Smoke")]
     public async Task DrProfiles_TriggerAndScheduleAcceptTheSameProfiles(string profile)
     {
-        var dr = new DrValidationService(_cells, TimeProvider.System);
+        var dr = new DrValidationService(_cells, TimeProvider.System, simulateDrills: true);
         var cell = await _cells.CreateAsync("cust-1", "eastus2", CellType.ValidationTwin, "standard", Ct);
 
         var run = await dr.TriggerAsync(cell.Id, profile, Ct);
@@ -127,7 +127,7 @@ public sealed class ServiceRuleTests
     [InlineData("full-dr-drill")]
     public async Task DrProfiles_TriggerAndScheduleRefuseTheSameProfiles(string profile)
     {
-        var dr = new DrValidationService(_cells, TimeProvider.System);
+        var dr = new DrValidationService(_cells, TimeProvider.System, simulateDrills: true);
         var cell = await _cells.CreateAsync("cust-1", "eastus2", CellType.ValidationTwin, "standard", Ct);
 
         await Assert.ThrowsAsync<ArgumentException>(() => dr.TriggerAsync(cell.Id, profile, Ct));

@@ -6,7 +6,7 @@ using Xunit;
 namespace Forge.ControlPlane.Tests.Services;
 
 /// <summary>
-/// What <see cref="CellService"/> accepts (Batch 10b-3 / arch-review finding CR-2). It used to take any text as a
+/// What <see cref="CellService"/> accepts. It used to take any text as a
 /// region or a size, invent capacity for a region that doesn't exist, and create a CELL for a customer that doesn't
 /// exist. It now checks each against what is known, and says what was wrong.
 /// </summary>

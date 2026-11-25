@@ -6,103 +6,101 @@ sidebar:
 ---
 
 :::caution[Preview]
-This procedure hasn't been validated end to end yet. Commands and parameters may change before the first release.
+The checked-in installer deploys the control plane and its support services. It is not a production-recovery release, and it does not create an Entra application, app roles, a real backup provider, or an end-to-end recovery proof.
 :::
 
-This guide shows the intended standalone deployment flow for Forge infrastructure. Use it after you have selected a deployment model and prepared prerequisites.
+Use [`deploy/Deploy-ControlPlane.ps1`](https://github.com/srnichols/azure-resilience-forge/blob/main/deploy/Deploy-ControlPlane.ps1) for a clean evaluation install. The script validates Bicep, previews the deployment, creates the resource group only with `-Apply`, builds the image from this clone, pushes it to the registry created by the deployment, and redeploys with that image tag.
 
-## Deployment layers
+## 1. Prerequisites
 
-| Layer | Purpose |
-| --- | --- |
-| Foundation | Core Forge Cell modules: governance, networking, identity, storage, monitoring, and compute. |
-| Workflows | Templates that compose foundation modules for Recovery Twins, Validation Twins, and related patterns. |
-| Standalone | Customer-managed orchestration for on-premises-to-Azure or cloud-to-Azure deployments. |
-
-## 1. Set variables
+- PowerShell 7.4 or later, Azure CLI with Bicep, Docker, and Git
+- A subscription where you may deploy resources and create role assignments
+- A resource group dedicated to this evaluation
+- Permission to build and push an image to the deployment's registry
 
 ```powershell
-$subscriptionId = '00000000-0000-0000-0000-000000000000'
+az login
+$subscriptionId = '<your-subscription-id>'
+$resourceGroup = 'rg-forge-control-plane-demo'
 $location = 'eastus2'
-$resourceGroup = 'rg-forge-cell-dev-001-dev'
-$deploymentName = 'forge-cell-dev-001'
 
-az account set --subscription $subscriptionId
+az group create --name $resourceGroup --location $location --subscription $subscriptionId
 ```
 
-## 2. Confirm the resource group name
+The all-zero subscription, tenant, and client identifiers found in examples are placeholders and are never deployable.
 
-The Forge Cell template is subscription-scoped and creates its own resource group, so you don't create one first. By default, the group is named `rg-forge-<cellId>-<environment>`; set the `resourceGroupName` parameter to override it. Make sure `$resourceGroup` matches the name your parameters produce, because later steps use it.
-
-## 3. Prepare parameters
-
-Start from the parameter file that matches your model and cell type. Use placeholders in examples and keep secrets out of parameter files.
-
-| Scenario | Parameter starting point |
-| --- | --- |
-| On-premises-to-Azure | `src/config/deployment-models/otc/otc.parameters.json` |
-| Cloud-to-Azure | `src/config/deployment-models/ctc/ctc.parameters.json` |
-| Validation Twin | `src/bicep/foundation/cell-core/validation-twin/main.bicepparam` |
-
-Required values include location, customer ID, cell ID, cell type, data residency, monthly budget, and all required tags.
-
-## 4. Preview with what-if
+## 2. Preview the demo deployment
 
 ```powershell
-az deployment sub what-if `
-  --location $location `
-  --template-file src/bicep/foundation/cell-core/main.bicep `
-  --parameters .\my-deployment.parameters.json `
-  --only-show-errors
+./deploy/Deploy-ControlPlane.ps1 `
+  -SubscriptionId $subscriptionId `
+  -ResourceGroupName $resourceGroup `
+  -Location $location
 ```
 
-Review the preview before applying it:
+Review the what-if before applying it. Stop on a delete, an unexpected modification, or a policy denial. Demo mode is in-memory and its ingress is sealed by default.
 
-| Change type | What to do |
-| --- | --- |
-| Create | Confirm the resources match your target cell. |
-| Modify | Confirm the property changes are expected. |
-| Delete | Stop unless you intentionally planned removal. |
-
-## 5. Deploy
+## 3. Apply and publish the image
 
 ```powershell
-az deployment sub create `
-  --location $location `
-  --template-file src/bicep/foundation/cell-core/main.bicep `
-  --parameters .\my-deployment.parameters.json `
-  --name $deploymentName `
-  --only-show-errors
+./deploy/Deploy-ControlPlane.ps1 `
+  -SubscriptionId $subscriptionId `
+  -ResourceGroupName $resourceGroup `
+  -Location $location `
+  -Apply
 ```
 
-The foundation deployment should create or configure networking, identity, storage, monitoring, and compute resources.
+The installer performs two deployments. The first creates the registry with the documented placeholder image. It then runs:
 
-## 6. Verify
+```text
+docker build --platform linux/amd64
+```
+
+against `src/control-plane/Dockerfile`, pushes the image, runs a second what-if, and redeploys with the image that came from this checkout. It uses the public NuGet feed and writes environment-specific parameter JSON only under the system temp folder.
+
+## 4. Private profile
+
+A non-demo control plane uses the Cosmos-backed services and requires your own Entra application and tenant IDs:
 
 ```powershell
-az deployment sub show `
-  --name $deploymentName `
-  --query "properties.provisioningState" `
-  --output tsv
-
-az resource list `
-  --resource-group $resourceGroup `
-  --output table
+./deploy/Deploy-ControlPlane.ps1 `
+  -SubscriptionId $subscriptionId `
+  -ResourceGroupName 'rg-forge-control-plane-private' `
+  -EnvironmentName stg `
+  -Location $location `
+  -DeploymentProfile Private `
+  -VnetAddressPrefix '10.40.0.0/24' `
+  -EntraClientId '<your-entra-app-client-id>' `
+  -EntraTenantId '<your-entra-tenant-id>' `
+  -EntraTenantDomain '<your-tenant-domain>'
 ```
 
-Then verify the operational basics:
+The private profile enables the shared Data Protection key ring so sessions and antiforgery state survive replica and revision changes. The script does not create that Entra application, its app roles, or its assignments. It also does not create Container Apps built-in authentication. Protected requests still require `platform.admin`, `operator`, or `Forge.Automation` and the exact configured tenant; customer-delegated authorization is not part of this profile.
+
+## 5. Verify
+
+```powershell
+Invoke-RestMethod 'https://<container-app-fqdn>/health/live'
+Invoke-RestMethod 'https://<container-app-fqdn>/health/ready'
+```
+
+For a real deployment, also verify:
 
 | Check | Expected result |
 | --- | --- |
-| Managed identity | Exists and has only scoped role assignments. |
-| Storage | Public access disabled, soft delete enabled, immutable containers configured where applicable. |
-| Key Vault | Purge protection and private access enabled for production-like deployments. |
-| Network | No public IPs on workload VMs; private endpoints resolve as private addresses. |
-| Monitoring | Diagnostic settings point to the expected workspace. |
+| Managed identity | Exists with scoped role assignments. |
+| Cosmos DB | Public access disabled, local authentication disabled, the eight pinned containers present, and the control-plane data role assigned. |
+| Key Vault and manifest storage | Public access disabled; signing and sealed-manifest configuration present. |
+| Network | Private endpoints and DNS records exist for the private profile. |
+| Monitoring | Container Apps application logs route to the deployed Log Analytics workspace. Resource-level diagnostic settings for the other services are not created by this template. |
 
-## 7. Schedule validation
+## 6. Tear down an evaluation
 
-After deployment, run a validation drill in a separate Validation Twin instead of treating a successful deployment as proof of recovery.
+```powershell
+az group delete --subscription $subscriptionId --name $resourceGroup --yes
+```
+
+If the manifest-seal container has immutable data, Azure may refuse deletion. Do not unlock or delete production seals. Remove an empty evaluation environment only after following its immutability policy and confirming that no evidence remains.
 
 ## Related
 

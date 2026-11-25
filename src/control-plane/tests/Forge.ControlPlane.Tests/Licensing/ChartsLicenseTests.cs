@@ -13,8 +13,9 @@ namespace Forge.ControlPlane.Tests.Licensing;
 ///   3. The summary was written for the ApexCharts.js that the portal ships. ApexCharts.js 4.x was MIT; 5.x and later
 ///      are dual-licensed. So when Blazor-ApexCharts is bumped, or its bundle changes, these tests fail until someone
 ///      has re-read the terms and updated <see cref="ChartsLicense"/>.
-///   4. The two places that restate the version, the comment above the package pin and the documentation page, say
-///      what <see cref="ChartsLicense"/> says, so updating one without the others fails here too.
+///   4. The place that restates the version, the comment above the package pin, says what <see cref="ChartsLicense"/>
+///      says, so updating one without the other fails here too. (The public repository's copy of this class also
+///      checks its documentation page, which lives in that repository's site.)
 /// </summary>
 public sealed partial class ChartsLicenseTests
 {
@@ -115,7 +116,7 @@ public sealed partial class ChartsLicenseTests
         Assert.True(
             pinned == ChartsLicense.ReviewedWrapperVersion,
             $"{ChartsLicense.WrapperPackage} is pinned at {pinned}, but the license summary was written for {ChartsLicense.ReviewedWrapperVersion}. "
-            + "Re-read the ApexCharts license terms, then update ChartsLicense (the versions and TermsCheckedOn), the Licenses documentation "
+            + "Re-read the ApexCharts license terms, then update ChartsLicense (the versions and TermsCheckedOn), the Licenses documentation in the public repository "
             + "and the comment above the pin in Directory.Packages.props.");
     }
 
@@ -140,23 +141,5 @@ public sealed partial class ChartsLicenseTests
         var props = Regex.Replace(File.ReadAllText(Path.Combine(Copies, "Directory.Packages.props")), @"\s+", " ");
 
         Assert.Contains($"{ChartsLicense.Library} {ChartsLicense.BundledVersion}", props, StringComparison.Ordinal);
-    }
-
-    [Fact]
-    public void TheDocumentationPage_StatesTheVersionAndTheDateTheSummaryWasWrittenFor()
-    {
-        var page = File.ReadAllText(Path.Combine(Copies, "third-party-licenses.md"));
-
-        Assert.Contains($"{ChartsLicense.Library} {ChartsLicense.BundledVersion}", page, StringComparison.Ordinal);
-        Assert.Contains(ChartsLicense.TermsCheckedOnText, page, StringComparison.Ordinal);
-    }
-
-    [Fact]
-    public void TheDocumentationPage_SaysWhoTheFreeLicenseIsForTheWayThePageDoes()
-    {
-        // Markdown wraps lines and the table cell may start with a capital, so compare with whitespace collapsed and case ignored.
-        var page = Regex.Replace(File.ReadAllText(Path.Combine(Copies, "third-party-licenses.md")), @"\s+", " ");
-
-        Assert.Contains(ChartsLicense.FreeEligibility, page, StringComparison.OrdinalIgnoreCase);
     }
 }

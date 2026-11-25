@@ -7,7 +7,7 @@ using ModelContextProtocol.Server;
 namespace Forge.ControlPlane.Mcp.Tools;
 
 /// <summary>
-/// MCP tools for the partner + capability-module catalog (Phase-11 Slice D).
+/// MCP tools for the partner + capability-module catalog.
 /// Backed by <see cref="ICatalogService"/> — Cosmos in production, in-memory in development.
 /// </summary>
 [Authorize(Roles = ForgeRoles.ReadAccess)]
@@ -38,7 +38,7 @@ public class CatalogTools
     }
 
     [Authorize(Roles = ForgeRoles.PlatformAdmin)]
-    [McpServerTool(Name = "catalog_register_partner", Destructive = false), Description("Register a new capability partner. Requires platform.admin role.")]
+    [McpServerTool(Name = "catalog_register_partner", Destructive = false), Description("Register a new capability partner and create its per-partner container registry scope map. Fails with BUSINESS_RULE when the environment has no Premium container registry configured for partner scope maps (nothing is registered then). Requires platform.admin role.")]
     public static async Task<CapabilityPartner> RegisterPartner(
         ICatalogService catalogService,
         [Description("Partner display name.")] string name,

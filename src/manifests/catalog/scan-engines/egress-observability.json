@@ -1,0 +1,47 @@
+{
+  "id": "egress-observability",
+  "displayName": "Egress observability",
+  "priority": "P2",
+  "group": "environment-assurance",
+  "status": "planned",
+  "class": "egress",
+  "appliesTo": ["environment"],
+  "verdictSource": "cloud-side",
+  "weight": 1,
+  "prerequisites": [
+    { "id": "flow-logs-not-enabled", "kind": "customer-config", "description": "VNet flow logs with Traffic Analytics send data to the workspace" },
+    { "id": "rbac", "kind": "rbac", "description": "The scan runner can query the workspace and read the twin resource group" }
+  ],
+  "defaults": {
+    "byCellType": {
+      "validation-twin": { "enabled": false, "mode": "advisory", "required": false },
+      "recovery-twin-ephemeral": { "enabled": false, "mode": "advisory", "required": false },
+      "recovery-twin-persistent": { "enabled": false, "mode": "advisory", "required": false },
+      "forensic": { "enabled": false, "mode": "advisory", "required": false },
+      "analytics": { "enabled": false, "mode": "advisory", "required": false }
+    }
+  },
+  "options": {
+    "defaults": { "remediation": "none", "timeoutMinutes": 15 },
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "remediation": { "enum": ["none"] },
+        "timeoutMinutes": { "type": "integer", "minimum": 1, "maximum": 480 }
+      }
+    }
+  },
+  "billing": {
+    "model": "standing",
+    "unit": "GB ingested",
+    "notes": "Flow-log storage and Traffic Analytics ingestion while enabled; the module itself costs one query"
+  },
+  "egress": [],
+  "identityRoles": [
+    { "kind": "builtin", "name": "Log Analytics Reader", "scope": "workspace", "reason": "Query flow-log and firewall tables" },
+    { "kind": "builtin", "name": "Reader", "scope": "twin-resource-group", "reason": "Read the network resources of the twin" }
+  ],
+  "docs": ["S01", "S05", "S06", "S07", "S12", "S13"],
+  "retires": []
+}

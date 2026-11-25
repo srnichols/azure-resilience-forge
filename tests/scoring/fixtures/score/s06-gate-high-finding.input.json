@@ -1,0 +1,20 @@
+{
+  "description": "malware-scan runs in gate mode and reports one high finding, posture-scan is complete: securityHealth is (3 x 0.25 + 2) / 5 = 0.55, the overall is 91.0 and the gate makes the result fail.",
+  "stageResults": [
+    { "stage": "restore", "module": { "id": "restore-provider" }, "mode": "advisory", "required": false, "coverage": { "state": "complete", "fraction": 1 }, "findings": [] },
+    { "stage": "integrity", "module": { "id": "integrity-check" }, "mode": "advisory", "required": false, "coverage": { "state": "complete", "fraction": 1 }, "findings": [] },
+    { "stage": "protect", "module": { "id": "protection-posture" }, "mode": "advisory", "required": false, "coverage": { "state": "complete", "fraction": 1 }, "findings": [] },
+    { "stage": "deploy", "module": { "id": "twin-builder" }, "mode": "advisory", "required": false, "coverage": { "state": "complete", "fraction": 1 }, "findings": [] },
+    { "stage": "functional", "module": { "id": "functional-probes" }, "mode": "advisory", "required": false, "coverage": { "state": "complete", "fraction": 1 }, "findings": [] },
+    {
+      "stage": "scan", "module": { "id": "malware-scan" }, "mode": "gate", "required": false, "coverage": { "state": "complete", "fraction": 1 },
+      "findings": [ { "id": "f-001", "severity": "high", "category": "malware", "title": "A high finding" } ]
+    },
+    { "stage": "scan", "module": { "id": "posture-scan" }, "mode": "advisory", "required": false, "coverage": { "state": "complete", "fraction": 1 }, "findings": [] }
+  ],
+  "recommended": [],
+  "weights": { "malware-scan": 3, "posture-scan": 2 },
+  "gates": [],
+  "targets": [],
+  "measurements": null
+}

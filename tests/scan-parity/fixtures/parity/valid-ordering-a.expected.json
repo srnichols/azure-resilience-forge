@@ -1,0 +1,1000 @@
+{
+  "fixture": "valid-ordering-a",
+  "results": {
+    "validation-twin": {
+      "valid": true,
+      "source": "overrides",
+      "entries": [
+        {
+          "id": "ai-content-guard",
+          "enabled": false,
+          "mode": "advisory",
+          "required": false,
+          "options": {
+            "remediation": "none",
+            "timeoutMinutes": 15
+          },
+          "source": "default"
+        },
+        {
+          "id": "backup-threat-verdict",
+          "enabled": false,
+          "mode": "advisory",
+          "required": false,
+          "options": {
+            "remediation": "none",
+            "timeoutMinutes": 15,
+            "verdictWindowHours": 48
+          },
+          "source": "default"
+        },
+        {
+          "id": "defender-agentless-vm",
+          "enabled": false,
+          "mode": "advisory",
+          "required": false,
+          "options": {
+            "remediation": "none",
+            "timeoutMinutes": 15
+          },
+          "source": "default"
+        },
+        {
+          "id": "defender-containers",
+          "enabled": false,
+          "mode": "advisory",
+          "required": false,
+          "options": {
+            "remediation": "none",
+            "timeoutMinutes": 15
+          },
+          "source": "default"
+        },
+        {
+          "id": "defender-posture",
+          "enabled": true,
+          "mode": "advisory",
+          "required": false,
+          "options": {
+            "maxFindings": 100,
+            "policySeverity": "medium",
+            "remediation": "none",
+            "timeoutMinutes": 15,
+            "waitForAssessmentsMinutes": 0
+          },
+          "source": "default"
+        },
+        {
+          "id": "defender-sensitive-data",
+          "enabled": false,
+          "mode": "advisory",
+          "required": false,
+          "options": {
+            "remediation": "none",
+            "timeoutMinutes": 15
+          },
+          "source": "default"
+        },
+        {
+          "id": "defender-sql",
+          "enabled": false,
+          "mode": "advisory",
+          "required": false,
+          "options": {
+            "remediation": "none",
+            "timeoutMinutes": 15
+          },
+          "source": "default"
+        },
+        {
+          "id": "defender-storage-scan",
+          "enabled": true,
+          "mode": "gate",
+          "required": false,
+          "options": {
+            "maxFindings": 100,
+            "maxScanGb": 500,
+            "pollSeconds": 30,
+            "remediation": "none",
+            "timeoutMinutes": 30
+          },
+          "source": "default"
+        },
+        {
+          "id": "defender-ti",
+          "enabled": false,
+          "mode": "advisory",
+          "required": false,
+          "options": {
+            "highConfidence": 80,
+            "lookbackHours": 24,
+            "maxFindings": 100,
+            "mediumConfidence": 50,
+            "partnerHashTable": "LitwareThreatDetection_CL",
+            "remediation": "none",
+            "timeoutMinutes": 15
+          },
+          "source": "override"
+        },
+        {
+          "id": "egress-observability",
+          "enabled": false,
+          "mode": "advisory",
+          "required": false,
+          "options": {
+            "remediation": "none",
+            "timeoutMinutes": 15
+          },
+          "source": "default"
+        },
+        {
+          "id": "guest-av-scan",
+          "enabled": false,
+          "mode": "advisory",
+          "required": false,
+          "options": {
+            "remediation": "none",
+            "timeoutMinutes": 15
+          },
+          "source": "default"
+        },
+        {
+          "id": "isolation-proof",
+          "enabled": false,
+          "mode": "advisory",
+          "required": false,
+          "options": {
+            "remediation": "none",
+            "timeoutMinutes": 15
+          },
+          "source": "default"
+        },
+        {
+          "id": "mdti-premium",
+          "enabled": false,
+          "mode": "advisory",
+          "required": false,
+          "options": {
+            "remediation": "none",
+            "timeoutMinutes": 15
+          },
+          "source": "default"
+        },
+        {
+          "id": "purview",
+          "enabled": true,
+          "mode": "advisory",
+          "required": false,
+          "options": {
+            "remediation": "none",
+            "timeoutMinutes": 15
+          },
+          "source": "override"
+        },
+        {
+          "id": "security-copilot",
+          "enabled": false,
+          "mode": "advisory",
+          "required": false,
+          "options": {
+            "remediation": "none",
+            "timeoutMinutes": 15
+          },
+          "source": "default"
+        },
+        {
+          "id": "sql-classification",
+          "enabled": false,
+          "mode": "advisory",
+          "required": false,
+          "options": {
+            "remediation": "none",
+            "timeoutMinutes": 15
+          },
+          "source": "default"
+        }
+      ],
+      "passThroughKeys": [
+        "aa-extra",
+        "zz-extra"
+      ],
+      "warnings": []
+    },
+    "recovery-twin-ephemeral": {
+      "valid": true,
+      "source": "overrides",
+      "entries": [
+        {
+          "id": "ai-content-guard",
+          "enabled": false,
+          "mode": "advisory",
+          "required": false,
+          "options": {
+            "remediation": "none",
+            "timeoutMinutes": 15
+          },
+          "source": "default"
+        },
+        {
+          "id": "backup-threat-verdict",
+          "enabled": false,
+          "mode": "advisory",
+          "required": false,
+          "options": {
+            "remediation": "none",
+            "timeoutMinutes": 15,
+            "verdictWindowHours": 48
+          },
+          "source": "default"
+        },
+        {
+          "id": "defender-agentless-vm",
+          "enabled": false,
+          "mode": "advisory",
+          "required": false,
+          "options": {
+            "remediation": "none",
+            "timeoutMinutes": 15
+          },
+          "source": "default"
+        },
+        {
+          "id": "defender-containers",
+          "enabled": false,
+          "mode": "advisory",
+          "required": false,
+          "options": {
+            "remediation": "none",
+            "timeoutMinutes": 15
+          },
+          "source": "default"
+        },
+        {
+          "id": "defender-posture",
+          "enabled": true,
+          "mode": "advisory",
+          "required": false,
+          "options": {
+            "maxFindings": 100,
+            "policySeverity": "medium",
+            "remediation": "none",
+            "timeoutMinutes": 15,
+            "waitForAssessmentsMinutes": 0
+          },
+          "source": "default"
+        },
+        {
+          "id": "defender-sensitive-data",
+          "enabled": false,
+          "mode": "advisory",
+          "required": false,
+          "options": {
+            "remediation": "none",
+            "timeoutMinutes": 15
+          },
+          "source": "default"
+        },
+        {
+          "id": "defender-sql",
+          "enabled": false,
+          "mode": "advisory",
+          "required": false,
+          "options": {
+            "remediation": "none",
+            "timeoutMinutes": 15
+          },
+          "source": "default"
+        },
+        {
+          "id": "defender-storage-scan",
+          "enabled": true,
+          "mode": "gate",
+          "required": true,
+          "options": {
+            "maxFindings": 100,
+            "maxScanGb": 500,
+            "pollSeconds": 30,
+            "remediation": "none",
+            "timeoutMinutes": 30
+          },
+          "source": "default"
+        },
+        {
+          "id": "defender-ti",
+          "enabled": false,
+          "mode": "advisory",
+          "required": false,
+          "options": {
+            "highConfidence": 80,
+            "lookbackHours": 24,
+            "maxFindings": 100,
+            "mediumConfidence": 50,
+            "partnerHashTable": "LitwareThreatDetection_CL",
+            "remediation": "none",
+            "timeoutMinutes": 15
+          },
+          "source": "override"
+        },
+        {
+          "id": "egress-observability",
+          "enabled": false,
+          "mode": "advisory",
+          "required": false,
+          "options": {
+            "remediation": "none",
+            "timeoutMinutes": 15
+          },
+          "source": "default"
+        },
+        {
+          "id": "guest-av-scan",
+          "enabled": false,
+          "mode": "advisory",
+          "required": false,
+          "options": {
+            "remediation": "none",
+            "timeoutMinutes": 15
+          },
+          "source": "default"
+        },
+        {
+          "id": "isolation-proof",
+          "enabled": false,
+          "mode": "advisory",
+          "required": false,
+          "options": {
+            "remediation": "none",
+            "timeoutMinutes": 15
+          },
+          "source": "default"
+        },
+        {
+          "id": "mdti-premium",
+          "enabled": false,
+          "mode": "advisory",
+          "required": false,
+          "options": {
+            "remediation": "none",
+            "timeoutMinutes": 15
+          },
+          "source": "default"
+        },
+        {
+          "id": "purview",
+          "enabled": true,
+          "mode": "advisory",
+          "required": false,
+          "options": {
+            "remediation": "none",
+            "timeoutMinutes": 15
+          },
+          "source": "override"
+        },
+        {
+          "id": "security-copilot",
+          "enabled": false,
+          "mode": "advisory",
+          "required": false,
+          "options": {
+            "remediation": "none",
+            "timeoutMinutes": 15
+          },
+          "source": "default"
+        },
+        {
+          "id": "sql-classification",
+          "enabled": false,
+          "mode": "advisory",
+          "required": false,
+          "options": {
+            "remediation": "none",
+            "timeoutMinutes": 15
+          },
+          "source": "default"
+        }
+      ],
+      "passThroughKeys": [
+        "aa-extra",
+        "zz-extra"
+      ],
+      "warnings": []
+    },
+    "recovery-twin-persistent": {
+      "valid": true,
+      "source": "overrides",
+      "entries": [
+        {
+          "id": "ai-content-guard",
+          "enabled": false,
+          "mode": "advisory",
+          "required": false,
+          "options": {
+            "remediation": "none",
+            "timeoutMinutes": 15
+          },
+          "source": "default"
+        },
+        {
+          "id": "backup-threat-verdict",
+          "enabled": false,
+          "mode": "advisory",
+          "required": false,
+          "options": {
+            "remediation": "none",
+            "timeoutMinutes": 15,
+            "verdictWindowHours": 48
+          },
+          "source": "default"
+        },
+        {
+          "id": "defender-agentless-vm",
+          "enabled": false,
+          "mode": "advisory",
+          "required": false,
+          "options": {
+            "remediation": "none",
+            "timeoutMinutes": 15
+          },
+          "source": "default"
+        },
+        {
+          "id": "defender-containers",
+          "enabled": false,
+          "mode": "advisory",
+          "required": false,
+          "options": {
+            "remediation": "none",
+            "timeoutMinutes": 15
+          },
+          "source": "default"
+        },
+        {
+          "id": "defender-posture",
+          "enabled": true,
+          "mode": "advisory",
+          "required": false,
+          "options": {
+            "maxFindings": 100,
+            "policySeverity": "medium",
+            "remediation": "none",
+            "timeoutMinutes": 15,
+            "waitForAssessmentsMinutes": 0
+          },
+          "source": "default"
+        },
+        {
+          "id": "defender-sensitive-data",
+          "enabled": false,
+          "mode": "advisory",
+          "required": false,
+          "options": {
+            "remediation": "none",
+            "timeoutMinutes": 15
+          },
+          "source": "default"
+        },
+        {
+          "id": "defender-sql",
+          "enabled": false,
+          "mode": "advisory",
+          "required": false,
+          "options": {
+            "remediation": "none",
+            "timeoutMinutes": 15
+          },
+          "source": "default"
+        },
+        {
+          "id": "defender-storage-scan",
+          "enabled": true,
+          "mode": "gate",
+          "required": true,
+          "options": {
+            "maxFindings": 100,
+            "maxScanGb": 500,
+            "pollSeconds": 30,
+            "remediation": "none",
+            "timeoutMinutes": 30
+          },
+          "source": "default"
+        },
+        {
+          "id": "defender-ti",
+          "enabled": false,
+          "mode": "advisory",
+          "required": false,
+          "options": {
+            "highConfidence": 80,
+            "lookbackHours": 24,
+            "maxFindings": 100,
+            "mediumConfidence": 50,
+            "partnerHashTable": "LitwareThreatDetection_CL",
+            "remediation": "none",
+            "timeoutMinutes": 15
+          },
+          "source": "override"
+        },
+        {
+          "id": "egress-observability",
+          "enabled": false,
+          "mode": "advisory",
+          "required": false,
+          "options": {
+            "remediation": "none",
+            "timeoutMinutes": 15
+          },
+          "source": "default"
+        },
+        {
+          "id": "guest-av-scan",
+          "enabled": false,
+          "mode": "advisory",
+          "required": false,
+          "options": {
+            "remediation": "none",
+            "timeoutMinutes": 15
+          },
+          "source": "default"
+        },
+        {
+          "id": "isolation-proof",
+          "enabled": false,
+          "mode": "advisory",
+          "required": false,
+          "options": {
+            "remediation": "none",
+            "timeoutMinutes": 15
+          },
+          "source": "default"
+        },
+        {
+          "id": "mdti-premium",
+          "enabled": false,
+          "mode": "advisory",
+          "required": false,
+          "options": {
+            "remediation": "none",
+            "timeoutMinutes": 15
+          },
+          "source": "default"
+        },
+        {
+          "id": "purview",
+          "enabled": true,
+          "mode": "advisory",
+          "required": false,
+          "options": {
+            "remediation": "none",
+            "timeoutMinutes": 15
+          },
+          "source": "override"
+        },
+        {
+          "id": "security-copilot",
+          "enabled": false,
+          "mode": "advisory",
+          "required": false,
+          "options": {
+            "remediation": "none",
+            "timeoutMinutes": 15
+          },
+          "source": "default"
+        },
+        {
+          "id": "sql-classification",
+          "enabled": false,
+          "mode": "advisory",
+          "required": false,
+          "options": {
+            "remediation": "none",
+            "timeoutMinutes": 15
+          },
+          "source": "default"
+        }
+      ],
+      "passThroughKeys": [
+        "aa-extra",
+        "zz-extra"
+      ],
+      "warnings": []
+    },
+    "forensic": {
+      "valid": true,
+      "source": "overrides",
+      "entries": [
+        {
+          "id": "ai-content-guard",
+          "enabled": false,
+          "mode": "advisory",
+          "required": false,
+          "options": {
+            "remediation": "none",
+            "timeoutMinutes": 15
+          },
+          "source": "default"
+        },
+        {
+          "id": "backup-threat-verdict",
+          "enabled": false,
+          "mode": "advisory",
+          "required": false,
+          "options": {
+            "remediation": "none",
+            "timeoutMinutes": 15,
+            "verdictWindowHours": 48
+          },
+          "source": "default"
+        },
+        {
+          "id": "defender-agentless-vm",
+          "enabled": false,
+          "mode": "advisory",
+          "required": false,
+          "options": {
+            "remediation": "none",
+            "timeoutMinutes": 15
+          },
+          "source": "default"
+        },
+        {
+          "id": "defender-containers",
+          "enabled": false,
+          "mode": "advisory",
+          "required": false,
+          "options": {
+            "remediation": "none",
+            "timeoutMinutes": 15
+          },
+          "source": "default"
+        },
+        {
+          "id": "defender-posture",
+          "enabled": true,
+          "mode": "advisory",
+          "required": false,
+          "options": {
+            "maxFindings": 100,
+            "policySeverity": "medium",
+            "remediation": "none",
+            "timeoutMinutes": 15,
+            "waitForAssessmentsMinutes": 0
+          },
+          "source": "default"
+        },
+        {
+          "id": "defender-sensitive-data",
+          "enabled": false,
+          "mode": "advisory",
+          "required": false,
+          "options": {
+            "remediation": "none",
+            "timeoutMinutes": 15
+          },
+          "source": "default"
+        },
+        {
+          "id": "defender-sql",
+          "enabled": false,
+          "mode": "advisory",
+          "required": false,
+          "options": {
+            "remediation": "none",
+            "timeoutMinutes": 15
+          },
+          "source": "default"
+        },
+        {
+          "id": "defender-storage-scan",
+          "enabled": true,
+          "mode": "gate",
+          "required": true,
+          "options": {
+            "maxFindings": 100,
+            "maxScanGb": 500,
+            "pollSeconds": 30,
+            "remediation": "none",
+            "timeoutMinutes": 30
+          },
+          "source": "default"
+        },
+        {
+          "id": "defender-ti",
+          "enabled": false,
+          "mode": "advisory",
+          "required": false,
+          "options": {
+            "highConfidence": 80,
+            "lookbackHours": 24,
+            "maxFindings": 100,
+            "mediumConfidence": 50,
+            "partnerHashTable": "LitwareThreatDetection_CL",
+            "remediation": "none",
+            "timeoutMinutes": 15
+          },
+          "source": "override"
+        },
+        {
+          "id": "egress-observability",
+          "enabled": false,
+          "mode": "advisory",
+          "required": false,
+          "options": {
+            "remediation": "none",
+            "timeoutMinutes": 15
+          },
+          "source": "default"
+        },
+        {
+          "id": "guest-av-scan",
+          "enabled": false,
+          "mode": "advisory",
+          "required": false,
+          "options": {
+            "remediation": "none",
+            "timeoutMinutes": 15
+          },
+          "source": "default"
+        },
+        {
+          "id": "isolation-proof",
+          "enabled": false,
+          "mode": "advisory",
+          "required": false,
+          "options": {
+            "remediation": "none",
+            "timeoutMinutes": 15
+          },
+          "source": "default"
+        },
+        {
+          "id": "mdti-premium",
+          "enabled": false,
+          "mode": "advisory",
+          "required": false,
+          "options": {
+            "remediation": "none",
+            "timeoutMinutes": 15
+          },
+          "source": "default"
+        },
+        {
+          "id": "purview",
+          "enabled": true,
+          "mode": "advisory",
+          "required": false,
+          "options": {
+            "remediation": "none",
+            "timeoutMinutes": 15
+          },
+          "source": "override"
+        },
+        {
+          "id": "security-copilot",
+          "enabled": false,
+          "mode": "advisory",
+          "required": false,
+          "options": {
+            "remediation": "none",
+            "timeoutMinutes": 15
+          },
+          "source": "default"
+        },
+        {
+          "id": "sql-classification",
+          "enabled": false,
+          "mode": "advisory",
+          "required": false,
+          "options": {
+            "remediation": "none",
+            "timeoutMinutes": 15
+          },
+          "source": "default"
+        }
+      ],
+      "passThroughKeys": [
+        "aa-extra",
+        "zz-extra"
+      ],
+      "warnings": []
+    },
+    "analytics": {
+      "valid": true,
+      "source": "overrides",
+      "entries": [
+        {
+          "id": "ai-content-guard",
+          "enabled": false,
+          "mode": "advisory",
+          "required": false,
+          "options": {
+            "remediation": "none",
+            "timeoutMinutes": 15
+          },
+          "source": "default"
+        },
+        {
+          "id": "backup-threat-verdict",
+          "enabled": false,
+          "mode": "advisory",
+          "required": false,
+          "options": {
+            "remediation": "none",
+            "timeoutMinutes": 15,
+            "verdictWindowHours": 48
+          },
+          "source": "default"
+        },
+        {
+          "id": "defender-agentless-vm",
+          "enabled": false,
+          "mode": "advisory",
+          "required": false,
+          "options": {
+            "remediation": "none",
+            "timeoutMinutes": 15
+          },
+          "source": "default"
+        },
+        {
+          "id": "defender-containers",
+          "enabled": false,
+          "mode": "advisory",
+          "required": false,
+          "options": {
+            "remediation": "none",
+            "timeoutMinutes": 15
+          },
+          "source": "default"
+        },
+        {
+          "id": "defender-posture",
+          "enabled": true,
+          "mode": "advisory",
+          "required": false,
+          "options": {
+            "maxFindings": 100,
+            "policySeverity": "medium",
+            "remediation": "none",
+            "timeoutMinutes": 15,
+            "waitForAssessmentsMinutes": 0
+          },
+          "source": "default"
+        },
+        {
+          "id": "defender-sensitive-data",
+          "enabled": false,
+          "mode": "advisory",
+          "required": false,
+          "options": {
+            "remediation": "none",
+            "timeoutMinutes": 15
+          },
+          "source": "default"
+        },
+        {
+          "id": "defender-sql",
+          "enabled": false,
+          "mode": "advisory",
+          "required": false,
+          "options": {
+            "remediation": "none",
+            "timeoutMinutes": 15
+          },
+          "source": "default"
+        },
+        {
+          "id": "defender-storage-scan",
+          "enabled": true,
+          "mode": "gate",
+          "required": false,
+          "options": {
+            "maxFindings": 100,
+            "maxScanGb": 500,
+            "pollSeconds": 30,
+            "remediation": "none",
+            "timeoutMinutes": 30
+          },
+          "source": "default"
+        },
+        {
+          "id": "defender-ti",
+          "enabled": false,
+          "mode": "advisory",
+          "required": false,
+          "options": {
+            "highConfidence": 80,
+            "lookbackHours": 24,
+            "maxFindings": 100,
+            "mediumConfidence": 50,
+            "partnerHashTable": "LitwareThreatDetection_CL",
+            "remediation": "none",
+            "timeoutMinutes": 15
+          },
+          "source": "override"
+        },
+        {
+          "id": "egress-observability",
+          "enabled": false,
+          "mode": "advisory",
+          "required": false,
+          "options": {
+            "remediation": "none",
+            "timeoutMinutes": 15
+          },
+          "source": "default"
+        },
+        {
+          "id": "guest-av-scan",
+          "enabled": false,
+          "mode": "advisory",
+          "required": false,
+          "options": {
+            "remediation": "none",
+            "timeoutMinutes": 15
+          },
+          "source": "default"
+        },
+        {
+          "id": "isolation-proof",
+          "enabled": false,
+          "mode": "advisory",
+          "required": false,
+          "options": {
+            "remediation": "none",
+            "timeoutMinutes": 15
+          },
+          "source": "default"
+        },
+        {
+          "id": "mdti-premium",
+          "enabled": false,
+          "mode": "advisory",
+          "required": false,
+          "options": {
+            "remediation": "none",
+            "timeoutMinutes": 15
+          },
+          "source": "default"
+        },
+        {
+          "id": "purview",
+          "enabled": true,
+          "mode": "advisory",
+          "required": false,
+          "options": {
+            "remediation": "none",
+            "timeoutMinutes": 15
+          },
+          "source": "override"
+        },
+        {
+          "id": "security-copilot",
+          "enabled": false,
+          "mode": "advisory",
+          "required": false,
+          "options": {
+            "remediation": "none",
+            "timeoutMinutes": 15
+          },
+          "source": "default"
+        },
+        {
+          "id": "sql-classification",
+          "enabled": false,
+          "mode": "advisory",
+          "required": false,
+          "options": {
+            "remediation": "none",
+            "timeoutMinutes": 15
+          },
+          "source": "default"
+        }
+      ],
+      "passThroughKeys": [
+        "aa-extra",
+        "zz-extra"
+      ],
+      "warnings": []
+    }
+  }
+}

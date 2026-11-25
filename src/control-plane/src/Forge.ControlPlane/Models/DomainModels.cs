@@ -98,6 +98,12 @@ public record Operation
     public long? DurationMs { get; init; }
     public string? ErrorMessage { get; init; }
     public DrConfidenceResult? ConfidenceResult { get; init; }
+
+    /// <summary>
+    /// What the scan station covered in this drill, or <see langword="null"/> when the drill ran without scan
+    /// coverage. Only the demo drills of the default scenario carry a value.
+    /// </summary>
+    public DrScanCoverage? ScanCoverage { get; init; }
 }
 
 /// <summary>Partner plugin instance running in a CELL sandbox.</summary>
@@ -142,7 +148,7 @@ public record Manifest
     public DateTimeOffset CreatedAt { get; init; } = DateTimeOffset.UtcNow;
     public DateTimeOffset? LastValidatedAt { get; init; }
 
-    // Phase-10 Slice D: sealed (WORM-published) manifest metadata.
+    // Sealed (WORM-published) manifest metadata.
     public bool IsSealed { get; init; }
     public DateTimeOffset? SealedAt { get; init; }
     public string? SealedContentHash { get; init; }
@@ -181,14 +187,14 @@ public sealed record CellCapacity(string Region, int Available, int Total, int U
 /// <summary>An onboarded customer and the one CELL assigned to it.</summary>
 public sealed record OnboardingResult(Customer Customer, Cell Cell);
 
-/// <summary>Foundry agent type per ADR-018.</summary>
+/// <summary>Foundry agent type per architecture policy.</summary>
 public enum AgentType
 {
     Operator = 1,
     Autonomous = 2
 }
 
-/// <summary>Foundry agent operational status per ADR-018.</summary>
+/// <summary>Foundry agent operational status per architecture policy.</summary>
 public enum AgentStatus
 {
     Enabled,
@@ -196,7 +202,7 @@ public enum AgentStatus
     KillSwitched
 }
 
-/// <summary>Foundry agent record from the capability manifest (ADR-018).</summary>
+/// <summary>Foundry agent record from the capability manifest.</summary>
 public record ForgeAgent
 {
     public required string Slug { get; init; }
@@ -215,7 +221,7 @@ public record ForgeAgent
     public string? ModelSku { get; init; }
 }
 
-/// <summary>Type 2 agent confirmation queue item (ADR-018 Decision 8).</summary>
+/// <summary>Type 2 agent confirmation queue item.</summary>
 public record AgentConfirmation
 {
     public required string Id { get; init; }
@@ -280,7 +286,7 @@ public record MemoryNamespaceSummary
     public DateTimeOffset? LastWriteAt { get; init; }
 }
 
-/// <summary>A curated search preset chip for the Memory Explorer (REQ-026, AC-030).</summary>
+/// <summary>A curated search preset chip for the Memory Explorer (requirement, public contract).</summary>
 public record MemorySearchPreset(
     string Label,
     string Namespace,

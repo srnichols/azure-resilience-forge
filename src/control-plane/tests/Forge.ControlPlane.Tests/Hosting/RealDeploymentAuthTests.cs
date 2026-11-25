@@ -1,10 +1,14 @@
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.WebSockets;
+using System.Security.Claims;
 using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
 namespace Forge.ControlPlane.Tests.Hosting;
@@ -41,6 +45,7 @@ public sealed partial class RealDeploymentAuthTests
     [InlineData("/health/ready")]
     [InlineData("/.well-known/forge.json")]
     [InlineData("/api/health/auth")]
+    [InlineData("/not-found")]
     public async Task OperationalEndpoints_AnswerAnonymousCallers(string path)
     {
         await using var factory = TestHosts.RealDeployment();
@@ -122,6 +127,58 @@ public sealed partial class RealDeploymentAuthTests
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
 
+    [Theory]
+    [InlineData("POST", "/mcp")]
+    [InlineData("POST", "/graphql")]
+    [InlineData("GET", "/ws/events")]
+    public async Task AgentEndpoints_RefuseABearerCallerWithoutAForgeRole(string method, string path)
+    {
+        await using var factory = TestHosts.RealDeployment();
+        using var client = factory.CreateClient(NoRedirects);
+        using var request = AgentRequest(method, path);
+        request.Headers.Authorization = Bearer();
+
+        using var response = await client.SendAsync(request, TestContext.Current.CancellationToken);
+
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+    }
+
+    [Theory]
+    [InlineData("POST", "/mcp")]
+    [InlineData("POST", "/graphql")]
+    [InlineData("GET", "/ws/events")]
+    public async Task AgentEndpoints_RefuseAForgeRoleFromAnotherTenant(string method, string path)
+    {
+        await using var factory = TestHosts.RealDeployment();
+        using var client = factory.CreateClient(NoRedirects);
+        using var request = AgentRequest(method, path);
+        request.Headers.Authorization = new AuthenticationHeaderValue(
+            "Bearer",
+            TestIdentityProvider.CreateTokenForTenant(TestIdentityProvider.ForeignTenantId, ForgeRoles.Operator));
+
+        using var response = await client.SendAsync(request, TestContext.Current.CancellationToken);
+
+        Assert.Contains(response.StatusCode, new[] { HttpStatusCode.Unauthorized, HttpStatusCode.Forbidden });
+    }
+
+    [Theory]
+    [InlineData("POST", "/mcp")]
+    [InlineData("POST", "/graphql")]
+    [InlineData("GET", "/ws/events")]
+    public async Task AgentEndpoints_RefuseAForgeRoleWithoutATenant(string method, string path)
+    {
+        await using var factory = TestHosts.RealDeployment();
+        using var client = factory.CreateClient(NoRedirects);
+        using var request = AgentRequest(method, path);
+        request.Headers.Authorization = new AuthenticationHeaderValue(
+            "Bearer",
+            TestIdentityProvider.CreateTokenForTenant(null, ForgeRoles.Operator));
+
+        using var response = await client.SendAsync(request, TestContext.Current.CancellationToken);
+
+        Assert.Contains(response.StatusCode, new[] { HttpStatusCode.Unauthorized, HttpStatusCode.Forbidden });
+    }
+
     [Fact]
     public async Task ResourceMetadata_PointsMcpClientsAtEntraId()
     {
@@ -135,6 +192,57 @@ public sealed partial class RealDeploymentAuthTests
         Assert.Equal("http://localhost/mcp", metadata.GetProperty("resource").GetString());
         Assert.Equal(new string?[] { TestIdentityProvider.Issuer }, Strings(metadata.GetProperty("authorization_servers")));
         Assert.Contains($"api://{TestIdentityProvider.ClientId}/.default", Strings(metadata.GetProperty("scopes_supported")));
+    }
+
+    [Fact]
+    public async Task GraphQL_RefusesAnAuthenticatedCallerWithoutAForgeRole()
+    {
+        await using var factory = TestHosts.RealDeployment();
+        using var client = factory.CreateClient(NoRedirects);
+        client.DefaultRequestHeaders.Authorization = Bearer();
+        using var query = new StringContent("""{"query":"{ __typename }"}""", Encoding.UTF8, "application/json");
+
+        using var response = await client.PostAsync("/graphql", query, TestContext.Current.CancellationToken);
+
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData(TestIdentityProvider.ForeignTenantId)]
+    public async Task GraphQL_RefusesAForgeRoleWithoutTheConfiguredTenant(string? tenantId)
+    {
+        await using var factory = TestHosts.RealDeployment();
+        using var client = factory.CreateClient(NoRedirects);
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue(
+            "Bearer",
+            TestIdentityProvider.CreateTokenForTenant(tenantId, ForgeRoles.Operator));
+        using var query = new StringContent("""{"query":"{ __typename }"}""", Encoding.UTF8, "application/json");
+
+        using var response = await client.PostAsync("/graphql", query, TestContext.Current.CancellationToken);
+
+        Assert.Contains(response.StatusCode, new[] { HttpStatusCode.Unauthorized, HttpStatusCode.Forbidden });
+    }
+
+    [Fact]
+    public async Task GraphQL_RefusesMissingTenantWhenTheHostHasNoConfiguredTenant()
+    {
+        await using var factory = TestHosts.RealDeployment().WithWebHostBuilder(builder =>
+            builder.UseSetting("AzureAd:TenantId", string.Empty));
+        using var client = factory.CreateClient(NoRedirects);
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue(
+            "Bearer",
+            TestIdentityProvider.CreateTokenForTenant(TestIdentityProvider.TenantId, ForgeRoles.Operator));
+        using var query = new StringContent("""{"query":"{ __typename }"}""", Encoding.UTF8, "application/json");
+
+        using var response = await client.PostAsync("/graphql", query, TestContext.Current.CancellationToken);
+
+        Assert.Contains(response.StatusCode, new[]
+        {
+            HttpStatusCode.BadRequest,
+            HttpStatusCode.Unauthorized,
+            HttpStatusCode.Forbidden,
+        });
     }
 
     [Theory]
@@ -201,6 +309,43 @@ public sealed partial class RealDeploymentAuthTests
     }
 
     [Theory]
+    [InlineData("/")]
+    [InlineData("/agents")]
+    [InlineData("/agents/example")]
+    [InlineData("/plugins")]
+    public async Task Portal_RefusesASignedInCallerWithoutAForgeRole_AndCompletesTheRedirect(string path)
+    {
+        await using var factory = TestHosts.RealDeploymentSignedIn();
+        using var client = factory.CreateClient(NoRedirects);
+
+        using var response = await client.GetAsync(path, TestContext.Current.CancellationToken);
+        using var denied = await client.GetAsync(response.Headers.Location, TestContext.Current.CancellationToken);
+
+        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+        Assert.Equal("/access-denied", response.Headers.Location?.AbsolutePath);
+        Assert.Equal(HttpStatusCode.OK, denied.StatusCode);
+        Assert.Contains("Access denied", await denied.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData(TestIdentityProvider.ForeignTenantId)]
+    public async Task Portal_RefusesAForgeRoleWithoutTheConfiguredTenant(string? tenantId)
+    {
+        await using var factory = TestHosts.RealDeploymentSignedIn(ForgeRoles.Operator)
+            .WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
+                services.PostConfigure<TestSignInOptions>(TestSignInHandler.SchemeName, options => options.TenantId = tenantId)));
+        using var client = factory.CreateClient(NoRedirects);
+
+        using var response = await client.GetAsync("/", TestContext.Current.CancellationToken);
+
+        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+        Assert.True(
+            response.Headers.Location?.AbsolutePath == ForgeAuthentication.AccessDeniedPath
+            || response.Headers.Location?.AbsoluteUri.StartsWith(TestIdentityProvider.AuthorizationEndpoint, StringComparison.Ordinal) == true);
+    }
+
+    [Theory]
     [InlineData("/config")]
     [InlineData("/licenses")]
     public async Task AdminPage_SendsSignedInOperators_ToAccessDenied(string page)
@@ -212,6 +357,99 @@ public sealed partial class RealDeploymentAuthTests
 
         Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
         Assert.Equal("/access-denied", response.Headers.Location?.AbsolutePath);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData(TestIdentityProvider.ForeignTenantId)]
+    public async Task TenantTransformation_RefusesASingleUntrustedIdentity(string? tenantId)
+    {
+        var configuration = new ConfigurationBuilder()
+            .AddInMemoryCollection(new Dictionary<string, string?> { ["AzureAd:TenantId"] = TestIdentityProvider.TenantId })
+            .Build();
+        var transformation = new ForgeTenantClaimsTransformation(configuration);
+        var claims = new List<Claim> { new(ClaimTypes.Role, ForgeRoles.Operator) };
+        if (!string.IsNullOrWhiteSpace(tenantId))
+        {
+            claims.Add(new Claim("tid", tenantId));
+        }
+
+        var transformed = await transformation.TransformAsync(
+            new ClaimsPrincipal(new ClaimsIdentity(claims, "test")));
+
+        Assert.False(transformed.Identity?.IsAuthenticated == true);
+        Assert.All(transformed.Identities, identity => Assert.False(identity.IsAuthenticated));
+        Assert.Empty(transformed.Claims);
+    }
+
+    [Fact]
+    public async Task TenantTransformation_RefusesACompositePrincipalWithAnUntrustedIdentity()
+    {
+        var configuration = new ConfigurationBuilder()
+            .AddInMemoryCollection(new Dictionary<string, string?> { ["AzureAd:TenantId"] = TestIdentityProvider.TenantId })
+            .Build();
+        var transformation = new ForgeTenantClaimsTransformation(configuration);
+        var configured = new ClaimsIdentity(
+            [new Claim("tid", TestIdentityProvider.TenantId)], authenticationType: "configured");
+        var untrusted = new ClaimsIdentity(
+            [new Claim(ClaimTypes.Role, ForgeRoles.Operator)], authenticationType: "untrusted");
+
+        var transformed = await transformation.TransformAsync(new ClaimsPrincipal([untrusted, configured]));
+
+        Assert.False(transformed.Identity?.IsAuthenticated == true);
+        Assert.All(transformed.Identities, identity => Assert.False(identity.IsAuthenticated));
+        Assert.Empty(transformed.Claims);
+    }
+
+    [Fact]
+    public async Task TenantTransformation_RefusesACompositePrincipalWithAnUnauthenticatedPrimary()
+    {
+        var configuration = new ConfigurationBuilder()
+            .AddInMemoryCollection(new Dictionary<string, string?> { ["AzureAd:TenantId"] = TestIdentityProvider.TenantId })
+            .Build();
+        var transformation = new ForgeTenantClaimsTransformation(configuration);
+        var anonymous = new ClaimsIdentity();
+        var foreign = new ClaimsIdentity(
+            [new Claim("tid", TestIdentityProvider.ForeignTenantId), new Claim(ClaimTypes.Role, ForgeRoles.Operator)],
+            authenticationType: "foreign");
+
+        var transformed = await transformation.TransformAsync(new ClaimsPrincipal([anonymous, foreign]));
+
+        Assert.All(transformed.Identities, identity => Assert.False(identity.IsAuthenticated));
+        Assert.Empty(transformed.Claims);
+    }
+
+    [Fact]
+    public async Task TenantTransformation_DoesNotAcceptRolesFromAnUnauthenticatedIdentity()
+    {
+        var configuration = new ConfigurationBuilder()
+            .AddInMemoryCollection(new Dictionary<string, string?> { ["AzureAd:TenantId"] = TestIdentityProvider.TenantId })
+            .Build();
+        var transformation = new ForgeTenantClaimsTransformation(configuration);
+        var roleOnly = new ClaimsIdentity([new Claim(ClaimTypes.Role, ForgeRoles.PlatformAdmin)]);
+        var configured = new ClaimsIdentity(
+            [new Claim("tid", TestIdentityProvider.TenantId)], authenticationType: "configured");
+
+        var transformed = await transformation.TransformAsync(new ClaimsPrincipal([roleOnly, configured]));
+
+        Assert.True(transformed.Identity?.IsAuthenticated == true);
+        Assert.False(transformed.IsInRole(ForgeRoles.PlatformAdmin));
+        Assert.DoesNotContain(transformed.Identities, identity => !identity.IsAuthenticated);
+    }
+
+    [Fact]
+    public async Task TenantTransformation_DiscardsAWhollyUnauthenticatedPrincipalWithRoles()
+    {
+        var configuration = new ConfigurationBuilder()
+            .AddInMemoryCollection(new Dictionary<string, string?> { ["AzureAd:TenantId"] = TestIdentityProvider.TenantId })
+            .Build();
+        var transformation = new ForgeTenantClaimsTransformation(configuration);
+        var roleOnly = new ClaimsIdentity([new Claim(ClaimTypes.Role, ForgeRoles.PlatformAdmin)]);
+
+        var transformed = await transformation.TransformAsync(new ClaimsPrincipal(roleOnly));
+
+        Assert.All(transformed.Identities, identity => Assert.False(identity.IsAuthenticated));
+        Assert.Empty(transformed.Claims);
     }
 
     [Fact]

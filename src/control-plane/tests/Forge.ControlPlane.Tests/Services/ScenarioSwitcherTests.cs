@@ -24,7 +24,7 @@ public class ScenarioSwitcherTests
     {
         var cells = new CellService(TimeProvider.System);
         var customers = new CustomerService(cells, new PermissiveDirectoryValidator(), TimeProvider.System);
-        var operations = new DrValidationService(cells, TimeProvider.System);
+        var operations = new DrValidationService(cells, TimeProvider.System, simulateDrills: true);
         var plugins = new PluginService(TimeProvider.System);
         var manifests = new ManifestService(new InMemoryManifestSigner(), new InMemoryManifestSealStore(TimeProvider.System), TimeProvider.System);
         var recoveries = new RecoveryService(cells, TimeProvider.System);

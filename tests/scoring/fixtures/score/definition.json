@@ -1,0 +1,40 @@
+{
+  "version": "2.0",
+  "dimensionWeights": { "dataHealth": 0.30, "infraHealth": 0.20, "recoveryHealth": 0.30, "securityHealth": 0.20 },
+  "stageDimension": {
+    "restore": "dataHealth",
+    "integrity": "dataHealth",
+    "protect": "infraHealth",
+    "deploy": "infraHealth",
+    "functional": "recoveryHealth",
+    "scan": "securityHealth"
+  },
+  "outsideEveryDimension": ["score", "respond"],
+  "stageOrder": ["protect", "deploy", "restore", "integrity", "scan", "functional", "score", "respond"],
+  "severityScore": { "critical": 0, "high": 0.25, "medium": 0.6, "low": 0.85, "info": 1 },
+  "passThreshold": 70,
+  "grades": [
+    { "name": "Excellent", "from": 85 },
+    { "name": "Good", "from": 70 },
+    { "name": "Fair", "from": 50 },
+    { "name": "Poor", "from": 0 }
+  ],
+  "recoveryCap": 0.5,
+  "dimensionDecimals": 4,
+  "overallDecimals": 1,
+  "rounding": "ToEven",
+  "reasonLimit": 25,
+  "reasonCodes": [
+    "ignored:self-reported-scores:<stage>",
+    "incomplete:<module>",
+    "recommended-not-run:<module>",
+    "required-incomplete:<module>",
+    "gate-finding:<module>",
+    "stage-gate-failed:<stage>",
+    "empty-dimension:<dimension>",
+    "target-missed:<workload>:<metric>",
+    "target-unknown:<workload>:<metric>:<reason>",
+    "below-threshold"
+  ],
+  "corroborationModules": ["wara-benchmark", "advisor-signal", "secure-score-signal"]
+}

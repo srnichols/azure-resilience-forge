@@ -1,0 +1,45 @@
+{
+  "fixture": "invalid-multiple-problems",
+  "results": {
+    "validation-twin": {
+      "valid": false,
+      "errors": [
+        "Module 'defender-posture': required:true needs mode 'gate'",
+        "Module 'defender-sql': unknown option 'nope'",
+        "Unknown scan module 'zzz-engine'. Known: ai-content-guard, backup-threat-verdict, defender-agentless-vm, defender-containers, defender-posture, defender-sensitive-data, defender-sql, defender-storage-scan, defender-ti, egress-observability, guest-av-scan, isolation-proof, mdti-premium, purview, security-copilot, sql-classification"
+      ]
+    },
+    "recovery-twin-ephemeral": {
+      "valid": false,
+      "errors": [
+        "Module 'defender-posture': required:true needs mode 'gate'",
+        "Module 'defender-sql': unknown option 'nope'",
+        "Unknown scan module 'zzz-engine'. Known: ai-content-guard, backup-threat-verdict, defender-agentless-vm, defender-containers, defender-posture, defender-sensitive-data, defender-sql, defender-storage-scan, defender-ti, egress-observability, guest-av-scan, isolation-proof, mdti-premium, purview, security-copilot, sql-classification"
+      ]
+    },
+    "recovery-twin-persistent": {
+      "valid": false,
+      "errors": [
+        "Module 'defender-posture': required:true needs mode 'gate'",
+        "Module 'defender-sql': unknown option 'nope'",
+        "Unknown scan module 'zzz-engine'. Known: ai-content-guard, backup-threat-verdict, defender-agentless-vm, defender-containers, defender-posture, defender-sensitive-data, defender-sql, defender-storage-scan, defender-ti, egress-observability, guest-av-scan, isolation-proof, mdti-premium, purview, security-copilot, sql-classification"
+      ]
+    },
+    "forensic": {
+      "valid": false,
+      "errors": [
+        "Module 'defender-posture': required:true needs mode 'gate'",
+        "Module 'defender-sql': unknown option 'nope'",
+        "Unknown scan module 'zzz-engine'. Known: ai-content-guard, backup-threat-verdict, defender-agentless-vm, defender-containers, defender-posture, defender-sensitive-data, defender-sql, defender-storage-scan, defender-ti, egress-observability, guest-av-scan, isolation-proof, mdti-premium, purview, security-copilot, sql-classification"
+      ]
+    },
+    "analytics": {
+      "valid": false,
+      "errors": [
+        "Module 'defender-posture': required:true needs mode 'gate'",
+        "Module 'defender-sql': unknown option 'nope'",
+        "Unknown scan module 'zzz-engine'. Known: ai-content-guard, backup-threat-verdict, defender-agentless-vm, defender-containers, defender-posture, defender-sensitive-data, defender-sql, defender-storage-scan, defender-ti, egress-observability, guest-av-scan, isolation-proof, mdti-premium, purview, security-copilot, sql-classification"
+      ]
+    }
+  }
+}

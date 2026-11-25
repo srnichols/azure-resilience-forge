@@ -14,7 +14,7 @@ using Xunit;
 namespace Forge.ControlPlane.Tests.Hosting;
 
 /// <summary>
-/// What an HTTP API caller is told when a request fails (Batch 10b-2 / arch-review finding A-8). The portal's error
+/// What an HTTP API caller is told when a request fails. The portal's error
 /// page is HTML, which no API client can use, so a failure on an API path (<c>/api</c>, <c>/mcp</c>,
 /// <c>/graphql</c>, <c>/.well-known</c>) is answered as RFC 9457 problem details: a service's deliberate refusal
 /// with its own message, status and a stable <c>code</c>, and anything else as a 500 that says nothing about the

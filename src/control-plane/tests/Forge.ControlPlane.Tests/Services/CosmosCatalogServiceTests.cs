@@ -1,17 +1,19 @@
+using System.Net;
 using Forge.ControlPlane.Data;
 using Forge.ControlPlane.Models;
 using Forge.ControlPlane.Services;
 using Forge.ControlPlane.Tests.Data;
 using Microsoft.Azure.Cosmos;
 using Microsoft.Extensions.Time.Testing;
+using Moq;
 using Xunit;
 
 namespace Forge.ControlPlane.Tests.Services;
 
 /// <summary>
-/// The catalog's rules and its optimistic concurrency as the Cosmos-backed service applies them (Batch 10c-1 /
-/// arch-review finding A-15), against an in-memory container that behaves as Cosmos does: every write is a new
-/// ETag, and a replace with <c>If-Match</c> is refused with 412 when the item changed since it was read.
+/// The catalog's rules and optimistic concurrency as the Cosmos-backed service applies them, using an in-memory
+/// container that behaves as Cosmos does: every write has a new ETag, and a replace with <c>If-Match</c> is refused
+/// with 412 when the item changed since it was read.
 /// </summary>
 public sealed class CosmosCatalogServiceTests
 {
@@ -20,14 +22,108 @@ public sealed class CosmosCatalogServiceTests
 
     private readonly FakeCosmosContainer _cosmos = new();
     private readonly FakeTimeProvider _clock = new(new DateTimeOffset(2026, 10, 1, 9, 0, 0, TimeSpan.Zero));
+    private readonly FakePartnerAcrProvisioner _registry = new();
     private readonly CosmosCatalogService _catalog;
 
     public CosmosCatalogServiceTests()
     {
-        _catalog = new CosmosCatalogService(new CosmosRepository(_ => _cosmos.Container.Object), _clock);
+        _catalog = new CosmosCatalogService(new CosmosRepository(_ => _cosmos.Container.Object), _clock, _registry);
     }
 
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
+
+    // ── registering a partner and its registry access ───────────────────────
+
+    [Fact]
+    public async Task RegisteringAPartner_CreatesItsRegistryScopeMap_AndStoresIt()
+    {
+        var registered = await _catalog.RegisterPartnerAsync("Acme Backup", "standard", "partners@acme.example", null, Ct);
+
+        Assert.Equal([registered.Id], _registry.Ensured);
+        Assert.Empty(_registry.Deleted);
+        Assert.Equal(registered, Assert.Single(_cosmos.Created));
+    }
+
+    [Fact]
+    public async Task ARegistryThatCantTakeThePartner_StopsTheRegistration_AndNothingIsStored()
+    {
+        _registry.EnsureFailure = new BusinessRuleException("No Premium registry is configured.");
+
+        var refusal = await Assert.ThrowsAsync<BusinessRuleException>(() => _catalog.RegisterPartnerAsync("Acme Backup", "standard", "partners@acme.example", null, Ct));
+
+        Assert.Equal("No Premium registry is configured.", refusal.Message);
+        Assert.Empty(_cosmos.Created);
+        Assert.Empty(_registry.Deleted);
+    }
+
+    [Fact]
+    public async Task APartnerThatCantBeStored_LeavesNoScopeMapBehind()
+    {
+        var storeDown = new IOException("The store is down.");
+        FailEveryPartnerCreate(storeDown);
+
+        var failure = await Assert.ThrowsAsync<IOException>(() => _catalog.RegisterPartnerAsync("Acme Backup", "standard", "partners@acme.example", null, Ct));
+
+        Assert.Same(storeDown, failure);
+        var created = Assert.Single(_registry.Ensured);
+        Assert.Equal([created], _registry.Deleted);
+    }
+
+    [Fact]
+    public async Task WhenTheScopeMapCantBeRemovedEither_TheCallerIsToldAboutBothFailures()
+    {
+        var storeDown = new IOException("The store is down.");
+        var registryDown = new InvalidOperationException("The registry is down.");
+        FailEveryPartnerCreate(storeDown);
+        _registry.DeleteFailure = registryDown;
+
+        var failure = await Assert.ThrowsAsync<AggregateException>(() => _catalog.RegisterPartnerAsync("Acme Backup", "standard", "partners@acme.example", null, Ct));
+
+        Assert.Equal([storeDown, registryDown], failure.InnerExceptions);
+        Assert.Contains(_registry.Ensured[0], failure.Message, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData(HttpStatusCode.Conflict)]
+    [InlineData(HttpStatusCode.RequestTimeout)]
+    public async Task APartnerTheStoreHoldsAfterTheWriteFailed_KeepsItsScopeMap(HttpStatusCode status)
+    {
+        // The id is chosen inside the service, so the item goes into the store when the write is attempted. A conflict
+        // means an earlier partner holds the id; a timeout means the write may have committed. The scope map is that
+        // partner's in both cases.
+        var failure = new CosmosException($"Cosmos answered {(int)status}.", status, subStatusCode: 0, activityId: "fake-activity", requestCharge: 0);
+        _cosmos.Container
+            .Setup(c => c.CreateItemAsync(It.IsAny<CapabilityPartner>(), It.IsAny<PartitionKey?>(), It.IsAny<ItemRequestOptions>(), It.IsAny<CancellationToken>()))
+            .Callback((CapabilityPartner stored, PartitionKey? _, ItemRequestOptions? _, CancellationToken _) => _cosmos.Put(Partners, stored.Id, stored))
+            .ThrowsAsync(failure);
+
+        var thrown = await Assert.ThrowsAsync<CosmosException>(() => _catalog.RegisterPartnerAsync("Acme Backup", "standard", "partners@acme.example", null, Ct));
+
+        Assert.Same(failure, thrown);
+        Assert.Single(_registry.Ensured);
+        Assert.Empty(_registry.Deleted);
+    }
+
+    [Fact]
+    public async Task WhenItCantBeCheckedWhetherThePartnerWasStored_TheScopeMapStays_AndTheCallerIsToldAboutBothFailures()
+    {
+        var storeDown = new IOException("The store is down.");
+        var readDown = new IOException("The read is down.");
+        FailEveryPartnerCreate(storeDown);
+        _cosmos.Container
+            .Setup(c => c.ReadItemAsync<CapabilityPartner>(It.IsAny<string>(), It.IsAny<PartitionKey>(), It.IsAny<ItemRequestOptions>(), It.IsAny<CancellationToken>()))
+            .ThrowsAsync(readDown);
+
+        var failure = await Assert.ThrowsAsync<AggregateException>(() => _catalog.RegisterPartnerAsync("Acme Backup", "standard", "partners@acme.example", null, Ct));
+
+        Assert.Equal([storeDown, readDown], failure.InnerExceptions);
+        Assert.Empty(_registry.Deleted);
+    }
+
+    private void FailEveryPartnerCreate(Exception failure) =>
+        _cosmos.Container
+            .Setup(c => c.CreateItemAsync(It.IsAny<CapabilityPartner>(), It.IsAny<PartitionKey?>(), It.IsAny<ItemRequestOptions>(), It.IsAny<CancellationToken>()))
+            .ThrowsAsync(failure);
 
     // ── partners ────────────────────────────────────────────────────────────
 

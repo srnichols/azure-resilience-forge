@@ -12,7 +12,7 @@ public class RecoveryQueries
     /// <param name="recoveryService">Provides recovery sessions.</param>
     /// <param name="sessionId">Recovery session id to inspect.</param>
     /// <param name="ct">Cancels the request.</param>
-    [Authorize]
+    [Authorize(Policy = ForgeAuthentication.ReadPolicy)]
     public async Task<CleanRoomSession?> GetRecoveryStatus(
         IRecoveryService recoveryService,
         string sessionId,
@@ -31,7 +31,7 @@ public class RecoveryQueries
     /// <param name="ct">Cancels the request.</param>
     /// <exception cref="ArgumentException"><paramref name="cellId"/> is blank.</exception>
     /// <exception cref="NotFoundException">The CELL id does not exist.</exception>
-    [Authorize]
+    [Authorize(Policy = ForgeAuthentication.ReadPolicy)]
     [GraphQLType<NonNullType<AnyType>>]
     public async Task<object> GetRestorePoints(
         IRecoveryService recoveryService,

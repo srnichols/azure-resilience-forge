@@ -1,17 +1,30 @@
 // ============================================================================
-// Forge Control Plane Infrastructure — Phase 5A
+// Forge Control Plane Infrastructure
 // ----------------------------------------------------------------------------
-// Deploys the full control-plane stack:
-//   • Azure Cosmos DB (serverless) with the containers the app expects (CosmosContainerFactory)
-//   • Container Apps Environment + Container App (0-5 replicas non-prod, 1-5 prod). In demo mode without
-//     built-in authentication the ingress is sealed to an IP allow-list (demoAllowedIpRanges, ADR-023).
+// Deploys the full control-plane stack. One template serves the demo (demoMode on, resilienceTier none) and a private
+// deployment (demoMode off; production uses resilienceTier zone), and the parameters choose between them:
+//   • Azure Cosmos DB with the containers the app expects (CosmosContainerFactory), by resilience tier: serverless in
+//     one region for the demo (none), or provisioned with database-level autoscale, zone redundancy and 30-day
+//     continuous backup (zone). Public network access and local authentication are off in every environment, and
+//     outside demo mode the app identity also holds the native Data Contributor role.
+//   • Container Apps Environment + Container App, from minReplicas to 5 replicas: minReplicas defaults to 2 for
+//     tier zone (which refuses less), 1 in prod and 0 elsewhere. In demo mode without built-in authentication the
+//     ingress is sealed to an IP allow-list (`demoAllowedIpRanges`).
+//   • Outside demo mode only: a virtual network with private DNS zones (control-plane-network.bicep); private endpoints
+//     for Cosmos DB (control-plane-private-access.bicep), Key Vault and Blob storage, with the zone groups that write
+//     their DNS records; and the Container Apps environment inside that network, on a Consumption workload profile,
+//     zone redundant with tier zone. The app starts after its private access exists, and its ingress stays external.
 //   • Azure Container Registry (SKU parameterized — Premium in prod, Basic elsewhere)
 //   • Application Insights + Log Analytics workspace
+//   • Key Vault, with the manifest signing key, and the seal storage account, with the manifest seals (immutable,
+//     versioned); public network access is disabled on both in every environment
 //   • User-assigned Managed Identity with RBAC
 //   • Optional (persistDataProtectionKeys): a shared Data Protection key ring in Blob Storage,
-//     wrapped by Key Vault. Needs private network access to both, so it's off until the app runs in a VNet.
+//     wrapped by Key Vault. Needs private network access to both, which only the private deployment has.
+//   • A configuration guard: a combination of parameters that cannot work (configurationProblems) fails the deployment
+//     with a message that names the parameters.
 //
-// Naming: Forge conventions — cosmos-forge-{env}-{region}, ca-forge-cp-{env}-{region}
+// Naming: globally unique Cosmos/ACR names use a resource-group suffix; other resources keep the Forge environment/region convention.
 // ============================================================================
 
 targetScope = 'resourceGroup'
@@ -27,11 +40,22 @@ param environmentName string
 @description('Azure region for all resources.')
 param location string = resourceGroup().location
 
-@description('Cosmos DB account name override. Default: cosmos-forge-{env}-{region}.')
-param cosmosAccountName string = 'cosmos-forge-${environmentName}-${location}'
+@description('Cosmos DB account name override. Default: a resource-group-unique cosmos-forge-{env}-{suffix}.')
+param cosmosAccountName string = take('cosmos-forge-${environmentName}-${uniqueString(resourceGroup().id)}', 44)
 
-@description('Container Registry name override. Default: acrforge{env}{region} (no dashes, max 50 chars).')
-param containerRegistryName string = take('acrforge${environmentName}${replace(location, '-', '')}', 50)
+@description('Resilience tier of the control plane\'s own state. none: a serverless Cosmos DB account in one region with no backup policy and no zone redundancy, as the demo runs. zone: a provisioned account with database-level autoscale, zone redundancy and 30-day continuous backup, the seal storage account on zone-redundant storage outside prod, and at least two replicas (minReplicas defaults to 2, and a lower value is refused). prod requires zone, and zone is refused in demo mode. An account does not change tier in place: a different tier means a new account, restored into it.')
+@allowed(['none', 'zone'])
+param resilienceTier string = 'none'
+
+@description('Highest throughput in RU/s that the control plane\'s database autoscales to, shared by its eight containers; it scales between a tenth of it and it. Cosmos DB accepts multiples of 1000 only. Used by tier zone only.')
+@allowed([1000, 2000, 3000, 4000, 5000, 6000, 7000, 8000, 9000, 10000])
+param cosmosAutoscaleMaxThroughput int = 1000
+
+@description('Address space (CIDR) of the virtual network the control plane runs in outside demo mode, for example 10.40.0.0/24. Required outside demo mode; empty and unused in demo mode.')
+param vnetAddressPrefix string = ''
+
+@description('Container Registry name override. Default: a resource-group-unique acrforge{env}{suffix} (no dashes, max 50 chars).')
+param containerRegistryName string = take('acrforge${environmentName}${uniqueString(resourceGroup().id)}', 50)
 
 @description('Container Registry SKU. Default: Premium in prod (required for partner scope-maps + tokens), Basic elsewhere to control dev cost.')
 @allowed(['Basic', 'Standard', 'Premium'])
@@ -43,12 +67,12 @@ param appInsightsName string = 'appi-forge-${environmentName}-${location}'
 @description('Container App image. Default: mcr.microsoft.com/dotnet/samples:aspnetapp (placeholder).')
 param containerImage string = 'mcr.microsoft.com/dotnet/samples:aspnetapp'
 
-@description('Minimum Container App replicas. Default: 1 in prod; 0 elsewhere (scale to zero when idle — first request after idle cold-starts).')
+@description('Minimum Container App replicas. Default: 2 for tier zone; 1 in prod; 0 elsewhere (scale to zero when idle — first request after idle cold-starts). Tier zone refuses a value below 2: with one replica, the loss of its zone takes the app down.')
 @minValue(0)
 @maxValue(5)
-param minReplicas int = environmentName == 'prod' ? 1 : 0
+param minReplicas int = resilienceTier == 'zone' ? 2 : (environmentName == 'prod' ? 1 : 0)
 
-@description('Run the control plane as a public demo (ADR-023): in-memory sample data, every visitor signed in as platform.admin, scenario and brand pickers on. Opt-in, and ignored when environmentName is prod.')
+@description('Run the control plane as a public demo: in-memory sample data, every visitor signed in as platform.admin, scenario and brand pickers on. Opt-in, and ignored when environmentName is prod.')
 param demoMode bool = false
 
 @description('The app runs behind Container Apps built-in authentication (Easy Auth), which passes the signed-in identity to the app in the X-MS-CLIENT-PRINCIPAL header. Demo mode then shows who is signed in, with the demo roles, and treats a request without that identity as anonymous; sign-out also ends the platform session. Turn it on only together with built-in authentication: without it in front of the app, anyone could send the header.')
@@ -56,6 +80,12 @@ param platformSignIn bool = false
 
 @description('Microsoft Entra ID directory domain shown in the portal\'s account menu (AzureAd:Domain), for example contoso.onmicrosoft.com. Optional.')
 param entraTenantDomain string = ''
+
+@description('Application (client) ID of the Microsoft Entra app registration the portal signs people in with and the API validates tokens for (AzureAd:ClientId). Required outside demo mode: without it the app cannot build its sign-in and answers every request with an error. Empty and unused in demo mode.')
+param entraClientId string = ''
+
+@description('ID of the Microsoft Entra tenant (directory) the sign-in and the token validation use (AzureAd:TenantId). Required outside demo mode, like entraClientId; empty and unused in demo mode.')
+param entraTenantId string = ''
 
 @description('The ApexCharts license your organization holds for the portal\'s charts, recorded for the Licenses page (Forge:Licensing:ChartsEdition). Community is the free license, for organizations that, together with their parent company, affiliates and any entity under common control, are under $2 million USD in annual revenue, operating budget, funding or equivalent financial resources (non-profits and schools included). At or above that, ApexCharts requires a paid Commercial license, and shipping Forge inside a product that other people use or configure may need an OEM license. Forge does not verify this: it is a record for your administrators and auditors.')
 @allowed(['Community', 'Commercial', 'Oem'])
@@ -82,7 +112,7 @@ var managedIdentityName = 'id-forge-cp-${environmentName}-${location}'
 var keyVaultName = take('kv-fcp-${environmentName}-${uniqueString(resourceGroup().id)}', 24)
 var manifestSigningKeyName = 'forge-manifest-signing'
 
-// Storage account for WORM-sealed Recovery Kit Manifests (Phase-11 Slice C1).
+// Storage account for WORM-sealed Recovery Kit Manifests.
 // Storage account names: 3-24 chars, lowercase alphanumeric, globally unique.
 var sealStorageAccountName = take('stfgseal${environmentName}${uniqueString(resourceGroup().id, 'manifest-seal')}', 24)
 var manifestSealsContainerName = 'manifest-seals'
@@ -99,12 +129,23 @@ var commonTags = union(tags, {
 })
 
 // Demo mode signs every visitor in as an administrator, so prod never gets it; the app also refuses
-// it in the Production environment (ADR-023). Deployed environments never run as 'Development',
+// it in the Production environment. Deployed environments never run as 'Development',
 // which would also turn on the developer exception page for anonymous visitors.
 var demoModeEnabled = demoMode && environmentName != 'prod'
 var aspNetCoreEnvironment = environmentName == 'prod' ? 'Production' : 'Staging'
 
-// With no built-in authentication in front of it, a demo-mode app is gated by its ingress (ADR-023).
+// Combinations of parameters that cannot work, one sentence each that names the parameters; the guard below turns them
+// into a failed deployment. They read demoModeEnabled, not demoMode, because prod ignores demo mode.
+var configurationProblems = concat(
+  resilienceTier == 'zone' && demoModeEnabled ? ['resilienceTier zone is refused in demo mode: turn demoMode off, or use resilienceTier none.'] : [],
+  !demoModeEnabled && empty(vnetAddressPrefix) ? ['vnetAddressPrefix is required outside demo mode.'] : [],
+  !demoModeEnabled && empty(entraClientId) ? ['entraClientId is required outside demo mode.'] : [],
+  !demoModeEnabled && empty(entraTenantId) ? ['entraTenantId is required outside demo mode.'] : [],
+  environmentName == 'prod' && resilienceTier != 'zone' ? ['environmentName prod requires resilienceTier zone.'] : [],
+  resilienceTier == 'zone' && minReplicas < 2 ? ['minReplicas must be 2 or more with resilienceTier zone, so that the loss of one zone leaves a replica running: raise minReplicas, or use resilienceTier none.'] : []
+)
+
+// With no built-in authentication in front of it, a demo-mode app is gated by its ingress.
 // Container Apps refuses a source no Allow rule matches, but allows everything when there are no rules,
 // so the sealed state is one Allow rule for an address that is never a source: TEST-NET-1 (RFC 5737).
 // Keep it in step with the copy the dev deploy scripts re-seal with: a test compares the two.
@@ -142,6 +183,39 @@ var keyVaultCryptoUserRoleId = '12338af0-0e69-4776-bea7-57ae8d297424'    // Key 
 var storageBlobDataOwnerRoleId = 'b7e6dc6d-f1e8-4753-8033-0f276bb0955b'  // Storage Blob Data Owner (write + legal hold)
 var contributorRoleId = 'b24988ac-6180-42a0-ab88-20f7382dd24c'           // Contributor (registry-scoped — used for scope-map CRUD; future: custom role)
 var acrPullRoleId = '7f951dda-4ed3-4680-a7ca-43fe172d538d'               // AcrPull (pull container images from the registry)
+
+// ----------------------------------------------------------------------------
+// Configuration guard
+// ----------------------------------------------------------------------------
+// Bicep has no assert. A nested deployment whose only parameter allows 'ok' fails the whole deployment when it is handed
+// anything else, and ARM puts the text it was handed in the message. It exists only when configurationProblems is not
+// empty, so a valid configuration gets no extra resource, and nothing a caller passes can switch it off: it reads
+// variables, not a parameter.
+// ----------------------------------------------------------------------------
+
+#disable-next-line no-deployments-resources // inline on purpose: the check has to sit in this file, and a module would be a second file to keep in step with it
+resource configurationGuard 'Microsoft.Resources/deployments@2025-04-01' = if (!empty(configurationProblems)) {
+  name: 'control-plane-configuration-check'
+  properties: {
+    mode: 'Incremental'
+    template: {
+      '$schema': 'https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#'
+      contentVersion: '1.0.0.0'
+      parameters: {
+        check: {
+          type: 'string'
+          allowedValues: ['ok']
+        }
+      }
+      resources: []
+    }
+    parameters: {
+      check: {
+        value: join(configurationProblems, ' ')
+      }
+    }
+  }
+}
 
 // ----------------------------------------------------------------------------
 // User-assigned Managed Identity
@@ -189,8 +263,8 @@ resource appInsights 'Microsoft.Insights/components@2020-02-02' = {
 // Azure Container Registry
 // ----------------------------------------------------------------------------
 // SKU is parameterized: Premium in prod (required for partner scope-maps +
-// tokens used by Phase-11 Slice C2 partner provisioning), Basic in dev/test
-// to keep cost low. The partner scope-map module
+// tokens used by partner provisioning), Basic in dev/test to keep cost low.
+// The partner scope-map module
 // (`partner-acr-scope.bicep`) is not invoked from this template — the
 // control-plane creates one scope map per registered partner at runtime
 // when the registry is Premium.
@@ -234,7 +308,7 @@ resource keyVault 'Microsoft.KeyVault/vaults@2026-02-01' = {
     enabledForDeployment: false
     enabledForTemplateDeployment: false
     enabledForDiskEncryption: false
-    // Private in every environment (subscription governance policy enforces this; dev runs in-memory and never calls the vault).
+    // Private in every environment (host governance Modify policy enforces this; dev runs in-memory and never calls the vault).
     publicNetworkAccess: 'Disabled'
     networkAcls: {
       defaultAction: 'Deny'
@@ -274,7 +348,7 @@ resource manifestSigningKey 'Microsoft.KeyVault/vaults/keys@2026-02-01' = {
 }
 
 // ----------------------------------------------------------------------------
-// WORM seal storage — Phase-11 Slice C1
+// WORM seal storage
 // ----------------------------------------------------------------------------
 // Storage account hosting the `manifest-seals` container with version-level
 // immutability enabled. BlobManifestSealStore writes each sealed manifest as
@@ -290,7 +364,7 @@ resource sealStorage 'Microsoft.Storage/storageAccounts@2025-01-01' = {
   location: location
   tags: commonTags
   sku: {
-    name: environmentName == 'prod' ? 'Standard_GZRS' : 'Standard_LRS'
+    name: environmentName == 'prod' ? 'Standard_GZRS' : (resilienceTier == 'zone' ? 'Standard_ZRS' : 'Standard_LRS')
   }
   kind: 'StorageV2'
   properties: {
@@ -299,7 +373,7 @@ resource sealStorage 'Microsoft.Storage/storageAccounts@2025-01-01' = {
     allowSharedKeyAccess: false
     minimumTlsVersion: 'TLS1_2'
     supportsHttpsTrafficOnly: true
-    // Private in every environment (subscription governance policy enforces this).
+    // Private in every environment (host governance Modify policy enforces this).
     publicNetworkAccess: 'Disabled'
     networkAcls: {
       defaultAction: 'Deny'
@@ -378,7 +452,7 @@ resource dataProtectionKey 'Microsoft.KeyVault/vaults/keys@2026-02-01' = if (per
 }
 
 // ----------------------------------------------------------------------------
-// Azure Cosmos DB — Serverless account + the control plane's containers
+// Azure Cosmos DB — the account by resilience tier + the control plane's containers
 // ----------------------------------------------------------------------------
 
 resource cosmosAccount 'Microsoft.DocumentDB/databaseAccounts@2026-03-15' = {
@@ -392,17 +466,25 @@ resource cosmosAccount 'Microsoft.DocumentDB/databaseAccounts@2026-03-15' = {
     consistencyPolicy: {
       defaultConsistencyLevel: 'Session'
     }
-    capabilities: [
+    // Serverless is the demo's tier and is single-region; tier zone is provisioned (autoscale is set on the database).
+    capabilities: resilienceTier == 'none' ? [
       { name: 'EnableServerless' }
-    ]
+    ] : null
     locations: [
       {
         locationName: location
         failoverPriority: 0
-        isZoneRedundant: false
+        isZoneRedundant: resilienceTier == 'zone'
       }
     ]
-    // Entra-only and private in every environment (subscription governance policies enforce both anyway).
+    // Point-in-time restore for 30 days: continuous backup, which the demo's serverless account does not have.
+    backupPolicy: resilienceTier == 'zone' ? {
+      type: 'Continuous'
+      continuousModeProperties: {
+        tier: 'Continuous30Days'
+      }
+    } : null
+    // Entra-only and private in every environment (host governance Modify policies enforce both anyway).
     publicNetworkAccess: 'Disabled'
     disableLocalAuth: true
     minimalTlsVersion: 'Tls12'
@@ -416,6 +498,12 @@ resource cosmosDatabase 'Microsoft.DocumentDB/databaseAccounts/sqlDatabases@2026
     resource: {
       id: 'forge-control-plane'
     }
+    // Tier zone: one autoscale maximum shared by the eight containers, none of which sets a throughput of its own.
+    options: resilienceTier == 'zone' ? {
+      autoscaleSettings: {
+        maxThroughput: cosmosAutoscaleMaxThroughput
+      }
+    } : null
   }
 }
 
@@ -442,6 +530,114 @@ resource cosmosContainer 'Microsoft.DocumentDB/databaseAccounts/sqlDatabases/con
 ]
 
 // ----------------------------------------------------------------------------
+// Private network — outside demo mode
+// ----------------------------------------------------------------------------
+// Cosmos DB, Key Vault and the seal storage account have public network access disabled in every environment, so a control
+// plane that uses them (any host that is not a demo) reaches them through private endpoints in its own virtual network.
+// The demo runs in memory, never calls them, and has no network of its own.
+// ----------------------------------------------------------------------------
+
+module network 'control-plane-network.bicep' = if (!demoModeEnabled) {
+  name: 'control-plane-network'
+  params: {
+    environmentName: environmentName
+    location: location
+    vnetAddressPrefix: vnetAddressPrefix
+    tags: commonTags
+  }
+}
+
+// One code path for the account's private endpoint and its data role: a restored account is wired up with the same module.
+module cosmosPrivateAccess 'control-plane-private-access.bicep' = if (!demoModeEnabled) {
+  name: 'control-plane-cosmos-private-access'
+  params: {
+    location: location
+    cosmosAccountName: cosmosAccount.name
+    privateEndpointName: 'pe-forge-cp-cosmos-${environmentName}-${location}'
+    privateEndpointSubnetId: network!.outputs.privateEndpointSubnetId
+    privateDnsZoneId: network!.outputs.cosmosPrivateDnsZoneId
+    dataContributorPrincipalId: managedIdentity.properties.principalId
+    tags: commonTags
+  }
+}
+
+resource keyVaultPrivateEndpoint 'Microsoft.Network/privateEndpoints@2025-09-01' = if (!demoModeEnabled) {
+  name: 'pe-forge-cp-kv-${environmentName}-${location}'
+  location: location
+  tags: commonTags
+  properties: {
+    subnet: {
+      id: network!.outputs.privateEndpointSubnetId
+    }
+    privateLinkServiceConnections: [
+      {
+        name: 'vault-connection'
+        properties: {
+          privateLinkServiceId: keyVault.id
+          groupIds: [
+            'vault'
+          ]
+        }
+      }
+    ]
+  }
+}
+
+// The zone group writes the endpoint's record into the zone. Without it the name keeps resolving to the public address,
+// which is refused.
+resource keyVaultPrivateDnsZoneGroup 'Microsoft.Network/privateEndpoints/privateDnsZoneGroups@2025-09-01' = if (!demoModeEnabled) {
+  parent: keyVaultPrivateEndpoint
+  name: 'default'
+  properties: {
+    privateDnsZoneConfigs: [
+      {
+        name: 'vault'
+        properties: {
+          privateDnsZoneId: network!.outputs.keyVaultPrivateDnsZoneId
+        }
+      }
+    ]
+  }
+}
+
+resource blobPrivateEndpoint 'Microsoft.Network/privateEndpoints@2025-09-01' = if (!demoModeEnabled) {
+  name: 'pe-forge-cp-blob-${environmentName}-${location}'
+  location: location
+  tags: commonTags
+  properties: {
+    subnet: {
+      id: network!.outputs.privateEndpointSubnetId
+    }
+    privateLinkServiceConnections: [
+      {
+        name: 'blob-connection'
+        properties: {
+          privateLinkServiceId: sealStorage.id
+          groupIds: [
+            'blob'
+          ]
+        }
+      }
+    ]
+  }
+}
+
+resource blobPrivateDnsZoneGroup 'Microsoft.Network/privateEndpoints/privateDnsZoneGroups@2025-09-01' = if (!demoModeEnabled) {
+  parent: blobPrivateEndpoint
+  name: 'default'
+  properties: {
+    privateDnsZoneConfigs: [
+      {
+        name: 'blob'
+        properties: {
+          privateDnsZoneId: network!.outputs.blobPrivateDnsZoneId
+        }
+      }
+    ]
+  }
+}
+
+// ----------------------------------------------------------------------------
 // Container Apps Environment
 // ----------------------------------------------------------------------------
 
@@ -457,7 +653,21 @@ resource containerAppsEnv 'Microsoft.App/managedEnvironments@2026-01-01' = {
         sharedKey: logAnalytics.listKeys().primarySharedKey
       }
     }
-    zoneRedundant: environmentName == 'prod'
+    // Outside demo mode the environment runs in the virtual network, on a Consumption workload profile. It stays external, so
+    // the ingress stays reachable from outside.
+    vnetConfiguration: !demoModeEnabled ? {
+      infrastructureSubnetId: network!.outputs.environmentSubnetId
+      internal: false
+    } : null
+    workloadProfiles: !demoModeEnabled ? [
+      {
+        name: 'Consumption'
+        workloadProfileType: 'Consumption'
+      }
+    ] : null
+    // Zone redundancy needs the virtual network. Always emitted, because Container Apps cannot change it in place: the
+    // demo has always sent an explicit false.
+    zoneRedundant: resilienceTier == 'zone' && !demoModeEnabled
   }
 }
 
@@ -475,8 +685,18 @@ resource containerApp 'Microsoft.App/containerApps@2026-01-01' = {
       '${managedIdentity.id}': {}
     }
   }
+  // Outside demo mode the app starts only after the private access it reads at start-up exists: the Cosmos endpoint with its DNS
+  // record and data role, and the zone groups that write the Key Vault and Blob records (the endpoints alone do not). ARM drops
+  // a dependency on a resource that is not deployed, so the demo's deploy order does not change; no demo resource is listed.
+  dependsOn: [
+    cosmosPrivateAccess
+    keyVaultPrivateDnsZoneGroup
+    blobPrivateDnsZoneGroup
+  ]
   properties: {
     managedEnvironmentId: containerAppsEnv.id
+    // Named, not left to a default, because the environment has workload profiles outside demo mode; the demo's environment has none.
+    workloadProfileName: !demoModeEnabled ? 'Consumption' : null
     configuration: {
       // Sticky sessions (below) are only accepted in single revision mode, and the resource
       // provider checks the request body, not the app's current mode — so state it explicitly.
@@ -529,6 +749,14 @@ resource containerApp 'Microsoft.App/containerApps@2026-01-01' = {
             { name: 'PARTNER_ACR_SUBSCRIPTION_ID',      value: subscription().subscriptionId }
             { name: 'PARTNER_ACR_RESOURCE_GROUP',       value: resourceGroup().name }
             { name: 'PARTNER_ACR_REGISTRY_NAME',        value: acrSku == 'Premium' ? containerRegistry.name : '' }
+            // Entra ID sign-in (ForgeAuthentication.cs): the sign-in endpoint of this cloud, and the tenant and the app
+            // registration the portal and the API use. Microsoft.Identity.Web needs them to build the sign-in, so outside demo
+            // mode the app answers every request with an error without them.
+            ...(!demoModeEnabled ? [
+              { name: 'AzureAd__Instance',              value: environment().authentication.loginEndpoint }
+              { name: 'AzureAd__TenantId',              value: entraTenantId }
+              { name: 'AzureAd__ClientId',              value: entraClientId }
+            ] : [])
             // Shared Data Protection key ring (ForgeDataProtection.cs); without these, keys stay with each container.
             ...(persistDataProtectionKeys ? [
               { name: 'DataProtection__BlobUri',        value: '${sealStorage.properties.primaryEndpoints.blob}${dataProtectionContainer.name}/keys.xml' }
@@ -546,7 +774,8 @@ resource containerApp 'Microsoft.App/containerApps@2026-01-01' = {
               failureThreshold: 3
             }
             {
-              // Dependencies (Cosmos outside demo mode) must answer before the replica takes traffic.
+              // Outside demo mode /health/ready checks Cosmos DB, Key Vault and the seal storage account (three remote calls), so
+              // a replica takes traffic only when it can use all three; in demo mode it checks none.
               type: 'Readiness'
               httpGet: {
                 path: '/health/ready'
@@ -609,6 +838,11 @@ resource cosmosReaderRole 'Microsoft.Authorization/roleAssignments@2022-04-01' =
   }
 }
 
+// Cosmos DB's data-plane role for the app identity (Cosmos DB Built-in Data Contributor, at account scope) comes with the
+// private endpoint, from control-plane-private-access.bicep: the account's own role system is not Azure RBAC, and
+// scripts/Grant-ForgeDeployRbac.ps1 delegates every `var ...RoleId = '<guid>'` of this file as an Azure role the deploy
+// identity may assign, so the native role stays out of this file's role ids.
+
 // Key Vault Crypto User — required to sign/verify manifests with manifestSigningKey.
 resource keyVaultCryptoUserRole 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
   name: guid(keyVault.id, managedIdentity.id, keyVaultCryptoUserRoleId)
@@ -665,6 +899,7 @@ resource acrScopeMapAdminRole 'Microsoft.Authorization/roleAssignments@2022-04-0
 // Outputs
 // ----------------------------------------------------------------------------
 
+output cosmosAccountName string = cosmosAccount.name
 output cosmosEndpoint string = cosmosAccount.properties.documentEndpoint
 output cosmosDatabaseName string = cosmosDatabase.name
 output containerAppFqdn string = containerApp.properties.configuration.ingress.fqdn

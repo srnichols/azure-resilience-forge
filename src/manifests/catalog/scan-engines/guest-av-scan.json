@@ -1,0 +1,47 @@
+{
+  "id": "guest-av-scan",
+  "displayName": "In-guest antivirus scan",
+  "priority": "P3",
+  "group": "advanced-security",
+  "status": "planned",
+  "class": "malware",
+  "appliesTo": ["vm-disk"],
+  "verdictSource": "in-guest",
+  "weight": 1,
+  "prerequisites": [
+    { "id": "rbac", "kind": "rbac", "description": "The scan runner may run a command in the restored virtual machines" },
+    { "id": "signatures", "kind": "customer-config", "description": "A staged antivirus definitions package is available to the twin, because the sealed CELL cannot fetch fresh signatures" }
+  ],
+  "defaults": {
+    "byCellType": {
+      "validation-twin": { "enabled": false, "mode": "advisory", "required": false },
+      "recovery-twin-ephemeral": { "enabled": false, "mode": "advisory", "required": false },
+      "recovery-twin-persistent": { "enabled": false, "mode": "advisory", "required": false },
+      "forensic": { "enabled": false, "mode": "advisory", "required": false },
+      "analytics": { "enabled": false, "mode": "advisory", "required": false }
+    }
+  },
+  "options": {
+    "defaults": { "remediation": "none", "timeoutMinutes": 15 },
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "remediation": { "enum": ["none"] },
+        "timeoutMinutes": { "type": "integer", "minimum": 1, "maximum": 480 }
+      }
+    }
+  },
+  "billing": {
+    "model": "none",
+    "unit": "none",
+    "notes": "Compute time inside the twin only"
+  },
+  "egress": [],
+  "identityRoles": [
+    { "kind": "builtin", "name": "Reader", "scope": "twin-resource-group", "reason": "Read the state of the twin resources" },
+    { "kind": "builtin", "name": "Storage Blob Delegator", "scope": "storage-account", "reason": "Issue a short-lived read-only SAS for the staged definitions" }
+  ],
+  "docs": ["S01", "S05", "S06", "S07", "S12", "S13"],
+  "retires": []
+}

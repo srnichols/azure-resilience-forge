@@ -1,0 +1,35 @@
+{
+  "fixture": "invalid-required-with-advisory",
+  "results": {
+    "validation-twin": {
+      "valid": false,
+      "errors": [
+        "Module 'defender-posture': required:true needs mode 'gate'"
+      ]
+    },
+    "recovery-twin-ephemeral": {
+      "valid": false,
+      "errors": [
+        "Module 'defender-posture': required:true needs mode 'gate'"
+      ]
+    },
+    "recovery-twin-persistent": {
+      "valid": false,
+      "errors": [
+        "Module 'defender-posture': required:true needs mode 'gate'"
+      ]
+    },
+    "forensic": {
+      "valid": false,
+      "errors": [
+        "Module 'defender-posture': required:true needs mode 'gate'"
+      ]
+    },
+    "analytics": {
+      "valid": false,
+      "errors": [
+        "Module 'defender-posture': required:true needs mode 'gate'"
+      ]
+    }
+  }
+}

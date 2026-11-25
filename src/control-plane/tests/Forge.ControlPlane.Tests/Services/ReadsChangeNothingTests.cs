@@ -8,7 +8,7 @@ using Xunit;
 namespace Forge.ControlPlane.Tests.Services;
 
 /// <summary>
-/// A read changes nothing (Batch 10b-1 / arch-review finding A-7). MCP tools marked read-only and GraphQL queries
+/// A read changes nothing. MCP tools marked read-only and GraphQL queries
 /// run for operators without confirmation, and several of them used to write what they computed back into the
 /// stores: a health read stamped the CELL, a validation overwrote the manifest, a confidence read stored a score.
 /// Reads now only compute, and the one stored value that is worth keeping, a CELL's health assessment, has its own
@@ -100,7 +100,7 @@ public sealed class ReadsChangeNothingTests
     public async Task DrConfidence_OfAnUnscoredOperation_IsTheSameOnEveryRead_AndIsNotStored()
     {
         var clock = new FakeTimeProvider(Start);
-        var dr = new DrValidationService(new CellService(clock), clock);
+        var dr = new DrValidationService(new CellService(clock), clock, simulateDrills: true);
         var unscored = SucceededOperation("op-unscored");
         dr.SeedOperation(unscored);
 
@@ -118,7 +118,7 @@ public sealed class ReadsChangeNothingTests
     public async Task DrConfidence_DiffersBetweenOperations_ButNotBetweenReadsOfOne()
     {
         var clock = new FakeTimeProvider(Start);
-        var dr = new DrValidationService(new CellService(clock), clock);
+        var dr = new DrValidationService(new CellService(clock), clock, simulateDrills: true);
         var ids = Enumerable.Range(0, 12).Select(i => $"op-{i:D2}").ToList();
         ids.ForEach(id => dr.SeedOperation(SucceededOperation(id)));
 
@@ -137,7 +137,7 @@ public sealed class ReadsChangeNothingTests
         var clock = new FakeTimeProvider(Start);
         var cells = new CellService(clock);
         var cell = await cells.CreateAsync("cust-1", "eastus2", CellType.ValidationTwin, "standard", Ct);
-        var dr = new DrValidationService(cells, clock);
+        var dr = new DrValidationService(cells, clock, simulateDrills: true);
 
         var drill = await dr.TriggerAsync(cell.Id, "smoke", Ct);
         Assert.NotNull(drill.ConfidenceResult);
@@ -152,7 +152,7 @@ public sealed class ReadsChangeNothingTests
     [Fact]
     public async Task DrConfidence_OfAnOperationThatHasNotSucceeded_IsNull()
     {
-        var dr = new DrValidationService(new CellService(TimeProvider.System), TimeProvider.System);
+        var dr = new DrValidationService(new CellService(TimeProvider.System), TimeProvider.System, simulateDrills: true);
         dr.SeedOperation(SucceededOperation("op-running") with { Status = OperationStatus.InProgress, CompletedAt = null });
 
         Assert.Null(await dr.GetConfidenceAsync("op-running", Ct));

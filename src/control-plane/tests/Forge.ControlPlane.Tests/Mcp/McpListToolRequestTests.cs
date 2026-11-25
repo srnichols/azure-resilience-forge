@@ -70,6 +70,18 @@ public sealed class McpListToolRequestTests
     }
 
     [Fact]
+    public async Task ScanModuleList_IsOrderedById_WhateverOrderTheServiceUses_ByOrdinalComparison()
+    {
+        var catalog = new Mock<IScanCatalogService>();
+        catalog.Setup(c => c.ListAsync(null, null, null, It.IsAny<CancellationToken>())).ReturnsAsync([NewScanModule("scan-b"), NewScanModule("scan-B"), NewScanModule("scan-c"), NewScanModule("scan-a")]);
+
+        var page = await ScanTools.ListScanModules(catalog.Object, null, null, null, 25, null, Ct);
+
+        // Ordinal, not the culture's order, which would put scan-a and scan-b before scan-B.
+        Assert.Equal(["scan-B", "scan-a", "scan-b", "scan-c"], page.Items.Select(m => m.Id));
+    }
+
+    [Fact]
     public async Task DrHistory_IsNewestFirst_AndDrillsStartedTogetherComeInIdOrder()
     {
         var dr = new Mock<IDrValidationService>();
@@ -156,6 +168,13 @@ public sealed class McpListToolRequestTests
         return AssertRefusedBeforeReading((limit, cursor) => DrTools.GetDrHistory(dr.Object, "cell-1", limit, cursor, Ct));
     }
 
+    [Fact]
+    public Task ScanModuleList_RefusesABadRequest_BeforeReadingTheCatalog()
+    {
+        var catalog = new Mock<IScanCatalogService>(MockBehavior.Strict);
+        return AssertRefusedBeforeReading((limit, cursor) => ScanTools.ListScanModules(catalog.Object, "P1", null, null, limit, cursor, Ct));
+    }
+
     private static async Task AssertRefusedBeforeReading(Func<int, string?, Task> callTool)
     {
         await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() => callTool(0, null));
@@ -219,5 +238,19 @@ public sealed class McpListToolRequestTests
         OperationType = "dr-scheduled-smoke",
         Status = OperationStatus.Succeeded,
         StartedAt = startedAt,
+    };
+
+    private static ScanModuleSummary NewScanModule(string id) => new()
+    {
+        Id = id,
+        DisplayName = id,
+        Priority = ScanPriorities.P1,
+        Group = "core-security",
+        Status = ScanModuleStatuses.Planned,
+        Class = ScanModuleClasses.Malware,
+        AppliesTo = [],
+        Defaults = new Dictionary<string, ScanCellDefault>(),
+        BillingModel = "none",
+        PrerequisiteKinds = [],
     };
 }

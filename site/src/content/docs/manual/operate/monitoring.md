@@ -71,9 +71,13 @@ AcfrPluginHealth_CL
 | sort by TimeGenerated desc
 ```
 
+The PowerShell drill pipeline doesn't send results to `BCDRValidationResult_CL` yet, so the query that reads that table doesn't show those drills. Sending results to Microsoft Sentinel is planned. Until then, read a drill's result in its console output and its stage 6 result file.
+
 If a table is empty, verify the table exists, the DCR is associated with the emitting identity or resource, and private endpoint DNS resolves to Azure Monitor ingestion endpoints.
 
 ## Deploy content
+
+Forge doesn't include a script that deploys this content to a workspace yet, so you import it yourself.
 
 | Content type | Examples | Purpose |
 | --- | --- | --- |

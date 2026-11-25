@@ -9,10 +9,10 @@ using Xunit;
 namespace Forge.ControlPlane.Tests.Mcp;
 
 /// <summary>
-/// MCP authorization end to end, through the SDK's own client (ADR-018): an agent's app role decides
+/// MCP authorization end to end, through the SDK's own client: an agent's app role decides
 /// which tools it sees and may call. platform.admin gets every tool; operator and Forge.Automation
-/// (pipelines) get exactly the read-only ones; a token without an app role gets none. Demo mode
-/// signs everyone in as platform.admin.
+/// (pipelines) get exactly the read-only ones; a token without a Forge role is refused at the transport.
+/// Demo mode signs everyone in as platform.admin.
 /// </summary>
 public sealed class McpAuthorizationTests
 {
@@ -44,14 +44,14 @@ public sealed class McpAuthorizationTests
     }
 
     [Fact]
-    public async Task CallerWithoutAnAppRole_SeesNoTools()
+    public async Task CallerWithoutAForgeRole_IsRefusedAtTheTransport()
     {
         await using var factory = TestHosts.RealDeployment();
-        await using var client = await McpTestClient.ConnectAsync(factory, TestIdentityProvider.CreateToken());
 
-        var tools = await client.ListToolsAsync(cancellationToken: TestContext.Current.CancellationToken);
+        var refusal = await Assert.ThrowsAsync<HttpRequestException>(() =>
+            McpTestClient.ConnectAsync(factory, TestIdentityProvider.CreateToken()));
 
-        Assert.Empty(tools);
+        Assert.Contains("403", refusal.Message, StringComparison.Ordinal);
     }
 
     [Theory]

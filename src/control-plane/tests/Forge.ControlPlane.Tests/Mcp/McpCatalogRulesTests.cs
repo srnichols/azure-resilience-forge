@@ -7,8 +7,8 @@ using Xunit;
 namespace Forge.ControlPlane.Tests.Mcp;
 
 /// <summary>
-/// What an agent is told by the <c>catalog_*</c> tools when a catalog rule applies (Batch 10c-1 / arch-review finding
-/// A-15), through the real MCP endpoint on the demo host the tests share: a suspended partner can't submit, a module
+/// What an agent is told by the <c>catalog_*</c> tools when a catalog rule applies, through the real MCP endpoint on the demo host
+/// the tests share: a suspended partner can't submit, a module
 /// is decided once, and every refusal is a tool error with a code. <see cref="Services.CatalogServiceTests"/> holds
 /// the rules themselves; these tests show they reach the agent, and that the tool descriptions say so.
 /// </summary>

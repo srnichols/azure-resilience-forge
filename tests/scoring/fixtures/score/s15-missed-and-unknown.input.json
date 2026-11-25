@@ -1,0 +1,40 @@
+{
+  "description": "Three workloads: db missed its RTO and met its RPO, web has an RTO that is only a lower bound and an RPO that was not measured, cache has an RTO that is only an estimate (and no RPO target). One missed verdict gives the cap entry, which is not applied because recoveryHealth (2 / 6 = 0.3333) is already below 0.5. The reasons name the missed and the three unknown targets.",
+  "stageResults": [
+    { "stage": "restore", "module": { "id": "restore-provider" }, "mode": "advisory", "required": false, "coverage": { "state": "complete", "fraction": 1 }, "findings": [] },
+    { "stage": "integrity", "module": { "id": "integrity-check" }, "mode": "advisory", "required": false, "coverage": { "state": "complete", "fraction": 1 }, "findings": [] },
+    { "stage": "protect", "module": { "id": "protection-posture" }, "mode": "advisory", "required": false, "coverage": { "state": "complete", "fraction": 1 }, "findings": [] },
+    { "stage": "deploy", "module": { "id": "twin-builder" }, "mode": "advisory", "required": false, "coverage": { "state": "complete", "fraction": 1 }, "findings": [] },
+    { "stage": "functional", "module": { "id": "functional-probes" }, "mode": "advisory", "required": false, "coverage": { "state": "complete", "fraction": 1 }, "findings": [] },
+    { "stage": "scan", "module": { "id": "malware-scan" }, "mode": "gate", "required": true, "coverage": { "state": "complete", "fraction": 1 }, "findings": [] },
+    { "stage": "scan", "module": { "id": "posture-scan" }, "mode": "advisory", "required": false, "coverage": { "state": "complete", "fraction": 1 }, "findings": [] }
+  ],
+  "recommended": [],
+  "weights": { "malware-scan": 3, "posture-scan": 2 },
+  "gates": [],
+  "targets": [
+    { "workload": "web", "rto": "30m", "rpo": "1h", "policies": [] },
+    { "workload": "db", "rto": "1h", "rpo": "15m", "policies": [] },
+    { "workload": "cache", "rto": "5m", "rpo": null, "policies": [] }
+  ],
+  "measurements": {
+    "schemaVersion": "1.0",
+    "t0": "2026-10-22T10:00:00Z",
+    "clocks": {
+      "rtoData": { "valueSeconds": 1200, "startedAt": "2026-10-22T10:00:00Z", "endedAt": "2026-10-22T10:20:00Z", "source": "platform", "confidence": "high", "bound": "lower-bound" },
+      "rtoApp": { "valueSeconds": null, "source": "none", "confidence": "none", "bound": "none", "reason": "not-measured" },
+      "rpo": { "valueSeconds": null, "source": "none", "confidence": "none", "bound": "none", "reason": "not-measured" }
+    },
+    "comparison": [
+      { "workload": "cache", "metric": "rto", "basis": "rto-data", "targetSeconds": 300, "valueSeconds": 120, "verdict": "unknown", "reason": "estimate", "source": "estimate", "confidence": "low", "bound": "exact" },
+      { "workload": "db", "metric": "rpo", "basis": "rpo", "targetSeconds": 900, "valueSeconds": 600, "verdict": "met", "source": "platform", "confidence": "high", "bound": "exact" },
+      { "workload": "db", "metric": "rto", "basis": "rto-data", "targetSeconds": 3600, "valueSeconds": 4200, "verdict": "missed", "source": "platform", "confidence": "high", "bound": "exact" },
+      { "workload": "web", "metric": "rpo", "basis": "rpo", "targetSeconds": 3600, "valueSeconds": null, "verdict": "unknown", "reason": "not-measured", "source": "none", "confidence": "none", "bound": "none" },
+      { "workload": "web", "metric": "rto", "basis": "rto-data", "targetSeconds": 1800, "valueSeconds": 1200, "verdict": "unknown", "reason": "lower-bound", "source": "platform", "confidence": "high", "bound": "lower-bound" }
+    ],
+    "drill": {
+      "rto": { "workload": "db", "metric": "rto", "basis": "rto-data", "targetSeconds": 3600, "valueSeconds": 4200, "verdict": "missed", "source": "platform", "confidence": "high", "bound": "exact" },
+      "rpo": { "workload": "web", "metric": "rpo", "basis": "rpo", "targetSeconds": 3600, "valueSeconds": null, "verdict": "unknown", "reason": "not-measured", "source": "none", "confidence": "none", "bound": "none" }
+    }
+  }
+}

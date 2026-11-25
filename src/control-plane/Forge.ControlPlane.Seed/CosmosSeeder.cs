@@ -65,18 +65,28 @@ public sealed partial class CosmosSeeder : IAsyncDisposable
         Default,
     }
 
-    /// <summary>Default (non-prod) Cosmos account used when no arg or env var is supplied.</summary>
-    public const string DefaultAccountName = "cosmos-forge-dev";
-
     /// <summary>Default Cosmos database name used when no arg or env var is supplied.</summary>
     public const string DefaultDatabaseName = "forge-control-plane";
 
     /// <summary>
-    /// Resolve account name + provenance from (in order): explicit arg, env var, default.
-    /// Internal for unit testing; safe to call with null env vars.
+    /// Resolve account name + provenance from an explicit argument or environment variable.
+    /// Internal for unit testing; safe to call with null values and throws when both are absent.
     /// </summary>
     internal static (string Value, ResolutionSource Source) ResolveAccountName(string? argValue, string? envValue)
-        => Resolve(argValue, envValue, DefaultAccountName);
+    {
+        if (!string.IsNullOrWhiteSpace(argValue))
+        {
+            return (argValue, ResolutionSource.CliArg);
+        }
+
+        if (!string.IsNullOrWhiteSpace(envValue))
+        {
+            return (envValue, ResolutionSource.EnvVar);
+        }
+
+        throw new InvalidOperationException(
+            "A Cosmos account name is required for dev seed operations. Pass --cosmos-account or set FORGE_COSMOS_ACCOUNT.");
+    }
 
     /// <summary>
     /// Resolve database name + provenance from (in order): explicit arg, env var, default.
@@ -110,7 +120,8 @@ public sealed partial class CosmosSeeder : IAsyncDisposable
 
     /// <summary>
     /// Connect to Cosmos DB.
-    /// Account and database are resolved (in order): explicit parameter, env var, fallback default.
+    /// The account name is required as an explicit parameter or environment variable. The database name
+    /// may use its non-production fallback.
     /// Env vars: FORGE_COSMOS_ACCOUNT, FORGE_COSMOS_DATABASE.
     /// Uses AzureCliCredential (keyless — works with logged-in az CLI identity).
     /// Refuses to connect when the resolved account or database name suggests a production target.

@@ -101,7 +101,7 @@ public sealed class CosmosCatalogServiceIntegrationTests : IAsyncLifetime
         dbField.SetValue(_factory, dbResponse.Database);
 
         _repo = new CosmosRepository(_factory);
-        _service = new CosmosCatalogService(_repo, TimeProvider.System);
+        _service = new CosmosCatalogService(_repo, TimeProvider.System, new InMemoryPartnerAcrProvisioner());
     }
 
     public async ValueTask DisposeAsync()

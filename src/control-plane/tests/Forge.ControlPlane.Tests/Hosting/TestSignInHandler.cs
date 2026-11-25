@@ -10,6 +10,7 @@ namespace Forge.ControlPlane.Tests.Hosting;
 internal sealed class TestSignInOptions : AuthenticationSchemeOptions
 {
     public IReadOnlyList<string> Roles { get; set; } = [];
+    public string? TenantId { get; set; } = TestIdentityProvider.TenantId;
 }
 
 /// <summary>
@@ -28,6 +29,11 @@ internal sealed class TestSignInHandler(
     protected override Task<AuthenticateResult> HandleAuthenticateAsync()
     {
         var claims = new List<Claim> { new(ClaimTypes.Name, "Test User") };
+        if (!string.IsNullOrWhiteSpace(Options.TenantId))
+        {
+            claims.Add(new Claim("tid", Options.TenantId));
+        }
+
         claims.AddRange(Options.Roles.Select(role => new Claim(ClaimTypes.Role, role)));
 
         var principal = new ClaimsPrincipal(new ClaimsIdentity(claims, SchemeName));

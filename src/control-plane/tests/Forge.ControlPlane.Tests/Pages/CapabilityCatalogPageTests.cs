@@ -12,7 +12,7 @@ using Xunit;
 namespace Forge.ControlPlane.Tests.Pages;
 
 /// <summary>
-/// The partner and module pages follow the catalog's rules (Batch 10c-1 / arch-review finding A-15): a module that
+/// The partner and module pages follow the catalog's rules: a module that
 /// has been decided offers no decision, and a decision the service refuses becomes a toast that says why. The submit
 /// form's rule, that only partners able to submit are offered, is tested with the blade (SubmitModuleBladeTests).
 /// </summary>

@@ -12,7 +12,7 @@ public class OperationQueries
     /// <param name="drService">Provides DR operation records.</param>
     /// <param name="operationId">Operation id to look up.</param>
     /// <param name="ct">Cancels the request.</param>
-    [Authorize]
+    [Authorize(Policy = ForgeAuthentication.ReadPolicy)]
     public async Task<Operation?> GetOperationStatus(
         IDrValidationService drService,
         string operationId,
@@ -28,7 +28,7 @@ public class OperationQueries
     /// <param name="drService">Provides DR confidence results.</param>
     /// <param name="operationId">Operation id to inspect.</param>
     /// <param name="ct">Cancels the request.</param>
-    [Authorize]
+    [Authorize(Policy = ForgeAuthentication.ReadPolicy)]
     public async Task<DrConfidenceResult?> GetDrConfidence(
         IDrValidationService drService,
         string operationId,
@@ -46,7 +46,7 @@ public class OperationQueries
     /// <param name="limit">Maximum number of operations to return, from 1 to <see cref="IDrValidationService.MaxHistoryLimit"/>.</param>
     /// <param name="ct">Cancels the request.</param>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="limit"/> is outside the allowed range.</exception>
-    [Authorize]
+    [Authorize(Policy = ForgeAuthentication.ReadPolicy)]
     [UsePaging(IncludeTotalCount = true)]
     [UseFiltering]
     [UseSorting]

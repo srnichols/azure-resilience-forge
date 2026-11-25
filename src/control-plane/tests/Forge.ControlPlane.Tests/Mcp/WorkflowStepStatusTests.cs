@@ -13,7 +13,7 @@ namespace Forge.ControlPlane.Tests.Mcp;
 /// How each workflow records the gates it passes, as the status of a step in its result: a region that is full, a smoke
 /// test below the bar, a CELL that was already there, a canary or a stage that isn't healthy, a drift check that finds
 /// nothing, a dry run, and the per-CELL status of the health audit. The other workflow tests assert the overall result,
-/// so before Batch 10c-3a typed these strings once, a gate recorded as the wrong status passed every one of them.
+/// so the step-status assertions keep a shared status constant from masking a wrong transition.
 /// </summary>
 public sealed class WorkflowStepStatusTests
 {
@@ -28,7 +28,7 @@ public sealed class WorkflowStepStatusTests
     {
         _customers = new CustomerService(_cells, new PermissiveDirectoryValidator(), TimeProvider.System);
         _recovery = new RecoveryService(_cells, TimeProvider.System);
-        _dr = new DrValidationService(_cells, TimeProvider.System);
+        _dr = new DrValidationService(_cells, TimeProvider.System, simulateDrills: true);
     }
 
     private static CancellationToken Ct => TestContext.Current.CancellationToken;

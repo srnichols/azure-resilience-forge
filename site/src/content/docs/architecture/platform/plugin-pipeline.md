@@ -41,6 +41,8 @@ The pipeline is vendor-neutral. Forge defines the station contract, security bou
 
 Stations are composable. A validation drill might stop after Validate and teardown. A Recovery Twin workflow can continue into Recover after the scan and validation evidence is acceptable.
 
+Scan modules aren't plug-ins. They're Forge's own checks, such as the Microsoft Defender scans, and they run in the drill runner's process under its identity, outside the sandbox. A plug-in's scan result can join stage 4 as one more input. See [scan modules](/azure-resilience-forge/manual/foundations/drill-pipeline/#scan-modules).
+
 ## Sandbox controls
 
 Plug-ins don't get broad access to the subscription. Each plug-in instance runs with a user-assigned managed identity scoped to the cell resources it needs.

@@ -27,7 +27,7 @@ public sealed class WorkflowTests
     {
         _customers = new CustomerService(_cells, new PermissiveDirectoryValidator(), TimeProvider.System);
         _recovery = new RecoveryService(_cells, TimeProvider.System);
-        _dr = new DrValidationService(_cells, TimeProvider.System);
+        _dr = new DrValidationService(_cells, TimeProvider.System, simulateDrills: true);
     }
 
     private static CancellationToken Ct => TestContext.Current.CancellationToken;

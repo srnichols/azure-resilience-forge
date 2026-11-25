@@ -2,7 +2,7 @@ using Forge.ControlPlane.Models;
 
 namespace Forge.ControlPlane.Services;
 
-/// <summary>Service for reading the Foundry agent capability manifest and managing agent state (ADR-018).</summary>
+/// <summary>Service for reading the Foundry agent capability manifest and managing agent state.</summary>
 public interface IAgentCatalogService
 {
     /// <summary>List all registered Foundry agents.</summary>

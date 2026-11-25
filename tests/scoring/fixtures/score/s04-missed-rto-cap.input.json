@@ -1,0 +1,38 @@
+{
+  "description": "integrity-check has one medium finding (dataHealth 0.8) and the workload web missed its RTO and met its RPO: recoveryHealth is (1 + 0 + 1) / 3 = 0.6667, capped to 0.5, and the overall is 79.0 with overallResult fail.",
+  "stageResults": [
+    { "stage": "restore", "module": { "id": "restore-provider" }, "mode": "advisory", "required": false, "coverage": { "state": "complete", "fraction": 1 }, "findings": [] },
+    {
+      "stage": "integrity", "module": { "id": "integrity-check" }, "mode": "advisory", "required": false, "coverage": { "state": "complete", "fraction": 1 },
+      "findings": [ { "id": "f-001", "severity": "medium", "category": "posture", "title": "A medium finding" } ]
+    },
+    { "stage": "protect", "module": { "id": "protection-posture" }, "mode": "advisory", "required": false, "coverage": { "state": "complete", "fraction": 1 }, "findings": [] },
+    { "stage": "deploy", "module": { "id": "twin-builder" }, "mode": "advisory", "required": false, "coverage": { "state": "complete", "fraction": 1 }, "findings": [] },
+    { "stage": "functional", "module": { "id": "functional-probes" }, "mode": "advisory", "required": false, "coverage": { "state": "complete", "fraction": 1 }, "findings": [] },
+    { "stage": "scan", "module": { "id": "malware-scan" }, "mode": "gate", "required": true, "coverage": { "state": "complete", "fraction": 1 }, "findings": [] },
+    { "stage": "scan", "module": { "id": "posture-scan" }, "mode": "advisory", "required": false, "coverage": { "state": "complete", "fraction": 1 }, "findings": [] }
+  ],
+  "recommended": [],
+  "weights": { "malware-scan": 3, "posture-scan": 2 },
+  "gates": [],
+  "targets": [
+    { "workload": "web", "rto": "30m", "rpo": "1h" }
+  ],
+  "measurements": {
+    "schemaVersion": "1.0",
+    "t0": "2026-10-22T10:00:00Z",
+    "clocks": {
+      "rtoData": { "valueSeconds": 1500, "startedAt": "2026-10-22T10:00:00Z", "endedAt": "2026-10-22T10:25:00Z", "source": "platform", "confidence": "high", "bound": "exact" },
+      "rtoApp": { "valueSeconds": 2700, "startedAt": "2026-10-22T10:00:00Z", "endedAt": "2026-10-22T10:45:00Z", "source": "forge-timer", "confidence": "medium", "bound": "exact" },
+      "rpo": { "valueSeconds": 900, "startedAt": "2026-10-22T09:45:00Z", "endedAt": "2026-10-22T10:00:00Z", "source": "platform", "confidence": "high", "bound": "exact" }
+    },
+    "comparison": [
+      { "workload": "web", "metric": "rpo", "basis": "rpo", "targetSeconds": 3600, "valueSeconds": 900, "verdict": "met", "source": "platform", "confidence": "high", "bound": "exact" },
+      { "workload": "web", "metric": "rto", "basis": "rto-app", "targetSeconds": 1800, "valueSeconds": 2700, "verdict": "missed", "source": "forge-timer", "confidence": "medium", "bound": "exact" }
+    ],
+    "drill": {
+      "rto": { "workload": "web", "metric": "rto", "basis": "rto-app", "targetSeconds": 1800, "valueSeconds": 2700, "verdict": "missed", "source": "forge-timer", "confidence": "medium", "bound": "exact" },
+      "rpo": { "workload": "web", "metric": "rpo", "basis": "rpo", "targetSeconds": 3600, "valueSeconds": 900, "verdict": "met", "source": "platform", "confidence": "high", "bound": "exact" }
+    }
+  }
+}

@@ -1,6 +1,7 @@
 using Forge.ControlPlane.Models;
 using Forge.ControlPlane.Services;
 using HotChocolate.Authorization;
+using HotChocolate.CostAnalysis.Types;
 
 namespace Forge.ControlPlane.GraphQL.Queries;
 
@@ -12,7 +13,7 @@ public class ManifestQueries
     /// <param name="manifestService">Provides manifest records.</param>
     /// <param name="manifestId">Manifest id to look up.</param>
     /// <param name="ct">Cancels the request.</param>
-    [Authorize]
+    [Authorize(Policy = ForgeAuthentication.ReadPolicy)]
     public async Task<Manifest?> GetManifestById(
         IManifestService manifestService,
         string manifestId,
@@ -29,7 +30,8 @@ public class ManifestQueries
     /// <param name="manifestId">Manifest id to validate.</param>
     /// <param name="ct">Cancels the request.</param>
     /// <exception cref="NotFoundException">The manifest id does not exist.</exception>
-    [Authorize]
+    [Authorize(Policy = ForgeAuthentication.ReadPolicy)]
+    [Cost(ManifestResolutionCost.Weight)]
     [GraphQLType<NonNullType<AnyType>>]
     public async Task<object> GetManifestValidation(
         IManifestService manifestService,
@@ -48,7 +50,7 @@ public class ManifestQueries
     /// <param name="manifestIdB">Second manifest id.</param>
     /// <param name="ct">Cancels the request.</param>
     /// <exception cref="NotFoundException">Either manifest id does not exist.</exception>
-    [Authorize]
+    [Authorize(Policy = ForgeAuthentication.ReadPolicy)]
     [GraphQLType<NonNullType<AnyType>>]
     public async Task<object> GetManifestDiff(
         IManifestService manifestService,
@@ -64,7 +66,7 @@ public class ManifestQueries
     /// </summary>
     /// <param name="manifestService">Provides manifest templates.</param>
     /// <param name="ct">Cancels the request.</param>
-    [Authorize]
+    [Authorize(Policy = ForgeAuthentication.ReadPolicy)]
     [UsePaging(IncludeTotalCount = true)]
     public async Task<IEnumerable<ManifestTemplate>> GetManifestTemplates(
         IManifestService manifestService,

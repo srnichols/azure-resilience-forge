@@ -15,7 +15,7 @@ public class PluginQueries
     /// <param name="pluginService">Provides plugin records.</param>
     /// <param name="cellId">Optional CELL id to filter by.</param>
     /// <param name="ct">Cancels the request.</param>
-    [Authorize]
+    [Authorize(Policy = ForgeAuthentication.ReadPolicy)]
     [UsePaging(IncludeTotalCount = true)]
     [UseFiltering]
     [UseSorting]
@@ -31,7 +31,7 @@ public class PluginQueries
     /// <param name="pluginService">Provides plugin health.</param>
     /// <param name="pluginId">Plugin id to inspect.</param>
     /// <param name="ct">Cancels the request.</param>
-    [Authorize]
+    [Authorize(Policy = ForgeAuthentication.ReadPolicy)]
     public async Task<PluginInstance?> GetPluginHealth(
         IPluginService pluginService,
         string pluginId,
@@ -45,7 +45,7 @@ public class PluginQueries
     /// <param name="pluginId">Plugin id whose audit entries should be returned.</param>
     /// <param name="ct">Cancels the request.</param>
     /// <exception cref="NotFoundException">The plugin id does not exist.</exception>
-    [Authorize]
+    [Authorize(Policy = ForgeAuthentication.ReadPolicy)]
     public async Task<IEnumerable<PluginAuditEntry>> GetPluginAudit(
         IPluginService pluginService,
         string pluginId,
