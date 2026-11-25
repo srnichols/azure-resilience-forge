@@ -5,53 +5,44 @@ sidebar:
   order: 4
 ---
 
-:::caution[Preview]
-This procedure hasn't been validated end to end yet. Commands and parameters may change before the first release.
+:::note[Current scope]
+The public repository validates code, scripts, documentation, and publication content in GitHub Actions. Azure deployment remains an operator-driven step through the preview-before-apply installer; no public workflow signs in to or changes an Azure environment.
 :::
 
-Forge CI/CD is designed around GitHub Actions, Azure workload identity federation, Bicep validation, `what-if` before apply, and environment approvals. The public guidance focuses on patterns you can adapt in your own repository.
+## Current pull request checks
 
-## Pipeline goals
+| Workflow | Trigger and scope | Validation performed |
+| --- | --- | --- |
+| `Content Gate` | Every pull request, pushes to `main`, and manual dispatch | Runs the content-gate Pester suite, rejects private data and disallowed artifacts, then scans full Git history with gitleaks. |
+| `CI - .NET` | Every pull request; relevant pushes to `main`; manual dispatch | Restores and builds the `.NET` solution with warnings as errors, runs tests and coverage, and builds the Linux container image without pushing it. It also verifies that the image carries the third-party notices. |
+| `CI - PowerShell` | Every pull request; PowerShell/test/workflow pushes; manual dispatch | Runs PSScriptAnalyzer at error severity and the complete public Pester unit suite, then retains the test report. |
+| `Site` | Every pull request; site/workflow pushes; manual dispatch | Installs locked Node dependencies, runs Astro's check, builds all 48 pages, and validates internal links. When `SITE_PUBLISH` is enabled, non-PR runs also deploy GitHub Pages. |
 
-| Goal | Pattern |
-| --- | --- |
-| Avoid stored Azure credentials | Use OpenID Connect (OIDC) workload identity federation. |
-| Catch template errors early | Run `az bicep lint` and `az bicep build` on pull requests. |
-| Review infrastructure changes | Run `az deployment ... what-if` before deployment. |
-| Promote safely | Deploy dev automatically, then require approvals for staging and production-like environments. |
-| Keep validation focused | Trigger pipelines by path so Bicep, PowerShell, .NET, and Sentinel checks run only when relevant. |
+All four workflows cancel stale runs for the same ref. The .NET, PowerShell, and Site workflows intentionally run on every pull request even when a push-only path filter would skip them, so required checks do not disappear from unrelated pull requests.
 
-## Suggested pull request checks
+## Local release gates
 
-| Area | Checks |
-| --- | --- |
-| Bicep | Lint, build, and optional dev `what-if`. |
-| PowerShell | PSScriptAnalyzer and Pester. |
-| .NET control plane | Restore, build, test, and container build when project files exist. |
-| Microsoft Sentinel content | Schema checks, JSON validation, and Kusto Query Language (KQL) sanity checks. |
-
-These checks are in development in the source material. Treat them as starting points and adapt them to your branch protection model.
-
-## Configure OIDC
-
-Create one Microsoft Entra app registration per environment or a carefully scoped shared registration. Add a federated credential for the GitHub environment.
+Run the same validation boundaries before opening or merging an import pull request:
 
 ```powershell
-az ad app create --display-name forge-deploy-dev
+./scripts/Test-ContentGate.ps1
+Invoke-Pester -Path ./tests/unit -Output Detailed
 
-az ad app federated-credential create `
-  --id <app-object-id> `
-  --parameters '{
-    "name": "github-dev",
-    "issuer": "https://token.actions.githubusercontent.com",
-    "subject": "repo:contoso/azure-resilience-forge:environment:dev",
-    "audiences": ["api://AzureADTokenExchange"]
-  }'
+dotnet restore AzureResilienceForge.slnx
+dotnet build AzureResilienceForge.slnx --configuration Release --warnaserror
+dotnet test AzureResilienceForge.slnx --no-build --configuration Release
+
+docker build --file src/control-plane/Dockerfile --tag forge-control-plane:local src/control-plane/
+npm --prefix site ci
+npm --prefix site run check
+npm --prefix site run build
 ```
 
-Grant only the roles required for deployment, such as Contributor plus a role that can create role assignments when your templates need them.
+For an actual Azure change, use `Deploy-ControlPlane.ps1` without `-Apply` first. The script runs Bicep lint, validates parameter handling, and executes the resource-group `what-if`. Add `-Apply` only after reviewing that preview.
 
-## GitHub Actions login pattern
+## Adding an Azure deployment workflow
+
+The public repository intentionally does not include environment credentials or an Azure deployment workflow. A downstream deployment should use OpenID Connect rather than a client secret:
 
 ```yaml
 permissions:
@@ -67,39 +58,17 @@ steps:
       subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 ```
 
-Do not use client secrets for deployment pipelines.
+Create a separate federated identity and GitHub Environment for each environment. Scope its subscription or resource-group role assignments to the deployment operation, including only the extra role-assignment permission required by the templates.
 
-## What-if before apply
-
-```yaml
-- name: Preview infrastructure
-  run: |
-    az deployment sub what-if \
-      --location eastus2 \
-      --template-file infra/main.bicep \
-      --parameters infra/main.parameters.json
-```
-
-Only run the apply step after the preview is reviewed or gated by your environment policy.
-
-## Promotion model
+A safe downstream promotion model is:
 
 | Environment | Trigger | Approval |
 | --- | --- | --- |
-| Dev | Merge to main or manual dispatch | None |
-| Staging | Successful dev deployment or manual dispatch | One approver |
-| Production-like | Successful staging deployment or manual dispatch | Two approvers or your organization's standard gate |
+| Dev | Manual dispatch or a protected merge | None, or the team standard |
+| Staging | After the dev deployment and checks | One approver |
+| Production-like | Explicit manual dispatch after staging evidence | The organization's required reviewers |
 
-Each environment should use its own Azure subscription or resource group scope, GitHub environment, federated credential, and secret set.
-
-## Azure Developer CLI
-
-`azd` can provide the developer path for provisioning and deploying a complete environment. The intended pattern is:
-
-1. Define services and infrastructure in `azure.yaml`.
-2. Use pre-provision hooks for quota and parameter validation.
-3. Run `azd provision` or `azd up` in dev.
-4. Keep staging and production-like deployment controlled by CI/CD approvals.
+Keep the preview as a separate step, publish its output as review evidence, and require an environment decision before the apply step. Never commit generated subscription, tenant, application, registry, hostname, or network values to the repository.
 
 ## Related
 

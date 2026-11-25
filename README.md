@@ -9,9 +9,9 @@ It's designed to restore a backup into a temporary, sealed environment in your o
 ![A backup is restored into a temporary Forge Cell that has no network path to production. In the cell the restore is scanned and tested, recovery time is measured, and a score is produced. The score and a report go to your own workspace, and a cleanup script removes the cell afterwards.](site/src/assets/diagrams/forge-big-picture-1.svg)
 
 > [!IMPORTANT]
-> **Status: pre-MVP, shared for early feedback.** Interfaces, templates, and documentation will change without notice. Don't use it for production recovery yet. No real backup has been restored end to end, and the drills you can run today use simulated results. [What works today](site/src/content/docs/manual/foundations/what-works-today.md) has the detail.
+> **Status: pre-MVP, shared for early feedback.** Interfaces, templates, and documentation can still change. Don't use it for production recovery yet. The control plane, its Azure Container Apps template, Cosmos adapters, role and tenant boundary, 55-tool/12-domain MCP surface, and scan-profile surfaces are implemented and tested. A real dev control-plane deployment completed its 6/6 read-only smoke checks, but no real backup has been restored end to end and the default drill still uses simulated evidence until a restore provider feeds it measured results. [What works today](site/src/content/docs/manual/foundations/what-works-today.md) has the detail.
 >
-> The repository is private during the preview, so access is by invitation. The plan is to publish Forge as open source.
+> The repository is private during the preview, so access is by invitation. The planned public release is governed by [docs/release-model.md](docs/release-model.md) and the content gate.
 
 > [!NOTE]
 > Azure Resilience Forge is a community project. It is **not an official Microsoft product** and isn't supported under any Microsoft standard support program or service. The Azure services it deploys are governed by their own terms, pricing, and SLAs.
@@ -71,11 +71,11 @@ Azure Resilience Forge complements first-party services rather than replacing th
 | `site/` | Product website and manual, published to GitHub Pages |
 | `docs/` | Contributor documentation |
 
-Source is being imported in stages. The control plane (`src/control-plane/`) and the Bicep module its tests check (`src/bicep/foundation/dev-data-plane/`) are in; the other folders arrive in later stages, so some don't exist yet.
+The release repository now includes the current control-plane release surface, its tested Bicep template, persistence and authorization code, scan catalog/profile/coverage tools, and the fixtures needed to reproduce its tests. Broader CELL, partner, Sentinel and restore-provider imports continue in reviewed stages; partner-specific provider code and internal deployment data are intentionally excluded.
 
 ## Getting started
 
-Deployment instructions ship with the MVP: a **Deploy to Azure** button for evaluation and an Azure Developer CLI (`azd`) path for production use. See [deploy/README.md](deploy/README.md) and [docs/release-model.md](docs/release-model.md).
+For a clean Azure evaluation install, use the parameterized installer in [deploy/README.md](deploy/README.md). It previews before apply, builds the container from this repository, deploys the checked-in control-plane Bicep, and leaves demo ingress sealed unless you provide an IPv4 allow-list. A public **Deploy to Azure** button and the complete `azd` release package remain follow-up release work; see [docs/release-model.md](docs/release-model.md).
 
 To run the control plane on your machine in demo mode (in-memory sample data, no Azure resources), see [src/control-plane/README.md](src/control-plane/README.md).
 

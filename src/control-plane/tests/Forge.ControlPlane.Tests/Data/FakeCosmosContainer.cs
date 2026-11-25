@@ -1,4 +1,5 @@
 using System.Net;
+using Forge.ControlPlane.Data;
 using Forge.ControlPlane.Models;
 using Microsoft.Azure.Cosmos;
 using Moq;
@@ -21,6 +22,23 @@ internal sealed class FakeCosmosContainer
     {
         Setup<CapabilityPartner>();
         Setup<CapabilityModule>();
+        Setup<CosmosCustomerDocument>();
+        Setup<CosmosCellDocument>();
+        Setup<CosmosManifestDocument>();
+        Setup<CosmosCustomerPartitionRegistryDocument>();
+        Setup<CosmosPluginDocument>();
+        Setup<CosmosPluginRegistryDocument>();
+        Setup<CosmosRecoverySessionDocument>();
+        Setup<CosmosRecoveryRegistryDocument>();
+        Setup<CosmosOperationDocument>();
+        Container
+            .Setup(container => container.DeleteItemAsync<object>(
+                It.IsAny<string>(),
+                It.IsAny<PartitionKey>(),
+                It.IsAny<ItemRequestOptions>(),
+                It.IsAny<CancellationToken>()))
+            .Returns((string id, PartitionKey partition, ItemRequestOptions? options, CancellationToken _) =>
+                Delete(partition, id, options));
     }
 
     /// <summary>The container to hand to the repository.</summary>
@@ -28,6 +46,9 @@ internal sealed class FakeCosmosContainer
 
     /// <summary>The <c>If-Match</c> ETag of each replace, in the order they were tried; <see langword="null"/> when none was sent.</summary>
     public List<string?> ReplaceETags { get; } = [];
+
+    /// <summary>The <c>If-Match</c> ETag of each delete, in the order they were tried; <see langword="null"/> when none was sent.</summary>
+    public List<string?> DeleteETags { get; } = [];
 
     /// <summary>The items created, in order.</summary>
     public List<object> Created { get; } = [];
@@ -37,6 +58,21 @@ internal sealed class FakeCosmosContainer
 
     /// <summary>Runs just before a replace is judged, with the key of the item: a test uses it to be the other writer.</summary>
     public Action<PartitionKey, string>? BeforeReplace { get; set; }
+
+    /// <summary>Runs just before a read, so a test can make one later read unavailable without replacing the SDK method.</summary>
+    public Action<PartitionKey, string>? BeforeRead { get; set; }
+
+    /// <summary>Runs just before a delete is judged, so a test can be the other writer.</summary>
+    public Action<PartitionKey, string>? BeforeDelete { get; set; }
+
+    /// <summary>Returns a failure after an item has been stored, to model a commit followed by a lost response.</summary>
+    public Func<object, Exception?>? FailureAfterCreate { get; set; }
+
+    /// <summary>Returns a failure after an item has been replaced, to model a committed state update with a lost response.</summary>
+    public Func<object, Exception?>? FailureAfterReplace { get; set; }
+
+    /// <summary>Returns a failure after an item has been deleted, to model a committed delete with a lost response.</summary>
+    public Func<object, Exception?>? FailureAfterDelete { get; set; }
 
     /// <summary>Stores an item as if it had always been there, with the next ETag.</summary>
     public string Put<T>(PartitionKey partition, string id, T item)
@@ -77,19 +113,23 @@ internal sealed class FakeCosmosContainer
     {
         CapabilityPartner partner => partner.Id,
         CapabilityModule module => module.Id,
+        CosmosCustomerDocument customer => customer.Id,
+        CosmosCellDocument cell => cell.Id,
+        CosmosManifestDocument manifest => manifest.Id,
+        CosmosCustomerPartitionRegistryDocument registry => registry.Id,
+        CosmosPluginDocument plugin => plugin.Id,
+        CosmosPluginRegistryDocument pluginRegistry => pluginRegistry.Id,
+        CosmosRecoverySessionDocument recovery => recovery.Id,
+        CosmosRecoveryRegistryDocument recoveryRegistry => recoveryRegistry.Id,
+        CosmosOperationDocument operation => operation.Id,
         _ => throw new NotSupportedException($"The fake container doesn't hold a {item.GetType().Name}."),
     };
 
     private static CosmosException Failure(HttpStatusCode status) =>
         new($"Cosmos answered {(int)status} {status}.", status, subStatusCode: 0, activityId: "fake-activity", requestCharge: 0);
 
-    private static ItemResponse<T> Response<T>(T item, string etag)
-    {
-        var response = new Mock<ItemResponse<T>>();
-        response.SetupGet(r => r.Resource).Returns(item);
-        response.SetupGet(r => r.ETag).Returns(etag);
-        return response.Object;
-    }
+    private static ItemResponse<T> Response<T>(T item, string etag) =>
+        new TestItemResponse<T>(item, etag);
 
     private void Setup<T>()
         where T : class
@@ -105,6 +145,47 @@ internal sealed class FakeCosmosContainer
         Container
             .Setup(c => c.CreateItemAsync(It.IsAny<T>(), It.IsAny<PartitionKey?>(), It.IsAny<ItemRequestOptions>(), It.IsAny<CancellationToken>()))
             .Returns((T item, PartitionKey? partition, ItemRequestOptions? _, CancellationToken _) => Create(item, partition!.Value));
+
+        Container
+            .Setup(c => c.GetItemQueryIterator<T>(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<QueryRequestOptions>()))
+            .Returns(() => Query<T>());
+    }
+
+    private FeedIterator<T> Query<T>()
+        where T : class
+    {
+        List<T> items;
+        lock (_gate)
+        {
+            items = _items.Values.Select(found => found.Item).OfType<T>().ToList();
+        }
+
+        return new TestFeedIterator<T>(items);
+    }
+
+    private Task<ItemResponse<object>> Delete(PartitionKey partition, string id, ItemRequestOptions? options)
+    {
+        lock (_gate)
+        {
+            DeleteETags.Add(options?.IfMatchEtag);
+            BeforeDelete?.Invoke(partition, id);
+            var key = Key(partition, id);
+            if (!_items.TryGetValue(key, out var found))
+            {
+                return Task.FromException<ItemResponse<object>>(Failure(HttpStatusCode.NotFound));
+            }
+
+            if (options?.IfMatchEtag is { } expected && expected != found.ETag)
+            {
+                return Task.FromException<ItemResponse<object>>(Failure(HttpStatusCode.PreconditionFailed));
+            }
+
+            _items.Remove(key);
+            var failure = FailureAfterDelete?.Invoke(found.Item);
+            return failure is null
+                ? Task.FromResult(Response<object>(new object(), string.Empty))
+                : Task.FromException<ItemResponse<object>>(failure);
+        }
     }
 
     private Task<ItemResponse<T>> Read<T>(PartitionKey partition, string id)
@@ -112,6 +193,7 @@ internal sealed class FakeCosmosContainer
     {
         lock (_gate)
         {
+            BeforeRead?.Invoke(partition, id);
             Reads++;
             return _items.TryGetValue(Key(partition, id), out var found)
                 ? Task.FromResult(Response((T)found.Item, found.ETag))
@@ -139,7 +221,10 @@ internal sealed class FakeCosmosContainer
 
             var etag = NextETag();
             _items[Key(partition, id)] = (item, etag);
-            return Task.FromResult(Response(item, etag));
+            var failure = FailureAfterReplace?.Invoke(item);
+            return failure is null
+                ? Task.FromResult(Response(item, etag))
+                : Task.FromException<ItemResponse<T>>(failure);
         }
     }
 
@@ -157,7 +242,42 @@ internal sealed class FakeCosmosContainer
             var etag = NextETag();
             _items[key] = (item, etag);
             Created.Add(item);
-            return Task.FromResult(Response(item, etag));
+            var failure = FailureAfterCreate?.Invoke(item);
+            return failure is null
+                ? Task.FromResult(Response(item, etag))
+                : Task.FromException<ItemResponse<T>>(failure);
         }
+    }
+
+    private sealed class TestItemResponse<T>(T resource, string etag) : ItemResponse<T>
+    {
+        public override T Resource => resource;
+        public override string ETag => etag;
+    }
+
+    private sealed class TestFeedIterator<T>(IReadOnlyList<T> items) : FeedIterator<T>
+    {
+        private bool _hasMore = true;
+
+        public override bool HasMoreResults => _hasMore;
+
+        public override Task<FeedResponse<T>> ReadNextAsync(CancellationToken cancellationToken = default)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            _hasMore = false;
+            return Task.FromResult<FeedResponse<T>>(new TestFeedResponse<T>(items));
+        }
+    }
+
+    private sealed class TestFeedResponse<T>(IReadOnlyList<T> items) : FeedResponse<T>
+    {
+        public override string? ContinuationToken => null;
+        public override int Count => items.Count;
+        public override string IndexMetrics => string.Empty;
+        public override Headers Headers { get; } = new();
+        public override IEnumerable<T> Resource => items;
+        public override HttpStatusCode StatusCode => HttpStatusCode.OK;
+        public override CosmosDiagnostics Diagnostics => null!;
+        public override IEnumerator<T> GetEnumerator() => items.GetEnumerator();
     }
 }

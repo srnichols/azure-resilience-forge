@@ -1,0 +1,35 @@
+{
+  "fixture": "invalid-enabled-not-boolean",
+  "results": {
+    "validation-twin": {
+      "valid": false,
+      "errors": [
+        "Module 'defender-posture': enabled must be true or false"
+      ]
+    },
+    "recovery-twin-ephemeral": {
+      "valid": false,
+      "errors": [
+        "Module 'defender-posture': enabled must be true or false"
+      ]
+    },
+    "recovery-twin-persistent": {
+      "valid": false,
+      "errors": [
+        "Module 'defender-posture': enabled must be true or false"
+      ]
+    },
+    "forensic": {
+      "valid": false,
+      "errors": [
+        "Module 'defender-posture': enabled must be true or false"
+      ]
+    },
+    "analytics": {
+      "valid": false,
+      "errors": [
+        "Module 'defender-posture': enabled must be true or false"
+      ]
+    }
+  }
+}

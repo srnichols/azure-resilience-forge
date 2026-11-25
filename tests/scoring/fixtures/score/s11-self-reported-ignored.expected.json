@@ -1,0 +1,80 @@
+{
+  "scoreVersion": "2.0",
+  "overall": 70.0,
+  "grade": "Good",
+  "pass": true,
+  "overallResult": "partial",
+  "dataHealth": 0.0,
+  "infraHealth": 1.0,
+  "recoveryHealth": 1.0,
+  "securityHealth": 1.0,
+  "dimensions": [
+    {
+      "name": "dataHealth",
+      "weight": 0.3,
+      "value": 0.0,
+      "capped": false,
+      "components": []
+    },
+    {
+      "name": "infraHealth",
+      "weight": 0.2,
+      "value": 1.0,
+      "capped": false,
+      "components": [
+        {
+          "kind": "module",
+          "id": "twin-builder",
+          "stage": "deploy",
+          "weight": 1.0,
+          "coverage": 1.0,
+          "score": 1.0,
+          "included": true
+        }
+      ]
+    },
+    {
+      "name": "recoveryHealth",
+      "weight": 0.3,
+      "value": 1.0,
+      "capped": false,
+      "components": [
+        {
+          "kind": "module",
+          "id": "functional-probes",
+          "stage": "functional",
+          "weight": 1.0,
+          "coverage": 1.0,
+          "score": 1.0,
+          "included": true
+        }
+      ]
+    },
+    {
+      "name": "securityHealth",
+      "weight": 0.2,
+      "value": 1.0,
+      "capped": false,
+      "components": [
+        {
+          "kind": "module",
+          "id": "malware-scan",
+          "stage": "scan",
+          "weight": 3.0,
+          "coverage": 1.0,
+          "score": 1.0,
+          "included": true
+        }
+      ]
+    }
+  ],
+  "caps": [],
+  "reasons": [
+    "empty-dimension:dataHealth",
+    "ignored:self-reported-scores:deploy",
+    "ignored:self-reported-scores:integrity",
+    "ignored:self-reported-scores:restore",
+    "ignored:self-reported-scores:scan"
+  ],
+  "corroboration": []
+}

@@ -1,0 +1,18 @@
+{
+  "description": "posture-scan is not-applicable and required in gate mode (it is outside D and blocks nothing), twin-builder has the weight 0 (outside D), and integrity-check is recommended with the weight 0 and did not run (outside D). Each is listed with included false; the four dimensions are 1 and the overall is 100.0.",
+  "stageResults": [
+    { "stage": "restore", "module": { "id": "restore-provider" }, "mode": "advisory", "required": false, "coverage": { "state": "complete", "fraction": 1 }, "findings": [] },
+    { "stage": "protect", "module": { "id": "protection-posture" }, "mode": "advisory", "required": false, "coverage": { "state": "complete", "fraction": 1 }, "findings": [] },
+    { "stage": "deploy", "module": { "id": "twin-builder" }, "mode": "advisory", "required": false, "coverage": { "state": "complete", "fraction": 1 }, "findings": [] },
+    { "stage": "functional", "module": { "id": "functional-probes" }, "mode": "advisory", "required": false, "coverage": { "state": "complete", "fraction": 1 }, "findings": [] },
+    { "stage": "scan", "module": { "id": "malware-scan" }, "mode": "gate", "required": true, "coverage": { "state": "complete", "fraction": 1 }, "findings": [] },
+    { "stage": "scan", "module": { "id": "posture-scan" }, "mode": "gate", "required": true, "coverage": { "state": "not-applicable", "fraction": 0 }, "findings": [] }
+  ],
+  "recommended": [
+    { "stage": "integrity", "module": "integrity-check", "weight": 0 }
+  ],
+  "weights": { "malware-scan": 3, "posture-scan": 2, "twin-builder": 0 },
+  "gates": [],
+  "targets": [],
+  "measurements": null
+}

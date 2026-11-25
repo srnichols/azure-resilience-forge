@@ -8,7 +8,7 @@ using Xunit;
 
 namespace Forge.ControlPlane.Tests.Pages;
 
-/// <summary>Tests for Agents.razor — Foundry agent panel (ADR-018).</summary>
+/// <summary>Tests for Agents.razor — Foundry agent panel.</summary>
 public class AgentsPageTests : PageTestBase
 {
     private static readonly ForgeAgent[] TestAgents =

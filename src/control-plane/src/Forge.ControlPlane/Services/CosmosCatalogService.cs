@@ -6,7 +6,7 @@ using Microsoft.Azure.Cosmos;
 namespace Forge.ControlPlane.Services;
 
 /// <summary>
-/// Cosmos-backed implementation of <see cref="ICatalogService"/> for Phase-11 Slice B.
+/// Cosmos-backed implementation of <see cref="ICatalogService"/> for the partner and capability-module catalog.
 /// Stores partners (<c>type=partner</c>) and modules (<c>type=module</c>) in the
 /// <c>catalogs</c> container, partitioned by <c>/type</c>. The rules are <see cref="CatalogRules"/>, shared with
 /// the demo catalog; this class adds the storage, and an update only lands if nobody else changed the item since
@@ -27,11 +27,13 @@ public sealed class CosmosCatalogService : ICatalogService
 
     private readonly CosmosRepository _repo;
     private readonly TimeProvider _time;
+    private readonly IPartnerAcrProvisioner _partnerRegistry;
 
-    public CosmosCatalogService(CosmosRepository repo, TimeProvider timeProvider)
+    public CosmosCatalogService(CosmosRepository repo, TimeProvider timeProvider, IPartnerAcrProvisioner partnerRegistry)
     {
         _repo = repo;
         _time = timeProvider;
+        _partnerRegistry = partnerRegistry;
     }
 
     // ----- Partners -----
@@ -51,7 +53,53 @@ public sealed class CosmosCatalogService : ICatalogService
     public async Task<CapabilityPartner> RegisterPartnerAsync(string name, string tier, string contactEmail, string? notes, CancellationToken ct = default)
     {
         var partner = CatalogRules.NewPartner(new PartnerRegistration(name, tier, contactEmail, notes), _time.GetUtcNow());
-        return await _repo.CreateAsync(ContainerName, partner, PartnerPartition, ct);
+
+        // Registry access comes first, so a registry that can't take the partner leaves nothing stored.
+        await _partnerRegistry.EnsureScopeMapAsync(partner.Id, ct);
+
+        try
+        {
+            return await _repo.CreateAsync(ContainerName, partner, PartnerPartition, ct);
+        }
+        catch (Exception storeFailure)
+        {
+            await RemoveScopeMapAfterAsync(partner.Id, storeFailure);
+            throw;
+        }
+    }
+
+    // A failed write doesn't prove that the partner was not stored: a timeout or a cancelled request may have committed
+    // it, and a conflict means an earlier partner holds the id. Either way the scope map is that partner's, and deleting
+    // it would lock a live partner out of the registry. So the scope map goes only when the partner reads back as absent.
+    // When that can't be read, the scope map stays (an unused one costs nothing) and the caller is told about both failures.
+    private async Task RemoveScopeMapAfterAsync(string partnerId, Exception storeFailure)
+    {
+        try
+        {
+            if (await GetPartnerAsync(partnerId, CancellationToken.None) is not null)
+            {
+                return;
+            }
+        }
+        catch (Exception readFailure)
+        {
+            throw new AggregateException(
+                $"Partner '{partnerId}' could not be stored, and whether it was stored could not be checked, so its registry scope map was left in place.",
+                storeFailure,
+                readFailure);
+        }
+
+        try
+        {
+            await _partnerRegistry.DeleteScopeMapAsync(partnerId, CancellationToken.None);
+        }
+        catch (Exception cleanupFailure)
+        {
+            throw new AggregateException(
+                $"Partner '{partnerId}' could not be stored, and its registry scope map could not be removed afterwards.",
+                storeFailure,
+                cleanupFailure);
+        }
     }
 
     public Task<CapabilityPartner> SuspendPartnerAsync(string partnerId, CancellationToken ct = default)

@@ -8,8 +8,8 @@ using Xunit;
 namespace Forge.ControlPlane.Tests.Services;
 
 /// <summary>
-/// Covers the demo Security Copilot service (Station 3 FORENSICS): a deterministic
-/// investigation and pipeline event emission, with no Security Compute Units needed.
+/// Covers the demo Security Copilot service (Station 3 FORENSICS): deterministic
+/// investigation plus pipeline event emission without provisioned Security Compute Units.
 /// </summary>
 public class SecurityCopilotServiceTests
 {

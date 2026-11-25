@@ -1,0 +1,68 @@
+{
+  "scoreVersion": "2.0",
+  "overall": 16.8,
+  "grade": "Poor",
+  "pass": false,
+  "overallResult": "fail",
+  "dataHealth": 0.0,
+  "infraHealth": 0.0,
+  "recoveryHealth": 0.0,
+  "securityHealth": 0.84,
+  "dimensions": [
+    {
+      "name": "dataHealth",
+      "weight": 0.3,
+      "value": 0.0,
+      "capped": false,
+      "components": []
+    },
+    {
+      "name": "infraHealth",
+      "weight": 0.2,
+      "value": 0.0,
+      "capped": false,
+      "components": []
+    },
+    {
+      "name": "recoveryHealth",
+      "weight": 0.3,
+      "value": 0.0,
+      "capped": false,
+      "components": []
+    },
+    {
+      "name": "securityHealth",
+      "weight": 0.2,
+      "value": 0.84,
+      "capped": false,
+      "components": [
+        {
+          "kind": "module",
+          "id": "malware-scan",
+          "stage": "scan",
+          "weight": 3.0,
+          "coverage": 1.0,
+          "score": 1.0,
+          "included": true
+        },
+        {
+          "kind": "module",
+          "id": "posture-scan",
+          "stage": "scan",
+          "weight": 2.0,
+          "coverage": 1.0,
+          "score": 0.6,
+          "included": true
+        }
+      ]
+    }
+  ],
+  "caps": [],
+  "reasons": [
+    "below-threshold",
+    "empty-dimension:dataHealth",
+    "empty-dimension:infraHealth",
+    "empty-dimension:recoveryHealth"
+  ],
+  "corroboration": []
+}

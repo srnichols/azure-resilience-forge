@@ -34,11 +34,13 @@ public class CosmosSeederResolutionTests
     }
 
     [Fact]
-    public void ResolveAccountName_FallsBackToDefault_WhenArgAndEnvAreNull()
+    public void ResolveAccountName_RequiresExplicitAccount_WhenArgAndEnvAreNull()
     {
-        var (value, source) = CosmosSeeder.ResolveAccountName(argValue: null, envValue: null);
-        Assert.Equal(CosmosSeeder.DefaultAccountName, value);
-        Assert.Equal(CosmosSeeder.ResolutionSource.Default, source);
+        var error = Assert.Throws<InvalidOperationException>(
+            () => CosmosSeeder.ResolveAccountName(argValue: null, envValue: null));
+
+        Assert.Contains("--cosmos-account", error.Message, StringComparison.Ordinal);
+        Assert.Contains("FORGE_COSMOS_ACCOUNT", error.Message, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -51,11 +53,11 @@ public class CosmosSeederResolutionTests
 
     [Theory]
     [InlineData("cosmos-forge-prod-eastus2", "forge-control-plane")]
-    [InlineData("cosmos-forge-dev", "forge-production")]
+    [InlineData("cosmos-forge-dev-eastus2", "forge-production")]
     [InlineData("cosmos-forge-production-westus3", "forge-control-plane")]
     [InlineData("cosmos.prod.eastus2", "forge-control-plane")]
     [InlineData("prod-cosmos", "forge-control-plane")]
-    [InlineData("cosmos-forge-dev", "prod")]
+    [InlineData("cosmos-forge-dev-eastus2", "prod")]
     public void LooksLikeProductionTarget_MatchesProdTokens(string account, string database)
     {
         Assert.True(CosmosSeeder.LooksLikeProductionTarget(account, database),
@@ -63,12 +65,12 @@ public class CosmosSeederResolutionTests
     }
 
     [Theory]
-    [InlineData("cosmos-forge-dev", "forge-control-plane")]
+    [InlineData("cosmos-forge-dev-eastus2", "forge-control-plane")]
     [InlineData("cosmos-forge-local-eastus2", "forge-local")]
     [InlineData("cosmos-forge-staging-eastus2", "forge-staging")]
     // The word "product" must NOT be treated as "prod" — avoid false positives.
     [InlineData("cosmos-product-catalog-dev", "forge-control-plane")]
-    [InlineData("cosmos-forge-dev", "approved-customers")]
+    [InlineData("cosmos-forge-dev-eastus2", "approved-customers")]
     public void LooksLikeProductionTarget_DoesNotMatchNonProdTokens(string account, string database)
     {
         Assert.False(CosmosSeeder.LooksLikeProductionTarget(account, database),

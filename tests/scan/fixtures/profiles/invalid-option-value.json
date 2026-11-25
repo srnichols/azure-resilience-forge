@@ -1,0 +1,3 @@
+{
+  "defender-storage-scan": { "enabled": true, "options": { "maxScanGb": 0 } }
+}

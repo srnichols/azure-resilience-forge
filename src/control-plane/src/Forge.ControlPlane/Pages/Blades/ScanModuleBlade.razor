@@ -1,0 +1,147 @@
+@inject IBladeService BladeService
+@using System.Globalization
+
+@* The detail of one scan module, from its descriptor: what it does, what it bills, what it needs, where it connects,
+   which roles it runs as, its options and the documentation it affects. It opens from the scan panel and is only read: a blade,
+   never a dialog. What a module needs is listed and never claimed to be met, because it is checked when a drill runs. *@
+
+<Blade Title="@(Module?.DisplayName ?? "Scan module")"
+       Subtitle="@Subtitle"
+       Size="BladeSize.Medium">
+    <ChildContent>
+        @if (Module is null)
+        {
+            <FluentText As="TextTag.Paragraph" Size="TextSize.Size300" Block="true">No scan module is selected.</FluentText>
+        }
+        else
+        {
+            <FluentStack Orientation="Orientation.Vertical" VerticalGap="16">
+                <section>
+                    <FluentText As="TextTag.H6" Size="TextSize.Size300" Weight="TextWeight.Medium" Block="true" Style="margin-bottom: 8px;">What it does</FluentText>
+                    <div class="forge-detail-grid">
+                        <DetailRow Label="Class" Value="@Module.Class" />
+                        <DetailRow Label="Inspects" Value="@string.Join(", ", Module.AppliesTo)" />
+                        <DetailRow Label="Verdict source" Value="@Module.VerdictSource" />
+                        <DetailRow Label="Weight" Value="@Module.Weight.ToString("0.##", CultureInfo.InvariantCulture)" />
+                        <DetailRow Label="Catalog status" Value="@Module.Status" />
+                        <DetailRow Label="Documentation surfaces" Value="@string.Join(", ", Module.Docs)" />
+                    </div>
+                </section>
+
+                <section>
+                    <FluentText As="TextTag.H6" Size="TextSize.Size300" Weight="TextWeight.Medium" Block="true" Style="margin-bottom: 8px;">Billing</FluentText>
+                    <div class="forge-detail-grid">
+                        <DetailRow Label="Billing model" Value="@Module.Billing.Model" />
+                        <DetailRow Label="Billing unit" Value="@Module.Billing.Unit" />
+                        <DetailRow Label="Billing notes" Value="@Module.Billing.Notes" />
+                    </div>
+                </section>
+
+                <section>
+                    <FluentText As="TextTag.H6" Size="TextSize.Size300" Weight="TextWeight.Medium" Block="true" Style="margin-bottom: 8px;">Prerequisites</FluentText>
+                    <FluentText As="TextTag.Paragraph" Size="TextSize.Size300" Block="true" Style="margin-bottom: 4px;">The catalog lists what a module needs. Whether it is in place is checked when a drill runs, not here. The script that implements the module is checked then too.</FluentText>
+                    @if (Module.Prerequisites.Count == 0)
+                    {
+                        <FluentText As="TextTag.Paragraph" Size="TextSize.Size300" Block="true">The module needs nothing beyond the drill runner.</FluentText>
+                    }
+                    else
+                    {
+                        <ul style="margin: 0; padding-left: 20px;">
+                            @foreach (var prerequisite in Module.Prerequisites)
+                            {
+                                <li><strong>@prerequisite.Kind</strong> @PrerequisiteText(prerequisite)</li>
+                            }
+                        </ul>
+                    }
+                </section>
+
+                <section>
+                    <FluentText As="TextTag.H6" Size="TextSize.Size300" Weight="TextWeight.Medium" Block="true" Style="margin-bottom: 8px;">Network egress</FluentText>
+                    @if (Module.Egress.Count == 0)
+                    {
+                        <FluentText As="TextTag.Paragraph" Size="TextSize.Size300" Block="true">None beyond the baseline the drill runner already reaches.</FluentText>
+                    }
+                    else
+                    {
+                        <ul style="margin: 0; padding-left: 20px;">
+                            @foreach (var host in Module.Egress)
+                            {
+                                <li>@host</li>
+                            }
+                        </ul>
+                    }
+                </section>
+
+                <section>
+                    <FluentText As="TextTag.H6" Size="TextSize.Size300" Weight="TextWeight.Medium" Block="true" Style="margin-bottom: 8px;">Identity roles</FluentText>
+                    @if (Module.IdentityRoles.Count == 0)
+                    {
+                        <FluentText As="TextTag.Paragraph" Size="TextSize.Size300" Block="true">The module needs no role beyond the drill runner's own.</FluentText>
+                    }
+                    else
+                    {
+                        <ul style="margin: 0; padding-left: 20px;">
+                            @foreach (var role in Module.IdentityRoles)
+                            {
+                                <li>@RoleText(role)</li>
+                            }
+                        </ul>
+                    }
+                </section>
+
+                <section>
+                    <FluentText As="TextTag.H6" Size="TextSize.Size300" Weight="TextWeight.Medium" Block="true" Style="margin-bottom: 8px;">Options</FluentText>
+                    <FluentText As="TextTag.Paragraph" Size="TextSize.Size300" Block="true" Style="margin-bottom: 4px;">The default value of each option of the module.</FluentText>
+                    @if (_options.Count == 0)
+                    {
+                        <FluentText As="TextTag.Paragraph" Size="TextSize.Size300" Block="true">The module has no options.</FluentText>
+                    }
+                    else
+                    {
+                        <ul style="margin: 0; padding-left: 20px;">
+                            @foreach (var option in _options)
+                            {
+                                <li><strong>@option.Name</strong> @option.Value</li>
+                            }
+                        </ul>
+                    }
+                </section>
+            </FluentStack>
+        }
+    </ChildContent>
+    <Footer>
+        <FluentButton Appearance="ButtonAppearance.Subtle"
+                      OnClick="@CloseAsync">
+            Close
+        </FluentButton>
+    </Footer>
+</Blade>
+
+@code {
+    /// <summary>The module to show: the descriptor of the scan catalog, read as it is.</summary>
+    [Parameter] public ScanModuleDetail? Module { get; set; }
+
+    private List<(string Name, string Value)> _options = [];
+
+    private string? Subtitle => Module is null ? null : $"{Module.Id} · {Module.Priority} · {Module.Status}";
+
+    protected override void OnParametersSet() => _options = OptionsOf(Module);
+
+    private static string PrerequisiteText(ScanPrerequisite prerequisite) =>
+        prerequisite.Values is { Count: > 0 } values ? $"{prerequisite.Description} Values: {string.Join(", ", values)}" : prerequisite.Description;
+
+    // One sentence per role, with the actions of a custom role after it, so the item reads as one piece whatever shows it.
+    private static string RoleText(ScanIdentityRole role) =>
+        $"{role.Name} ({role.Kind}) on {role.Scope}: {role.Reason}"
+        + (role.Actions is { Count: > 0 } actions ? $" Actions: {string.Join("; ", actions)}" : string.Empty);
+
+    // The defaults of the options in name order, each as the text a person reads: a string without its quotes, anything else as JSON.
+    private static List<(string Name, string Value)> OptionsOf(ScanModuleDetail? module) =>
+        module is null || module.Options.Defaults.ValueKind != System.Text.Json.JsonValueKind.Object
+            ? []
+            : [.. module.Options.Defaults.EnumerateObject()
+                .OrderBy(option => option.Name, StringComparer.Ordinal)
+                .Select(option => (option.Name, option.Value.ValueKind == System.Text.Json.JsonValueKind.String ? option.Value.GetString()! : option.Value.GetRawText()))];
+
+    private Task CloseAsync() => BladeService.PopAsync();
+}

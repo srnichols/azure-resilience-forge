@@ -6,7 +6,7 @@ using Xunit;
 namespace Forge.ControlPlane.Tests.Services;
 
 /// <summary>
-/// The catalog's rules as the demo (in-memory) catalog enforces them (Batch 10c-1 / arch-review finding A-15): a
+/// The catalog's rules as the demo (in-memory) catalog enforces them: a
 /// suspended partner can't submit, a module is decided once, and reviewers deciding at the same moment end with one
 /// decision. <see cref="CosmosCatalogServiceTests"/> holds the same rules against Cosmos; both run
 /// <see cref="CatalogRules"/>, and these tests keep the two from drifting.
@@ -14,16 +14,48 @@ namespace Forge.ControlPlane.Tests.Services;
 public sealed class CatalogServiceTests
 {
     private readonly FakeTimeProvider _clock = new(new DateTimeOffset(2026, 10, 1, 9, 0, 0, TimeSpan.Zero));
+    private readonly FakePartnerAcrProvisioner _registry = new();
     private readonly CatalogService _catalog;
 
     public CatalogServiceTests()
     {
-        _catalog = new CatalogService(_clock);
+        _catalog = new CatalogService(_clock, _registry);
     }
 
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
     // ── partners ────────────────────────────────────────────────────────────
+
+    [Fact]
+    public async Task RegisteringAPartner_CreatesItsRegistryScopeMap_ButTheSeededDemoPartnersDontNeedOne()
+    {
+        Assert.Empty(_registry.Ensured);
+
+        var registered = await _catalog.RegisterPartnerAsync("Acme Backup", "standard", "partners@acme.example", null, Ct);
+
+        Assert.Equal([registered.Id], _registry.Ensured);
+        Assert.Empty(_registry.Deleted);
+    }
+
+    [Fact]
+    public async Task ARegistryThatCantTakeThePartner_StopsTheRegistration_AndNothingIsStored()
+    {
+        _registry.EnsureFailure = new BusinessRuleException("No Premium registry is configured.");
+        var before = (await _catalog.ListPartnersAsync(Ct)).Count();
+
+        var refusal = await Assert.ThrowsAsync<BusinessRuleException>(() => _catalog.RegisterPartnerAsync("Acme Backup", "standard", "partners@acme.example", null, Ct));
+
+        Assert.Equal("No Premium registry is configured.", refusal.Message);
+        Assert.Equal(before, (await _catalog.ListPartnersAsync(Ct)).Count());
+    }
+
+    [Fact]
+    public async Task ABlankRegistration_IsRefusedBeforeTheRegistryIsAsked()
+    {
+        await Assert.ThrowsAsync<ArgumentException>(() => _catalog.RegisterPartnerAsync(" ", "standard", "a@b.example", null, Ct));
+
+        Assert.Empty(_registry.Ensured);
+    }
 
     [Fact]
     public async Task RegisteringAPartner_CreatesAnActiveOne_AndRefusesBlankText()

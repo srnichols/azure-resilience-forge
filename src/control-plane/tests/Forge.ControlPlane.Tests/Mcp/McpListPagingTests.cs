@@ -26,12 +26,12 @@ public sealed class McpListPagingTests(McpErrorContractTests.DemoHost demo) : IC
 
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
-    // The five lists whose items carry an id, which is also the order they come in.
+    // The lists whose items carry an id, which is also the order they come in.
     public static TheoryData<string> ListsOrderedById =>
-        ["cell_list", "customer_list", "plugin_list", "catalog_list_partners", "catalog_list_modules"];
+        ["cell_list", "customer_list", "plugin_list", "catalog_list_partners", "catalog_list_modules", "scan_module_list"];
 
     private static readonly string[] ListToolNames =
-        ["cell_list", "customer_list", "plugin_list", "plugin_audit", "catalog_list_partners", "catalog_list_modules", "dr_history"];
+        ["cell_list", "customer_list", "plugin_list", "plugin_audit", "catalog_list_partners", "catalog_list_modules", "dr_history", "scan_module_list"];
 
     public static TheoryData<string> EveryListTool => [.. ListToolNames];
 

@@ -56,19 +56,28 @@
 
     <!-- Overrides the vulnerable 10.0.10 that Microsoft.Identity.Web and the DataProtection packages bring (see Directory.Packages.props). -->
     <PackageReference Include="System.Security.Cryptography.Pkcs" />
+
+    <!-- The scan entries of a manifest's spec.modules (ScanModuleYaml); see Directory.Packages.props. -->
+    <PackageReference Include="YamlDotNet" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="..\..\THIRD-PARTY-NOTICES.md" Link="THIRD-PARTY-NOTICES.md"
+          CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The scan engine descriptors the app reads at startup (ScanCatalogService): a copy that scripts/Sync-ScanCatalog.ps1
+         writes, because the image is built from this folder and cannot see src/manifests. The Web SDK already treats every
+         .json file as content; saying so here keeps the copy from silently dropping out of the build and publish output, and
+         ScanCatalogParityTests proves both. -->
+    <Content Update="Catalog\scan-engines\*.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>
     <!-- The tests reach the services' internal concurrency helpers (ConcurrentStore, KeyedLock) and the demo
          scenario hooks (Seed*, ClearSeed) to recreate a change that lands between a read and a write. -->
     <InternalsVisibleTo Include="Forge.ControlPlane.Tests" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <!-- The third-party notices travel with the app: every publish, and so the container image, carries this file at
-         the root of the app folder. scripts/Update-ThirdPartyNotices.ps1 generates it, and ci-dotnet.yml checks that
-         the image has it. -->
-    <Content Include="..\..\THIRD-PARTY-NOTICES.md" Link="THIRD-PARTY-NOTICES.md" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

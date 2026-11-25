@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Components.Authorization;
 namespace Forge.ControlPlane;
 
 /// <summary>
-/// Entra ID app roles the control plane authorizes against (ADR-018): mutations need
+/// Entra ID app roles the control plane authorizes against: mutations need
 /// <see cref="PlatformAdmin"/>; reading needs any role in <see cref="ReadAccess"/>.
 /// </summary>
 public static class ForgeRoles

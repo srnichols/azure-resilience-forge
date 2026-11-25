@@ -1,0 +1,119 @@
+{
+  "scoreVersion": "2.0",
+  "overall": 69.0,
+  "grade": "Fair",
+  "pass": false,
+  "overallResult": "fail",
+  "dataHealth": 0.5,
+  "infraHealth": 0.5,
+  "recoveryHealth": 1.0,
+  "securityHealth": 0.7,
+  "dimensions": [
+    {
+      "name": "dataHealth",
+      "weight": 0.3,
+      "value": 0.5,
+      "capped": false,
+      "components": [
+        {
+          "kind": "module",
+          "id": "restore-provider",
+          "stage": "restore",
+          "weight": 1.0,
+          "coverage": 1.0,
+          "score": 1.0,
+          "included": true
+        },
+        {
+          "kind": "module",
+          "id": "integrity-check",
+          "stage": "integrity",
+          "weight": 1.0,
+          "coverage": 0.0,
+          "score": 1.0,
+          "included": true
+        }
+      ]
+    },
+    {
+      "name": "infraHealth",
+      "weight": 0.2,
+      "value": 0.5,
+      "capped": false,
+      "components": [
+        {
+          "kind": "module",
+          "id": "protection-posture",
+          "stage": "protect",
+          "weight": 1.0,
+          "coverage": 1.0,
+          "score": 1.0,
+          "included": true
+        },
+        {
+          "kind": "module",
+          "id": "twin-builder",
+          "stage": "deploy",
+          "weight": 1.0,
+          "coverage": 0.0,
+          "score": 1.0,
+          "included": true
+        }
+      ]
+    },
+    {
+      "name": "recoveryHealth",
+      "weight": 0.3,
+      "value": 1.0,
+      "capped": false,
+      "components": [
+        {
+          "kind": "module",
+          "id": "functional-probes",
+          "stage": "functional",
+          "weight": 1.0,
+          "coverage": 1.0,
+          "score": 1.0,
+          "included": true
+        }
+      ]
+    },
+    {
+      "name": "securityHealth",
+      "weight": 0.2,
+      "value": 0.7,
+      "capped": false,
+      "components": [
+        {
+          "kind": "module",
+          "id": "malware-scan",
+          "stage": "scan",
+          "weight": 3.0,
+          "coverage": 0.5,
+          "score": 1.0,
+          "included": true
+        },
+        {
+          "kind": "module",
+          "id": "posture-scan",
+          "stage": "scan",
+          "weight": 2.0,
+          "coverage": 1.0,
+          "score": 1.0,
+          "included": true
+        }
+      ]
+    }
+  ],
+  "caps": [],
+  "reasons": [
+    "below-threshold",
+    "incomplete:integrity-check",
+    "incomplete:malware-scan",
+    "incomplete:twin-builder",
+    "required-incomplete:integrity-check",
+    "required-incomplete:malware-scan",
+    "required-incomplete:twin-builder"
+  ],
+  "corroboration": []
+}

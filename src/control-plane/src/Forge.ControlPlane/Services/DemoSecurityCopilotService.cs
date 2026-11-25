@@ -6,8 +6,8 @@ namespace Forge.ControlPlane.Services;
 
 /// <summary>
 /// Demo implementation of <see cref="ISecurityCopilotService"/>. Returns a
-/// deterministic, canned investigation so Station 3 (FORENSICS) works in demo
-/// mode without provisioned Security Compute Units.
+/// deterministic, canned investigation so Station 3 (FORENSICS) works in the
+/// Contoso demo without provisioned Security Compute Units.
 ///
 /// Emits a <see cref="TaskEvent"/> to the <see cref="ForgeEventHub"/> so the
 /// portal pipeline page (/pipeline) lights up the FORENSICS station live.

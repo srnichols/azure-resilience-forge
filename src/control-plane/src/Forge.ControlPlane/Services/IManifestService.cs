@@ -32,6 +32,18 @@ public interface IManifestService
     /// <exception cref="NotFoundException">The manifest id does not exist.</exception>
     Task<IEnumerable<object>> ResolveModulesAsync(string manifestId, CancellationToken ct = default);
 
+    /// <summary>
+    /// Resolves the scan profile a manifest gives for a CELL type: the scan entries of its <c>spec.modules</c> mapping
+    /// laid over the catalog's defaults for that CELL type. A manifest with no such mapping resolves to the defaults.
+    /// </summary>
+    /// <param name="manifestId">The manifest id.</param>
+    /// <param name="cellType">The CELL type the profile is for.</param>
+    /// <param name="ct">Cancels the request.</param>
+    /// <exception cref="ArgumentException">The manifest id is blank, the CELL type isn't one of the CELL types, or the manifest's <c>spec.modules</c> can't be read or breaks a rule.</exception>
+    /// <exception cref="NotFoundException">The manifest id does not exist.</exception>
+    /// <exception cref="InvalidOperationException">No scan catalog was supplied to the service.</exception>
+    Task<ScanProfileResolution> ResolveScanProfileAsync(string manifestId, string cellType, CancellationToken ct = default);
+
     /// <summary>Returns built-in manifest templates ordered by template id.</summary>
     /// <param name="ct">Cancels the request.</param>
     Task<IEnumerable<ManifestTemplate>> ListTemplatesAsync(CancellationToken ct = default);

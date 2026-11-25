@@ -14,7 +14,7 @@ namespace Forge.ControlPlane.Services;
 /// Demo mode, or no registry configured: <see cref="InMemoryPartnerAcrProvisioner"/>.
 ///
 /// Mirrors the Bicep module <c>src/control-plane/infra/partner-acr-scope.bicep</c>;
-/// when both are touched they MUST stay in lock-step. Phase-11 Slice C2.
+/// when either list is changed they must stay in lock-step.
 /// </summary>
 public interface IPartnerAcrProvisioner
 {

@@ -1,6 +1,6 @@
 # Forge Control Plane
 
-The Forge Operations Portal is a Blazor Server application providing the management UI, GraphQL API, and MCP server for Azure Resilience Forge.
+The Forge Operations Portal is a Blazor Server application providing the management UI, GraphQL API, and MCP Server for Azure Resilience Forge.
 
 ## Prerequisites
 
@@ -21,6 +21,7 @@ src/control-plane/
 │   ├── Data/                  # Cosmos DB repository
 │   ├── GraphQL/               # Hot Chocolate resolvers
 │   ├── Mcp/                   # MCP Server tools & workflows
+│   ├── Catalog/scan-engines/  # Generated copy of the 16 scan module descriptors (written only by scripts/Sync-ScanCatalog.ps1; never edit by hand)
 │   ├── Events/                # WebSocket event hub
 │   ├── ForgeDataProtection.cs # Data Protection key ring: per container, or shared in Blob Storage + Key Vault
 │   └── ForgeTelemetry.cs      # OpenTelemetry: exported sources and meters, GraphQL tracing
@@ -55,13 +56,31 @@ dotnet run --project src/Forge.ControlPlane
 
 Demo mode serves built-in sample scenarios (`Services/DemoScenarios.cs`): customers, CELLs, operations, plugins, manifests and clean-room sessions. `Forge__Scenario` picks the scenario loaded at startup, and the header's scenario picker switches it while the app runs, for everyone using that deployment.
 
+Drills are simulated, which is only honest in demo mode: `dr_trigger`, `dr_schedule` and their GraphQL mutations answer `BUSINESS_RULE` on any other host, because a result nobody measured must not stand for one. Run the drill pipeline to get a real one.
+
 To put sample data in a dev Cosmos DB account instead, use the seed CLI. `--target local` only checks the file; `--target dev` writes it:
 
 ```bash
-dotnet run --project Forge.ControlPlane.Seed -- load --target dev --file seed/dev-seed.example.json
+dotnet run --project Forge.ControlPlane.Seed -- load --target dev --file seed/dev-seed.example.json `
+  --cosmos-account <deployed-cosmos-account-name>
 ```
 
-It signs in with your Azure CLI identity, refuses an account or database whose name looks like production, and writes each document with the partition key its container uses (`Data/CosmosContainerFactory.cs`).
+The installer returns the deployed Cosmos account name. You can also set `FORGE_COSMOS_ACCOUNT` and omit `--cosmos-account`. The seed tool signs in with your Azure CLI identity, refuses an account or database whose name looks like production, and writes each document with the partition key its container uses (`Data/CosmosContainerFactory.cs`).
+
+## Scan Modules
+
+A **scan module** is one switchable capability of the Scan station of a DR validation drill. The control plane knows the catalog, validates the scan entries of a manifest, resolves a scan profile and reads what a drill covered. It only reads: no scan tool or field changes what the control plane stores, and none calls Azure. Four of the 16 descriptors name a script (one is `available` and three are `in-development`) and twelve are `planned` and name none, and the drills the portal shows are seeded demo drills: nothing here is the result of a real drill.
+
+| What | Where |
+|------|-------|
+| The catalog, a generated copy of `src/manifests/catalog/scan-engines/` | `Catalog/scan-engines/`, read once at startup by `ScanCatalogService` (`IScanCatalogService`). The source of truth is `src/manifests/catalog/scan-engines/`: `scripts/Sync-ScanCatalog.ps1` is the only writer of the copy, `-Check` lists a difference and exits 1, and the test `ScanCatalogParityTests` fails on drift. Never edit a file in the copy by hand |
+| `spec.modules` validation | `ManifestService` judges the scan entries of a manifest's `spec.modules` when the manifest is validated, created or published (`ScanModuleValidation`; the YAML is read by `ScanModuleYaml` with no anchors, aliases, merge keys or tags). Keys that are not scan entries pass through. A manifest is read only when its text has the key `modules` (plain, in single or double quotes, or as the complex key `? modules`; a spelling that only YAML decoding reveals, such as `"m\x6fdules"` or a complex key written as a literal or folded block scalar (`? >-` and `modules` on the next line), is not seen); one with no `spec.modules` mapping is not changed, except that a syntax error, a nesting beyond 16 levels or a read that takes more than 5 seconds is refused wherever the key was seen. At most 20 messages are listed, followed by one that says how many more were left out; the typo warnings of a resolved profile (`scan_profile_resolve`, `scanProfile`) are limited the same way, while `passThroughKeys` lists every key. The answer for a manifest text is remembered (`ScanModulesMemo`: at most 16 texts and 2,000,000 characters, least recently used first; an answer cut short by the 5 second read limit is never kept), so a manifest that is resolved again is not parsed again. The partial schema `src/manifests/schema/bcdr-manifest.schema.json` describes only this block; the full manifest schema is not implemented |
+| MCP tools (read-only) | `scan_module_list`, `scan_module_get`, `scan_profile_resolve` (`Mcp/Tools/ScanTools.cs`) and `dr_scan_coverage` (`Mcp/Tools/DrTools.cs`) |
+| GraphQL fields | `scanModules` (paged, with a total count), `scanModule`, `scanProfile` and `drScanCoverage` (`GraphQL/Queries/ScanQueries.cs`); `scanProfile` and `manifestValidation` each weigh 100 in HotChocolate's cost analysis (`GraphQL/ManifestResolutionCost.cs`; the limit is 1,000), so one request carries at most ten of them and the eleventh is refused with `HC0047` |
+| Manifest Designer panel | `Components/ScanModulesPanel.razor`: the profile of a CELL type with each entry's source, and a snippet to paste into the manifest. It never writes the manifest |
+| DR Reports coverage view | `Pages/Blades/ScanCoverageBlade.razor` with `Components/ScanCoverageGrid.razor`, opened from the Scan coverage column |
+
+The tool `scan_module_list` takes a `limit` up to 100, while the GraphQL field `scanModules` serves at most 50 per page (the page-size ceiling of Hot Chocolate's paging): that is a difference, not a defect. Coverage comes from `IDrValidationService.GetScanCoverageAsync`; in this build only the demo drills `op-001`, `op-003` and `op-004` of the default scenario carry any, built from samples shaped like the fixtures of the pipeline, and every other succeeded drill answers that it has no scan coverage. The operator steps are in the [runbook](../../docs/runbooks/scan-engine-configuration.md).
 
 ## Running Tests
 
@@ -76,7 +95,7 @@ dotnet test tests/Forge.ControlPlane.Tests --verbosity normal
 dotnet test tests/Forge.ControlPlane.Tests --collect:"XPlat Code Coverage"
 ```
 
-The tests use xUnit v3, bUnit and Moq. They run through VSTest (the `xunit.v3.mtp-off` package), so `--filter` and `--collect` work as before. Pass `TestContext.Current.CancellationToken` to async calls so a cancelled run stops them; analyzer xUnit1051 enforces this. CI publishes the coverage table in the `CI - .NET` job summary.
+The tests use xUnit v3, bUnit and Moq. They run through VSTest (the `xunit.v3.mtp-off` package), so `--filter` and `--collect` work as before. Pass `TestContext.Current.CancellationToken` to async calls so a cancelled run stops them; analyzer xUnit1051 enforces this. CI publishes the coverage table in the `CI — .NET` job summary.
 
 The app reads the time through an injected `TimeProvider` (`TimeProvider.System`), so tests decide what time it is. Page tests share a `FakeTimeProvider` (`PageTestBase.Clock`) and advance it to fire polls, delays and expiry without sleeping; service tests pass their own (`Services/ClockDependentBehaviourTests.cs`). Two clock reads are left on purpose: model defaults such as `CreatedAt = DateTimeOffset.UtcNow`, which apply only when a caller doesn't set the time, and the MCP workflows' `Stopwatch` timings, which measure real elapsed time.
 
@@ -92,26 +111,36 @@ docker build -t forge-control-plane -f Dockerfile .
 docker run -p 8080:8080 -e ASPNETCORE_ENVIRONMENT=Staging -e Forge__DemoMode=true forge-control-plane
 ```
 
-The image carries the third-party notices, with the text of every license the app's packages use, at `/app/THIRD-PARTY-NOTICES.md` (the file is [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) in this folder). `scripts/Update-ThirdPartyNotices.ps1` at the repository root regenerates it, and CI checks that the built image has it.
-
 ## Environment Configuration
 
 | Variable | Description | Default |
 |----------|-------------|---------|
 | `ASPNETCORE_ENVIRONMENT` | `Development` (local only) / `Staging` / `Production` | `Production` |
-| `Forge__DemoMode` | Demo mode: in-memory sample data, every request signed in as `platform.admin`, scenario and brand pickers. Refused in `Production`. Every caller is an administrator, so a deployed demo needs a gate in front of it: either built-in authentication, or the sealed ingress that `infra/control-plane.bicep` sets up (`demoAllowedIpRanges`) | `false` (`true` in Development via `appsettings.Development.json`) |
+| `Forge__DemoMode` | Demo mode: in-memory sample data, every admitted request signed in with demo `platform.admin` and `operator` roles, scenario and brand pickers. Refused in `Production`. Every caller is an administrator, so a deployed demo needs a gate in front of it: either built-in authentication, or the sealed ingress that `infra/control-plane.bicep` sets up (`demoAllowedIpRanges`) | `false` (`true` in Development via `appsettings.Development.json`) |
 | `Forge__Scenario` | Demo scenario loaded at startup in demo mode | `default` |
 | `Forge__Auth__PlatformSignIn` | The app runs behind Container Apps built-in authentication: demo mode signs in the identity it passes (`X-MS-CLIENT-PRINCIPAL`) with the demo roles, treats requests without it as anonymous, and sign-out ends the platform session. Turn on only together with built-in authentication | `false` |
-| `Forge__Licensing__ChartsEdition` | The ApexCharts license your organization holds for the portal's charts, shown on the admin-only Licenses page: `Community` (free, for organizations under $2 million USD, counting their parent company and affiliates), `Commercial` or `Oem`. Forge doesn't verify it: the bundled ApexCharts.js has no license key. Bicep: `chartsLicenseEdition`. An unknown value stops the app at startup. See [Third-party licenses](../../site/src/content/docs/manual/reference/third-party-licenses.md) | `Community` |
+| `Forge__Licensing__ChartsEdition` | The ApexCharts license your organization holds for the portal's charts, shown on the admin-only Licenses page: `Community`, `Commercial` or `Oem`. Forge doesn't verify it: the bundled ApexCharts.js has no license key. Bicep: `chartsLicenseEdition`. An unknown value stops the app at startup. The public terms are summarized in the [third-party licenses page](../../site/src/content/docs/manual/reference/third-party-licenses.md) | `Community` |
 | `AzureAd__Domain` | Directory domain shown in the account menu, for example `contoso.onmicrosoft.com` | _(optional)_ |
-| `ConnectionStrings__CosmosDb` | Cosmos DB connection string | _(required without demo mode)_ |
+| `CosmosDb__Endpoint` | Cosmos DB endpoint used with `DefaultAzureCredential` / managed identity (preferred outside demo mode) | _(required without demo mode unless `ConnectionStrings__CosmosDb` is set)_ |
+| `ConnectionStrings__CosmosDb` | Cosmos DB connection-string fallback for local/dev scenarios | _(optional when `CosmosDb__Endpoint` is set)_ |
 | `CosmosDb__DatabaseName` | Cosmos DB database name | `forge-control-plane` |
 | `AzureAd__Instance` | Entra ID instance URL | _(required without demo mode)_ |
-| `AzureAd__TenantId` | Entra ID tenant ID | _(required without demo mode)_ |
+| `AzureAd__TenantId` | Entra ID tenant ID. Outside demo mode, authenticated principals without this exact tenant ID are rejected before authorization. | _(required without demo mode)_ |
 | `AzureAd__ClientId` | App registration client ID | _(required without demo mode)_ |
 | `APPLICATIONINSIGHTS_CONNECTION_STRING` | App Insights connection. When set, traces, metrics and logs go to Azure Monitor, including the MCP workflow spans and the Blazor, sign-in, GraphQL and MCP SDK instrumentation (`ForgeTelemetry.cs`) | _(optional)_ |
 | `DataProtection__BlobUri` | Blob that holds the shared Data Protection key ring, for example `https://<account>.blob.core.windows.net/dataprotection-keys/keys.xml`. Set together with `DataProtection__KeyUri` (Bicep: `persistDataProtectionKeys`) | _(unset: keys stay with each container)_ |
 | `DataProtection__KeyUri` | Key Vault key that wraps the key ring, for example `https://<vault>.vault.azure.net/keys/forge-dataprotection` | _(unset)_ |
+
+### What persists outside demo mode
+
+The six core control-plane aggregates now select Cosmos-backed services outside demo mode; the implementation is offline-validated and has not yet run against a live Cosmos account.
+
+- **Stored** (survives a restart, revision, or scale-out when Cosmos is reachable): customers, CELLs, manifests, plug-in instances and their audit log, clean-room sessions and attestation state, drill operations, and the partner/capability catalog.
+- **No silent fallback**: outside demo mode a store failure is reported as `UNAVAILABLE`; the in-memory implementations are selected only in demo mode.
+- **Provider-bound operations fail closed**: recovery activation is a durable `activating` request without a provisioned-identity claim; attestation, restore-point selection, and post-recovery verification return `BUSINESS_RULE` until a recovery evidence provider exists. Plug-in registration has no synthetic heartbeat, restart remains `restarting`, and connection testing is refused until a provider can measure the connection.
+- **Other persisted state**: the manifest signing key (Key Vault), sealed manifests (Blob seal store), and partner brand packages (Blob, when `BlobStorage` is configured).
+- **Still required before the first non-demo customer**: a real Entra app registration with assigned Forge roles, a production identity and approval model, customer-facing delegated-role/per-customer authorization, live Cosmos restart and scale-out evidence, and a platform resilience/restore drill. The one configured-tenant Forge role boundary is implemented and offline-validated.
+- **Sample data, demo mode only**: the agent catalog, the Memory Explorer and the Security Copilot investigation hold sample entries or a canned answer only in demo mode. On any other host the first two start empty, `forensics_investigate` answers `BUSINESS_RULE`, and the Agents, Memory and Quarantine pages are left out of the navigation and the command palette.
 
 ### Keys, sessions and the VNet prerequisite
 
@@ -125,18 +154,19 @@ The image carries the third-party notices, with the text of every license the ap
 - **Real deployments**: Microsoft Entra ID through `Microsoft.Identity.Web`, configured by the `AzureAd__*` settings (`ForgeAuthentication.cs`):
   - **Portal**: people sign in with OpenID Connect, then hold a session cookie. A signed-in user who lacks a page's role sees `/access-denied`.
   - **Agents and API clients**: `/mcp`, `/graphql` and `/ws/events` accept only `Authorization: Bearer` Entra ID access tokens issued for the app registration (audience `AzureAd__ClientId`; request the scope `api://<client-id>/.default`). Portal cookies don't work there, so no cross-site request can ride on a browser session. A 401 from `/mcp` points to the RFC 9728 protected resource metadata, which names Entra ID as the authorization server, so MCP clients can sign in on their own.
-  - Every other endpoint needs a signed-in caller, except the health probes, `/.well-known/forge.json`, `/api/health/auth`, static assets and the error page.
+  - Every other endpoint requires a signed-in caller with a Forge role, except the explicitly anonymous health probes, `/.well-known/forge.json`, `/api/health/auth`, static assets, sign-out and error/not-found pages.
+  - Outside demo mode, the principal's Entra tenant id must exactly match `AzureAd__TenantId`. Missing or different tenant ids are treated as unauthenticated before role authorization.
 
-Entra ID app roles (`ForgeRoles.cs`: mutations need `platform.admin`, read tools need `operator` or above):
+Entra ID app roles (`ForgeRoles.cs`; mutations need `platform.admin`, while read tools accept `operator` or above):
 
 | Role | Grants |
 |------|--------|
 | `platform.admin` | Everything: GraphQL mutations, admin pages, and the state-changing MCP tools |
 | `operator` | Read access, including the read-only MCP tools and the Memory page |
 | `Forge.Automation` | Application-only role for pipelines and other unattended callers: the same read access as `operator`, never a mutation |
-| _(signed in, no role)_ | Dashboard pages and GraphQL queries only |
+| _(signed in, no role)_ | No protected access; the portal sends the caller to access denied and bearer endpoints return `401`/`403` |
 
-MCP `tools/list` shows a caller only the tools its roles allow, and every tool declares the MCP `readOnlyHint`, `destructiveHint` and `idempotentHint` annotations, so agents can ask before a destructive call.
+MCP `tools/list` is reachable only to callers with a Forge role, then shows only the tools those roles allow. Every tool declares the MCP `readOnlyHint`, `destructiveHint` and `idempotentHint` annotations, so agents can ask before a destructive call.
 
 The header's **account menu** (Azure portal style) shows who is signed in: name, sign-in name, directory (`AzureAd__Domain` and tenant ID), object ID, how they signed in, and roles. It is display only. Sign-out goes through `/.auth/logout` behind Container Apps built-in authentication, or through an antiforgery-protected `POST /account/sign-out` with the app's own Entra ID sign-in; the local demo operator has none.
 

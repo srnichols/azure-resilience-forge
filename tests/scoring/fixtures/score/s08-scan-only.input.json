@@ -1,0 +1,13 @@
+{
+  "description": "Only the two scan modules ran, so only securityHealth has a set D: malware-scan is complete (weight 3) and posture-scan is complete with one medium finding (weight 2). securityHealth is (3 x 1 + 2 x 0.6) / 5 = 0.84, which Get-CoverageAwareSecurityHealth gives for the same two rows; the three other dimensions are empty and give 0.",
+  "stageResults": [
+    { "stage": "scan", "module": { "id": "posture-scan" }, "mode": "advisory", "required": false, "coverage": { "state": "complete", "fraction": 1 },
+      "findings": [ { "id": "f-001", "severity": "medium", "category": "posture", "title": "A medium finding" } ] },
+    { "stage": "scan", "module": { "id": "malware-scan" }, "mode": "gate", "required": true, "coverage": { "state": "complete", "fraction": 1 }, "findings": [] }
+  ],
+  "recommended": [],
+  "weights": { "malware-scan": 3, "posture-scan": 2 },
+  "gates": [],
+  "targets": [],
+  "measurements": null
+}

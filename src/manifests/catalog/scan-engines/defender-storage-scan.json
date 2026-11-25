@@ -1,0 +1,63 @@
+{
+  "id": "defender-storage-scan",
+  "displayName": "Defender for Storage malware scan",
+  "priority": "P1",
+  "group": "core-security",
+  "status": "in-development",
+  "class": "malware",
+  "appliesTo": ["files"],
+  "verdictSource": "cloud-side",
+  "weight": 3,
+  "prerequisites": [
+    { "id": "defender-plan", "kind": "defender-plan", "description": "Defender for Storage with malware scanning is enabled on the subscription (OnUploadMalwareScanning)" },
+    { "id": "rbac", "kind": "rbac", "description": "The scan runner holds the storage malware scan role on the twin resource group" },
+    { "id": "region", "kind": "region", "description": "The region of the storage account supports Defender for Storage malware scanning" }
+  ],
+  "defaults": {
+    "byCellType": {
+      "validation-twin": { "enabled": true, "mode": "gate", "required": false },
+      "recovery-twin-ephemeral": { "enabled": true, "mode": "gate", "required": true },
+      "recovery-twin-persistent": { "enabled": true, "mode": "gate", "required": true },
+      "forensic": { "enabled": true, "mode": "gate", "required": true },
+      "analytics": { "enabled": true, "mode": "gate", "required": false }
+    }
+  },
+  "options": {
+    "defaults": { "pollSeconds": 30, "maxFindings": 100, "maxScanGb": 500, "remediation": "none", "timeoutMinutes": 30 },
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "pollSeconds": { "type": "integer", "minimum": 1, "maximum": 300 },
+        "maxFindings": { "type": "integer", "minimum": 1, "maximum": 1000 },
+        "maxScanGb": { "type": "number", "minimum": 1, "maximum": 10000 },
+        "remediation": { "enum": ["none"] },
+        "timeoutMinutes": { "type": "integer", "minimum": 1, "maximum": 480 }
+      }
+    }
+  },
+  "billing": {
+    "model": "episodic",
+    "unit": "GB scanned",
+    "notes": "Plus storage reads, blob indexing and Event Grid; capped per account per month (the baseline sets 10,000 GB)"
+  },
+  "egress": [],
+  "implementation": { "script": "defender-storage-scan.ps1" },
+  "identityRoles": [
+    {
+      "kind": "custom",
+      "name": "Forge Scan Runner - Storage Malware",
+      "scope": "twin-resource-group",
+      "actions": [
+        "Microsoft.Security/defenderForStorageSettings/startMalwareScan/action",
+        "Microsoft.Security/defenderForStorageSettings/malwareScans/read",
+        "Microsoft.Security/defenderForStorageSettings/malwareScans/cancelMalwareScan/action"
+      ],
+      "reason": "Start, read and cancel an on-demand malware scan"
+    },
+    { "kind": "builtin", "name": "Reader", "scope": "twin-resource-group", "reason": "Read the state of the twin resources" },
+    { "kind": "builtin", "name": "Log Analytics Reader", "scope": "workspace", "reason": "Read scan results from the workspace" }
+  ],
+  "docs": ["S01", "S05", "S06", "S07", "S12", "S13"],
+  "retires": []
+}

@@ -16,7 +16,7 @@ using Xunit;
 namespace Forge.ControlPlane.Tests.Mcp;
 
 /// <summary>
-/// What an agent is told when a tool call fails (Batch 10b-2 / arch-review finding A-8). The SDK answers every
+/// What an agent is told when a tool call fails. The SDK answers every
 /// exception with "An error occurred invoking 'x'.", which gives a model nothing to correct. A service's deliberate
 /// refusal now comes back as a tool error that starts with a stable code (<c>NOT_FOUND: Cell 'x' not found.</c>);
 /// anything else keeps the SDK's generic text, so an exception's own words, which can carry endpoints, never reach

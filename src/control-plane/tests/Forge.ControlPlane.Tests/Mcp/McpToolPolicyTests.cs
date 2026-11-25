@@ -8,7 +8,7 @@ namespace Forge.ControlPlane.Tests.Mcp;
 
 /// <summary>
 /// Every Forge MCP tool tells agents whether it changes state (MCP tool annotations), and its
-/// authorization follows from that (ADR-018): reading needs operator, platform.admin or
+/// authorization follows from that: reading needs operator, platform.admin or
 /// Forge.Automation (pipelines); changing state needs platform.admin, the same rule as the GraphQL
 /// mutations.
 /// </summary>

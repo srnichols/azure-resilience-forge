@@ -16,6 +16,10 @@ public sealed class ManifestService : IManifestService
     /// <summary>The longest manifest accepted, in characters of YAML.</summary>
     public const int MaxYamlContentLength = 262_144;
 
+    /// <summary>The refusal for manifest content beyond <see cref="MaxYamlContentLength"/>.</summary>
+    internal static string ContentTooLong(int length) =>
+        FormattableString.Invariant($"Manifest content is too long ({length:N0} characters; the most is {MaxYamlContentLength:N0}).");
+
     /// <summary>The longest manifest name accepted.</summary>
     public const int MaxNameLength = 200;
 
@@ -26,6 +30,7 @@ public sealed class ManifestService : IManifestService
     private readonly IManifestSealStore _sealStore;
     private readonly TimeProvider _time;
     private readonly ICustomerService? _customers;
+    private readonly IScanCatalogService? _scanCatalog;
 
     /// <param name="signer">Signs a manifest's canonical content when it is published.</param>
     /// <param name="sealStore">Holds the seal for a published manifest.</param>
@@ -34,12 +39,18 @@ public sealed class ManifestService : IManifestService
     /// Finds customers, so a manifest is only created for a customer that exists. <see langword="null"/> skips the
     /// check, for tests of the other manifest rules; the app always supplies it.
     /// </param>
-    public ManifestService(IManifestSigner signer, IManifestSealStore sealStore, TimeProvider timeProvider, ICustomerService? customers = null)
+    /// <param name="scanCatalog">
+    /// The scan catalog, so the scan entries of a manifest's <c>spec.modules</c> are judged when the manifest is validated,
+    /// created or sealed, and a scan profile can be resolved from a manifest. <see langword="null"/> skips the judgement, for
+    /// tests of the other manifest rules; the app always supplies it.
+    /// </param>
+    public ManifestService(IManifestSigner signer, IManifestSealStore sealStore, TimeProvider timeProvider, ICustomerService? customers = null, IScanCatalogService? scanCatalog = null)
     {
         _signer = signer ?? throw new ArgumentNullException(nameof(signer));
         _sealStore = sealStore ?? throw new ArgumentNullException(nameof(sealStore));
         _time = timeProvider ?? throw new ArgumentNullException(nameof(timeProvider));
         _customers = customers;
+        _scanCatalog = scanCatalog;
     }
 
     // Built-in templates
@@ -56,7 +67,16 @@ public sealed class ManifestService : IManifestService
     // The signature covers these exact bytes: keep the serializer settings fixed.
     private static readonly JsonSerializerOptions CanonicalJson = new() { WriteIndented = false };
 
-    private sealed record ManifestTemplateDef(string Id, string Name, string Description, string DefaultYaml);
+    internal sealed record ManifestTemplateDef(string Id, string Name, string Description, string DefaultYaml);
+
+    internal static ManifestTemplateDef GetTemplate(string templateId) =>
+        Templates.TryGetValue(templateId, out var template)
+            ? template
+            : throw new NotFoundException(
+                $"Template '{templateId}' not found. Available: {string.Join(", ", Templates.Keys.Order(StringComparer.Ordinal))}.");
+
+    internal static IEnumerable<ManifestTemplateDef> ListTemplateDefinitions() =>
+        Templates.Values.OrderBy(template => template.Id, StringComparer.Ordinal);
 
     public Task<Manifest?> GetByIdAsync(string manifestId, CancellationToken ct = default)
         => Task.FromResult<Manifest?>(_manifests.GetValueOrDefault(manifestId));
@@ -68,7 +88,7 @@ public sealed class ManifestService : IManifestService
 
         // A pure check of the stored content. The manifest's own IsValid and ValidationError are set when it is
         // created and its content never changes afterwards, so there is nothing to record here.
-        var (isValid, errors) = ValidateManifestContent(manifest);
+        var (isValid, errors) = ValidateManifestContent(manifest, _scanCatalog);
 
         return Task.FromResult<object>(new
         {
@@ -109,6 +129,22 @@ public sealed class ManifestService : IManifestService
         // Resolve infrastructure modules based on template type
         var modules = ResolveModulesForTemplate(manifest.TemplateType);
         return Task.FromResult<IEnumerable<object>>(modules);
+    }
+
+    public Task<ScanProfileResolution> ResolveScanProfileAsync(string manifestId, string cellType, CancellationToken ct = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(manifestId);
+        // The CELL type is checked before anything is looked up, so a bad argument is a validation error whatever else is wrong.
+        var normalized = ScanCellTypes.Normalize(cellType);
+        var catalog = _scanCatalog ?? throw new InvalidOperationException("The scan catalog isn't available to the manifest service.");
+        if (!_manifests.TryGetValue(manifestId, out var manifest))
+            throw new NotFoundException($"Manifest '{ScanText.Safe(manifestId)}' not found.");
+
+        var section = ScanModuleYaml.Extract(manifest.YamlContent);
+        if (section.Error is not null)
+            throw new ArgumentException(section.Error, nameof(manifestId));
+
+        return Task.FromResult(catalog.ResolveProfile(normalized, section.Modules));
     }
 
     public Task<IEnumerable<Models.ManifestTemplate>> ListTemplatesAsync(CancellationToken ct = default)
@@ -159,11 +195,11 @@ public sealed class ManifestService : IManifestService
         if (name.Length > MaxNameLength)
             throw new ArgumentException($"Manifest name is too long ({name.Length} characters; the most is {MaxNameLength}).", nameof(name));
         if (yamlContent.Length > MaxYamlContentLength)
-            throw new ArgumentException(FormattableString.Invariant($"Manifest content is too long ({yamlContent.Length:N0} characters; the most is {MaxYamlContentLength:N0})."), nameof(yamlContent));
+            throw new ArgumentException(ContentTooLong(yamlContent.Length), nameof(yamlContent));
 
         await RequireCustomerAsync(customerId, ct).ConfigureAwait(false);
 
-        var (isValid, errors) = ValidateYamlStructure(yamlContent);
+        var (isValid, errors) = ValidateYamlStructure(yamlContent, _scanCatalog);
 
         var manifest = new Manifest
         {
@@ -217,7 +253,7 @@ public sealed class ManifestService : IManifestService
         if (manifest.IsSealed)
             throw new ConflictException($"Manifest '{manifestId}' is already sealed.");
 
-        var (isValid, errors) = ValidateManifestContent(manifest);
+        var (isValid, errors) = ValidateManifestContent(manifest, _scanCatalog);
         if (!isValid)
             throw new BusinessRuleException(
                 $"Manifest '{manifestId}' is not valid; refusing to seal. Errors: {string.Join("; ", errors)}");
@@ -260,7 +296,9 @@ public sealed class ManifestService : IManifestService
     // Private helpers
     // -----------------------------------------------------------------------
 
-    private static (bool IsValid, List<string> Errors) ValidateManifestContent(Manifest manifest)
+    internal static (bool IsValid, List<string> Errors) ValidateManifestContent(
+        Manifest manifest,
+        IScanCatalogService? scanCatalog = null)
     {
         var errors = new List<string>();
 
@@ -274,10 +312,12 @@ public sealed class ManifestService : IManifestService
             return (false, errors);
         }
 
-        return ValidateYamlStructure(manifest.YamlContent);
+        return ValidateYamlStructure(manifest.YamlContent, scanCatalog);
     }
 
-    private static (bool IsValid, List<string> Errors) ValidateYamlStructure(string yamlContent)
+    internal static (bool IsValid, List<string> Errors) ValidateYamlStructure(
+        string yamlContent,
+        IScanCatalogService? scanCatalog = null)
     {
         var errors = new List<string>();
 
@@ -294,10 +334,15 @@ public sealed class ManifestService : IManifestService
         if (!yamlContent.Contains("mode:", StringComparison.OrdinalIgnoreCase))
             errors.Add("Missing required 'mode:' field in recovery section.");
 
+        // The scan entries of spec.modules, after the checks above and only with the catalog: a manifest with no spec.modules
+        // mapping gets exactly the answer it always did.
+        if (scanCatalog is not null)
+            errors.AddRange(ScanModuleValidation.ValidateManifest(scanCatalog.Modules, yamlContent));
+
         return (errors.Count == 0, errors);
     }
 
-    private static List<string> ComputeDiff(Manifest a, Manifest b)
+    internal static List<string> ComputeDiff(Manifest a, Manifest b)
     {
         var diffs = new List<string>();
 
@@ -315,7 +360,7 @@ public sealed class ManifestService : IManifestService
         return diffs;
     }
 
-    private static List<object> ResolveModulesForTemplate(string templateType)
+    internal static List<object> ResolveModulesForTemplate(string templateType)
     {
         var baseModules = new List<object>
         {
@@ -342,7 +387,7 @@ public sealed class ManifestService : IManifestService
     // Stable JSON projection of the fields that define manifest identity for signing.
     // Excludes mutable lifecycle metadata (LastValidatedAt, IsValid) so re-validation
     // never changes the signature.
-    private static string CanonicalizeForSigning(Manifest manifest)
+    internal static string CanonicalizeForSigning(Manifest manifest)
     {
         var canonical = new
         {

@@ -1,0 +1,139 @@
+@* The scan coverage of one drill, opened from DR Reports in a blade: the verdict and the security health as text, the
+   grid of the modules, and the grid as a CSV file. It only reads: the one service call is GetScanCoverageAsync. A drill that has no
+   coverage says so in words and shows no grid, a failed load says why, and a verdict is shown as the pipeline gave it, with a sentence
+   that says what it means. Nothing here says pass for a module that was not completely inspected: the grid names each state. *@
+@inject IDrValidationService DrService
+@inject ILogger<ScanCoverageBlade> Log
+@using System.Collections.Frozen
+
+<Blade Title="Scan coverage"
+       Subtitle="@($"Drill {OperationId}")"
+       Size="BladeSize.XLarge">
+    <Commands>
+        <CommandBar>
+            <Primary>
+                <FluentButton Appearance="ButtonAppearance.Subtle"
+                              Title="Refresh"
+                              Disabled="@_loading"
+                              OnClick="@LoadAsync">
+                    Refresh
+                </FluentButton>
+            </Primary>
+            <Secondary>
+                @if (_coverage is not null)
+                {
+                    <CsvExportButton TItem="ScanCoverageGrid.CoverageRow" Rows="@_rows" Columns="@ScanCoverageGrid.CsvColumns"
+                                     Noun="scan coverage" FileName="@FileName" />
+                }
+            </Secondary>
+        </CommandBar>
+    </Commands>
+    <ChildContent>
+        @if (_loading)
+        {
+            <FluentSpinner />
+        }
+        else if (_error is not null)
+        {
+            <FluentMessageBar Intent="@MessageBarIntent.Error" AllowDismiss="false">
+                @_error
+            </FluentMessageBar>
+        }
+        else
+        {
+            if (_coverage is not null)
+            {
+                var verdict = VerdictOf(_coverage.Overall);
+                <div class="forge-detail-grid" style="margin-bottom: 16px;">
+                    <DetailRow Label="Overall result">
+                        <StatusPill Kind="@verdict.Kind" Label="@verdict.Label" />
+                        <FluentText As="TextTag.Paragraph" Size="TextSize.Size300" Block="true" Style="margin: 6px 0 0 0;">@verdict.Sentence</FluentText>
+                    </DetailRow>
+                    <DetailRow Label="Security health" Value="@ScanCoverageGrid.ShareText(_coverage.SecurityHealth)" />
+                    <DetailRow Label="CELL type" Value="@_coverage.CellType" />
+                </div>
+            }
+
+            <ScanCoverageGrid Coverage="@_coverage" />
+        }
+    </ChildContent>
+</Blade>
+
+@code {
+    /// <summary>The id of the drill whose scan coverage the blade shows.</summary>
+    [Parameter, EditorRequired] public string OperationId { get; set; } = string.Empty;
+
+    // What each verdict of the scan profile is called, and the one sentence that says what it means. A verdict that is
+    // not here is shown as unknown, and never as a pass.
+    private static readonly FrozenDictionary<string, (StatusPill.StatusKind Kind, string Label, string Sentence)> Verdicts =
+        new Dictionary<string, (StatusPill.StatusKind Kind, string Label, string Sentence)>
+        {
+            [ScanOverallResults.Pass] = (StatusPill.StatusKind.Success, "Pass", "Every module that counts towards the score was complete, and no gate failed."),
+            [ScanOverallResults.Partial] = (StatusPill.StatusKind.Warning, "Partial", "The drill passed, but at least one module that counts towards the score was not complete, so this is not a full pass."),
+            [ScanOverallResults.Fail] = (StatusPill.StatusKind.Error, "Fail", "A stage failed, the score was too low, a gate module reported a high finding, or a required module was not complete."),
+            [ScanOverallResults.Error] = (StatusPill.StatusKind.Critical, "Error", "The drill itself did not run to the end."),
+        }.ToFrozenDictionary(StringComparer.Ordinal);
+
+    private DrScanCoverage? _coverage;
+    private IReadOnlyList<ScanCoverageGrid.CoverageRow> _rows = [];
+    private string? _error;
+    private bool _loading = true;
+    private string? _loadedFor;
+    private int _version;
+
+    // The file name of the export: the drill's id, with every character a file name cannot hold made a hyphen.
+    private string FileName => "scan-coverage-" + string.Concat(OperationId.Select(c => char.IsAsciiLetterOrDigit(c) || c is '.' or '_' or '-' ? c : '-'));
+
+    // A blade is built by its blade host with the parameters the page named, and the host can hand the same instance another drill when
+    // the stack moves, so the load follows the id and not the first render.
+    protected override async Task OnParametersSetAsync()
+    {
+        if (string.Equals(_loadedFor, OperationId, StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        _loadedFor = OperationId;
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        // An answer for an earlier load (the blade was given another drill since) is dropped, so a slow one cannot show over a newer one.
+        var version = ++_version;
+        var operationId = OperationId;
+        _loading = true;
+        _error = null;
+        _coverage = null;
+        _rows = [];
+        try
+        {
+            var coverage = await DrService.GetScanCoverageAsync(operationId);
+            if (version == _version)
+            {
+                _coverage = coverage;
+                _rows = coverage is null ? [] : ScanCoverageGrid.RowsOf(coverage);
+            }
+        }
+        catch (Exception ex)
+        {
+            var message = PortalErrors.ActionFailed(Log, "load the scan coverage", ex);
+            if (version == _version)
+            {
+                _error = message;
+            }
+        }
+        finally
+        {
+            if (version == _version)
+            {
+                _loading = false;
+            }
+        }
+    }
+
+    private static (StatusPill.StatusKind Kind, string Label, string Sentence) VerdictOf(string overall) =>
+        Verdicts.TryGetValue(overall, out var known)
+            ? known
+            : (StatusPill.StatusKind.Warning, "Unknown", $"The result is not one of: {ScanOverallResults.Names}.");
+}

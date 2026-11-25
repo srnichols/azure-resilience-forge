@@ -18,21 +18,24 @@ Forge also exposes GraphQL at `/graphql`, WebSocket events at `/ws/events`, and 
 
 ## MCP surface
 
-The preview MCP server has 51 tools across these domains:
+The MCP server currently registers **55 tools in 12 domains**. The count comes from the source and the live `platform_capabilities` response; it is not inferred from the manual.
 
-| Domain | Example purpose |
-| --- | --- |
-| `cell` | Create, inspect, assign, delete, and check Forge Cells |
-| `customer` | Manage customer records used by the control plane |
-| `dr` | Trigger validation and inspect recovery confidence |
-| `plugin` | Check plug-in health, restart sandboxed plug-ins, read audit |
-| `infra` | Discover and classify Azure resources |
-| `manifest` | Validate and manage cell manifests |
-| `recovery` | Activate and inspect clean-room recovery |
-| `platform` | Check platform health and capabilities |
-| `catalog` | Manage plug-in publishers and capability modules |
-| `forensics` | Support forensic workflow actions and evidence records |
-| `workflow` | Run composite workflows |
+| Domain | Tools | Example purpose |
+| --- | ---: | --- |
+| `cell` | 8 | Create, inspect, assign, delete, and check Forge Cells |
+| `customer` | 5 | Manage customer records used by the control plane |
+| `dr` | 6 | Trigger validation, inspect confidence, history, and scan coverage |
+| `plugin` | 4 | Check plug-in health, restart sandboxed plug-ins, and read audit records |
+| `infra` | 3 | Discover and classify Azure resources |
+| `manifest` | 3 | Get, validate, and compare cell manifests |
+| `recovery` | 3 | Activate, inspect, and attest clean-room recovery |
+| `platform` | 3 | Check platform health, status, and capabilities |
+| `catalog` | 10 | Manage capability publishers and modules |
+| `scan` | 3 | List scan modules, inspect a module, and resolve a scan profile |
+| `forensics` | 1 | Support forensic investigation actions |
+| `workflow` | 6 | Run composite onboarding, drill, incident, health, drift, and plug-in workflows |
+
+The scan additions are `scan_module_list`, `scan_module_get`, `scan_profile_resolve`, and `dr_scan_coverage`. They are read-only: the catalog comes from checked-in descriptors, a profile is resolved in memory, and scan coverage is read from a succeeded drill operation. They do not call Azure or mutate control-plane state.
 
 Workflow tools include `workflow_full_onboarding`, `workflow_dr_drill`, `workflow_incident_response`, `workflow_health_audit`, `workflow_drift_remediation`, and `workflow_plugin_rollout`.
 

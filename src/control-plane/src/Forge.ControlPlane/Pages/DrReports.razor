@@ -2,6 +2,7 @@
 @using System.Globalization
 @inject IDrValidationService DrService
 @inject IRecoveryService RecoveryService
+@inject IBladeService BladeService
 @inject ILogger<DrReports> Log
 @using FluentColor = Microsoft.FluentUI.AspNetCore.Components.Color
 
@@ -53,7 +54,7 @@ else
             <FluentDataGrid Items="@_complianceRecords"
                             Pagination="@_compliancePagination"
                             Class="forge-grid"
-                            GridTemplateColumns="0.5fr 0.8fr 0.6fr 0.6fr 0.5fr 0.6fr 0.6fr"
+                            GridTemplateColumns="0.5fr 0.8fr 0.6fr 0.6fr 0.5fr 0.6fr 0.6fr 1fr"
                             OnRowClick="@((FluentDataGridRow<ComplianceRecord> row) => ShowCompliance(row.Item!))">
                 <PropertyColumn Property="@(r => r.OperationId)" Title="Operation" Sortable="true" />
                 <PropertyColumn Property="@(r => r.CellId)" Title="Cell ID" Sortable="true" />
@@ -79,6 +80,16 @@ else
                 </TemplateColumn>
                 <TemplateColumn Title="Date" Sortable="true" SortBy="@(GridSort<ComplianceRecord>.ByDescending(r => r.AssessedAt))">
                     @context.AssessedAt.ToString("yyyy-MM-dd HH:mm")
+                </TemplateColumn>
+                <TemplateColumn Title="Scan coverage">
+                    @* The button sits in a row that opens the record on a click; this click is its own, and the blade is what it opens. *@
+                    <span @onclick:stopPropagation="true">
+                        <FluentButton Appearance="ButtonAppearance.Subtle"
+                                      Title="@($"View scan coverage for drill {context.OperationId}")"
+                                      OnClick="@(() => OpenCoverage(context.OperationId))">
+                            View scan coverage
+                        </FluentButton>
+                    </span>
                 </TemplateColumn>
             </FluentDataGrid>
 
@@ -208,6 +219,10 @@ else
     private void CloseCompliance() => _selectedCompliance = null;
     private void ShowAttestation(AttestationSummary a) => _selectedAttestation = a;
     private void CloseAttestation() => _selectedAttestation = null;
+
+    // The scan coverage of a drill opens in a blade, beside the record the row opens inline; the blade loads the coverage itself.
+    private Task OpenCoverage(string operationId)
+        => BladeService.PushAsync<ScanCoverageBlade>(new { OperationId = operationId });
 
     protected override async Task OnInitializedAsync()
     {

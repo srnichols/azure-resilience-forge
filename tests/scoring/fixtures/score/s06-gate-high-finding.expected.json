@@ -1,0 +1,49 @@
+{
+  "derivation": [
+    "securityHealth: malware-scan has weight 3, coverage 1 and score 0.25 (its one high finding), so 3 x 1 x 0.25 = 0.75; posture-scan has weight 2, coverage 1 and score 1, so 2; (0.75 + 2) / (3 + 2) = 0.55.",
+    "The other three dimensions are 1 (no target row, so recoveryHealth is functional-probes alone).",
+    "overall = 100 x (0.30 x 1 + 0.20 x 1 + 0.30 x 1 + 0.20 x 0.55) = 100 x 0.91 = 91.0, which is Excellent, and pass is true.",
+    "malware-scan runs in gate mode and reports a high finding, so the gate fires: gate-finding:malware-scan is listed and overallResult is fail although the number is high. Every module is complete, so no incomplete reason is listed."
+  ],
+  "scoreVersion": "2.0",
+  "overall": 91.0,
+  "grade": "Excellent",
+  "pass": true,
+  "overallResult": "fail",
+  "dataHealth": 1.0,
+  "infraHealth": 1.0,
+  "recoveryHealth": 1.0,
+  "securityHealth": 0.55,
+  "dimensions": [
+    {
+      "name": "dataHealth", "weight": 0.3, "value": 1.0, "capped": false,
+      "components": [
+        { "kind": "module", "id": "restore-provider", "stage": "restore", "weight": 1, "coverage": 1, "score": 1, "included": true },
+        { "kind": "module", "id": "integrity-check", "stage": "integrity", "weight": 1, "coverage": 1, "score": 1, "included": true }
+      ]
+    },
+    {
+      "name": "infraHealth", "weight": 0.2, "value": 1.0, "capped": false,
+      "components": [
+        { "kind": "module", "id": "protection-posture", "stage": "protect", "weight": 1, "coverage": 1, "score": 1, "included": true },
+        { "kind": "module", "id": "twin-builder", "stage": "deploy", "weight": 1, "coverage": 1, "score": 1, "included": true }
+      ]
+    },
+    {
+      "name": "recoveryHealth", "weight": 0.3, "value": 1.0, "capped": false,
+      "components": [
+        { "kind": "module", "id": "functional-probes", "stage": "functional", "weight": 1, "coverage": 1, "score": 1, "included": true }
+      ]
+    },
+    {
+      "name": "securityHealth", "weight": 0.2, "value": 0.55, "capped": false,
+      "components": [
+        { "kind": "module", "id": "malware-scan", "stage": "scan", "weight": 3, "coverage": 1, "score": 0.25, "included": true },
+        { "kind": "module", "id": "posture-scan", "stage": "scan", "weight": 2, "coverage": 1, "score": 1, "included": true }
+      ]
+    }
+  ],
+  "caps": [],
+  "reasons": [ "gate-finding:malware-scan" ],
+  "corroboration": []
+}

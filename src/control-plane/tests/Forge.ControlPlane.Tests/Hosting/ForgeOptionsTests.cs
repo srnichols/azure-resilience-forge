@@ -5,7 +5,7 @@ using Xunit;
 namespace Forge.ControlPlane.Tests.Hosting;
 
 /// <summary>
-/// Verifies the demo-mode guard (ADR-023): demo mode signs every visitor in as an administrator,
+/// Verifies the demo-mode guard: demo mode signs every visitor in as an administrator,
 /// so it is refused in the Production environment and allowed everywhere else.
 /// </summary>
 public sealed class ForgeOptionsTests
@@ -17,7 +17,7 @@ public sealed class ForgeOptionsTests
 
         var ex = Assert.Throws<InvalidOperationException>(() => options.EnsureAllowedIn(Environment("Production")));
 
-        Assert.Contains("ADR-023", ex.Message);
+        Assert.Contains("architecture policy", ex.Message, StringComparison.Ordinal);
     }
 
     [Theory]

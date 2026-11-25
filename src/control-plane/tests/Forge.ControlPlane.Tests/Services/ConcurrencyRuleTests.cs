@@ -8,7 +8,7 @@ namespace Forge.ControlPlane.Tests.Services;
 
 /// <summary>
 /// The in-memory services are singletons that the portal, GraphQL and MCP call at the same time. These tests
-/// drive many real concurrent callers at each uniqueness or state rule (Batch 10a / arch-review finding A-5, A-6)
+/// drive many real concurrent callers at each uniqueness or state rule
 /// and assert the rule still holds exactly once — not "usually once depending on timing."
 /// </summary>
 public sealed class ConcurrencyRuleTests
@@ -353,7 +353,7 @@ public sealed class ConcurrencyRuleTests
     [Fact]
     public async Task ApproveConfirmationAsync_DecidedTwice_SecondCallThrows()
     {
-        var svc = new AgentCatalogService(TimeProvider.System);
+        var svc = new AgentCatalogService(TimeProvider.System, seedSampleData: true);
         var id = (await svc.ListConfirmationsAsync(Ct)).First().Id;
 
         await svc.ApproveConfirmationAsync(id, Ct);
@@ -364,7 +364,7 @@ public sealed class ConcurrencyRuleTests
     [Fact]
     public async Task Decide_ConcurrentDecisionsOnOneConfirmation_OnlyOneSucceeds()
     {
-        var svc = new AgentCatalogService(TimeProvider.System);
+        var svc = new AgentCatalogService(TimeProvider.System, seedSampleData: true);
         var id = (await svc.ListConfirmationsAsync(Ct)).First().Id;
 
         var results = await Task.WhenAll(Enumerable.Range(0, 16).Select(i => Task.Run(() => TryDecide(svc, id, approve: i % 2 == 0), Ct)));
@@ -375,7 +375,7 @@ public sealed class ConcurrencyRuleTests
     [Fact]
     public async Task ListAgentsAsync_ReturnsASnapshot_UnaffectedByALaterChange()
     {
-        var svc = new AgentCatalogService(TimeProvider.System);
+        var svc = new AgentCatalogService(TimeProvider.System, seedSampleData: true);
         // Agents.razor binds the result through .AsQueryable() to a FluentDataGrid, which calls Queryable.Count()
         // on it — an ImmutableArray handed out directly (instead of a materialized array) fails that call at
         // runtime ("Expression of type 'ImmutableArray`1[...]' cannot be used for parameter of type
@@ -417,7 +417,7 @@ public sealed class ConcurrencyRuleTests
     [Fact]
     public async Task ListQuarantineAsync_ReturnsASnapshot_UnaffectedByALaterRelease()
     {
-        var svc = new MemoryExplorerViewService(TimeProvider.System);
+        var svc = new MemoryExplorerViewService(TimeProvider.System, seedSampleData: true);
         // Quarantine.razor materializes with .ToList() before .AsQueryable(), so this isn't reachable from that
         // page today — but AsQueryable() is a reasonable thing for any future caller to do directly on the
         // service result, and the same ImmutableArray pitfall applies (see ListAgentsAsync's test). Prove the

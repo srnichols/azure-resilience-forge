@@ -11,7 +11,7 @@ using Xunit;
 namespace Forge.ControlPlane.Tests.Mcp;
 
 /// <summary>
-/// What a failed workflow tells its caller (Batch 10b-2 / arch-review finding A-8), for each of the six workflows,
+/// What a failed workflow tells its caller, for each of the six workflows,
 /// in the result it returns and in the <c>workflow-failed</c> event every <c>/ws/events</c> subscriber receives. A
 /// service's deliberate refusal comes through with its own message and stable code, and is logged as a warning.
 /// Anything else (an exception that can carry endpoints and other internals) is replaced by a fixed message with the

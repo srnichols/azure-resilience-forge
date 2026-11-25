@@ -118,11 +118,7 @@ Every field shown is required. `pillar` is `protect`, `secure`, or `analyze`, an
 
 ## Monitor plug-ins in the portal
 
-The portal's **Plugins** page lists every plug-in instance with its Forge Cell, vendor, station, health, consecutive failures, resource use, and last health check. Filter by vendor or status to find degraded or failed instances.
-
-![The Plugin Health page listing plug-in instances with their cell, vendor, station, health status, failure count, CPU and memory use, and last health check](../../../../assets/screenshots/portal-plugins.png)
-
-_Figure: Plug-in health, with sample data and fictional vendor names._
+The portal's **Plugins** page lists every plug-in instance with its Forge Cell, partner, station, health, consecutive failures, metrics connection state, and last heartbeat. Filter by partner or status to find degraded or failed instances. Resource CPU and memory are shown as **Not connected** until a provider metrics boundary is implemented; the preview never substitutes random values.
 
 ## Plug-in catalog
 

@@ -18,9 +18,9 @@ namespace Forge.ControlPlane.Mcp;
 /// Authentication (ForgeAuthentication):
 ///   - Real deployments: Entra ID bearer tokens; a 401 carries RFC 9728 protected resource
 ///     metadata at /.well-known/oauth-protected-resource/mcp so MCP clients can find Entra ID.
-///   - Demo mode (ADR-023): every request is signed in as the demo operator.
+///   - Demo mode: every request is signed in as the demo operator.
 ///
-/// Authorization (ADR-018): every tool class requires operator or platform.admin, and every tool
+/// Authorization: every tool class requires operator or platform.admin, and every tool
 /// that changes state also requires platform.admin. Tools the caller may not use are left out of
 /// tools/list and refused by tools/call. Each tool's annotations say whether it is read-only,
 /// destructive or idempotent, so agent hosts can decide when to ask for confirmation.
@@ -50,6 +50,7 @@ public static class ForgeMcpServer
             .WithTools<Tools.PlatformTools>()
             .WithTools<Tools.CatalogTools>()
             .WithTools<Tools.ForensicsTools>()
+            .WithTools<Tools.ScanTools>()
             // Composite agent workflows
             .WithTools<Workflows.FullOnboardingWorkflow>()
             .WithTools<Workflows.DrValidationDrillWorkflow>()

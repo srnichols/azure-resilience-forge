@@ -6,7 +6,7 @@ namespace Forge.ControlPlane.Tests.Services;
 
 /// <summary>
 /// Verifies <see cref="ManifestService.PublishAsync"/> sign + seal + state
-/// transition contract introduced in Phase-10 Slice D.
+/// transition contract used by manifest publication.
 /// </summary>
 public class ManifestServicePublishTests
 {

@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
@@ -14,13 +15,14 @@ using ModelContextProtocol.Authentication;
 namespace Forge.ControlPlane;
 
 /// <summary>
-/// Authentication and authorization for the control plane. Every endpoint needs a signed-in caller
-/// unless it opts out with <c>AllowAnonymous</c> (health, discovery, static assets, the error page).
+/// Authentication and authorization for the control plane. Every non-anonymous endpoint needs a
+/// signed-in caller with an accepted Forge role; real deployments also require the configured Entra tenant.
+/// Explicit <c>AllowAnonymous</c> remains limited to health, discovery, static assets, sign-out and error surfaces.
 /// <list type="bullet">
 /// <item>Real deployments: people sign in to the portal with Entra ID (OpenID Connect, then a
 /// cookie). Agents and API clients send Entra ID access tokens to /mcp, /graphql and /ws/events;
 /// a 401 there carries RFC 9728 protected resource metadata, so MCP clients can find Entra ID.</item>
-/// <item>Demo mode (ADR-023): <see cref="DemoAuthHandler"/> signs requests in with the demo roles:
+/// <item>Demo mode: <see cref="DemoAuthHandler"/> signs requests in with the demo roles:
 /// the identity Container Apps built-in authentication passes in when
 /// <see cref="ForgeAuthOptions.PlatformSignIn"/> is on, otherwise a local demo operator.</item>
 /// </list>
@@ -28,11 +30,14 @@ namespace Forge.ControlPlane;
 public static class ForgeAuthentication
 {
     /// <summary>
-    /// Policy for the agent-facing endpoints (/mcp, /graphql, /ws/events): a caller authenticated by
-    /// bearer token outside demo mode. Browsers never attach bearer tokens on their own, so no
-    /// cross-site request — WebSocket handshakes included — can ride on a portal session.
+    /// Policy for the agent-facing endpoints (/mcp, /graphql, /ws/events): outside demo mode, a caller
+    /// authenticated by bearer token with an accepted Forge role. Browsers never attach bearer tokens
+    /// on their own, so no cross-site request — WebSocket handshakes included — can ride on a portal session.
     /// </summary>
     public const string ApiPolicy = "Api";
+
+    /// <summary>Policy for a read-capable Forge caller in any transport.</summary>
+    public const string ReadPolicy = "ForgeRead";
 
     /// <summary>Where the portal sends a signed-in user who lacks the role a page needs.</summary>
     public const string AccessDeniedPath = "/access-denied";
@@ -60,10 +65,15 @@ public static class ForgeAuthentication
         else
         {
             AddEntraId(services, configuration.GetSection(AzureAdSection));
+            services.AddSingleton<IClaimsTransformation, ForgeTenantClaimsTransformation>();
         }
 
+        var fallbackPolicy = new AuthorizationPolicyBuilder();
+        RequireForgeReadRole(fallbackPolicy);
+
         services.AddAuthorizationBuilder()
-            .SetFallbackPolicy(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build())
+            .SetFallbackPolicy(fallbackPolicy.Build())
+            .AddPolicy(ReadPolicy, RequireForgeReadRole)
             .AddPolicy(ApiPolicy, policy =>
             {
                 if (!demoMode)
@@ -71,7 +81,7 @@ public static class ForgeAuthentication
                     policy.AddAuthenticationSchemes(McpAuthenticationDefaults.AuthenticationScheme);
                 }
 
-                policy.RequireAuthenticatedUser();
+                RequireForgeReadRole(policy);
             });
 
         services.AddCascadingAuthenticationState();
@@ -108,6 +118,11 @@ public static class ForgeAuthentication
                 [CookieAuthenticationDefaults.AuthenticationScheme, OpenIdConnectDefaults.AuthenticationScheme])
             : TypedResults.BadRequest();
 
+    private static void RequireForgeReadRole(AuthorizationPolicyBuilder policy) =>
+        policy
+            .RequireAuthenticatedUser()
+            .RequireRole(ForgeRoles.ReadAccess.Split(','));
+
     private static void AddEntraId(IServiceCollection services, IConfigurationSection azureAd)
     {
         // Portal: Entra ID sign-in redirect, then the session cookie.
@@ -138,5 +153,36 @@ public static class ForgeAuthentication
     {
         var instance = azureAd["Instance"] ?? DefaultEntraIdInstance;
         return $"{instance.TrimEnd('/')}/{azureAd["TenantId"]}/v2.0";
+    }
+}
+
+/// <summary>
+/// Enforces the configured-tenant boundary for real deployments after either bearer-token or sign-in authentication.
+/// A role-bearing principal without the expected tenant becomes anonymous before authorization runs.
+/// </summary>
+internal sealed class ForgeTenantClaimsTransformation(IConfiguration configuration) : IClaimsTransformation
+{
+    private readonly string? _configuredTenantId = configuration["AzureAd:TenantId"];
+
+    public Task<ClaimsPrincipal> TransformAsync(ClaimsPrincipal principal)
+    {
+        var authenticatedIdentities = principal.Identities
+            .Where(identity => identity.IsAuthenticated)
+            .ToArray();
+        if (authenticatedIdentities.Length == 0)
+        {
+            return Task.FromResult(new ClaimsPrincipal(new ClaimsIdentity()));
+        }
+
+        var hasExpectedTenant = !string.IsNullOrWhiteSpace(_configuredTenantId)
+            && authenticatedIdentities.All(identity =>
+                string.Equals(
+                    new ClaimsPrincipal(identity).GetTenantId(),
+                    _configuredTenantId,
+                    StringComparison.OrdinalIgnoreCase));
+
+        return hasExpectedTenant
+            ? Task.FromResult(new ClaimsPrincipal(authenticatedIdentities))
+            : Task.FromResult(new ClaimsPrincipal(new ClaimsIdentity()));
     }
 }

@@ -1,0 +1,35 @@
+{
+  "fixture": "invalid-unknown-key",
+  "results": {
+    "validation-twin": {
+      "valid": false,
+      "errors": [
+        "Module 'defender-posture': unknown key 'colour'"
+      ]
+    },
+    "recovery-twin-ephemeral": {
+      "valid": false,
+      "errors": [
+        "Module 'defender-posture': unknown key 'colour'"
+      ]
+    },
+    "recovery-twin-persistent": {
+      "valid": false,
+      "errors": [
+        "Module 'defender-posture': unknown key 'colour'"
+      ]
+    },
+    "forensic": {
+      "valid": false,
+      "errors": [
+        "Module 'defender-posture': unknown key 'colour'"
+      ]
+    },
+    "analytics": {
+      "valid": false,
+      "errors": [
+        "Module 'defender-posture': unknown key 'colour'"
+      ]
+    }
+  }
+}

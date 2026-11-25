@@ -1,6 +1,7 @@
 using Azure;
 using Azure.ResourceManager;
 using Azure.ResourceManager.ContainerRegistry;
+using Azure.ResourceManager.ContainerRegistry.Models;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
@@ -28,12 +29,13 @@ public sealed class PartnerAcrOptions
 /// <see cref="PartnerId.BuildActions"/>.
 ///
 /// Pre-requisite: the parent registry must be Premium (scope maps are
-/// unavailable on Basic / Standard). The control-plane's partner-registration
-/// flow is responsible for fast-failing when the registry is not Premium.
+/// unavailable on Basic / Standard). <see cref="EnsureScopeMapAsync"/> reads the registry first and refuses with a
+/// <see cref="BusinessRuleException"/> naming the SKU when it is not Premium, so a mis-set
+/// <c>PartnerAcr:RegistryName</c> is reported as that rather than as an opaque ARM failure.
 ///
-/// Layer: data-access. No business rules — call sites (catalog / partner
-/// registration service) own validation orchestration; this class only
-/// translates a <see cref="PartnerId"/> into an ARM call.
+/// Layer: data-access. The only rule here is that precondition on the registry it is bound to; the call sites
+/// (the catalog's partner registration) own the rest of the orchestration, and this class otherwise translates a
+/// <see cref="PartnerId"/> into an ARM call.
 /// </summary>
 public sealed partial class AzurePartnerAcrProvisioner : IPartnerAcrProvisioner
 {
@@ -67,7 +69,11 @@ public sealed partial class AzurePartnerAcrProvisioner : IPartnerAcrProvisioner
         var actions = PartnerId.BuildActions(partnerId);
         var prefix = PartnerId.RepositoryPrefix(partnerId);
 
-        var scopeMaps = GetScopeMapCollection();
+        var registry = GetRegistry();
+        var registryData = (await registry.GetAsync(ct).ConfigureAwait(false)).Value.Data;
+        RequirePremium(registryData.Sku?.Name, _options.RegistryName);
+
+        var scopeMaps = registry.GetScopeMaps();
         var data = new ScopeMapData
         {
             Description = $"Forge partner scope map — restricts pull/push to {prefix}/*",
@@ -98,7 +104,7 @@ public sealed partial class AzurePartnerAcrProvisioner : IPartnerAcrProvisioner
         PartnerId.Validate(partnerId);
 
         var name = PartnerId.ScopeMapName(partnerId);
-        var scopeMaps = GetScopeMapCollection();
+        var scopeMaps = GetRegistry().GetScopeMaps();
 
         try
         {
@@ -117,14 +123,28 @@ public sealed partial class AzurePartnerAcrProvisioner : IPartnerAcrProvisioner
         }
     }
 
-    private ScopeMapCollection GetScopeMapCollection()
+    /// <summary>
+    /// Scope maps exist only on a Premium registry. Refusing here, with the SKU in the message, tells an administrator
+    /// what is wrong when <c>PartnerAcr:RegistryName</c> points at a Basic or Standard registry.
+    /// </summary>
+    /// <exception cref="BusinessRuleException">The registry is not Premium.</exception>
+    internal static void RequirePremium(ContainerRegistrySkuName? sku, string registryName)
+    {
+        if (sku != ContainerRegistrySkuName.Premium)
+        {
+            var actual = sku?.ToString() ?? "of an unknown SKU";
+            throw new BusinessRuleException(
+                $"Registry '{registryName}' is {actual}; per-partner scope maps need a Premium registry.");
+        }
+    }
+
+    private ContainerRegistryResource GetRegistry()
     {
         var registryId = ContainerRegistryResource.CreateResourceIdentifier(
             _options.SubscriptionId,
             _options.ResourceGroupName,
             _options.RegistryName);
-        var registry = _arm.GetContainerRegistryResource(registryId);
-        return registry.GetScopeMaps();
+        return _arm.GetContainerRegistryResource(registryId);
     }
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Ensuring ACR scope map {ScopeMap} on registry {Registry} for partner {PartnerId}.")]

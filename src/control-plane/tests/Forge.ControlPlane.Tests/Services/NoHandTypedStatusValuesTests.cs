@@ -5,8 +5,7 @@ namespace Forge.ControlPlane.Tests.Services;
 
 /// <summary>
 /// The status and key strings that have constants (<c>PluginStatus</c>, <c>CleanRoomStatus</c>, <c>WorkflowStepStatus</c>,
-/// <c>WorkflowStatus</c> and <c>PartnerKeys</c>) are typed once, in those classes (Batch 10c-3a / clean-code finding
-/// CC-6, and the architecture Temper Guard on hand-typed values from a small set). A literal typed anywhere else drifts
+/// <c>WorkflowStatus</c> and <c>PartnerKeys</c>) are typed once, in those classes. A literal typed anywhere else drifts
 /// silently: this scans the app's source, so the next one is a failing test with its file and line instead of a review
 /// comment. Only words that mean one of these values wherever they stand alone in a string are listed; a word that is
 /// also ordinary text ("error", "completed", "active") is left to review.

@@ -3,9 +3,9 @@ using Forge.ControlPlane.Models;
 namespace Forge.ControlPlane.Branding;
 
 /// <summary>
-/// The portal's status colours, and the one place that decides which colour a status gets (Batch 10c-3b / clean-code
-/// finding CC-6). A colour is a CSS design token defined in <c>forge-portal.css</c>, so it follows the theme. A page
-/// puts the token on a badge (<c>BackgroundColor="@StatusColors.ForPlugin(status)"</c>) instead of typing
+/// The portal's status colours, and the one place that decides which colour a status gets. A colour is a CSS design token
+/// defined in <c>forge-portal.css</c>, so it follows the theme. A page puts the token on a badge
+/// (<c>BackgroundColor="@StatusColors.ForPlugin(status)"</c>) instead of typing
 /// <c>var(--status-…)</c>, so a status shown on two pages gets the same colour on both. A new status needs a colour
 /// here: the tests list every member of each status set, so a new one fails until it has a decision, and
 /// <c>NoHandTypedStatusColorsTests</c> keeps the token names out of the pages.

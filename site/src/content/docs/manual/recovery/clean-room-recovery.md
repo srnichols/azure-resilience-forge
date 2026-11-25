@@ -108,7 +108,7 @@ Open **Clean Room** to see every session with its Forge Cell, reason, status, an
 
 _Figure: Clean-room sessions, with the details panel open._
 
-A session moves through `active`, `attesting`, and then `completed` or `failed`. Attestation stays **Pending** until the checks in [Validate before promotion](#validate-before-promotion) pass.
+A non-demo control-plane request starts in `activating`. A configured recovery provider must supply the measured transition to `active`, the identity checks, and attestation evidence before promotion can proceed; otherwise the provider-dependent operations refuse to invent a result. This preview does not complete those provider transitions. Demo scenarios display sample `active`, `attesting`, and `completed` or `failed` states, and attestation stays **Pending** until the checks in [Validate before promotion](#validate-before-promotion) pass.
 
 ## Related
 

@@ -14,7 +14,7 @@ public sealed class CellService : ICellService
     private readonly TimeProvider _time;
     private readonly Func<ICustomerService>? _customers;
 
-    private const int DefaultRegionCapacity = 50;
+    internal const int DefaultRegionCapacity = 50;
 
     /// <param name="timeProvider">The clock for CELL timestamps and health checks.</param>
     /// <param name="customers">
@@ -267,7 +267,7 @@ public sealed class CellService : ICellService
     // Private helpers
     // -----------------------------------------------------------------------
 
-    private static CellHealthScore ComputeHealthScore(Cell cell, DateTimeOffset now)
+    internal static CellHealthScore ComputeHealthScore(Cell cell, DateTimeOffset now)
     {
         // 4-dimension health scoring: infrastructure, plugin, network, data
         double infraScore = cell.Status switch
@@ -310,7 +310,7 @@ public sealed class CellService : ICellService
             AssessedAt: now);
     }
 
-    private static (CellType Type, string Size) MapTierToCellSpec(string tier) => tier.ToLowerInvariant() switch
+    internal static (CellType Type, string Size) MapTierToCellSpec(string tier) => tier.ToLowerInvariant() switch
     {
         "gold" => (CellType.RecoveryTwinPersistent, CellSizes.Large),
         "silver" => (CellType.RecoveryTwinPersistent, CellSizes.Standard),
@@ -333,9 +333,7 @@ public sealed class CellService : ICellService
         return _regionCapacity.GetOrAdd(region.ToLowerInvariant(), _ => new RegionCapacity(DefaultRegionCapacity, 0));
     }
 
-    private static string NewCellId() => $"cell-{Guid.NewGuid():N}"[..12];
-
-    /// <summary>Stores a new CELL in a region where the caller has already reserved its slot.</summary>
+    internal static string NewCellId() => $"cell-{Guid.NewGuid():N}"[..12];
     private Cell AddCell(string customerId, string region, CellType type, string size)
     {
         var cell = new Cell

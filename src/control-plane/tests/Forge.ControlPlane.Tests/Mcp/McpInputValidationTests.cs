@@ -10,7 +10,7 @@ using Xunit;
 namespace Forge.ControlPlane.Tests.Mcp;
 
 /// <summary>
-/// What an agent is told when it gives a tool input the platform can't use (Batch 10b-3 / arch-review finding CR-2).
+/// What an agent is told when it gives a tool input the platform can't use.
 /// <c>mcp.instructions.md</c> promises that input is validated at the tool boundary, but no tool did: a region
 /// called "mars" was given capacity, a size could be any text, and a CELL could be created for a customer that
 /// doesn't exist. Each of those is now a tool error that says what was wrong, through the real MCP endpoint on the
@@ -175,6 +175,35 @@ public sealed class McpInputValidationTests(McpErrorContractTests.DemoHost demo)
     }
 
     [Fact]
+    public async Task ScanToolDescriptions_OfferTheCellTypesModesPrioritiesClassesAndStatusesTheScanServiceAccepts()
+    {
+        var tools = (await demo.Client.ListToolsAsync(cancellationToken: Ct)).ToDictionary(t => t.Name);
+
+        Assert.All(ScanCellTypes.All, cellType => Assert.Contains(cellType, Describe(tools["scan_profile_resolve"], "cellType"), StringComparison.Ordinal));
+        Assert.All(ScanModes.All, mode => Assert.Contains(mode, tools["scan_profile_resolve"].Description, StringComparison.Ordinal));
+        Assert.All(ScanPriorities.All, priority => Assert.Contains(priority, Describe(tools["scan_module_list"], "priority"), StringComparison.Ordinal));
+        Assert.All(ScanModuleClasses.All, moduleClass => Assert.Contains(moduleClass, Describe(tools["scan_module_list"], "moduleClass"), StringComparison.Ordinal));
+        Assert.All(ScanModuleStatuses.All, status => Assert.Contains(status, Describe(tools["scan_module_list"], "status"), StringComparison.Ordinal));
+
+        // What a description offers, the tool takes: a value in the list that the service would refuse is a description that lies.
+        var refused = new List<string>();
+        foreach (var cellType in ScanCellTypes.All)
+        {
+            await CallAsync("scan_profile_resolve", new() { ["cellType"] = cellType }, refused);
+        }
+
+        foreach (var (argument, values) in new (string Argument, IReadOnlyList<string> Values)[] { ("priority", ScanPriorities.All), ("moduleClass", ScanModuleClasses.All), ("status", ScanModuleStatuses.All) })
+        {
+            foreach (var value in values)
+            {
+                await CallAsync("scan_module_list", new() { [argument] = value }, refused);
+            }
+        }
+
+        Assert.Empty(refused);
+    }
+
+    [Fact]
     public async Task EveryServiceRule_IsEnforcedByTheDeployedWiring_NotOnlyByTheServiceInIsolation()
     {
         // The services take their collaborators optionally, so a unit test can build one alone; the app must supply them.
@@ -200,6 +229,16 @@ public sealed class McpInputValidationTests(McpErrorContractTests.DemoHost demo)
 
         Assert.True(response.IsError, $"{tool} should have failed, and answered: {Text(response)}");
         return Text(response);
+    }
+
+    private async Task CallAsync(string tool, Dictionary<string, object?> arguments, List<string> refused)
+    {
+        var response = await demo.Client.CallToolAsync(tool, arguments, cancellationToken: Ct);
+
+        if (response.IsError == true)
+        {
+            refused.Add($"{tool}({string.Join(", ", arguments.Select(argument => $"{argument.Key}={argument.Value}"))}): {Text(response)}");
+        }
     }
 
     private static string Describe(McpClientTool tool, string parameter) =>

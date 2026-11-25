@@ -1,0 +1,6 @@
+{
+  "defender-posture": { "enabled": true, "mode": "gate", "required": true },
+  "defender-storage-scan": { "enabled": true, "options": { "maxScanGb": 100, "timeoutMinutes": 45 } },
+  "purview": { "enabled": true },
+  "defender-ti": { "enabled": false }
+}

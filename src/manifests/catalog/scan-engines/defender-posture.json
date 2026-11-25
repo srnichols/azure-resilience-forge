@@ -1,0 +1,52 @@
+{
+  "id": "defender-posture",
+  "displayName": "Defender for Cloud posture and policy compliance",
+  "priority": "P1",
+  "group": "core-security",
+  "status": "available",
+  "class": "posture",
+  "appliesTo": ["environment"],
+  "verdictSource": "control-plane",
+  "weight": 2,
+  "prerequisites": [
+    { "id": "rbac", "kind": "rbac", "description": "The scan runner can read Defender for Cloud assessments, Azure Policy state and alerts for the twin resource group" },
+    { "id": "defender-plan", "kind": "defender-plan", "description": "The Defender for Cloud plan that produces the posture assessments is enabled on the subscription" }
+  ],
+  "defaults": {
+    "byCellType": {
+      "validation-twin": { "enabled": true, "mode": "advisory", "required": false },
+      "recovery-twin-ephemeral": { "enabled": true, "mode": "advisory", "required": false },
+      "recovery-twin-persistent": { "enabled": true, "mode": "advisory", "required": false },
+      "forensic": { "enabled": true, "mode": "advisory", "required": false },
+      "analytics": { "enabled": true, "mode": "advisory", "required": false }
+    }
+  },
+  "options": {
+    "defaults": { "remediation": "none", "policySeverity": "medium", "waitForAssessmentsMinutes": 0, "maxFindings": 100, "timeoutMinutes": 15 },
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "remediation": { "enum": ["none"] },
+        "policySeverity": { "enum": ["critical", "high", "medium", "low", "info"] },
+        "waitForAssessmentsMinutes": { "type": "number", "minimum": 0, "maximum": 480 },
+        "maxFindings": { "type": "integer", "minimum": 1, "maximum": 1000 },
+        "timeoutMinutes": { "type": "integer", "minimum": 1, "maximum": 480 }
+      }
+    }
+  },
+  "billing": {
+    "model": "none",
+    "unit": "none",
+    "notes": "No incremental cost beyond the Defender for Cloud and related plans already configured. Runtime coverage depends on the assessments, policy states, and alert tables available in the target subscription and workspace."
+  },
+  "egress": [],
+  "identityRoles": [
+    { "kind": "builtin", "name": "Reader", "scope": "twin-resource-group", "reason": "Read the state of the twin resources" },
+    { "kind": "builtin", "name": "Security Reader", "scope": "twin-resource-group", "reason": "Read Defender for Cloud assessments and alerts" },
+    { "kind": "builtin", "name": "Log Analytics Reader", "scope": "workspace", "reason": "Read security alerts raised during the drill window" }
+  ],
+  "implementation": { "script": "defender-posture.ps1" },
+  "docs": ["S01", "S05", "S06", "S07", "S12", "S13"],
+  "retires": []
+}

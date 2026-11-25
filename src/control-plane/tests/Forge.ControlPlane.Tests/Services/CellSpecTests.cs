@@ -5,7 +5,7 @@ using Xunit;
 namespace Forge.ControlPlane.Tests.Services;
 
 /// <summary>
-/// The lists a CELL's region, size and pairing mode come from (Batch 10b-3 / arch-review finding CR-2). One list
+/// The lists a CELL's region, size and pairing mode come from. One list
 /// each, so the service, the tools, the GraphQL mutations, the onboarding wizard and the demo data can't disagree
 /// about what is allowed: before, the service accepted any text, and gave capacity to a region called "mars".
 /// </summary>

@@ -22,7 +22,7 @@ public class DrValidationMutations
     /// <param name="ct">Cancels the request.</param>
     /// <exception cref="ArgumentException"><paramref name="cellId"/> is blank or <paramref name="testProfile"/> is unsupported.</exception>
     /// <exception cref="NotFoundException">The CELL id does not exist.</exception>
-    /// <exception cref="BusinessRuleException">The CELL cannot accept a DR validation drill in its current status.</exception>
+    /// <exception cref="BusinessRuleException">The host is not a demo (drills are only simulated), or the CELL cannot accept a DR validation drill in its current status.</exception>
     [Authorize(Roles = [ForgeRoles.PlatformAdmin])]
     public async Task<Operation> TriggerDrValidation(
         IDrValidationService drService,
@@ -60,6 +60,7 @@ public class DrValidationMutations
     /// <param name="ct">Cancels the request.</param>
     /// <exception cref="ArgumentException"><paramref name="cellId"/> or <paramref name="cronExpression"/> is blank, or <paramref name="testProfile"/> is unsupported.</exception>
     /// <exception cref="NotFoundException">The CELL id does not exist.</exception>
+    /// <exception cref="BusinessRuleException">The host is not a demo (nothing runs a schedule outside one).</exception>
     [Authorize(Roles = [ForgeRoles.PlatformAdmin])]
     public async Task<Operation> ScheduleDrValidation(
         IDrValidationService drService,

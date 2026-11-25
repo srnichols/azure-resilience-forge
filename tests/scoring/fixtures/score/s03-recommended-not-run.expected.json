@@ -1,0 +1,49 @@
+{
+  "derivation": [
+    "securityHealth: malware-scan has weight 3, coverage 1 and score 1, so 3 x 1 x 1 = 3; posture-scan is recommended and did not run, so it is in D with weight 2, coverage 0 and score 0 (2 x 0 x 0 = 0); (3 + 0) / (3 + 2) = 0.6.",
+    "The other three dimensions are 1: every module is complete with no finding, and recoveryHealth has no target row.",
+    "overall = 100 x (0.30 x 1 + 0.20 x 1 + 0.30 x 1 + 0.20 x 0.6) = 100 x 0.92 = 92.0, which is Excellent, and pass is true.",
+    "A recommended module that did not run is in D and is not complete, so recommended-not-run:posture-scan is listed and overallResult is partial, never pass."
+  ],
+  "scoreVersion": "2.0",
+  "overall": 92.0,
+  "grade": "Excellent",
+  "pass": true,
+  "overallResult": "partial",
+  "dataHealth": 1.0,
+  "infraHealth": 1.0,
+  "recoveryHealth": 1.0,
+  "securityHealth": 0.6,
+  "dimensions": [
+    {
+      "name": "dataHealth", "weight": 0.3, "value": 1.0, "capped": false,
+      "components": [
+        { "kind": "module", "id": "restore-provider", "stage": "restore", "weight": 1, "coverage": 1, "score": 1, "included": true },
+        { "kind": "module", "id": "integrity-check", "stage": "integrity", "weight": 1, "coverage": 1, "score": 1, "included": true }
+      ]
+    },
+    {
+      "name": "infraHealth", "weight": 0.2, "value": 1.0, "capped": false,
+      "components": [
+        { "kind": "module", "id": "protection-posture", "stage": "protect", "weight": 1, "coverage": 1, "score": 1, "included": true },
+        { "kind": "module", "id": "twin-builder", "stage": "deploy", "weight": 1, "coverage": 1, "score": 1, "included": true }
+      ]
+    },
+    {
+      "name": "recoveryHealth", "weight": 0.3, "value": 1.0, "capped": false,
+      "components": [
+        { "kind": "module", "id": "functional-probes", "stage": "functional", "weight": 1, "coverage": 1, "score": 1, "included": true }
+      ]
+    },
+    {
+      "name": "securityHealth", "weight": 0.2, "value": 0.6, "capped": false,
+      "components": [
+        { "kind": "module", "id": "malware-scan", "stage": "scan", "weight": 3, "coverage": 1, "score": 1, "included": true },
+        { "kind": "recommended", "id": "posture-scan", "stage": "scan", "weight": 2, "coverage": 0, "score": 0, "included": true }
+      ]
+    }
+  ],
+  "caps": [],
+  "reasons": [ "recommended-not-run:posture-scan" ],
+  "corroboration": []
+}

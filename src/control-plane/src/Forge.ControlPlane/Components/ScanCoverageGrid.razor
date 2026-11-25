@@ -1,0 +1,233 @@
+@* The scan coverage of one drill: a row for each scan module that ran, and a row for each recommended module that
+   did not. It is built to be honest. Each coverage state has words of its own, so no state is told by colour alone; a module that
+   was only partly inspected, could not run, was left out or was never run is never shown in a way that reads as a pass; the share of
+   its scope a module inspected is shown as text and as a percentage that is rounded down, so only a whole scope reads as 100; and the
+   rows come problems first. A module is named by its id and is never a link: a coverage row can carry an id the catalog does not
+   hold (partner-scan), so nothing here looks the catalog up. *@
+@using System.Collections.Frozen
+@using System.Globalization
+
+@if (Coverage is null)
+{
+    <EmptyState Compact="true" Title="No scan coverage" Description="@NoCoverageMessage" />
+}
+else if (_rows.Count == 0)
+{
+    <EmptyState Compact="true" Title="No scan modules" Description="No scan module ran in this drill, and none was recommended for its CELL type." />
+}
+else
+{
+    <ResourceGrid TItem="CoverageRow" Items="@_items">
+        <FluentDataGrid Items="@_items"
+                        Class="forge-grid"
+                        aria-label="Scan coverage by module"
+                        GridTemplateColumns="1.5fr 0.7fr 0.8fr 1.3fr 1fr 1.8fr 1.5fr">
+            <PropertyColumn Property="@(row => row.Id)" Title="Module" />
+            <PropertyColumn Property="@(row => row.ModeText)" Title="Mode" />
+            <PropertyColumn Property="@(row => row.RequiredText)" Title="Required" />
+            <TemplateColumn Title="Coverage">
+                <StatusPill Kind="@context.StateKind" Label="@context.StateLabel" />
+            </TemplateColumn>
+            <PropertyColumn Property="@(row => row.InspectedText)" Title="Inspected" />
+            <PropertyColumn Property="@(row => row.ReasonText)" Title="Reason" />
+            <PropertyColumn Property="@(row => row.FindingsText)" Title="Findings" />
+        </FluentDataGrid>
+    </ResourceGrid>
+}
+
+@code {
+    /// <summary>What a drill that ran before scan coverage was recorded shows in place of the grid.</summary>
+    public const string NoCoverageMessage = "This drill ran before scan coverage was recorded.";
+
+    /// <summary>The label of a recommended module that has no result: it was never inspected.</summary>
+    public const string RecommendedNotRunLabel = "Recommended, not run";
+
+    private const string UnknownStateLabel = "Unknown";
+    private const string Dash = "—";
+    private const string NotRecordedText = "Not recorded";
+    private const string NotInspectedText = "Not inspected";
+    private const string NoFindingsText = "None reported";
+    private const string NotRunReason = "Recommended for this CELL type, but it has no result: nothing was inspected.";
+
+    // The order of the rows: what blocks the gate first, then what does not but is not whole, then the rest.
+    private const int RequiredIncomplete = 0;
+    private const int GateFinding = 1;
+    private const int OtherIncomplete = 2;
+    private const int NoProblem = 3;
+
+    // The words and the pill of each coverage state. A state that is not here is shown as unknown and as a problem: it is never
+    // taken for a complete one.
+    private static readonly FrozenDictionary<string, (StatusPill.StatusKind Kind, string Label)> States =
+        new Dictionary<string, (StatusPill.StatusKind Kind, string Label)>
+        {
+            [ScanCoverageStates.Complete] = (StatusPill.StatusKind.Success, "Complete"),
+            [ScanCoverageStates.Partial] = (StatusPill.StatusKind.Warning, "Partial"),
+            [ScanCoverageStates.Skipped] = (StatusPill.StatusKind.Neutral, "Skipped"),
+            [ScanCoverageStates.Unavailable] = (StatusPill.StatusKind.Warning, "Unavailable"),
+            [ScanCoverageStates.NotApplicable] = (StatusPill.StatusKind.Neutral, "Not applicable"),
+        }.ToFrozenDictionary(StringComparer.Ordinal);
+
+    /// <summary>The grid as text, for the CSV export: the same words and numbers the grid shows, with no unit in a cell.</summary>
+    public static readonly IReadOnlyList<CsvColumn<CoverageRow>> CsvColumns =
+    [
+        new("Module", row => row.Id),
+        new("Mode", row => row.Mode),
+        new("Required", row => row.Required is { } required ? YesNo(required) : null),
+        new("Coverage state", row => row.StateLabel),
+        new("Fraction inspected (0-1)", row => row.FractionText),
+        new("Inspected (%)", row => row.PercentText),
+        new("Reason", row => row.Reason),
+        new("Critical findings", row => Count(row, counts => counts.Critical)),
+        new("High findings", row => Count(row, counts => counts.High)),
+        new("Medium findings", row => Count(row, counts => counts.Medium)),
+        new("Low findings", row => Count(row, counts => counts.Low)),
+        new("Info findings", row => Count(row, counts => counts.Info)),
+    ];
+
+    /// <summary>What the scan station covered in one drill; <see langword="null"/> for a drill that ran before coverage was recorded.</summary>
+    [Parameter] public DrScanCoverage? Coverage { get; set; }
+
+    private IReadOnlyList<CoverageRow> _rows = [];
+    private IQueryable<CoverageRow> _items = Enumerable.Empty<CoverageRow>().AsQueryable();
+
+    protected override void OnParametersSet()
+    {
+        _rows = Coverage is null ? [] : RowsOf(Coverage);
+        _items = _rows.AsQueryable();
+    }
+
+    /// <summary>One row of the grid: what a module covered, or a recommended module that has no result.</summary>
+    /// <param name="Id">The module id; the row's name.</param>
+    /// <param name="Mode">The mode the module ran in; <see langword="null"/> when it did not run, which is unknown.</param>
+    /// <param name="Required">Whether incomplete coverage of the module fails the stage; <see langword="null"/> when it did not run.</param>
+    /// <param name="StateKind">The pill's kind; only a complete module is a success.</param>
+    /// <param name="StateLabel">The words of the state.</param>
+    /// <param name="Inspected">The share of the module's scope that was inspected, from 0 to 1, rounded down to a tenth of a percent.</param>
+    /// <param name="Reason">Why the coverage is not complete, in words; <see langword="null"/> when it is.</param>
+    /// <param name="Findings">The findings by severity; <see langword="null"/> when the module did not run, which is not the same as none.</param>
+    public sealed record CoverageRow(
+        string Id,
+        string? Mode,
+        bool? Required,
+        StatusPill.StatusKind StateKind,
+        string StateLabel,
+        decimal Inspected,
+        string? Reason,
+        ScanFindingCounts? Findings)
+    {
+        public string ModeText => Mode ?? Dash;
+
+        public string RequiredText => Required is { } required ? YesNo(required) : Dash;
+
+        public string FractionText => FractionOf(Inspected);
+
+        public string PercentText => PercentOf(Inspected);
+
+        public string InspectedText => ShareOf(Inspected);
+
+        public string ReasonText => Reason ?? Dash;
+
+        public string FindingsText => Findings is null ? NotInspectedText : FindingsOf(Findings);
+    }
+
+    /// <summary>
+    /// The rows of a coverage, problems first: a required module that is not complete, then a gate module with a high or critical
+    /// finding, then every other module that is not complete or did not run, then the rest; each group in ordinal id order.
+    /// </summary>
+    public static IReadOnlyList<CoverageRow> RowsOf(DrScanCoverage coverage)
+    {
+        ArgumentNullException.ThrowIfNull(coverage);
+
+        var ran = coverage.Modules.Select(module => (Bucket: BucketOf(module), Row: RowOf(module)));
+        var notRun = coverage.RecommendedNotRun.Select(id => (Bucket: OtherIncomplete, Row: NotRunRowOf(id)));
+        return ran.Concat(notRun)
+            .OrderBy(entry => entry.Bucket)
+            .ThenBy(entry => entry.Row.Id, StringComparer.Ordinal)
+            .Select(entry => entry.Row)
+            .ToList();
+    }
+
+    /// <summary>A share from 0 to 1 as text and as a percentage, rounded down: <c>0.625 (62.5%)</c>. Only a whole share reads as 100%.</summary>
+    public static string ShareText(double fraction) => ShareOf(RoundedShare(fraction));
+
+    private static int BucketOf(ScanModuleCoverage module)
+    {
+        var incomplete = IsIncomplete(module.State);
+        if (module.Required && incomplete)
+        {
+            return RequiredIncomplete;
+        }
+
+        if (HasGateFinding(module))
+        {
+            return GateFinding;
+        }
+
+        return incomplete ? OtherIncomplete : NoProblem;
+    }
+
+    // A module that has nothing to inspect never blocks, and neither does a complete one; any state this grid does not know counts as
+    // not complete.
+    private static bool IsIncomplete(string state) => state is not (ScanCoverageStates.Complete or ScanCoverageStates.NotApplicable);
+
+    // Only a gate module fails the drill with a finding, and only a high or a critical one; an advisory module never does.
+    private static bool HasGateFinding(ScanModuleCoverage module) =>
+        string.Equals(module.Mode, ScanModes.Gate, StringComparison.Ordinal)
+        && (module.FindingCounts.Critical > 0 || module.FindingCounts.High > 0);
+
+    private static CoverageRow RowOf(ScanModuleCoverage module)
+    {
+        var (kind, label) = States.TryGetValue(module.State, out var known) ? known : (StatusPill.StatusKind.Warning, UnknownStateLabel);
+        return new CoverageRow(module.Id, module.Mode, module.Required, kind, label, RoundedShare(module.Fraction), ReasonOf(module), module.FindingCounts);
+    }
+
+    private static CoverageRow NotRunRowOf(string id) =>
+        new(id, null, null, StatusPill.StatusKind.Warning, RecommendedNotRunLabel, 0m, NotRunReason, null);
+
+    // A reason is a token such as awaiting-scan; the grid says it in words. A module that is not complete and gave none says so.
+    private static string? ReasonOf(ScanModuleCoverage module)
+    {
+        if (string.IsNullOrWhiteSpace(module.Reason))
+        {
+            return string.Equals(module.State, ScanCoverageStates.Complete, StringComparison.Ordinal) ? null : NotRecordedText;
+        }
+
+        var words = module.Reason.Replace('-', ' ').Trim();
+        return words.Length == 0 ? NotRecordedText : $"{char.ToUpperInvariant(words[0])}{words[1..]}";
+    }
+
+    // The share of a scope that was inspected, rounded down to a tenth of a percent, so that a share just under a whole never shows as
+    // 100%. A number that is not a share (below 0, above 1, or NaN, which fails both comparisons) claims nothing and shows as 0.
+    private static decimal RoundedShare(double fraction) =>
+        fraction >= 0 && fraction <= 1 ? Math.Floor((decimal)fraction * 1000m) / 1000m : 0m;
+
+    private static string FractionOf(decimal inspected) => inspected.ToString("0.###", CultureInfo.InvariantCulture);
+
+    private static string PercentOf(decimal inspected) => (inspected * 100m).ToString("0.#", CultureInfo.InvariantCulture);
+
+    private static string ShareOf(decimal inspected) => $"{FractionOf(inspected)} ({PercentOf(inspected)}%)";
+
+    private static string FindingsOf(ScanFindingCounts counts)
+    {
+        var parts = new List<string>(5);
+        Add(counts.Critical, ScanFindingSeverities.Critical);
+        Add(counts.High, ScanFindingSeverities.High);
+        Add(counts.Medium, ScanFindingSeverities.Medium);
+        Add(counts.Low, ScanFindingSeverities.Low);
+        Add(counts.Info, ScanFindingSeverities.Info);
+        return parts.Count == 0 ? NoFindingsText : string.Join(", ", parts);
+
+        void Add(int count, string severity)
+        {
+            if (count > 0)
+            {
+                parts.Add($"{count.ToString(CultureInfo.InvariantCulture)} {severity}");
+            }
+        }
+    }
+
+    private static string YesNo(bool value) => value ? "Yes" : "No";
+
+    private static string? Count(CoverageRow row, Func<ScanFindingCounts, int> severity) =>
+        row.Findings is null ? null : severity(row.Findings).ToString(CultureInfo.InvariantCulture);
+}

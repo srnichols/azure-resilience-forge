@@ -1,4 +1,4 @@
-/* ─── Design Tokens (Slice 2 — Token System) ─── */
+/* ─── Design Tokens (implementation stage — Token System) ─── */
 :root {
     /* Status tokens */
     --status-success: #107C10;
@@ -288,7 +288,7 @@ body.forge-density-compact .forge-page-body {
 }
 
 /* ------------------------------------------------------------------
-   Blade stack — Azure Portal right-side panel pattern (Slice 3).
+   Blade stack — Azure Portal right-side panel pattern (implementation stage).
    ------------------------------------------------------------------ */
 .forge-blade-overlay {
     position: fixed;
@@ -397,7 +397,7 @@ body.forge-density-compact .forge-page-body {
 }
 
 /* ------------------------------------------------------------------
-   CommandBar — sticky toolbar below breadcrumb (Slice 4)
+   CommandBar — sticky toolbar below breadcrumb (implementation stage)
    ------------------------------------------------------------------ */
 .forge-command-bar {
     display: flex;
@@ -430,7 +430,7 @@ body.forge-density-compact .forge-page-body {
 }
 
 /* ------------------------------------------------------------------
-   ResourceGrid — filter + grid wrapper (Slice 4)
+   ResourceGrid — filter + grid wrapper (implementation stage)
    ------------------------------------------------------------------ */
 .forge-resource-grid {
     display: flex;

@@ -1,0 +1,49 @@
+{
+  "id": "ai-content-guard",
+  "displayName": "AI content guard (document-attack screening)",
+  "priority": "P3",
+  "group": "advanced-security",
+  "status": "planned",
+  "class": "ai-safety",
+  "appliesTo": ["ai-content"],
+  "verdictSource": "cloud-side",
+  "weight": 1,
+  "prerequisites": [
+    { "id": "customer-config", "kind": "customer-config", "description": "A Content Safety resource in the same tenant and region as the CELL, and the guardrail of the deployment that reads the content, are configured" },
+    { "id": "region", "kind": "region", "description": "The region of the CELL supports the Content Safety document-attack detection" },
+    { "id": "rbac", "kind": "rbac", "description": "The scan runner can call the Content Safety resource and read the restored content" }
+  ],
+  "defaults": {
+    "byCellType": {
+      "validation-twin": { "enabled": false, "mode": "advisory", "required": false },
+      "recovery-twin-ephemeral": { "enabled": false, "mode": "advisory", "required": false },
+      "recovery-twin-persistent": { "enabled": false, "mode": "advisory", "required": false },
+      "forensic": { "enabled": false, "mode": "advisory", "required": false },
+      "analytics": { "enabled": false, "mode": "advisory", "required": false }
+    }
+  },
+  "options": {
+    "defaults": { "remediation": "none", "timeoutMinutes": 15 },
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "remediation": { "enum": ["none"] },
+        "timeoutMinutes": { "type": "integer", "minimum": 1, "maximum": 480 }
+      }
+    }
+  },
+  "billing": {
+    "model": "episodic",
+    "unit": "text record screened",
+    "notes": "Content Safety text records, per document screened"
+  },
+  "egress": [],
+  "identityRoles": [
+    { "kind": "builtin", "name": "Cognitive Services User", "scope": "ai-service", "reason": "Call the Content Safety resource" },
+    { "kind": "builtin", "name": "Storage Blob Data Reader", "scope": "storage-account", "reason": "Read the restored documents to screen" },
+    { "kind": "builtin", "name": "Reader", "scope": "twin-resource-group", "reason": "Read the state of the twin resources" }
+  ],
+  "docs": ["S01", "S05", "S06", "S07", "S12", "S13"],
+  "retires": []
+}

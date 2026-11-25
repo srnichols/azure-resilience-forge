@@ -101,12 +101,30 @@ public sealed class CosmosRepository
     }
 
     /// <summary>Delete an item by ID and partition key.</summary>
-    public async Task DeleteAsync(string containerName, string id, PartitionKey partitionKey, CancellationToken ct = default)
+    public async Task DeleteAsync(string containerName, string id, PartitionKey partitionKey, CancellationToken ct = default) =>
+        await DeleteItemAsync(containerName, id, partitionKey, etag: null, ct);
+
+    /// <summary>Delete an item only if its ETag still matches the version that was read.</summary>
+    public async Task DeleteWithETagAsync(
+        string containerName,
+        string id,
+        PartitionKey partitionKey,
+        string etag,
+        CancellationToken ct = default) =>
+        await DeleteItemAsync(containerName, id, partitionKey, etag, ct);
+
+    private async Task DeleteItemAsync(
+        string containerName,
+        string id,
+        PartitionKey partitionKey,
+        string? etag,
+        CancellationToken ct)
     {
         var container = _containerFor(containerName);
+        var options = etag is null ? null : new ItemRequestOptions { IfMatchEtag = etag };
         try
         {
-            await container.DeleteItemAsync<object>(id, partitionKey, cancellationToken: ct);
+            await container.DeleteItemAsync<object>(id, partitionKey, options, ct);
         }
         catch (CosmosException ex) when (ex.StatusCode == HttpStatusCode.NotFound)
         {

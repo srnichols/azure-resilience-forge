@@ -1,0 +1,35 @@
+{
+  "fixture": "invalid-unknown-module-with-mode",
+  "results": {
+    "validation-twin": {
+      "valid": false,
+      "errors": [
+        "Unknown scan module 'defender-storage-scn'. Known: ai-content-guard, backup-threat-verdict, defender-agentless-vm, defender-containers, defender-posture, defender-sensitive-data, defender-sql, defender-storage-scan, defender-ti, egress-observability, guest-av-scan, isolation-proof, mdti-premium, purview, security-copilot, sql-classification"
+      ]
+    },
+    "recovery-twin-ephemeral": {
+      "valid": false,
+      "errors": [
+        "Unknown scan module 'defender-storage-scn'. Known: ai-content-guard, backup-threat-verdict, defender-agentless-vm, defender-containers, defender-posture, defender-sensitive-data, defender-sql, defender-storage-scan, defender-ti, egress-observability, guest-av-scan, isolation-proof, mdti-premium, purview, security-copilot, sql-classification"
+      ]
+    },
+    "recovery-twin-persistent": {
+      "valid": false,
+      "errors": [
+        "Unknown scan module 'defender-storage-scn'. Known: ai-content-guard, backup-threat-verdict, defender-agentless-vm, defender-containers, defender-posture, defender-sensitive-data, defender-sql, defender-storage-scan, defender-ti, egress-observability, guest-av-scan, isolation-proof, mdti-premium, purview, security-copilot, sql-classification"
+      ]
+    },
+    "forensic": {
+      "valid": false,
+      "errors": [
+        "Unknown scan module 'defender-storage-scn'. Known: ai-content-guard, backup-threat-verdict, defender-agentless-vm, defender-containers, defender-posture, defender-sensitive-data, defender-sql, defender-storage-scan, defender-ti, egress-observability, guest-av-scan, isolation-proof, mdti-premium, purview, security-copilot, sql-classification"
+      ]
+    },
+    "analytics": {
+      "valid": false,
+      "errors": [
+        "Unknown scan module 'defender-storage-scn'. Known: ai-content-guard, backup-threat-verdict, defender-agentless-vm, defender-containers, defender-posture, defender-sensitive-data, defender-sql, defender-storage-scan, defender-ti, egress-observability, guest-av-scan, isolation-proof, mdti-premium, purview, security-copilot, sql-classification"
+      ]
+    }
+  }
+}

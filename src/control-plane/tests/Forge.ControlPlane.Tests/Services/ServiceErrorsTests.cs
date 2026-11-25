@@ -4,8 +4,8 @@ using Xunit;
 namespace Forge.ControlPlane.Tests.Services;
 
 /// <summary>
-/// The one classifier MCP, GraphQL, the HTTP API, the workflows and the portal share (Batch 10b-2 / arch-review
-/// finding A-8). A service's deliberate refusal tells the caller what was wrong, in its own words and under a stable
+/// The one classifier MCP, GraphQL, the HTTP API, the workflows and the portal share. A service's deliberate refusal tells
+/// the caller what was wrong, in its own words and under a stable
 /// code; any other exception can carry endpoints and other internals, so the caller is told only that something went
 /// wrong.
 /// </summary>

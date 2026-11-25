@@ -1,0 +1,192 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/srnichols/azure-resilience-forge/master/src/manifests/schema/scan-engine-descriptor.schema.json",
+  "title": "Scan engine descriptor",
+  "description": "One JSON file per scan module in src/manifests/catalog/scan-engines/. defaults.byCellType is the only place CELL-type defaults live. A module of class classification or ai-triage is advisory and never required in every CELL type, and an ai-triage module has weight 0. implementation.script is a plain file name; a planned module has none.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "displayName", "priority", "group", "status", "class", "appliesTo", "verdictSource", "weight", "prerequisites", "defaults", "options", "billing", "egress", "identityRoles", "docs", "retires"],
+  "properties": {
+    "id": { "$ref": "#/$defs/token" },
+    "displayName": { "type": "string", "minLength": 1 },
+    "priority": { "enum": ["P1", "P2", "P3", "P4"] },
+    "group": { "enum": ["core-security", "data-governance", "environment-assurance", "advanced-security"] },
+    "status": { "enum": ["planned", "spiked", "in-development", "available", "deprecated"] },
+    "class": {
+      "enum": ["malware", "posture", "threat-intel", "classification", "isolation", "vulnerability", "egress", "ai-safety", "ai-triage"]
+    },
+    "appliesTo": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "enum": ["files", "vm-disk", "database", "container", "environment", "ai-content"] }
+    },
+    "verdictSource": { "enum": ["cloud-side", "control-plane", "source-side", "in-guest"] },
+    "weight": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Weight in the coverage-aware securityHealth. 0 takes the module out of the score."
+    },
+    "prerequisites": { "type": "array", "items": { "$ref": "#/$defs/prerequisite" } },
+    "defaults": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["byCellType"],
+      "properties": { "byCellType": { "$ref": "#/$defs/byCellType" } }
+    },
+    "options": { "$ref": "#/$defs/options" },
+    "billing": { "$ref": "#/$defs/billing" },
+    "egress": {
+      "type": "array",
+      "description": "FQDNs the module contacts beyond the runner baseline. Empty means nothing beyond it.",
+      "items": { "type": "string", "pattern": "^[^\\s/?#@:]+(?![\\s\\S])" }
+    },
+    "identityRoles": { "type": "array", "items": { "$ref": "#/$defs/identityRole" } },
+    "implementation": { "$ref": "#/$defs/implementation" },
+    "docs": {
+      "type": "array",
+      "uniqueItems": true,
+      "description": "Ids of the public documentation surfaces this module affects. The catalog README defines the ids.",
+      "items": { "type": "string", "pattern": "^S[0-9]{2}(?![\\s\\S])" }
+    },
+    "retires": {
+      "type": "array",
+      "description": "Terms removed from the documents when this module ships.",
+      "items": { "type": "string", "minLength": 1 }
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "class": { "enum": ["classification", "ai-triage"] } }, "required": ["class"] },
+      "then": { "properties": { "defaults": { "properties": { "byCellType": { "$ref": "#/$defs/advisoryOnlyByCellType" } } } } }
+    },
+    {
+      "if": { "properties": { "class": { "const": "ai-triage" } }, "required": ["class"] },
+      "then": { "properties": { "weight": { "const": 0 } } }
+    }
+  ],
+  "$defs": {
+    "token": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,63}(?![\\s\\S])" },
+    "cellDefault": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["enabled", "mode", "required"],
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "mode": { "enum": ["gate", "advisory"] },
+        "required": { "type": "boolean" }
+      },
+      "if": { "properties": { "required": { "const": true } }, "required": ["required"] },
+      "then": { "properties": { "mode": { "const": "gate" } } }
+    },
+    "byCellType": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["validation-twin", "recovery-twin-ephemeral", "recovery-twin-persistent", "forensic", "analytics"],
+      "properties": {
+        "validation-twin": { "$ref": "#/$defs/cellDefault" },
+        "recovery-twin-ephemeral": { "$ref": "#/$defs/cellDefault" },
+        "recovery-twin-persistent": { "$ref": "#/$defs/cellDefault" },
+        "forensic": { "$ref": "#/$defs/cellDefault" },
+        "analytics": { "$ref": "#/$defs/cellDefault" }
+      }
+    },
+    "advisoryCellDefault": {
+      "type": "object",
+      "properties": {
+        "mode": { "const": "advisory" },
+        "required": { "const": false }
+      }
+    },
+    "advisoryOnlyByCellType": {
+      "type": "object",
+      "properties": {
+        "validation-twin": { "$ref": "#/$defs/advisoryCellDefault" },
+        "recovery-twin-ephemeral": { "$ref": "#/$defs/advisoryCellDefault" },
+        "recovery-twin-persistent": { "$ref": "#/$defs/advisoryCellDefault" },
+        "forensic": { "$ref": "#/$defs/advisoryCellDefault" },
+        "analytics": { "$ref": "#/$defs/advisoryCellDefault" }
+      }
+    },
+    "prerequisite": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "description"],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/token",
+          "description": "Becomes the reason of unavailable(<id>) when the check fails."
+        },
+        "kind": { "enum": ["defender-plan", "policy", "rbac", "region", "license", "customer-config"] },
+        "description": { "type": "string", "minLength": 1 },
+        "values": {
+          "type": "array",
+          "description": "Data the check needs, for example the supported regions of a region prerequisite.",
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "options": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["defaults", "schema"],
+      "properties": {
+        "defaults": {
+          "type": "object",
+          "description": "Default option values. remediation, when present, is none: a module never alters restored data.",
+          "properties": { "remediation": { "const": "none" } }
+        },
+        "schema": {
+          "type": "object",
+          "description": "The JSON schema an entry's options are validated against.",
+          "required": ["type"],
+          "properties": { "type": { "const": "object" } }
+        }
+      }
+    },
+    "billing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["model", "unit", "notes"],
+      "properties": {
+        "model": { "enum": ["episodic", "standing", "none"] },
+        "unit": { "type": "string", "minLength": 1 },
+        "notes": { "type": "string", "minLength": 1 }
+      }
+    },
+    "identityRole": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "name", "scope", "reason"],
+      "properties": {
+        "kind": { "enum": ["builtin", "custom"] },
+        "name": { "type": "string", "minLength": 1 },
+        "scope": {
+          "enum": ["twin-resource-group", "workspace", "source-vault", "storage-account", "network-manager", "purview-account", "container-registry", "ai-service"]
+        },
+        "actions": {
+          "type": "array",
+          "minItems": 1,
+          "description": "The actions of a custom role. A built-in role has none.",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "reason": { "type": "string", "minLength": 1 }
+      },
+      "if": { "properties": { "kind": { "const": "custom" } }, "required": ["kind"] },
+      "then": { "required": ["actions"] },
+      "else": { "not": { "required": ["actions"] } }
+    },
+    "implementation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["script"],
+      "properties": {
+        "script": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*\\.ps1(?![\\s\\S])",
+          "description": "A plain file name, resolved under the engine root. Not required to equal the descriptor id."
+        }
+      }
+    }
+  }
+}

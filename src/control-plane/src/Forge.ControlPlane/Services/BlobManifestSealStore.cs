@@ -8,7 +8,7 @@ namespace Forge.ControlPlane.Services;
 /// <summary>
 /// Persists sealed manifest payloads to an Azure Blob container with
 /// version-level immutability + per-blob legal hold. Production impl for
-/// <see cref="IManifestSealStore"/> (Phase-11 Slice C1).
+/// <see cref="IManifestSealStore"/>.
 ///
 /// The container itself must have <c>immutableStorageWithVersioning.enabled = true</c>
 /// (configured in <c>control-plane.bicep</c>); this class only writes blobs and

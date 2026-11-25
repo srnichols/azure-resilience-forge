@@ -1,0 +1,54 @@
+{
+  "id": "backup-threat-verdict",
+  "displayName": "Azure Backup threat-detection verdict",
+  "priority": "P1",
+  "group": "core-security",
+  "status": "in-development",
+  "class": "malware",
+  "appliesTo": ["vm-disk"],
+  "verdictSource": "source-side",
+  "weight": 1,
+  "prerequisites": [
+    { "id": "customer-config", "kind": "customer-config", "description": "Source-scan integration is configured on the vault; Forge only reads the verdict and never enables it, because enabling cannot be undone. The run reports a gap with the remediation text; the preflight does not stop the run for it, because the orchestrator keeps only the id of a failing row" },
+    { "id": "defender-plan", "kind": "defender-plan", "description": "Defender for Servers Plan 1 or Plan 2 is enabled and Defender for Cloud alerts sync with Sentinel; documentation only, the module reads the recovery point property and does not check the plan" },
+    {
+      "id": "region-unsupported",
+      "kind": "region",
+      "description": "The vault is not in one of the listed regions, where threat detection is not available. The preflight fails this row only when every source vault is in a listed region and every vm-disk reference names a readable restore point: a reference that names none outranks the region (no-restored-refs), so the run is not stopped and reports both",
+      "values": ["UAE Central", "Israel Central", "Qatar Central", "Israel North West"]
+    }
+  ],
+  "defaults": {
+    "byCellType": {
+      "validation-twin": { "enabled": false, "mode": "advisory", "required": false },
+      "recovery-twin-ephemeral": { "enabled": false, "mode": "advisory", "required": false },
+      "recovery-twin-persistent": { "enabled": false, "mode": "advisory", "required": false },
+      "forensic": { "enabled": false, "mode": "advisory", "required": false },
+      "analytics": { "enabled": false, "mode": "advisory", "required": false }
+    }
+  },
+  "options": {
+    "defaults": { "remediation": "none", "verdictWindowHours": 48, "timeoutMinutes": 15 },
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "remediation": { "enum": ["none"] },
+        "verdictWindowHours": { "type": "integer", "minimum": 1, "maximum": 720 },
+        "timeoutMinutes": { "type": "integer", "minimum": 1, "maximum": 480 }
+      }
+    }
+  },
+  "billing": {
+    "model": "none",
+    "unit": "none",
+    "notes": "No cost for Forge; the customer's Defender for Servers plan applies. Azure Backup threat detection is in preview, so the module is off and advisory in every CELL type by default. Enable it only after the customer has configured the feature. The module reads the recovery point property and does not enable the service or change its configuration. Live customer results are not included in this public descriptor catalog."
+  },
+  "egress": [],
+  "identityRoles": [
+    { "kind": "builtin", "name": "Backup Reader", "scope": "source-vault", "reason": "Read the vault, the protected items and the threat status of the recovery points" }
+  ],
+  "implementation": { "script": "backup-threat-verdict.ps1" },
+  "docs": ["S01", "S05", "S06", "S07", "S12"],
+  "retires": []
+}

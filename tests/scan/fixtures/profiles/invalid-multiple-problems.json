@@ -1,0 +1,5 @@
+{
+  "zzz-engine": { "enabled": true, "mode": "gate" },
+  "defender-posture": { "enabled": true, "mode": "advisory", "required": true },
+  "defender-sql": { "enabled": true, "options": { "nope": 1 } }
+}

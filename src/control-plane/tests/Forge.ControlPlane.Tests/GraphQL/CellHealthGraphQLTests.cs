@@ -10,7 +10,7 @@ namespace Forge.ControlPlane.Tests.GraphQL;
 
 /// <summary>
 /// The <c>cellHealth</c> query only reads, and the <c>assessCellHealth</c> mutation is how a GraphQL caller
-/// records an assessment (arch-review finding A-7: the query used to record one itself).
+/// records an assessment.
 /// </summary>
 public sealed class CellHealthGraphQLTests
 {

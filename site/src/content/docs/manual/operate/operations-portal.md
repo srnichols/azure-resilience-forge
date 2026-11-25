@@ -99,7 +99,7 @@ To see the Pipeline view during a drill, see [Your first validation drill](/azur
 
 ## Drill results and clean-room sessions
 
-- **DR Reports** shows the recovery confidence trend, results for each drill, and attestation records. You can export results to CSV. See [Monitoring](/azure-resilience-forge/manual/operate/monitoring/#review-drill-results-in-the-portal).
+- **DR Reports** shows the recovery confidence trend, results for each drill, attestation records, and a read-only **Scan coverage** action for succeeded drills. The coverage view shows the verdict, security health, module state/fraction, reasons, finding counts, and recommended modules that did not run. A drill with no scan coverage says so explicitly. You can export report results to CSV. See [Monitoring](/azure-resilience-forge/manual/operate/monitoring/#review-drill-results-in-the-portal).
 - **Clean Room** lists clean-room recovery sessions with their status and attestation. See [Clean-room recovery](/azure-resilience-forge/manual/recovery/clean-room-recovery/#follow-a-session-in-the-portal).
 
 ## Platform pages
@@ -115,7 +115,7 @@ _Figure: Infrastructure discovery. Simulated in the preview._
 ### Plug-ins, manifests, and the plug-in catalog
 
 - **Plugins** shows plug-in health. See [Plug-ins](/azure-resilience-forge/manual/extend/plug-ins/#monitor-plug-ins-in-the-portal).
-- **Manifest Templates** and **Manifest Designer** start and edit drill manifests. See [Manifest schema](/azure-resilience-forge/manual/reference/manifest-schema/#author-manifests-in-the-portal).
+- **Manifest Templates** and **Manifest Designer** start and edit drill manifests. The Designer's Scan modules panel resolves the current CELL type, applies the manifest's `spec.modules` overrides, and produces a snippet without changing the manifest automatically. See [Manifest schema](/azure-resilience-forge/manual/reference/manifest-schema/#author-manifests-in-the-portal).
 - **Capabilities** lists registered plug-in vendors and the modules they submit for review. See [Plug-ins](/azure-resilience-forge/manual/extend/plug-ins/#plug-in-catalog).
 
 ### Deployments and platform configuration
@@ -147,7 +147,7 @@ _Figure: The Licenses page. Administrators only._
 
 ## Sign-in and roles
 
-Deployed environments use Microsoft Entra ID. Any signed-in user can open most pages and read them. Changing anything needs a role:
+Deployed environments use Microsoft Entra ID. Outside demo mode, a protected page or API call needs a Forge role and must come from the configured tenant; a plain authenticated identity with no Forge role is denied. Changing anything still has a stricter role:
 
 | Role | Allows |
 | --- | --- |

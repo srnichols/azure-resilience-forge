@@ -5,7 +5,7 @@ namespace Forge.ControlPlane.Tests.Services;
 
 /// <summary>
 /// Covers the partner-id validation rules and the in-memory provisioner
-/// contract introduced in Phase-11 Slice C2 follow-up.
+/// contract used by the partner ACR scope-map provisioner.
 /// </summary>
 public class PartnerAcrProvisionerTests
 {

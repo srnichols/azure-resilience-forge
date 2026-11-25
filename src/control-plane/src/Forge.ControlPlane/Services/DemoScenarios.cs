@@ -1,3 +1,4 @@
+using System.Collections.Frozen;
 using Forge.ControlPlane.Models;
 
 namespace Forge.ControlPlane.Services;
@@ -11,6 +12,8 @@ public static class DemoScenarios
 {
     /// <summary>All available scenarios, in picker display order, with timestamps relative to <paramref name="now"/>.</summary>
     public static IReadOnlyList<DemoScenario> All(DateTimeOffset now) => [Default(now), Ransomware(now), Greenfield(now)];
+
+    private static string DemoAttestationToken(string label) => $"demo-attestation-{label}";
 
     /// <summary>Look up a scenario by id, falling back to Default; timestamps are relative to <paramref name="now"/>.</summary>
     public static DemoScenario ById(string? id, DateTimeOffset now) => id switch
@@ -34,9 +37,9 @@ public static class DemoScenarios
             Description = "Three customers, paired persistent twins, one degraded plugin, one active clean room.",
             Customers =
             [
-                new Customer { Id = "cust-contoso", Name = "Contoso Ltd", Tier = RecoveryTier.Gold, ContactEmail = "ops@contoso.com", OwnerUpn = "owner@contoso.com", DataResidency = "us", DeploymentModel = "saas-managed", CreatedAt = now.AddDays(-90), OnboardedAt = now.AddDays(-85) },
-                new Customer { Id = "cust-fabrikam", Name = "Fabrikam Inc", Tier = RecoveryTier.Silver, ContactEmail = "it@fabrikam.com", OwnerUpn = "owner@contoso.com", DataResidency = "eu", DeploymentModel = "standalone-otc", CreatedAt = now.AddDays(-60), OnboardedAt = now.AddDays(-55) },
-                new Customer { Id = "cust-northwind", Name = "Northwind Traders", Tier = RecoveryTier.Bronze, ContactEmail = "admin@northwind.com", OwnerUpn = "owner@contoso.com", DataResidency = "us", DeploymentModel = "saas-managed", CreatedAt = now.AddDays(-30) },
+                new Customer { Id = "cust-contoso", Name = "Contoso Ltd", Tier = RecoveryTier.Gold, ContactEmail = "ops@contoso.com", OwnerUpn = "operator@example.com", DataResidency = "us", DeploymentModel = "saas-managed", CreatedAt = now.AddDays(-90), OnboardedAt = now.AddDays(-85) },
+                new Customer { Id = "cust-fabrikam", Name = "Fabrikam Inc", Tier = RecoveryTier.Silver, ContactEmail = "it@fabrikam.com", OwnerUpn = "operator@example.com", DataResidency = "eu", DeploymentModel = "standalone-otc", CreatedAt = now.AddDays(-60), OnboardedAt = now.AddDays(-55) },
+                new Customer { Id = "cust-northwind", Name = "Northwind Traders", Tier = RecoveryTier.Bronze, ContactEmail = "admin@northwind.com", OwnerUpn = "operator@example.com", DataResidency = "us", DeploymentModel = "saas-managed", CreatedAt = now.AddDays(-30) },
             ],
             Cells =
             [
@@ -49,10 +52,10 @@ public static class DemoScenarios
             ],
             Operations =
             [
-                new Operation { Id = "op-001", CellId = "cell-con-eus-01", CustomerId = "cust-contoso", OperationType = "dr-validation-full", Status = OperationStatus.Succeeded, StartedAt = now.AddDays(-7), CompletedAt = now.AddDays(-7).AddMinutes(45), DurationMs = 2_700_000, ConfidenceResult = new DrConfidenceResult("op-001", 92.3, 42, 12, 15, 14, now.AddDays(-7), ["Minor storage latency"]) },
+                new Operation { Id = "op-001", CellId = "cell-con-eus-01", CustomerId = "cust-contoso", OperationType = "dr-validation-full", Status = OperationStatus.Succeeded, StartedAt = now.AddDays(-7), CompletedAt = now.AddDays(-7).AddMinutes(45), DurationMs = 2_700_000, ConfidenceResult = new DrConfidenceResult("op-001", 92.3, 42, 12, 15, 14, now.AddDays(-7), ["Minor storage latency"]), ScanCoverage = DemoScanSamples.Coverage("op-001") },
                 new Operation { Id = "op-002", CellId = "cell-con-eus-01", CustomerId = "cust-contoso", OperationType = "dr-validation-smoke", Status = OperationStatus.Succeeded, StartedAt = now.AddDays(-3), CompletedAt = now.AddDays(-3).AddMinutes(15), DurationMs = 900_000 },
-                new Operation { Id = "op-003", CellId = "cell-con-wus-01", CustomerId = "cust-contoso", OperationType = "dr-validation-full", Status = OperationStatus.Succeeded, StartedAt = now.AddDays(-5), CompletedAt = now.AddDays(-5).AddMinutes(50), DurationMs = 3_000_000, ConfidenceResult = new DrConfidenceResult("op-003", 88.1, 48, 14, 15, 13, now.AddDays(-5), ["DNS propagation delay", "Plugin timeout on scan stage"]) },
-                new Operation { Id = "op-004", CellId = "cell-fab-weu-01", CustomerId = "cust-fabrikam", OperationType = "dr-validation-full", Status = OperationStatus.Succeeded, StartedAt = now.AddDays(-10), CompletedAt = now.AddDays(-10).AddMinutes(30), DurationMs = 1_800_000, ConfidenceResult = new DrConfidenceResult("op-004", 85.7, 52, 18, 14, 12, now.AddDays(-10), ["Smoke stage degraded"]) },
+                new Operation { Id = "op-003", CellId = "cell-con-wus-01", CustomerId = "cust-contoso", OperationType = "dr-validation-full", Status = OperationStatus.Succeeded, StartedAt = now.AddDays(-5), CompletedAt = now.AddDays(-5).AddMinutes(50), DurationMs = 3_000_000, ConfidenceResult = new DrConfidenceResult("op-003", 88.1, 48, 14, 15, 13, now.AddDays(-5), ["DNS propagation delay", "Plugin timeout on scan stage"]), ScanCoverage = DemoScanSamples.Coverage("op-003") },
+                new Operation { Id = "op-004", CellId = "cell-fab-weu-01", CustomerId = "cust-fabrikam", OperationType = "dr-validation-full", Status = OperationStatus.Succeeded, StartedAt = now.AddDays(-10), CompletedAt = now.AddDays(-10).AddMinutes(30), DurationMs = 1_800_000, ConfidenceResult = new DrConfidenceResult("op-004", 85.7, 52, 18, 14, 12, now.AddDays(-10), ["Smoke stage degraded"]), ScanCoverage = DemoScanSamples.Coverage("op-004") },
                 new Operation { Id = "op-005", CellId = "cell-fab-weu-01", CustomerId = "cust-fabrikam", OperationType = "dr-validation-smoke", Status = OperationStatus.Failed, StartedAt = now.AddDays(-2), CompletedAt = now.AddDays(-2).AddMinutes(8), DurationMs = 480_000, ErrorMessage = "Plugin health check failed during scan stage" },
                 new Operation { Id = "op-006", CellId = "cell-fab-neu-01", CustomerId = "cust-fabrikam", OperationType = "cell-provisioning", Status = OperationStatus.Succeeded, StartedAt = now.AddDays(-40), CompletedAt = now.AddDays(-40).AddMinutes(20), DurationMs = 1_200_000 },
                 new Operation { Id = "op-007", CellId = "cell-nw-eus-01", CustomerId = "cust-northwind", OperationType = "cell-provisioning", Status = OperationStatus.InProgress, StartedAt = now.AddMinutes(-10) },
@@ -76,8 +79,8 @@ public static class DemoScenarios
             Sessions =
             [
                 new CleanRoomSession { Id = "rcv-con-001", CellId = "cell-con-eus-01", CustomerId = "cust-contoso", Status = CleanRoomStatus.Active, ActivationReason = "Ransomware incident — INC-2026-0417", ActivatedAt = now.AddHours(-4), ShadowIdentityProvisioned = true },
-                new CleanRoomSession { Id = "rcv-fab-001", CellId = "cell-fab-weu-01", CustomerId = "cust-fabrikam", Status = CleanRoomStatus.Completed, ActivationReason = "Scheduled DR drill — quarterly", ActivatedAt = now.AddDays(-3), CompletedAt = now.AddDays(-3).AddHours(2), ShadowIdentityProvisioned = true, AttestationToken = "attest-demo-001" },
-                new CleanRoomSession { Id = "rcv-con-002", CellId = "cell-con-wus-01", CustomerId = "cust-contoso", Status = CleanRoomStatus.Attested, ActivationReason = "Failover validation — paired region test", ActivatedAt = now.AddDays(-1), ShadowIdentityProvisioned = true, AttestationToken = "attest-demo-002" },
+                new CleanRoomSession { Id = "rcv-fab-001", CellId = "cell-fab-weu-01", CustomerId = "cust-fabrikam", Status = CleanRoomStatus.Completed, ActivationReason = "Scheduled DR drill — quarterly", ActivatedAt = now.AddDays(-3), CompletedAt = now.AddDays(-3).AddHours(2), ShadowIdentityProvisioned = true, AttestationToken = DemoAttestationToken("fabrikam-completed") },
+                new CleanRoomSession { Id = "rcv-con-002", CellId = "cell-con-wus-01", CustomerId = "cust-contoso", Status = CleanRoomStatus.Attested, ActivationReason = "Failover validation — paired region test", ActivatedAt = now.AddDays(-1), ShadowIdentityProvisioned = true, AttestationToken = DemoAttestationToken("contoso-attested") },
             ],
         };
     }
@@ -96,8 +99,8 @@ public static class DemoScenarios
             Description = "Contoso under active ransomware attack. Three clean-room sessions in flight, failover decisions pending.",
             Customers =
             [
-                new Customer { Id = "cust-contoso", Name = "Contoso Ltd", Tier = RecoveryTier.Gold, ContactEmail = "ops@contoso.com", OwnerUpn = "owner@contoso.com", DataResidency = "us", DeploymentModel = "saas-managed", CreatedAt = now.AddDays(-90), OnboardedAt = now.AddDays(-85) },
-                new Customer { Id = "cust-fabrikam", Name = "Fabrikam Inc", Tier = RecoveryTier.Silver, ContactEmail = "it@fabrikam.com", OwnerUpn = "owner@contoso.com", DataResidency = "eu", DeploymentModel = "standalone-otc", CreatedAt = now.AddDays(-60), OnboardedAt = now.AddDays(-55) },
+                new Customer { Id = "cust-contoso", Name = "Contoso Ltd", Tier = RecoveryTier.Gold, ContactEmail = "ops@contoso.com", OwnerUpn = "operator@example.com", DataResidency = "us", DeploymentModel = "saas-managed", CreatedAt = now.AddDays(-90), OnboardedAt = now.AddDays(-85) },
+                new Customer { Id = "cust-fabrikam", Name = "Fabrikam Inc", Tier = RecoveryTier.Silver, ContactEmail = "it@fabrikam.com", OwnerUpn = "operator@example.com", DataResidency = "eu", DeploymentModel = "standalone-otc", CreatedAt = now.AddDays(-60), OnboardedAt = now.AddDays(-55) },
             ],
             Cells =
             [
@@ -150,7 +153,7 @@ public static class DemoScenarios
             Description = "Single customer being onboarded. First CELL provisioning in flight, no DR history.",
             Customers =
             [
-                new Customer { Id = "cust-adatum", Name = "Adatum Corp", Tier = RecoveryTier.Silver, ContactEmail = "admin@adatum.com", OwnerUpn = "owner@contoso.com", DataResidency = "us", DeploymentModel = "saas-managed", CreatedAt = now.AddDays(-2) },
+                new Customer { Id = "cust-adatum", Name = "Adatum Corp", Tier = RecoveryTier.Silver, ContactEmail = "admin@adatum.com", OwnerUpn = "operator@example.com", DataResidency = "us", DeploymentModel = "saas-managed", CreatedAt = now.AddDays(-2) },
             ],
             Cells =
             [
@@ -165,4 +168,92 @@ public static class DemoScenarios
             Sessions = [],
         };
     }
+}
+
+/// <summary>
+/// The embedded samples the scan coverage of the demo drills is read from when a scenario is seeded: a stage 4
+/// result v2 and a stage 6 artifact for each drill, with the keys of the shared scan fixtures that a coverage read uses, so a seeded drill goes
+/// through <see cref="ScanCoverageMapper"/> as the artifacts of a real drill do, and a test compares each sample with the fixture the
+/// test project links, so the seeds cannot drift from the shape the mapper reads. The modules and their modes follow the scan catalog's
+/// defaults for the CELL type of the seeded cell. The finding texts and references are examples, and the mapper never copies them.
+/// </summary>
+internal static class DemoScanSamples
+{
+    private static readonly FrozenDictionary<string, (string Stage4, string Stage6)> Samples = new Dictionary<string, (string Stage4, string Stage6)>
+    {
+        // Every module complete (a persistent recovery twin: the gate module is required).
+        ["op-001"] = (Op001Stage4, Op001Stage6),
+
+        // Partial: a module still awaiting its scan, and a recommended module the profile switched off.
+        ["op-003"] = (Op003Stage4, Op003Stage6),
+
+        // Failed: the gate module of a validation twin reports a high finding.
+        ["op-004"] = (Op004Stage4, Op004Stage6),
+    }.ToFrozenDictionary(StringComparer.Ordinal);
+
+    private const string Op001Stage4 = """
+        {
+          "schemaVersion": "2.0",
+          "runId": "dr-demo-op-001",
+          "evidence": "mock",
+          "profile": { "source": "defaults", "cellType": "recovery-twin-persistent" },
+          "engines": [
+            { "engine": { "id": "defender-posture" }, "mode": "advisory", "required": false, "coverage": { "state": "complete", "fraction": 1 }, "findings": [ { "id": "f-001", "severity": "low", "category": "posture", "title": "Example low finding", "resourceRef": "restored/vm-twin-example" }, { "id": "f-002", "severity": "info", "category": "posture", "title": "Example informational finding", "resourceRef": "restored/vm-twin-example" } ] },
+            { "engine": { "id": "defender-storage-scan" }, "mode": "gate", "required": true, "coverage": { "state": "complete", "fraction": 1 }, "findings": [] },
+            { "engine": { "id": "defender-ti" }, "mode": "advisory", "required": false, "coverage": { "state": "complete", "fraction": 1 }, "findings": [] }
+          ],
+          "coverage": { "fraction": 1, "recommended": ["defender-posture", "defender-storage-scan", "defender-ti"], "incomplete": [], "requiredIncomplete": [] }
+        }
+        """;
+
+    private const string Op001Stage6 = """{ "runId": "dr-demo-op-001", "securityHealth": 0.96, "overall": 92.3, "overallResult": "pass" }""";
+
+    private const string Op003Stage4 = """
+        {
+          "schemaVersion": "2.0",
+          "runId": "dr-demo-op-003",
+          "evidence": "mock",
+          "profile": { "source": "overrides", "cellType": "recovery-twin-persistent" },
+          "engines": [
+            { "engine": { "id": "defender-agentless-vm" }, "mode": "advisory", "required": false, "coverage": { "state": "partial", "reason": "awaiting-scan", "fraction": 0.5 }, "findings": [ { "id": "f-001", "severity": "medium", "category": "vulnerability", "title": "Example medium finding", "resourceRef": "restored/vm-twin-example" } ] },
+            { "engine": { "id": "defender-posture" }, "mode": "advisory", "required": false, "coverage": { "state": "complete", "fraction": 1 }, "findings": [ { "id": "f-002", "severity": "low", "category": "posture", "title": "Example low finding", "resourceRef": "restored/vm-twin-example" }, { "id": "f-003", "severity": "low", "category": "posture", "title": "Example low finding", "resourceRef": "restored/vm-twin-example" }, { "id": "f-004", "severity": "medium", "category": "posture", "title": "Example medium finding", "resourceRef": "restored/vm-twin-example" } ] },
+            { "engine": { "id": "defender-storage-scan" }, "mode": "gate", "required": true, "coverage": { "state": "complete", "fraction": 1 }, "findings": [] },
+            { "engine": { "id": "defender-ti" }, "mode": "advisory", "required": false, "coverage": { "state": "skipped", "reason": "disabled", "fraction": 0 }, "findings": [] }
+          ],
+          "coverage": { "fraction": 0.625, "recommended": ["defender-posture", "defender-storage-scan", "defender-ti"], "incomplete": ["defender-agentless-vm", "defender-ti"], "requiredIncomplete": [] }
+        }
+        """;
+
+    private const string Op003Stage6 = """{ "runId": "dr-demo-op-003", "securityHealth": 0.72, "overall": 88.1, "overallResult": "partial" }""";
+
+    private const string Op004Stage4 = """
+        {
+          "schemaVersion": "2.0",
+          "runId": "dr-demo-op-004",
+          "evidence": "mock",
+          "profile": { "source": "defaults", "cellType": "validation-twin" },
+          "engines": [
+            { "engine": { "id": "defender-posture" }, "mode": "advisory", "required": false, "coverage": { "state": "complete", "fraction": 1 }, "findings": [ { "id": "f-002", "severity": "medium", "category": "posture", "title": "Example medium finding", "resourceRef": "restored/vm-twin-example" }, { "id": "f-003", "severity": "medium", "category": "posture", "title": "Example medium finding", "resourceRef": "restored/vm-twin-example" }, { "id": "f-004", "severity": "low", "category": "posture", "title": "Example low finding", "resourceRef": "restored/vm-twin-example" } ] },
+            { "engine": { "id": "defender-storage-scan" }, "mode": "gate", "required": false, "coverage": { "state": "complete", "fraction": 1 }, "findings": [ { "id": "f-001", "severity": "high", "category": "malware", "title": "Example high finding", "resourceRef": "restored/vm-twin-example" }, { "id": "f-005", "severity": "medium", "category": "malware", "title": "Example medium finding", "resourceRef": "restored/vm-twin-example" } ] },
+            { "engine": { "id": "defender-ti" }, "mode": "advisory", "required": false, "coverage": { "state": "complete", "fraction": 1 }, "findings": [] }
+          ],
+          "coverage": { "fraction": 1, "recommended": ["defender-posture", "defender-storage-scan", "defender-ti"], "incomplete": [], "requiredIncomplete": [] }
+        }
+        """;
+
+    private const string Op004Stage6 = """{ "runId": "dr-demo-op-004", "securityHealth": 0.41, "overall": 85.7, "overallResult": "fail" }""";
+
+    /// <summary>The ids of the demo drills that carry scan coverage.</summary>
+    internal static IReadOnlyCollection<string> OperationIds => Samples.Keys;
+
+    /// <summary>The stage 4 result v2 sample of a demo drill.</summary>
+    internal static string Stage4(string operationId) => Samples[operationId].Stage4;
+
+    /// <summary>The stage 6 artifact sample of a demo drill.</summary>
+    internal static string Stage6(string operationId) => Samples[operationId].Stage6;
+
+    /// <summary>The scan coverage of a demo drill: what <see cref="ScanCoverageMapper"/> reads of its two samples.</summary>
+    internal static DrScanCoverage Coverage(string operationId) =>
+        ScanCoverageMapper.FromArtifacts(Stage4(operationId), Stage6(operationId), operationId)
+        ?? throw new InvalidOperationException($"The demo scan sample of '{operationId}' is not a stage 4 result v2.");
 }

@@ -33,14 +33,34 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- The shared ScoreV2 fixtures of scoring implementation (tests/scoring/fixtures/score: definition.json and the input and expected pairs the
+         PowerShell engine is tested with), for ScoreV2Tests and ScoreV2ParityTests. -->
+    <None Include="..\..\..\..\tests\scoring\fixtures\score\*.json" Link="Fixtures\Score\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
     <!-- What the Licenses page says about the charts library has to stay true: ChartsLicenseTests compares it with the
          version the central package pins say Forge uses, with the ApexCharts.js bundle that package ships, and with the
-         two places that restate it (the pin's comment and the documentation page). ImageNoticesTests does the same for
-         the notices the container image carries. -->
+         place that restates it (the pin's comment). -->
     <None Include="..\..\Directory.Packages.props" Link="Licensing\Directory.Packages.props" CopyToOutputDirectory="PreserveNewest" Visible="false" />
     <None Include="$(PkgBlazor-ApexCharts)\staticwebassets\js\apexcharts.esm.js" Link="Licensing\apexcharts.esm.js" CopyToOutputDirectory="PreserveNewest" Visible="false" />
     <None Include="..\..\THIRD-PARTY-NOTICES.md" Link="Licensing\THIRD-PARTY-NOTICES.md" CopyToOutputDirectory="PreserveNewest" Visible="false" />
     <None Include="..\..\..\..\site\src\content\docs\manual\reference\third-party-licenses.md" Link="Licensing\third-party-licenses.md" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The scan engine descriptors of the repository, which the control plane's own copy must equal (ScanCatalogParityTests),
+         and the fixtures the scan tests read: the shared profiles and the stage 4 result of the drill pipeline and
+         the expectations written from the PowerShell resolver (tests/scan-parity). A glob over a folder that does not exist
+         yet matches nothing. The profiles folder also holds mock descriptors, which are descriptors and not profiles. -->
+    <None Include="..\..\..\manifests\catalog\scan-engines\*.json"
+          Link="ScanCatalog\source\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+    <None Include="..\..\..\..\tests\scan\fixtures\profiles\**\*"
+          Link="ScanFixtures\profiles\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+    <None Include="..\..\..\..\tests\scan\fixtures\stage4\**\*"
+          Link="ScanFixtures\stage4\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+    <None Include="..\..\..\..\tests\scan-parity\fixtures\parity\**\*"
+          Link="ScanFixtures\parity\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" Visible="false" />
   </ItemGroup>
 
   <ItemGroup>

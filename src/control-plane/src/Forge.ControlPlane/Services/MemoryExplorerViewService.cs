@@ -5,7 +5,9 @@ namespace Forge.ControlPlane.Services;
 
 /// <summary>
 /// In-memory implementation of <see cref="IMemoryExplorerService"/> for local development.
-/// Provides seed data matching the OpenBrain memory taxonomy (ADR-017, openbrain-memory-taxonomy.md).
+/// Provides seed data matching the OpenBrain memory taxonomy only when
+/// <c>seedSampleData</c> is true (demo mode); on any other host the explorer starts empty, because sample thoughts
+/// must not read as recorded memory.
 /// Production implementation would delegate to the GraphQL-generated client calling memory_* MCP tools.
 /// </summary>
 public class MemoryExplorerViewService : IMemoryExplorerService
@@ -16,13 +18,13 @@ public class MemoryExplorerViewService : IMemoryExplorerService
     // An immutable array, replaced whole, so a release or delete never changes the list a page is rendering.
     private ImmutableArray<QuarantinedThought> _quarantine;
 
-    public MemoryExplorerViewService(TimeProvider timeProvider)
+    public MemoryExplorerViewService(TimeProvider timeProvider, bool seedSampleData = false)
     {
         _time = timeProvider;
         var now = timeProvider.GetUtcNow();
-        _namespaces = SeedNamespaces(now);
-        _thoughts = SeedThoughts(now);
-        _quarantine = [.. SeedQuarantine(now)];
+        _namespaces = seedSampleData ? SeedNamespaces(now) : [];
+        _thoughts = seedSampleData ? SeedThoughts(now) : [];
+        _quarantine = seedSampleData ? [.. SeedQuarantine(now)] : ImmutableArray<QuarantinedThought>.Empty;
     }
 
     private static MemoryNamespaceSummary[] SeedNamespaces(DateTimeOffset now) =>
@@ -82,8 +84,8 @@ public class MemoryExplorerViewService : IMemoryExplorerService
         {
             Id = "th-005",
             Namespace = "forge/architecture",
-            Content = "ADR-018 Decision 4 — capability manifest is single source of truth for agent tool bindings. CI pipeline greps Bicep for tool references not in the manifest. This replaced the earlier approach of per-agent JSON config files.",
-            Topics = ["adr:018", "spec:019"],
+            Content = "The capability manifest is the source of truth for agent tool bindings. CI checks Bicep references against the manifest instead of keeping per-agent JSON configuration files.",
+            Topics = ["domain:agents", "contract:capability-manifest"],
             Source = "agent/adr-companion",
             CreatedBy = "forge/architecture/companion",
             CreatedAt = now.AddDays(-1),
@@ -102,7 +104,7 @@ public class MemoryExplorerViewService : IMemoryExplorerService
         {
             Id = "th-007",
             Namespace = "forge/cost",
-            Content = "Unexpected ACR cost spike in paired region. Root cause: plugin image replication was set to all-regions instead of paired-only. Fixed by scoping replication to the two approved paired regions per ADR-010.",
+            Content = "Unexpected ACR cost spike in a paired region. Plugin image replication was set to all regions instead of the approved paired regions. The replication scope was narrowed to the regional policy.",
             Topics = ["service:acr", "shape:spike", "region-class:paired"],
             Source = "agent/cost-anomaly",
             CreatedBy = "forge/cost/anomaly-detector",

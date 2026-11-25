@@ -1,0 +1,54 @@
+{
+  "derivation": [
+    "dataHealth: restore-provider gives 1 x 1 x 1 = 1 and integrity-check, with one medium finding, gives 1 x 1 x 0.6 = 0.6; (1 + 0.6) / 2 = 0.8.",
+    "recoveryHealth holds functional-probes (1 x 1 x 1 = 1) and two target components for the workload web, in the order rpo then rto: the RPO is met (1 x 1 x 1 = 1) and the RTO is missed (coverage 1, score 0, so 0). The value before the cap is (1 + 1 + 0) / 3 = 0.6667.",
+    "A missed verdict caps recoveryHealth at 0.5, and 0.6667 is above the cap, so the value is 0.5, the cap entry says applied true and the dimension says capped true. No other dimension is capped.",
+    "infraHealth and securityHealth are 1. overall = 100 x (0.30 x 0.8 + 0.20 x 1 + 0.30 x 0.5 + 0.20 x 1) = 100 x 0.79 = 79.0, which is Good, and pass is true because 79.0 is at least 70.",
+    "A missed verdict makes overallResult fail whatever the number says, so a reader takes the verdict from overallResult and not from pass. The reason is target-missed:web:rto."
+  ],
+  "scoreVersion": "2.0",
+  "overall": 79.0,
+  "grade": "Good",
+  "pass": true,
+  "overallResult": "fail",
+  "dataHealth": 0.8,
+  "infraHealth": 1.0,
+  "recoveryHealth": 0.5,
+  "securityHealth": 1.0,
+  "dimensions": [
+    {
+      "name": "dataHealth", "weight": 0.3, "value": 0.8, "capped": false,
+      "components": [
+        { "kind": "module", "id": "restore-provider", "stage": "restore", "weight": 1, "coverage": 1, "score": 1, "included": true },
+        { "kind": "module", "id": "integrity-check", "stage": "integrity", "weight": 1, "coverage": 1, "score": 0.6, "included": true }
+      ]
+    },
+    {
+      "name": "infraHealth", "weight": 0.2, "value": 1.0, "capped": false,
+      "components": [
+        { "kind": "module", "id": "protection-posture", "stage": "protect", "weight": 1, "coverage": 1, "score": 1, "included": true },
+        { "kind": "module", "id": "twin-builder", "stage": "deploy", "weight": 1, "coverage": 1, "score": 1, "included": true }
+      ]
+    },
+    {
+      "name": "recoveryHealth", "weight": 0.3, "value": 0.5, "capped": true,
+      "components": [
+        { "kind": "module", "id": "functional-probes", "stage": "functional", "weight": 1, "coverage": 1, "score": 1, "included": true },
+        { "kind": "target", "id": "web:rpo", "weight": 1, "coverage": 1, "score": 1, "included": true },
+        { "kind": "target", "id": "web:rto", "weight": 1, "coverage": 1, "score": 0, "included": true }
+      ]
+    },
+    {
+      "name": "securityHealth", "weight": 0.2, "value": 1.0, "capped": false,
+      "components": [
+        { "kind": "module", "id": "malware-scan", "stage": "scan", "weight": 3, "coverage": 1, "score": 1, "included": true },
+        { "kind": "module", "id": "posture-scan", "stage": "scan", "weight": 2, "coverage": 1, "score": 1, "included": true }
+      ]
+    }
+  ],
+  "caps": [
+    { "dimension": "recoveryHealth", "cap": 0.5, "applied": true }
+  ],
+  "reasons": [ "target-missed:web:rto" ],
+  "corroboration": []
+}

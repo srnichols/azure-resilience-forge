@@ -57,7 +57,7 @@ public sealed class ClockDependentBehaviourTests
     {
         var ct = TestContext.Current.CancellationToken;
         var clock = new FakeTimeProvider(Start);
-        var memory = new MemoryExplorerViewService(clock);
+        var memory = new MemoryExplorerViewService(clock, seedSampleData: true);
 
         // The oldest seeded item was quarantined a day before the service started.
         Assert.Equal(TimeSpan.FromDays(1), (await memory.GetQuarantineBacklogAsync(ct)).OldestAge);

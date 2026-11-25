@@ -1,0 +1,17 @@
+{
+  "description": "Four gate-mode modules are required and not complete, one in each way: malware-scan is partial, integrity-check is skipped, twin-builder is unavailable and restore-provider is complete (and blocks nothing). Each incomplete one gives required-incomplete and incomplete, and the drill fails.",
+  "stageResults": [
+    { "stage": "restore", "module": { "id": "restore-provider" }, "mode": "gate", "required": true, "coverage": { "state": "complete", "fraction": 1 }, "findings": [] },
+    { "stage": "integrity", "module": { "id": "integrity-check" }, "mode": "gate", "required": true, "coverage": { "state": "skipped", "fraction": 0 }, "findings": [] },
+    { "stage": "protect", "module": { "id": "protection-posture" }, "mode": "advisory", "required": false, "coverage": { "state": "complete", "fraction": 1 }, "findings": [] },
+    { "stage": "deploy", "module": { "id": "twin-builder" }, "mode": "gate", "required": true, "coverage": { "state": "unavailable", "fraction": 0 }, "findings": [] },
+    { "stage": "functional", "module": { "id": "functional-probes" }, "mode": "advisory", "required": false, "coverage": { "state": "complete", "fraction": 1 }, "findings": [] },
+    { "stage": "scan", "module": { "id": "malware-scan" }, "mode": "gate", "required": true, "coverage": { "state": "partial", "fraction": 0.5 }, "findings": [] },
+    { "stage": "scan", "module": { "id": "posture-scan" }, "mode": "advisory", "required": false, "coverage": { "state": "complete", "fraction": 1 }, "findings": [] }
+  ],
+  "recommended": [],
+  "weights": { "malware-scan": 3, "posture-scan": 2 },
+  "gates": [],
+  "targets": [],
+  "measurements": null
+}

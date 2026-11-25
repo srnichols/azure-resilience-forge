@@ -1,0 +1,15 @@
+{
+  "description": "Items that carry a scores object of their own: two legacy items (a stage and a scores object, no module), one public contract module with a scores object and one public contract result (an engine id and no stage, so stage scan) with a scores object. No scores object is read; each is listed with its stage; the legacy items give restore and integrity no module, so dataHealth has an empty D.",
+  "stageResults": [
+    { "stage": "restore", "status": "success", "evidence": "live", "scores": { "dataHealth": 0.99, "infraHealth": 0.99, "recoveryHealth": 0.99, "securityHealth": 0.99 } },
+    { "stage": "integrity", "status": "success", "evidence": "live", "scores": { "dataHealth": 0.98, "infraHealth": 0.98, "recoveryHealth": 0.98, "securityHealth": 0.98 } },
+    { "stage": "deploy", "module": { "id": "twin-builder" }, "mode": "advisory", "required": false, "coverage": { "state": "complete", "fraction": 1 }, "findings": [], "scores": { "infraHealth": 0.05 } },
+    { "stage": "functional", "module": { "id": "functional-probes" }, "mode": "advisory", "required": false, "coverage": { "state": "complete", "fraction": 1 }, "findings": [] },
+    { "schemaVersion": "1.0", "engine": { "id": "malware-scan" }, "mode": "gate", "required": false, "coverage": { "state": "complete", "fraction": 1 }, "findings": [], "scores": { "securityHealth": 0.01 } }
+  ],
+  "recommended": [],
+  "weights": { "malware-scan": 3, "posture-scan": 2 },
+  "gates": [],
+  "targets": [],
+  "measurements": null
+}

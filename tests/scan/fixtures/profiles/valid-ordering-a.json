@@ -1,0 +1,6 @@
+{
+  "purview": { "enabled": true },
+  "defender-ti": { "enabled": false },
+  "zz-extra": { "enabled": true },
+  "aa-extra": { "enabled": false }
+}

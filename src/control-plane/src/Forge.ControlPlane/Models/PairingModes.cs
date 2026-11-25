@@ -3,7 +3,7 @@ using System.Collections.Frozen;
 namespace Forge.ControlPlane.Models;
 
 /// <summary>
-/// How a primary CELL and its secondary relate (SPEC-018). The service records the mode on both CELLs, and the
+/// How a primary CELL and its secondary relate. The service records the mode on both CELLs, and the
 /// GraphQL <c>pairCell</c> mutation accepts exactly these.
 /// </summary>
 public static class PairingModes

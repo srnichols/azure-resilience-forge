@@ -7,7 +7,7 @@ using Xunit;
 namespace Forge.ControlPlane.Tests.Services;
 
 /// <summary>
-/// The status and key strings the control plane types once (Batch 10c-3a / clean-code finding CC-6). They are stored
+/// The status and key strings the control plane types once. They are stored
 /// (Cosmos), returned by MCP and GraphQL and published to <c>/ws/events</c>, so a value that changes breaks callers
 /// and stored data: each is pinned to its text here. The <c>All</c> lists the pages and the plugin service use must
 /// hold every constant, and the plugin service must accept exactly the partner keys the wizard offers.

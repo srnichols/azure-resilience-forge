@@ -16,7 +16,7 @@ public class CellQueries
     /// <param name="status">Optional CELL status name, matched case-insensitively.</param>
     /// <param name="ct">Cancels the request.</param>
     /// <exception cref="ArgumentException"><paramref name="status"/> is not a supported CELL status.</exception>
-    [Authorize]
+    [Authorize(Policy = ForgeAuthentication.ReadPolicy)]
     [UsePaging(IncludeTotalCount = true)]
     [UseFiltering]
     [UseSorting]
@@ -32,7 +32,7 @@ public class CellQueries
     /// <param name="cellService">Provides CELL records.</param>
     /// <param name="cellId">CELL id to look up.</param>
     /// <param name="ct">Cancels the request.</param>
-    [Authorize]
+    [Authorize(Policy = ForgeAuthentication.ReadPolicy)]
     public async Task<Cell?> GetCellById(
         ICellService cellService,
         string cellId,
@@ -49,7 +49,7 @@ public class CellQueries
     /// <param name="cellId">CELL id to assess.</param>
     /// <param name="ct">Cancels the request.</param>
     /// <exception cref="NotFoundException">The CELL id does not exist.</exception>
-    [Authorize]
+    [Authorize(Policy = ForgeAuthentication.ReadPolicy)]
     public async Task<CellHealthScore> GetCellHealth(
         ICellService cellService,
         string cellId,
@@ -66,7 +66,7 @@ public class CellQueries
     /// <param name="region">Azure region to assess, one of <see cref="CellRegions"/> (any case).</param>
     /// <param name="ct">Cancels the request.</param>
     /// <exception cref="ArgumentException">The region isn't a known one.</exception>
-    [Authorize]
+    [Authorize(Policy = ForgeAuthentication.ReadPolicy)]
     [GraphQLType<NonNullType<AnyType>>]
     public async Task<object> GetCellCapacity(
         ICellService cellService,
@@ -84,7 +84,7 @@ public class CellQueries
     /// <param name="cellId">CELL id to inspect.</param>
     /// <param name="ct">Cancels the request.</param>
     /// <exception cref="NotFoundException">The CELL id does not exist.</exception>
-    [Authorize]
+    [Authorize(Policy = ForgeAuthentication.ReadPolicy)]
     [GraphQLType<NonNullType<AnyType>>]
     public async Task<object> GetCellPairStatus(
         ICellService cellService,

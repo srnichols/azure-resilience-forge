@@ -12,7 +12,7 @@ using Xunit;
 namespace Forge.ControlPlane.Tests.Hosting;
 
 /// <summary>
-/// Hosts the real app the way each deployment runs it (ADR-023):
+/// Hosts the real app the way each deployment runs it:
 ///   1. The deployed demo — Staging environment with Forge:DemoMode — serves the dashboard with demo
 ///      data and sign-in, renders the Not Found page for unknown URLs, and keeps API status codes raw.
 ///   2. Development turns demo mode on through appsettings.Development.json.
@@ -136,7 +136,7 @@ public sealed partial class DemoModeHostingTests
 
         var ex = Assert.ThrowsAny<Exception>(() => factory.CreateClient());
 
-        Assert.Contains("ADR-023", ex.ToString());
+        Assert.Contains("architecture policy", ex.ToString());
     }
 
     /// <summary>

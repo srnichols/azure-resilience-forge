@@ -1,5 +1,5 @@
 @page "/agents"
-@attribute [Microsoft.AspNetCore.Authorization.Authorize]
+@attribute [Microsoft.AspNetCore.Authorization.Authorize(Roles = ForgeRoles.ReadAccess)]
 @inject IAgentCatalogService AgentCatalog
 @inject INotificationService Notifications
 @inject ILogger<Agents> Log

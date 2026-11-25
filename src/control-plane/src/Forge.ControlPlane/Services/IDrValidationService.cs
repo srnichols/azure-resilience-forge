@@ -9,12 +9,13 @@ public interface IDrValidationService
     const int MaxHistoryLimit = 100;
 
     /// <summary>Runs a DR validation drill for a CELL and returns the completed operation record.</summary>
+    /// <remarks>Only a demo host runs one, and it is simulated; any other host refuses (see <see cref="DrValidationService.SimulationRefusal"/>).</remarks>
     /// <param name="cellId">The CELL id to validate.</param>
     /// <param name="testProfile">Validation profile; supported profiles are normalized by <see cref="DrTestProfiles"/>.</param>
     /// <param name="ct">Cancels the request.</param>
     /// <exception cref="ArgumentException"><paramref name="cellId"/> is blank or <paramref name="testProfile"/> is unsupported.</exception>
     /// <exception cref="NotFoundException">The CELL id does not exist.</exception>
-    /// <exception cref="BusinessRuleException">The CELL is decommissioning or decommissioned.</exception>
+    /// <exception cref="BusinessRuleException">The host is not a demo (drills are only simulated), or the CELL is decommissioning or decommissioned.</exception>
     Task<Operation> TriggerAsync(string cellId, string testProfile, CancellationToken ct = default);
 
     /// <summary>Returns an operation by id, or <see langword="null"/> when none exists.</summary>
@@ -31,6 +32,18 @@ public interface IDrValidationService
     /// <param name="ct">Cancels the request.</param>
     Task<DrConfidenceResult?> GetConfidenceAsync(string operationId, CancellationToken ct = default);
 
+    /// <summary>
+    /// Returns what the scan station covered in a drill: the coverage the operation carries, or <see langword="null"/> when it
+    /// succeeded but ran without scan coverage (a drill the control plane simulated, or one recorded before the scan engines
+    /// existed). It changes nothing.
+    /// </summary>
+    /// <param name="operationId">The operation id.</param>
+    /// <param name="ct">Cancels the request.</param>
+    /// <exception cref="ArgumentException"><paramref name="operationId"/> is blank.</exception>
+    /// <exception cref="NotFoundException">The operation does not exist.</exception>
+    /// <exception cref="BusinessRuleException">The operation has not succeeded: a pending, running or failed drill has no coverage to read.</exception>
+    Task<DrScanCoverage?> GetScanCoverageAsync(string operationId, CancellationToken ct = default);
+
     /// <summary>Returns operations ordered newest first, optionally filtered by operation type text.</summary>
     /// <param name="typeFilter">Optional case-insensitive operation type substring.</param>
     /// <param name="ct">Cancels the request.</param>
@@ -44,11 +57,13 @@ public interface IDrValidationService
     Task<IEnumerable<Operation>> GetHistoryAsync(string cellId, int limit = 10, CancellationToken ct = default);
 
     /// <summary>Creates a pending recurring DR validation operation for a CELL.</summary>
+    /// <remarks>Nothing runs the schedule, so only a demo host records one; any other host refuses (see <see cref="DrValidationService.SimulationRefusal"/>).</remarks>
     /// <param name="cellId">The CELL id to validate on the schedule.</param>
     /// <param name="cronExpression">Cron expression describing the desired schedule.</param>
     /// <param name="testProfile">Validation profile; supported profiles are normalized by <see cref="DrTestProfiles"/>.</param>
     /// <param name="ct">Cancels the request.</param>
     /// <exception cref="ArgumentException"><paramref name="cellId"/> or <paramref name="cronExpression"/> is blank, or <paramref name="testProfile"/> is unsupported.</exception>
     /// <exception cref="NotFoundException">The CELL id does not exist.</exception>
+    /// <exception cref="BusinessRuleException">The host is not a demo (drills are only simulated).</exception>
     Task<Operation> ScheduleAsync(string cellId, string cronExpression, string testProfile, CancellationToken ct = default);
 }

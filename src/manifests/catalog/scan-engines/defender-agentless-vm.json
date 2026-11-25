@@ -1,0 +1,47 @@
+{
+  "id": "defender-agentless-vm",
+  "displayName": "Agentless scan of restored VM disks",
+  "priority": "P3",
+  "group": "advanced-security",
+  "status": "planned",
+  "class": "vulnerability",
+  "appliesTo": ["vm-disk"],
+  "verdictSource": "cloud-side",
+  "weight": 1,
+  "prerequisites": [
+    { "id": "defender-plan", "kind": "defender-plan", "description": "Defender CSPM with agentless VM scanning is enabled; malware scanning also needs Defender for Servers Plan 2" },
+    { "id": "rbac", "kind": "rbac", "description": "The scan runner can read security assessments and sub-assessments for the twin resource group" }
+  ],
+  "defaults": {
+    "byCellType": {
+      "validation-twin": { "enabled": false, "mode": "advisory", "required": false },
+      "recovery-twin-ephemeral": { "enabled": false, "mode": "advisory", "required": false },
+      "recovery-twin-persistent": { "enabled": false, "mode": "advisory", "required": false },
+      "forensic": { "enabled": false, "mode": "advisory", "required": false },
+      "analytics": { "enabled": false, "mode": "advisory", "required": false }
+    }
+  },
+  "options": {
+    "defaults": { "remediation": "none", "timeoutMinutes": 15 },
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "remediation": { "enum": ["none"] },
+        "timeoutMinutes": { "type": "integer", "minimum": 1, "maximum": 480 }
+      }
+    }
+  },
+  "billing": {
+    "model": "standing",
+    "unit": "Defender plan per server per month",
+    "notes": "The scan runs every 24 hours; Servers Plan 2 for malware is a separate cost"
+  },
+  "egress": [],
+  "identityRoles": [
+    { "kind": "builtin", "name": "Reader", "scope": "twin-resource-group", "reason": "Read the state of the twin resources" },
+    { "kind": "builtin", "name": "Security Reader", "scope": "twin-resource-group", "reason": "Read agentless scan assessments" }
+  ],
+  "docs": ["S01", "S05", "S06", "S07", "S12", "S13"],
+  "retires": []
+}

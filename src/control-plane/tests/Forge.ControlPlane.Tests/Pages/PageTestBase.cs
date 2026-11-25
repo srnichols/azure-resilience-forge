@@ -36,6 +36,7 @@ public abstract class PageTestBase : BunitContext
     protected Mock<IInfrastructureDiscoveryService> InfraServiceMock { get; } = new();
     protected Mock<IAgentCatalogService> AgentCatalogServiceMock { get; } = new();
     protected Mock<IMemoryExplorerService> MemoryExplorerServiceMock { get; } = new();
+    protected Mock<IScanCatalogService> ScanCatalogServiceMock { get; } = new();
 
     protected PageTestBase()
     {
@@ -57,8 +58,9 @@ public abstract class PageTestBase : BunitContext
         Services.AddSingleton(InfraServiceMock.Object);
         Services.AddSingleton(AgentCatalogServiceMock.Object);
         Services.AddSingleton(MemoryExplorerServiceMock.Object);
+        Services.AddSingleton(ScanCatalogServiceMock.Object);
 
-        // Phase-10: Blade primitives require IBladeService for pages that open blades.
+        // manifest publishing implementation: Blade primitives require IBladeService for pages that open blades.
         // Use the real implementation — it's parameterless and stateful per-test-instance.
         Services.AddSingleton<IBladeService, BladeService>();
 
@@ -115,6 +117,11 @@ public abstract class PageTestBase : BunitContext
         RecoveryServiceMock
             .Setup(s => s.ListAllAsync(It.IsAny<CancellationToken>()))
             .ReturnsAsync(Array.Empty<CleanRoomSession>());
+
+        // The scan catalog is empty unless a test sets it up, so a page that shows the scan panel renders the panel's empty state.
+        ScanCatalogServiceMock
+            .Setup(s => s.Modules)
+            .Returns(Array.Empty<ScanModuleDetail>());
 
         // Add fake authorization (no-auth in tests)
         var authContext = this.AddAuthorization();

@@ -6,7 +6,7 @@ using Xunit;
 namespace Forge.ControlPlane.Tests.Services;
 
 /// <summary>
-/// The input rules of the services other than the CELL service (Batch 10b-3 / arch-review finding CR-2): a manifest
+/// The input rules of the services other than the CELL service: a manifest
 /// is only created for a customer that exists and has a bounded size, a plugin only on a CELL that exists, a schedule
 /// or a restore point only for a CELL that exists, a history only for a sensible page size, and an enum value must
 /// be a member's name and not a number that names nothing.
@@ -115,7 +115,7 @@ public sealed class InputValidationTests
     [Fact]
     public async Task Dr_ScheduleAsync_ForACellThatDoesntExist_IsNotFound()
     {
-        var dr = new DrValidationService(_cells, TimeProvider.System);
+        var dr = new DrValidationService(_cells, TimeProvider.System, simulateDrills: true);
 
         var refusal = await Assert.ThrowsAsync<NotFoundException>(() => dr.ScheduleAsync("cell-nobody", "0 2 * * 0", DrTestProfiles.Smoke, Ct));
 
@@ -127,7 +127,7 @@ public sealed class InputValidationTests
     public async Task Dr_ScheduleAsync_ForAnExistingCell_RecordsTheCellsCustomer()
     {
         var cell = await _cells.CreateAsync("cust-1", "eastus2", CellType.ValidationTwin, "standard", Ct);
-        var dr = new DrValidationService(_cells, TimeProvider.System);
+        var dr = new DrValidationService(_cells, TimeProvider.System, simulateDrills: true);
 
         var scheduled = await dr.ScheduleAsync(cell.Id, "0 2 * * 0", "SMOKE", Ct);
 
@@ -142,7 +142,7 @@ public sealed class InputValidationTests
     [InlineData(int.MaxValue)]
     public async Task Dr_GetHistoryAsync_RefusesALimitOutsideTheRange(int limit)
     {
-        var dr = new DrValidationService(_cells, TimeProvider.System);
+        var dr = new DrValidationService(_cells, TimeProvider.System, simulateDrills: true);
 
         var refusal = await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() => dr.GetHistoryAsync("cell-1", limit, Ct));
 
@@ -155,7 +155,7 @@ public sealed class InputValidationTests
     [InlineData(IDrValidationService.MaxHistoryLimit)]
     public async Task Dr_GetHistoryAsync_AcceptsTheEndsOfTheRange(int limit)
     {
-        var dr = new DrValidationService(_cells, TimeProvider.System);
+        var dr = new DrValidationService(_cells, TimeProvider.System, simulateDrills: true);
 
         Assert.Empty(await dr.GetHistoryAsync("cell-1", limit, Ct));
     }

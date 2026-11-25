@@ -1,9 +1,9 @@
 namespace Forge.ControlPlane.Models;
 
 /// <summary>
-/// The sample backup partners the platform has a plugin for (fictional publishers), as the lower-case keys stored on a
-/// plugin or a CELL. The plugin service validates against <see cref="All"/>, and the onboarding wizard, the demo data and
-/// the default plugin of the onboarding workflow use the same keys, so a partner can't be offered that the service rejects.
+/// The backup partners the platform has a plugin for, as the lower-case keys stored on a plugin or a CELL. The plugin
+/// service validates against <see cref="All"/>, and the onboarding wizard, the demo data and the default plugin of the
+/// onboarding workflow use the same keys, so a partner can't be offered that the service rejects.
 /// </summary>
 public static class PartnerKeys
 {

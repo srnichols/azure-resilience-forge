@@ -1,0 +1,38 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentParameters.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "environmentName": {
+      "value": "dev"
+    },
+    "location": {
+      "value": "eastus2"
+    },
+    "resilienceTier": {
+      "value": "none"
+    },
+    "demoMode": {
+      "value": true
+    },
+    "platformSignIn": {
+      "value": false
+    },
+    "demoAllowedIpRanges": {
+      "value": []
+    },
+    "persistDataProtectionKeys": {
+      "value": false
+    },
+    "vnetAddressPrefix": {
+      "value": ""
+    },
+    "tags": {
+      "value": {
+        "Owner": "forge-operator",
+        "CostCenter": "forge-platform",
+        "DataResidency": "us",
+        "ClassificationLevel": "internal"
+      }
+    }
+  }
+}

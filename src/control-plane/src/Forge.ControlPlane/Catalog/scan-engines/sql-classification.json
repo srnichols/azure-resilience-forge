@@ -1,0 +1,45 @@
+{
+  "id": "sql-classification",
+  "displayName": "Azure SQL data discovery and classification",
+  "priority": "P2",
+  "group": "data-governance",
+  "status": "planned",
+  "class": "classification",
+  "appliesTo": ["database"],
+  "verdictSource": "control-plane",
+  "weight": 1,
+  "prerequisites": [
+    { "id": "rbac", "kind": "rbac", "description": "The scan runner can read the sensitivity labels of the restored databases" }
+  ],
+  "defaults": {
+    "byCellType": {
+      "validation-twin": { "enabled": false, "mode": "advisory", "required": false },
+      "recovery-twin-ephemeral": { "enabled": false, "mode": "advisory", "required": false },
+      "recovery-twin-persistent": { "enabled": false, "mode": "advisory", "required": false },
+      "forensic": { "enabled": false, "mode": "advisory", "required": false },
+      "analytics": { "enabled": false, "mode": "advisory", "required": false }
+    }
+  },
+  "options": {
+    "defaults": { "remediation": "none", "timeoutMinutes": 15 },
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "remediation": { "enum": ["none"] },
+        "timeoutMinutes": { "type": "integer", "minimum": 1, "maximum": 480 }
+      }
+    }
+  },
+  "billing": {
+    "model": "none",
+    "unit": "none",
+    "notes": "Built into Azure SQL; no extra cost"
+  },
+  "egress": [],
+  "identityRoles": [
+    { "kind": "builtin", "name": "Reader", "scope": "twin-resource-group", "reason": "Read the sensitivity labels of the restored databases" }
+  ],
+  "docs": ["S01", "S05", "S06", "S07", "S12", "S13"],
+  "retires": []
+}

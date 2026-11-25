@@ -10,8 +10,7 @@ namespace Forge.ControlPlane.Tests.Services;
 /// <summary>
 /// The status each service operation acts on or leaves behind: a plugin's connection test and restart, which clean-room
 /// sessions block a new one or can be closed, the decision recorded on a confirmation, and the plugin counts the platform
-/// health tool reports. Batch 10c-3a typed those strings once, and its red-check found that none of these was asserted
-/// anywhere, so a swapped status passed every test.
+/// health tool reports. The assertions pin each outcome so a swapped status cannot pass the suite silently.
 /// </summary>
 public sealed class StatusOutcomeTests
 {
@@ -121,7 +120,7 @@ public sealed class StatusOutcomeTests
     [InlineData(false, ConfirmationStatus.Rejected)]
     public async Task ADecidedConfirmation_RecordsTheDecisionMade_AndRefusesAnother(bool approve, string recorded)
     {
-        var agents = new AgentCatalogService(TimeProvider.System);
+        var agents = new AgentCatalogService(TimeProvider.System, seedSampleData: true);
         var id = (await agents.ListConfirmationsAsync(Ct)).First().Id;
 
         await (approve ? agents.ApproveConfirmationAsync(id, Ct) : agents.RejectConfirmationAsync(id, Ct));

@@ -14,7 +14,7 @@ public class CustomerQueries
     /// </summary>
     /// <param name="customerService">Provides customer records.</param>
     /// <param name="ct">Cancels the request.</param>
-    [Authorize]
+    [Authorize(Policy = ForgeAuthentication.ReadPolicy)]
     [UsePaging(IncludeTotalCount = true)]
     [UseFiltering]
     [UseSorting]
@@ -29,7 +29,7 @@ public class CustomerQueries
     /// <param name="customerService">Provides customer records.</param>
     /// <param name="customerId">Customer id to look up.</param>
     /// <param name="ct">Cancels the request.</param>
-    [Authorize]
+    [Authorize(Policy = ForgeAuthentication.ReadPolicy)]
     public async Task<Customer?> GetCustomerById(
         ICustomerService customerService,
         string customerId,

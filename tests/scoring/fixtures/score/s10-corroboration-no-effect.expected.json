@@ -1,0 +1,145 @@
+{
+  "scoreVersion": "2.0",
+  "overall": 100.0,
+  "grade": "Excellent",
+  "pass": true,
+  "overallResult": "pass",
+  "dataHealth": 1.0,
+  "infraHealth": 1.0,
+  "recoveryHealth": 1.0,
+  "securityHealth": 1.0,
+  "dimensions": [
+    {
+      "name": "dataHealth",
+      "weight": 0.3,
+      "value": 1.0,
+      "capped": false,
+      "components": [
+        {
+          "kind": "module",
+          "id": "restore-provider",
+          "stage": "restore",
+          "weight": 1.0,
+          "coverage": 1.0,
+          "score": 1.0,
+          "included": true
+        },
+        {
+          "kind": "module",
+          "id": "integrity-check",
+          "stage": "integrity",
+          "weight": 1.0,
+          "coverage": 1.0,
+          "score": 1.0,
+          "included": true
+        }
+      ]
+    },
+    {
+      "name": "infraHealth",
+      "weight": 0.2,
+      "value": 1.0,
+      "capped": false,
+      "components": [
+        {
+          "kind": "module",
+          "id": "protection-posture",
+          "stage": "protect",
+          "weight": 1.0,
+          "coverage": 1.0,
+          "score": 1.0,
+          "included": true
+        },
+        {
+          "kind": "module",
+          "id": "twin-builder",
+          "stage": "deploy",
+          "weight": 1.0,
+          "coverage": 1.0,
+          "score": 1.0,
+          "included": true
+        }
+      ]
+    },
+    {
+      "name": "recoveryHealth",
+      "weight": 0.3,
+      "value": 1.0,
+      "capped": false,
+      "components": [
+        {
+          "kind": "module",
+          "id": "functional-probes",
+          "stage": "functional",
+          "weight": 1.0,
+          "coverage": 1.0,
+          "score": 1.0,
+          "included": true
+        }
+      ]
+    },
+    {
+      "name": "securityHealth",
+      "weight": 0.2,
+      "value": 1.0,
+      "capped": false,
+      "components": [
+        {
+          "kind": "module",
+          "id": "malware-scan",
+          "stage": "scan",
+          "weight": 3.0,
+          "coverage": 1.0,
+          "score": 1.0,
+          "included": true
+        },
+        {
+          "kind": "module",
+          "id": "posture-scan",
+          "stage": "scan",
+          "weight": 2.0,
+          "coverage": 1.0,
+          "score": 1.0,
+          "included": true
+        }
+      ]
+    }
+  ],
+  "caps": [],
+  "reasons": [],
+  "corroboration": [
+    {
+      "module": "advisor-signal",
+      "coverage": "complete",
+      "findingCounts": {
+        "critical": 0,
+        "high": 0,
+        "medium": 0,
+        "low": 1,
+        "info": 0
+      }
+    },
+    {
+      "module": "secure-score-signal",
+      "coverage": "unavailable",
+      "findingCounts": {
+        "critical": 1,
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "info": 0
+      }
+    },
+    {
+      "module": "wara-benchmark",
+      "coverage": "partial",
+      "findingCounts": {
+        "critical": 0,
+        "high": 1,
+        "medium": 0,
+        "low": 0,
+        "info": 2
+      }
+    }
+  ]
+}

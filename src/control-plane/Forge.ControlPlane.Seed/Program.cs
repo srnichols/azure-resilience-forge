@@ -190,7 +190,7 @@ public static class Program
         Console.WriteLine();
         Console.WriteLine("Options:");
         Console.WriteLine("  --compare-with <path>    Second file for diff");
-        Console.WriteLine("  --cosmos-account <name>  Override Cosmos DB account (or FORGE_COSMOS_ACCOUNT)");
+        Console.WriteLine("  --cosmos-account <name>  Required for dev loads unless FORGE_COSMOS_ACCOUNT is set");
         Console.WriteLine("  --cosmos-database <name> Override Cosmos DB database (or FORGE_COSMOS_DATABASE)");
         Console.WriteLine("  --include-kv-refs        Emit live Key Vault URIs (default: redact)");
     }

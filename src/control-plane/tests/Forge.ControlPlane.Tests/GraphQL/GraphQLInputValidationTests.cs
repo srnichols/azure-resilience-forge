@@ -8,8 +8,8 @@ using Xunit;
 namespace Forge.ControlPlane.Tests.GraphQL;
 
 /// <summary>
-/// What a GraphQL client is told when it gives an input the platform can't use (Batch 10b-3 / arch-review finding
-/// CR-2): a region or size that isn't listed, a customer or CELL that doesn't exist, a pairing mode that isn't one,
+/// What a GraphQL client is told when it gives an input the platform can't use: a region or size that isn't listed,
+/// a customer or CELL that doesn't exist, a pairing mode that isn't one,
 /// a manifest that is too big. Each is a typed error with a code, through <c>/graphql</c> on the demo host.
 /// </summary>
 public sealed class GraphQLInputValidationTests

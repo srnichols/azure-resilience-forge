@@ -12,7 +12,7 @@ namespace Forge.ControlPlane.Tests.Mcp;
 /// <summary>
 /// An MCP tool that says it is read-only must be. Agent hosts run those without asking for confirmation, and any
 /// operator may call them, so a "read" that stamps a CELL, overwrites a manifest or stores a score is a change nobody
-/// approved (arch-review finding A-7). This calls every tool annotated read-only, with real ids from the demo data,
+/// approved. This calls every tool annotated read-only, with real ids from the demo data,
 /// through the real MCP endpoint, and checks that what the services store is identical afterwards.
 /// </summary>
 public sealed class ReadOnlyToolsTests
@@ -29,6 +29,7 @@ public sealed class ReadOnlyToolsTests
 
         var cell = scenario.Cells[0];
         var catalog = services.GetRequiredService<ICatalogService>();
+        var scanCatalog = services.GetRequiredService<IScanCatalogService>();
         var samples = new Dictionary<string, object?>
         {
             ["cellId"] = cell.Id,
@@ -43,6 +44,9 @@ public sealed class ReadOnlyToolsTests
             ["sessionId"] = scenario.Sessions[0].Id,
             ["partnerId"] = (await catalog.ListPartnersAsync(Ct)).First().Id,
             ["moduleId"] = (await catalog.ListModulesAsync(ct: Ct)).First().Id,
+            // A scan module, from the scan catalog (the id above is a partner's capability module), and a CELL type, for the scan tools.
+            ["scanModuleId"] = scanCatalog.Modules[0].Id,
+            ["cellType"] = ScanCellTypes.ValidationTwin,
             ["incidentId"] = "INC-READ-ONLY-1",
             ["subscriptionId"] = "00000000-0000-0000-0000-000000000000",
             ["resourceId"] = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-demo/providers/Microsoft.Compute/virtualMachines/vm1",
@@ -126,6 +130,7 @@ public sealed class ReadOnlyToolsTests
             manifests = await Task.WhenAll(scenario.Manifests.Select(m => manifests.GetByIdAsync(m.Id, Ct))),
             partners = await catalog.ListPartnersAsync(Ct),
             modules = await catalog.ListModulesAsync(ct: Ct),
+            scanModules = services.GetRequiredService<IScanCatalogService>().Modules,
         };
         return JsonSerializer.Serialize(state);
     }

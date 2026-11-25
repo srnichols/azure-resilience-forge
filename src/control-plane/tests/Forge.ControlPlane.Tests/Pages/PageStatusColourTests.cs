@@ -12,7 +12,7 @@ using Xunit;
 namespace Forge.ControlPlane.Tests.Pages;
 
 /// <summary>
-/// The colour each page puts on a status badge (Batch 10c-3b / clean-code finding CC-6): that a page asks
+/// The colour each page puts on a status badge: that a page asks
 /// <see cref="StatusColors"/> for the rule of the status it shows, and that two pages showing the same status show the
 /// same colour. <c>StatusColorsTests</c> pins the rules themselves; this pins their use, which before the rules moved
 /// was a switch on each page. A badge is found by the text it shows.
@@ -54,7 +54,7 @@ public sealed class PageStatusColourTests : PageTestBase
     }
 
     [Fact]
-    public void ThePluginHealthPage_ColoursEachPluginStatus()
+    public void ThePluginHealthPage_ColoursEachPluginStatus_AndDoesNotInventMetrics()
     {
         var plugins = PluginStatus.All
             .Select((status, i) => new PluginInstance { Id = $"plg-{i}", CellId = "cell-1", PartnerName = PartnerKeys.Litware, Stage = PluginStage.Ingest, Status = status })
@@ -66,6 +66,9 @@ public sealed class PageStatusColourTests : PageTestBase
         cut.WaitForElement("tbody tr.fluent-data-grid-row", DispatcherWait);
 
         Assert.Equal(PluginStatus.All.ToDictionary(status => status, StatusColors.ForPlugin), ColoursOf(cut, PluginStatus.All));
+        var rows = cut.FindAll("tbody tr.fluent-data-grid-row");
+        Assert.Equal(plugins.Length, rows.Count);
+        Assert.All(rows, row => Assert.Contains("Not connected", row.TextContent));
     }
 
     // The Cells page colours DR confidence on 80 and 50, where the Operations and DR Reports pages use 90 and 70. That is

@@ -63,22 +63,25 @@
         </Authorized>
     </AuthorizeView>
 
-    @* ── Intelligence ── agents, semantic memory ── *@
-    <FluentNavCategory Title="Intelligence" IconRest="@(new Ico.BrainCircuit())">
-        <FluentNavItem Href="/agents" Tooltip="Foundry agents — DART/CERT, sweepers, drill retros">
-            Agents
-        </FluentNavItem>
-        <FluentNavItem Href="/memory" Tooltip="OpenBrain semantic memory explorer">
-            Memory
-        </FluentNavItem>
-        <AuthorizeView Roles="@ForgeRoles.PlatformAdmin">
-            <Authorized>
-                <FluentNavItem Href="/memory/quarantine" Tooltip="Quarantined thoughts pending review">
-                    Quarantine
-                </FluentNavItem>
-            </Authorized>
-        </AuthorizeView>
-    </FluentNavCategory>
+    @* ── Intelligence ── agents, semantic memory ── sample data, so listed only in demo mode ── *@
+    @if (Forge.Value.DemoMode)
+    {
+        <FluentNavCategory Title="Intelligence" IconRest="@(new Ico.BrainCircuit())">
+            <FluentNavItem Href="/agents" Tooltip="Foundry agents — DART/CERT, sweepers, drill retros">
+                Agents
+            </FluentNavItem>
+            <FluentNavItem Href="/memory" Tooltip="OpenBrain semantic memory explorer">
+                Memory
+            </FluentNavItem>
+            <AuthorizeView Roles="@ForgeRoles.PlatformAdmin">
+                <Authorized>
+                    <FluentNavItem Href="/memory/quarantine" Tooltip="Quarantined thoughts pending review">
+                        Quarantine
+                    </FluentNavItem>
+                </Authorized>
+            </AuthorizeView>
+        </FluentNavCategory>
+    }
 
     @* ── System ── listed only when it has an item for this user ── *@
     <AuthorizeView Context="auth">

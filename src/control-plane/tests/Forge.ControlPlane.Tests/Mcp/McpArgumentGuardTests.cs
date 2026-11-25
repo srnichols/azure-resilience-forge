@@ -6,7 +6,7 @@ using Xunit;
 namespace Forge.ControlPlane.Tests.Mcp;
 
 /// <summary>
-/// The size limit on tool arguments (Batch 10b-3 / arch-review finding CR-2): an argument of megabytes is a mistake or
+/// The size limit on tool arguments: an argument of megabytes is a mistake or
 /// an attack, and would be stored in memory and repeated in logs and errors. The limit is generic, so it covers every
 /// tool, including ones added later. The refusal is also tested through the real endpoint, in
 /// <see cref="McpInputValidationTests"/>.

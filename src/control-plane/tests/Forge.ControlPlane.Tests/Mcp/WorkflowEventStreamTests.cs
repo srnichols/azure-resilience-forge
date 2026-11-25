@@ -11,7 +11,7 @@ using Xunit;
 namespace Forge.ControlPlane.Tests.Mcp;
 
 /// <summary>
-/// What every <c>/ws/events</c> subscriber sees from each MCP workflow (Batch 10c-2 / clean-code finding CC-5), in
+/// What every <c>/ws/events</c> subscriber sees from each MCP workflow, in
 /// order: a <c>workflow-step-completed</c> event as each step starts (with its index, name and a status of
 /// <c>running</c>), then one <c>workflow-completed</c> or <c>workflow-failed</c> event. The six workflows share the
 /// code that builds those events, so this pins the sequence, the source, the step names and indices, and the
@@ -42,7 +42,7 @@ public sealed class WorkflowEventStreamTests
     {
         _customers = new CustomerService(_cells, new PermissiveDirectoryValidator(), TimeProvider.System);
         _recovery = new RecoveryService(_cells, TimeProvider.System);
-        _dr = new DrValidationService(_cells, TimeProvider.System);
+        _dr = new DrValidationService(_cells, TimeProvider.System, simulateDrills: true);
         _hub.EventBroadcast += _events.Add;
     }
 
