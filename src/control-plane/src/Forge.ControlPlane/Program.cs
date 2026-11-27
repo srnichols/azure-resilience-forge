@@ -1,4 +1,5 @@
 using Azure.Identity;
+using Azure.Monitor.Query;
 using Azure.Monitor.OpenTelemetry.AspNetCore;
 using Azure.Storage.Blobs;
 using Forge.ControlPlane;
@@ -9,6 +10,7 @@ using Forge.ControlPlane.Models;
 using Forge.ControlPlane.Services;
 using Microsoft.Azure.Cosmos;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.FluentUI.AspNetCore.Components;
 using Microsoft.Identity.Web;
 using Forge.ControlPlane.GraphQL;
@@ -16,7 +18,7 @@ using Forge.ControlPlane.GraphQL;
 var builder = WebApplication.CreateBuilder(args);
 
 // ---------------------------------------------------------------------------
-// Demo mode — an explicit setting, not the environment name: it picks
+// Demo mode (ADR-023) — an explicit setting, not the environment name: it picks
 // the in-memory backends, demo sign-in and demo scenario seeding below. On in
 // Development via appsettings.Development.json; refused in Production.
 // ---------------------------------------------------------------------------
@@ -26,11 +28,42 @@ forgeOptions.EnsureAllowedIn(builder.Environment);
 forgeOptions.Licensing.EnsureValid();
 var demoMode = forgeOptions.DemoMode;
 builder.Services.Configure<ForgeOptions>(forgeSection);
+var scanResultsSection = builder.Configuration.GetSection(ScanResultsOptions.SectionName);
+var scanResultsOptions = scanResultsSection.Get<ScanResultsOptions>() ?? new ScanResultsOptions();
+var scanResultsSource = scanResultsOptions.ResolveSource(demoMode);
+builder.Services.Configure<ScanResultsOptions>(scanResultsSection);
+builder.Services.AddSingleton(scanResultsOptions);
 
 // One credential for every Azure SDK client: in Azure, control-plane.bicep sets AZURE_CLIENT_ID
 // (the user-assigned managed identity) and AZURE_TOKEN_CREDENTIALS=prod; locally it falls back to
 // developer sign-in. Demo mode creates no Azure clients.
 var azureCredential = new DefaultAzureCredential();
+
+if (scanResultsSource == ScanResultsSources.Workspace)
+{
+    builder.Services.AddSingleton(_ => new LogsQueryClient(azureCredential));
+    builder.Services.AddSingleton<ScanResultsQueryBuilder>();
+    builder.Services.AddSingleton<ScanResultsRowParser>();
+    builder.Services.AddSingleton<IScanResultsQueryRunner, LogsQueryScanResultsRunner>();
+    builder.Services.AddSingleton<IScanResultsReader>(services => new WorkspaceScanResultsReader(
+        new WorkspaceScanResultsReaderDependencies
+        {
+            Runner = services.GetRequiredService<IScanResultsQueryRunner>(),
+            Builder = services.GetRequiredService<ScanResultsQueryBuilder>(),
+            Parser = services.GetRequiredService<ScanResultsRowParser>(),
+            Options = services.GetRequiredService<ScanResultsOptions>(),
+            Clock = services.GetRequiredService<TimeProvider>(),
+            Logger = services.GetRequiredService<ILogger<WorkspaceScanResultsReader>>(),
+        }));
+}
+else if (scanResultsSource == ScanResultsSources.Demo)
+{
+    builder.Services.AddSingleton<IScanResultsReader, DemoScanResultsReader>();
+}
+else
+{
+    builder.Services.AddSingleton<IScanResultsReader, UnconfiguredScanResultsReader>();
+}
 
 // The GraphQL IDE (Nitro) and schema introspection are for local development and the public demo.
 var graphQLToolsEnabled = demoMode || builder.Environment.IsDevelopment();
@@ -57,12 +90,12 @@ builder.Services.AddFluentUIComponents(config =>
 
 // ---------------------------------------------------------------------------
 // Data Services — separated service implementations with business logic.
-// Demo mode is process-local by design; every other host uses the architecture policy Cosmos adapters.
+// Demo mode is process-local by design; every other host uses the ADR-031 Cosmos adapters.
 // ---------------------------------------------------------------------------
 // One clock for every service, page, tool and timer, so tests can drive time (FakeTimeProvider).
 builder.Services.AddSingleton(TimeProvider.System);
 // The input of ScoreV2 for a simulated operation: the control plane scores demo operations only, and a recorded
-// result is shown as recorded (public contract), so nothing here reads the results of a workspace.
+// result is shown as recorded (D-231), so nothing here reads the results of a workspace.
 builder.Services.AddSingleton<IScoreInputSource, SimulatedScoreInputSource>();
 // The scan catalog is read once, here, so a descriptor that can't be read stops the app at startup with its file name
 // instead of failing the first call that needs it.
@@ -105,7 +138,7 @@ builder.Services.AddSingleton<IMemoryExplorerService>(services =>
     ActivatorUtilities.CreateInstance<MemoryExplorerViewService>(services, demoMode));
 
 // Station 3 (FORENSICS) — Security Copilot investigation. The demo implementation returns a canned investigation so
-// the station works without SCU (production capacity); any other host refuses rather than answer with a made-up investigation.
+// the station works without SCU (plan D8); any other host refuses rather than answer with a made-up investigation.
 if (demoMode)
 {
     builder.Services.AddSingleton<ISecurityCopilotService, DemoSecurityCopilotService>();
@@ -119,7 +152,7 @@ else
 const string ReadinessTag = "ready";
 
 // ---------------------------------------------------------------------------
-// Manifest signing and WORM seal storage.
+// Manifest signing and the WORM seal store.
 // Real deployments: Azure Key Vault signer (ECC P-256, ES256) + Blob seal store
 // (version-level immutability with per-blob legal hold).
 // Demo mode: in-memory signer + in-memory seal store.
@@ -260,7 +293,7 @@ if (!demoMode)
     builder.Services.AddSingleton(factory);
     builder.Services.AddSingleton<CosmosRepository>();
 
-    // Durable partner and module catalog backed by Cosmos.
+    // Durable partner and module catalog backed by Cosmos
     // (catalogs container, /type partition key).
     builder.Services.AddSingleton<ICatalogService, CosmosCatalogService>();
 
@@ -334,7 +367,7 @@ builder.Services
 // Stateless (SDK 2.x default): no server sessions, so any replica can serve any
 // request and scale-to-zero cannot strand a client session.
 // Authorization filters apply each tool's [Authorize] roles to tools/list and
-// tools/call.
+// tools/call (ADR-018: read needs operator, change needs platform.admin).
 // ---------------------------------------------------------------------------
 builder.Services.AddMcpServer()
     .WithHttpTransport()
@@ -373,6 +406,12 @@ var healthChecks = builder.Services.AddHealthChecks();
 if (!demoMode)
 {
     healthChecks.AddCheck<CosmosReadinessCheck>("cosmos", tags: [ReadinessTag]);
+}
+if (scanResultsSource == ScanResultsSources.Workspace)
+{
+    healthChecks.AddCheck<ScanResultsHealthCheck>(
+        "scan-results",
+        failureStatus: HealthStatus.Degraded);
 }
 
 // Blade panel stack — Azure Portal–style side panels
@@ -428,6 +467,9 @@ else
 builder.Services.AddSingleton<IBrandingService, BrandingService>();
 
 var app = builder.Build();
+ScanResultsStartupLog.SourceSelected(app.Logger, scanResultsSource);
+if (scanResultsSource == ScanResultsSources.Unconfigured)
+    ScanResultsStartupLog.Unconfigured(app.Logger);
 
 // ---------------------------------------------------------------------------
 // Demo-mode seed data — load the configured scenario via IScenarioSwitcher so
@@ -581,3 +623,12 @@ internal sealed record ScenarioSwitchRequest(string ScenarioId);
 
 /// <summary>Entry point; public so integration tests can host the app with WebApplicationFactory.</summary>
 public partial class Program;
+
+internal static partial class ScanResultsStartupLog
+{
+    [LoggerMessage(Level = LogLevel.Information, Message = "Scan results source is {Source}.")]
+    internal static partial void SourceSelected(ILogger logger, string source);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Recorded drill results are unavailable because no ScanResults workspace is configured.")]
+    internal static partial void Unconfigured(ILogger logger);
+}

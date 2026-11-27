@@ -17,15 +17,15 @@ using Xunit;
 namespace Forge.ControlPlane.Tests.Hosting;
 
 /// <summary>
-/// A non-demo host has to start from the settings <c>control-plane.bicep</c> gives the container, and from nothing else
-///. The other real-deployment tests hand the host every setting it asks for, so none of them notices a
-/// setting the template leaves out: outside demo mode the app reads its Entra ID, Key Vault, seal storage and Cosmos DB
-/// settings when it starts or when it first authenticates a request, and a gap shows only when someone deploys it. This
-/// test reads the container's settings from the template, gives the host those and no others, and checks that it starts,
-/// answers its probes and challenges an anonymous visitor.
+/// A non-demo host has to start from the settings <c>control-plane.bicep</c> gives the container, and from nothing else.
+/// The other real-deployment tests hand the host every setting it asks for, so none of them notices a setting the template
+/// leaves out: outside demo mode the app reads its Entra ID, Key Vault, seal storage and Cosmos DB settings when it starts
+/// or when it first authenticates a request, and a gap shows only when someone deploys it. This test reads the container's
+/// settings from the template, gives the host those and no others, and checks that it starts, answers its probes and
+/// challenges an anonymous visitor.
 /// <para>
-/// The two Entra ids are the all-zero GUID. A private pilot in a Microsoft-owned tenant creates no app registration that
-/// receives tokens, so it proves its infrastructure and nobody can sign in there (deployment guard).
+/// The two Entra IDs use the all-zero placeholder. This test proves configuration and startup only; it does not create an
+/// app registration or issue tokens.
 /// </para>
 /// The test project copies the template and the app's <c>Program.cs</c> into its output folder
 /// (Forge.ControlPlane.Tests.csproj).
@@ -124,6 +124,7 @@ public sealed partial class TemplateSettingsTests
         {
             ["demoModeEnabled"] = demoMode,
             ["persistDataProtectionKeys"] = false,
+            ["scanResultsEnabled"] = false,
         };
         var lines = File.ReadAllLines(Path.Combine(AppContext.BaseDirectory, "Bicep", "control-plane.bicep"));
         var start = Array.FindIndex(lines, line => ListStart().IsMatch(line));

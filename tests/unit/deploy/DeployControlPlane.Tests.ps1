@@ -47,6 +47,7 @@ Describe 'Deploy-ControlPlane.ps1' {
         $example.parameters.platformSignIn.value | Should -BeFalse
         $example.parameters.demoAllowedIpRanges.value | Should -BeNullOrEmpty
         $example.parameters.resilienceTier.value | Should -Be 'none'
+        $example.parameters.scanResultsWorkspaceResourceId.value | Should -BeExactly ''
     }
 
     It 'uses no real tenant or client identifiers in the example parameters' {
@@ -130,10 +131,11 @@ Describe 'Deploy-ControlPlane.ps1 execution contract' {
         Remove-Variable -Name ForgeDeployCalls -Scope Global -ErrorAction SilentlyContinue
     }
 
-    It 'generates the private profile with the shared Data Protection key ring and previews only' {
+    It 'generates the private profile with recorded results and previews only' {
         $subscriptionId = [guid]::NewGuid().Guid
         $clientId = [guid]::NewGuid().Guid
         $tenantId = [guid]::NewGuid().Guid
+        $workspaceResourceId = "/subscriptions/$subscriptionId/resourceGroups/rg-forge-monitoring/providers/Microsoft.OperationalInsights/workspaces/forge-results"
 
         $output = & $script:ScriptPath `
             -SubscriptionId $subscriptionId `
@@ -144,6 +146,7 @@ Describe 'Deploy-ControlPlane.ps1 execution contract' {
             -VnetAddressPrefix '10.80.0.0/24' `
             -EntraClientId $clientId `
             -EntraTenantId $tenantId `
+            -ScanResultsWorkspaceResourceId $workspaceResourceId `
             -Confirm:$false
 
         $output | Should -Match 'Preview completed'
@@ -152,9 +155,26 @@ Describe 'Deploy-ControlPlane.ps1 execution contract' {
         $privateParameters.resilienceTier.value | Should -Be 'zone'
         $privateParameters.persistDataProtectionKeys.value | Should -BeTrue
         $privateParameters.vnetAddressPrefix.value | Should -Be '10.80.0.0/24'
+        $privateParameters.scanResultsWorkspaceResourceId.value | Should -BeExactly $workspaceResourceId
         $global:ForgeDeployCalls.Docker.Count | Should -Be 0
         @($global:ForgeDeployCalls.Az | ForEach-Object { $_ -join ' ' }) | Should -Not -Match 'deployment group create'
         $global:ForgeDeployCalls.ParameterPaths | ForEach-Object { Test-Path -LiteralPath $_ | Should -BeFalse }
+    }
+
+    It 'refuses a recorded-results workspace in demo mode' {
+        $subscriptionId = [guid]::NewGuid().Guid
+        $workspaceResourceId = "/subscriptions/$subscriptionId/resourceGroups/rg-forge-monitoring/providers/Microsoft.OperationalInsights/workspaces/forge-results"
+
+        {
+            & $script:ScriptPath `
+                -SubscriptionId $subscriptionId `
+                -ResourceGroupName 'rg-forge-test-demo' `
+                -ScanResultsWorkspaceResourceId $workspaceResourceId `
+                -Confirm:$false
+        } | Should -Throw '*Private deployment*'
+
+        $global:ForgeDeployCalls.Az.Count | Should -Be 0
+        $global:ForgeDeployCalls.Docker.Count | Should -Be 0
     }
 
     It 'applies the placeholder, publishes the image, redeploys, and scopes teardown to the subscription' {

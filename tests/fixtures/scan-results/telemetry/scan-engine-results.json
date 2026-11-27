@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0",
+  "cellType": "recovery-twin-ephemeral",
+  "modules": [
+    {
+      "id": "example-malware",
+      "version": "1.0.0",
+      "mode": "gate",
+      "required": true,
+      "coverage": { "state": "complete", "fraction": 1 },
+      "findingCounts": { "critical": 0, "high": 0, "medium": 0, "low": 0, "info": 0 }
+    },
+    {
+      "id": "example-posture",
+      "version": "1.0.0",
+      "mode": "advisory",
+      "required": false,
+      "coverage": { "state": "complete", "fraction": 1 },
+      "findingCounts": { "critical": 0, "high": 0, "medium": 0, "low": 1, "info": 0 }
+    }
+  ]
+}
