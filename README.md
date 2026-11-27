@@ -27,7 +27,7 @@ A backup tells you that you have a copy. It doesn't tell you that the copy resto
 | Recoverability dashboard | Shows protected workloads and when each was last proven restorable | Planned |
 | Isolated recovery drills | Restores into an ephemeral, network-isolated **Forge Cell**, runs your smoke tests, measures recovery time and recovery point, then a cleanup script removes the cell. Drills start on demand. | In development |
 | Clean-restore checks | Checks restored data for integrity problems and asks Microsoft Defender for Cloud about it before it's trusted | In development |
-| Drill evidence | Drill reports, designed to be signed, and telemetry in your own Log Analytics or Microsoft Sentinel workspace | In development |
+| Drill evidence | Drill reports, an optional read-only feed of recorded `BCDRValidationResult_CL` rows from an external Log Analytics workspace, and telemetry in your own monitoring environment. The feed does not publish evidence or prove a restore by itself. | In development |
 | Plug-in framework | A five-station contract and a sandbox for adapters that third-party backup platforms can publish. No real adapter exists yet. | In development |
 
 ## Try it in 10 minutes
@@ -71,7 +71,9 @@ Azure Resilience Forge complements first-party services rather than replacing th
 | `site/` | Product website and manual, published to GitHub Pages |
 | `docs/` | Contributor documentation |
 
-The release repository now includes the current control-plane release surface, its tested Bicep template, persistence and authorization code, scan catalog/profile/coverage tools, and the fixtures needed to reproduce its tests. Broader CELL, partner, Sentinel and restore-provider imports continue in reviewed stages; partner-specific provider code and internal deployment data are intentionally excluded.
+The release repository now includes the current control-plane release surface, its tested Bicep template, persistence and authorization code, scan catalog/profile/coverage tools, the ScoreV2 opt-in scoring path, and an optional table-limited reader for recorded drill rows. The fixtures needed to reproduce the .NET and Bicep tests are included. Broader CELL, partner, Sentinel and restore-provider imports continue in reviewed stages; partner-specific provider code and internal deployment data are intentionally excluded.
+
+The control plane's demo data remains simulated. A private deployment can opt in to recorded workspace results, but a workspace connection reads existing evidence and does not by itself restore a backup or produce a measured result. See the [recorded-results runbook](docs/runbooks/scan-results-feed.md) and [Forge Manual](site/src/content/docs/manual/operate/recorded-drill-results.md).
 
 ## Getting started
 

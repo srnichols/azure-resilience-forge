@@ -2,7 +2,7 @@
 title: Cost management
 description: Plan Forge Cell capacity, quotas, budgets, tags, and TTL cleanup without relying on business-case claims.
 sidebar:
-  order: 3
+  order: 4
   badge:
     text: In development
     variant: caution

@@ -110,7 +110,7 @@ Open **Operations**. The drill is near the top of the list as a **DR Validation*
 
 _Figure: The drill in the Operations list. In the preview, the duration and score are simulated, and the row names the temporary Validation Twin, not the source cell._
 
-Then open **DR Reports**.
+Then open **DR Reports**. The source badge says **Demo data** because the local tour is still in demo mode.
 
 ![The DR Reports page with a confidence trend chart and a history table, with the new drill outlined in the history](../../../../assets/screenshots/portal-tour-5-dr-reports.png)
 
@@ -119,7 +119,7 @@ _Figure: The confidence trend and the history of drills, with sample data._
 1. **Confidence trend.** The recovery confidence score of each drill over time. The new drill is the latest point.
 2. **History.** For each drill: the score, the recovery time achieved, how many applications passed, and the status.
 
-That's the cycle Forge is built around: restore, check, test, score, and keep the result. In a real deployment, the scores and times would be measured from a real restore.
+That's the cycle Forge is built around: restore, check, test, score, and keep the result. In a private deployment, an operator can opt in to recorded `BCDRValidationResult_CL` rows and the badge changes to **Workspace results**; without that configuration it says **Not configured**. The reader changes the source, not the evidence: the values still need to come from a measured restore. See [Recorded drill results](/azure-resilience-forge/manual/operate/recorded-drill-results/).
 
 ## 7. Try a ransomware scenario
 
