@@ -46,25 +46,52 @@ jobs:
       - name: Build and validate links
         run: npm run build
 
-      - name: Upload Pages artifact
-        if: github.event_name != 'pull_request' && vars.SITE_PUBLISH == 'true'
-        uses: actions/upload-pages-artifact@v5
-        with:
-          path: site/dist
-
-  deploy:
-    name: Deploy to GitHub Pages
+  publish:
+    name: Publish to GitHub Pages
     needs: build
     if: github.event_name != 'pull_request' && vars.SITE_PUBLISH == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      contents: write
     steps:
-      - name: Deploy
-        id: deployment
-        uses: actions/deploy-pages@v5
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+
+      - name: Install dependencies
+        working-directory: site
+        run: npm ci
+
+      - name: Build site
+        working-directory: site
+        run: npm run build
+
+      - name: Publish site output
+        shell: pwsh
+        env:
+          SITE_COMMIT: ${{ github.sha }}
+        run: |
+          $repoRoot = $env:GITHUB_WORKSPACE
+          $publishRoot = Join-Path $env:RUNNER_TEMP 'forge-pages-publish'
+          git config --global user.name 'github-actions[bot]'
+          git config --global user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git fetch origin gh-pages
+          git worktree add -B gh-pages $publishRoot origin/gh-pages
+          Get-ChildItem -LiteralPath $publishRoot -Force |
+            Where-Object { $_.Name -ne '.git' } |
+            Remove-Item -Recurse -Force
+          Copy-Item -Path (Join-Path $repoRoot 'site/dist/*') -Destination $publishRoot -Recurse -Force
+          [IO.File]::WriteAllText((Join-Path $publishRoot '.nojekyll'), '', [Text.UTF8Encoding]::new($false))
+          git -C $publishRoot add -A
+          if (git -C $publishRoot status --porcelain) {
+            git -C $publishRoot commit -m "site: publish $($env:SITE_COMMIT)"
+            git -C $publishRoot push origin gh-pages
+          }
+          git worktree remove $publishRoot --force
