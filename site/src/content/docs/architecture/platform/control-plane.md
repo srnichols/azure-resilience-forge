@@ -38,7 +38,7 @@ _Figure: Activation lifecycle and escalation path._
 | --- | --- | --- |
 | Blazor operations portal | Web UI | Gives operators a guided view of drills, recovery workflows, evidence, and task status. It's a Blazor Server app built with Fluent UI components. |
 | GraphQL API | `/graphql` | Handles structured queries and mutations for portal and automation scenarios. |
-| MCP server | `/mcp` | Lets agents discover and call Forge tools with Microsoft Entra ID authentication. |
+| MCP server | `/mcp` | Lets agents discover and call Forge tools with Microsoft Entra ID authentication. The read-only scan catalog starts with `scan_module_list`, followed by descriptor lookup and profile resolution tools. |
 | WebSocket event hub | `/ws/events` | Streams task events and supports late-join replay for clients that connect after work has started. |
 | Health endpoint | `/health` | Reports service health for platform probes and operations checks. The optional workspace reader adds a `scan-results` check without making it a readiness dependency. |
 | Discovery document | `/.well-known/forge.json` | Generates a machine-readable map of Forge capabilities, interfaces, and endpoints. |
