@@ -115,7 +115,7 @@ _Figure: Infrastructure discovery. Simulated in the preview._
 ### Plug-ins, manifests, and the plug-in catalog
 
 - **Plugins** shows plug-in health. See [Plug-ins](/azure-resilience-forge/manual/extend/plug-ins/#monitor-plug-ins-in-the-portal).
-- **Manifest Templates** and **Manifest Designer** start and edit drill manifests. The Designer's Scan modules panel resolves the current CELL type, applies the manifest's `spec.modules` overrides, and produces a snippet without changing the manifest automatically. See [Manifest schema](/azure-resilience-forge/manual/reference/manifest-schema/#author-manifests-in-the-portal).
+- **Manifest Templates** and **Manifest Designer** start and edit drill manifests. The Designer's Scan modules panel resolves the current Forge Cell type, applies the manifest's `spec.modules` overrides, and produces a snippet without changing the manifest automatically. See [Manifest schema](/azure-resilience-forge/manual/reference/manifest-schema/#author-manifests-in-the-portal).
 - **Capabilities** lists registered plug-in vendors and the modules they submit for review. See [Plug-ins](/azure-resilience-forge/manual/extend/plug-ins/#plug-in-catalog).
 
 ### Deployments and platform configuration

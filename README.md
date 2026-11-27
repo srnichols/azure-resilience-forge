@@ -2,6 +2,8 @@
 
 **Prove your recovery before you need it.**
 
+**Website and Forge Manual:** [srnichols.github.io/azure-resilience-forge](https://srnichols.github.io/azure-resilience-forge/)
+
 Azure Resilience Forge (Forge for short) is a free tool that helps you find out, before a bad day, whether you can really recover an Azure workload.
 
 It's designed to restore a backup into a temporary, sealed environment in your own Azure subscription, check the restored data and that the application works, time the recovery, and keep the results as evidence. Then a cleanup script removes the environment. It builds on Azure services you may already use, including Resiliency in Azure, Azure Backup, Azure Site Recovery, Microsoft Defender for Cloud, and Microsoft Sentinel, and is meant to add one end-to-end rehearsal across them.
@@ -83,7 +85,7 @@ To run the control plane on your machine in demo mode (in-memory sample data, no
 
 ## Website and documentation
 
-The product website, the Architecture Center, and the Forge Manual live in [`site/`](site/README.md). To preview them locally, run `npm ci` and then `npm run dev` from that folder.
+The [published website](https://srnichols.github.io/azure-resilience-forge/) includes the product overview, [Forge Manual](https://srnichols.github.io/azure-resilience-forge/manual/), and [Architecture Center](https://srnichols.github.io/azure-resilience-forge/architecture/). Their source lives in [`site/`](site/README.md). To preview the site locally, run `npm ci` and then `npm run dev` from that folder.
 
 ## Contributing
 

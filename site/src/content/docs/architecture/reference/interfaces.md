@@ -95,7 +95,7 @@ The preview MCP endpoint is `/mcp`. It uses the stateless Streamable HTTP transp
 | --- | --- |
 | `scan_module_list` | Page through the 16 scan-module descriptors, optionally filtered by priority, class, or status. |
 | `scan_module_get` | Get one scan module's options schema, prerequisites, egress, identity roles, billing, and affected documentation surfaces. |
-| `scan_profile_resolve` | Resolve one entry for every scan module for a CELL type, applying a manifest's `spec.modules` overrides when supplied. |
+| `scan_profile_resolve` | Resolve one entry for every scan module for a Forge Cell type, applying a manifest's `spec.modules` overrides when supplied. |
 
 All three scan tools are read-only. `scan_profile_resolve` reports `willRun` from the profile plus the descriptor's implementation script; it never claims that live prerequisites are met.
 
