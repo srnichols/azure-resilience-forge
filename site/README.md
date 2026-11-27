@@ -2,6 +2,8 @@
 
 The Azure Resilience Forge website: the marketing home page, the Architecture Center, and the Forge Manual. It's built with [Astro](https://astro.build) and [Starlight](https://starlight.astro.build), styled with the Microsoft Fluent 2 palette, and published to GitHub Pages by the [Site workflow](../.github/workflows/site.yml).
 
+**Live site:** [srnichols.github.io/azure-resilience-forge](https://srnichols.github.io/azure-resilience-forge/)
+
 Before you write or port content, read the [content guide](CONTENT-GUIDE.md).
 
 ## Stack
@@ -9,12 +11,12 @@ Before you write or port content, read the [content guide](CONTENT-GUIDE.md).
 | Component | Version | Purpose |
 |---|---|---|
 | Node.js | 24 LTS (22.12 or later works) | Runtime |
-| Astro | 7.3 | Static site framework |
-| Starlight | 0.42 | Documentation framework, search (Pagefind), and navigation |
+| Astro | 7.4 | Static site framework |
+| Starlight | 0.43 | Documentation framework, search (Pagefind), and navigation |
 | starlight-sidebar-topics | 0.9 | Separate sidebars for the Manual and the Architecture Center |
-| starlight-links-validator | 0.26 | Fails the build on broken internal links |
+| starlight-links-validator | 0.27 | Fails the build on broken internal links |
 | starlight-image-zoom | 0.16 | Zoom for architecture diagrams |
-| TypeScript | 6.0 | Type checking with `astro check` (Astro's checker doesn't support TypeScript 7 yet) |
+| TypeScript | 6.0 | Type checking with `astro check` |
 
 Dependabot proposes updates weekly.
 
@@ -48,12 +50,9 @@ The lockfile is registry-neutral: [`.npmrc`](.npmrc) sets `omit-lockfile-registr
 
 ## Publishing
 
-Every pull request and push that touches `site/` builds the site and validates links. Deployment to GitHub Pages is off until you turn it on:
+Every pull request builds the site and validates internal links. A push to `main` that changes `site/` or the Site workflow also runs the build, then deploys the static artifact to the [live Pages site](https://srnichols.github.io/azure-resilience-forge/) when the `SITE_PUBLISH` repository variable is `true`.
 
-1. In the repository settings, set **Pages** > **Source** to **GitHub Actions**.
-2. Create a repository variable named `SITE_PUBLISH` with the value `true`.
-
-Until then, the deploy job is skipped and nothing is published.
+GitHub Pages is configured to use **GitHub Actions** as its source. If `SITE_PUBLISH` is removed or changed from `true`, the deploy job is skipped; the existing published site remains unchanged.
 
 ## Diagrams and icons
 
