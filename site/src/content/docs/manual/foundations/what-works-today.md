@@ -51,7 +51,7 @@ Every part is labeled with one of three statuses. **In development** means the c
 
 ## About the numbers in the portal
 
-The confidence scores and recovery times in the public preview come from the control plane's own drill workflow and are simulated. The portal still uses an interim formula by default (recovery time 30%, recovery point 30%, application pass rate 40%). The control plane also has an evidence-based score behind the opt-in `Forge:Scoring:Engine` setting, which is off by default. Its verdict never treats an unknown measurement as met. See [the drill pipeline](/azure-resilience-forge/manual/foundations/drill-pipeline/#recovery-confidence-score).
+The confidence scores and recovery times shown by the public demo are simulated. Outside demo mode, an operator can opt in to recorded drill results from an Azure Log Analytics workspace; until that connection is configured, the portal remains in a **Demo data** or **Not configured** state. The portal still uses an interim formula by default (recovery time 30%, recovery point 30%, application pass rate 40%). It also has an evidence-based score behind the opt-in `Forge:Scoring:Engine` setting, which is off by default and never treats an unknown measurement as met. See [the drill pipeline](/azure-resilience-forge/manual/foundations/drill-pipeline/#recovery-confidence-score).
 
 ## Project status
 
