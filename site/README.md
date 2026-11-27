@@ -50,9 +50,9 @@ The lockfile is registry-neutral: [`.npmrc`](.npmrc) sets `omit-lockfile-registr
 
 ## Publishing
 
-Every pull request builds the site and validates internal links. A push to `main` that changes `site/` or the Site workflow also runs the build, then deploys the static artifact to the [live Pages site](https://srnichols.github.io/azure-resilience-forge/) when the `SITE_PUBLISH` repository variable is `true`.
+Every pull request builds the site and validates internal links. A push to `main` that changes `site/` or the Site workflow builds the static output again and, when the `SITE_PUBLISH` repository variable is `true`, publishes that output to the `gh-pages` branch. GitHub Pages is configured to serve the root of that branch.
 
-GitHub Pages is configured to use **GitHub Actions** as its source. If `SITE_PUBLISH` is removed or changed from `true`, the deploy job is skipped; the existing published site remains unchanged.
+If `SITE_PUBLISH` is removed or changed from `true`, the publish step is skipped and the existing [live Pages site](https://srnichols.github.io/azure-resilience-forge/) remains unchanged.
 
 ## Diagrams and icons
 
