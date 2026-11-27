@@ -128,7 +128,7 @@ A score is quotable only when every stage that feeds it used live evidence. When
 When stage 4 runs scan modules, `securityHealth` comes from the scan result and is coverage-aware: a module that is off, skipped, or only partly covered can lower it and never raises it. The stage 6 result file also records an overall result of `pass`, `partial`, `fail`, or `error`. `partial` means that nothing failed but a scored scan module wasn't complete, and it's never a pass.
 
 :::note[Portal scores]
-The confidence values in the operations portal come from the control plane's drill workflow, which uses an interim formula (RTO 30%, RPO 30%, and application test pass rate 40%) with simulated inputs in the preview. The two scoring paths will be unified before the first release.
+The confidence values in the current public preview still come from the control plane's interim formula (RTO 30%, RPO 30%, and application test pass rate 40%) with simulated inputs. The control plane also has an evidence-based score behind an opt-in `Forge:Scoring:Engine` setting, and that path is off by default. It derives recovery health from measured times, findings, and coverage, and an unknown recovery measurement is never counted as met.
 :::
 
 ## Planned drift detection

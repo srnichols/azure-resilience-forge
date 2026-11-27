@@ -51,7 +51,7 @@ Every part is labeled with one of three statuses. **In development** means the c
 
 ## About the numbers in the portal
 
-The confidence scores and recovery times in the portal come from the control plane's own drill workflow. In the preview they are simulated. The portal uses an interim formula (recovery time 30%, recovery point 30%, application pass rate 40%), and the PowerShell pipeline uses a different one. They'll be unified before the first release. See [the drill pipeline](/azure-resilience-forge/manual/foundations/drill-pipeline/#recovery-confidence-score).
+The confidence scores and recovery times in the public preview come from the control plane's own drill workflow and are simulated. The portal still uses an interim formula by default (recovery time 30%, recovery point 30%, application pass rate 40%). The control plane also has an evidence-based score behind the opt-in `Forge:Scoring:Engine` setting, which is off by default. Its verdict never treats an unknown measurement as met. See [the drill pipeline](/azure-resilience-forge/manual/foundations/drill-pipeline/#recovery-confidence-score).
 
 ## Project status
 
