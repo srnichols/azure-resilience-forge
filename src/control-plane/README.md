@@ -67,9 +67,15 @@ dotnet run --project Forge.ControlPlane.Seed -- load --target dev --file seed/de
 
 The installer returns the deployed Cosmos account name. You can also set `FORGE_COSMOS_ACCOUNT` and omit `--cosmos-account`. The seed tool signs in with your Azure CLI identity, refuses an account or database whose name looks like production, and writes each document with the partition key its container uses (`Data/CosmosContainerFactory.cs`).
 
+## Recorded DR Results Feed
+
+The optional recorded-results feed is selected at startup through `IScanResultsReader`. Its sources are `demo`, `workspace` and `unconfigured`: demo mode selects demo data; a non-demo host with a configured workspace reads recorded rows; without a workspace it remains unconfigured. Configure `ScanResults:Source` (`ScanResults__Source`) and `ScanResults:WorkspaceId` (`ScanResults__WorkspaceId`); the bounded options are `ScanResults:LookbackDays`, `ScanResults:MaxRows`, `ScanResults:QueryTimeoutSeconds`, `ScanResults:CacheSeconds` and `ScanResults:MaxConcurrentQueries` (environment names use `ScanResults__`).
+
+The workspace reader maps validated `BCDRValidationResult_CL` rows into the existing drill operations, confidence and scan-coverage shapes. `dr-validation-recorded` is the recorded operation type. Rows without `ScanEngineResults` can appear without scan coverage. Workspace failures are `Unavailable`, not empty results. The `scan-results` health check is workspace-only, appears on `/health` and does not gate `/health/ready`. No MCP tool, GraphQL field or REST route is added by the feed. See the [operator runbook](../../docs/runbooks/scan-results-feed.md).
+
 ## Scan Modules
 
-A **scan module** is one switchable capability of the Scan station of a DR validation drill. The control plane knows the catalog, validates the scan entries of a manifest, resolves a scan profile and reads what a drill covered. It only reads: no scan tool or field changes what the control plane stores, and none calls Azure. Four of the 16 descriptors name a script (one is `available` and three are `in-development`) and twelve are `planned` and name none, and the drills the portal shows are seeded demo drills: nothing here is the result of a real drill.
+A **scan module** is one switchable capability of the Scan station of a DR validation drill. The control plane knows the catalog, validates the scan entries of a manifest, resolves a scan profile and reads what a drill covered. The catalog and scan-module operations are read-only; the scan modules themselves make no Azure calls. Separately, the optional results feed reads recorded rows from a configured Log Analytics workspace. Four of the 16 descriptors name a script (one is `available` and three are `in-development`) and twelve are `planned` and name none. Demo mode shows seeded demo drills; a configured workspace source can show recorded drills in the existing surfaces.
 
 | What | Where |
 |------|-------|
@@ -80,7 +86,7 @@ A **scan module** is one switchable capability of the Scan station of a DR valid
 | Manifest Designer panel | `Components/ScanModulesPanel.razor`: the profile of a CELL type with each entry's source, and a snippet to paste into the manifest. It never writes the manifest |
 | DR Reports coverage view | `Pages/Blades/ScanCoverageBlade.razor` with `Components/ScanCoverageGrid.razor`, opened from the Scan coverage column |
 
-The tool `scan_module_list` takes a `limit` up to 100, while the GraphQL field `scanModules` serves at most 50 per page (the page-size ceiling of Hot Chocolate's paging): that is a difference, not a defect. Coverage comes from `IDrValidationService.GetScanCoverageAsync`; in this build only the demo drills `op-001`, `op-003` and `op-004` of the default scenario carry any, built from samples shaped like the fixtures of the pipeline, and every other succeeded drill answers that it has no scan coverage. The operator steps are in the [runbook](../../docs/runbooks/scan-engine-configuration.md).
+The tool `scan_module_list` takes a `limit` up to 100, while the GraphQL field `scanModules` serves at most 50 per page (the page-size ceiling of HotChocolate's paging): that is a difference, not a defect. Coverage comes from `IDrValidationService.GetScanCoverageAsync`. In demo mode, only the seeded drills `op-001`, `op-003` and `op-004` carry sample coverage and every other seeded success answers that it has no scan coverage. Outside demo mode, a configured recorded-results reader can map `ScanEngineResults` from workspace rows into the same coverage shape; rows without that payload remain visible without invented coverage. The scan-module operator steps are in the [scan configuration runbook](../../docs/runbooks/scan-engine-configuration.md), and recorded-result setup is in the [recorded-results runbook](../../docs/runbooks/scan-results-feed.md).
 
 ## Running Tests
 
@@ -118,6 +124,14 @@ docker run -p 8080:8080 -e ASPNETCORE_ENVIRONMENT=Staging -e Forge__DemoMode=tru
 | `ASPNETCORE_ENVIRONMENT` | `Development` (local only) / `Staging` / `Production` | `Production` |
 | `Forge__DemoMode` | Demo mode: in-memory sample data, every admitted request signed in with demo `platform.admin` and `operator` roles, scenario and brand pickers. Refused in `Production`. Every caller is an administrator, so a deployed demo needs a gate in front of it: either built-in authentication, or the sealed ingress that `infra/control-plane.bicep` sets up (`demoAllowedIpRanges`) | `false` (`true` in Development via `appsettings.Development.json`) |
 | `Forge__Scenario` | Demo scenario loaded at startup in demo mode | `default` |
+| `Forge__Scoring__Engine` | Selects the engine for a control-plane operation without a stored confidence result. `interim` keeps the existing simulated formula; `v2` uses the C# ScoreV2 implementation and simulated `forge-timer` inputs. A stored result is returned as recorded under either setting. | `interim` |
+| `ScanResults__Source` | Empty, `demo` or `workspace`; empty selects `demo` in demo mode and `workspace` only when a non-demo host also has a workspace ID | _(empty)_ |
+| `ScanResults__WorkspaceId` | Workspace GUID for recorded `BCDRValidationResult_CL` queries; the Bicep deployment supplies it from the external workspace resource ID | _(empty)_ |
+| `ScanResults__LookbackDays` | Query lookback | `30` (`1`-`90`) |
+| `ScanResults__MaxRows` | Maximum rows returned by one list query | `50` (`1`-`100`) |
+| `ScanResults__QueryTimeoutSeconds` | Per-query timeout | `30` (`5`-`120`) |
+| `ScanResults__CacheSeconds` | In-process cache duration; zero disables caching | `30` (`0`-`300`) |
+| `ScanResults__MaxConcurrentQueries` | Concurrency cap for workspace queries | `4` (`1`-`8`) |
 | `Forge__Auth__PlatformSignIn` | The app runs behind Container Apps built-in authentication: demo mode signs in the identity it passes (`X-MS-CLIENT-PRINCIPAL`) with the demo roles, treats requests without it as anonymous, and sign-out ends the platform session. Turn on only together with built-in authentication | `false` |
 | `Forge__Licensing__ChartsEdition` | The ApexCharts license your organization holds for the portal's charts, shown on the admin-only Licenses page: `Community`, `Commercial` or `Oem`. Forge doesn't verify it: the bundled ApexCharts.js has no license key. Bicep: `chartsLicenseEdition`. An unknown value stops the app at startup. The public terms are summarized in the [third-party licenses page](../../site/src/content/docs/manual/reference/third-party-licenses.md) | `Community` |
 | `AzureAd__Domain` | Directory domain shown in the account menu, for example `contoso.onmicrosoft.com` | _(optional)_ |
@@ -130,6 +144,8 @@ docker run -p 8080:8080 -e ASPNETCORE_ENVIRONMENT=Staging -e Forge__DemoMode=tru
 | `APPLICATIONINSIGHTS_CONNECTION_STRING` | App Insights connection. When set, traces, metrics and logs go to Azure Monitor, including the MCP workflow spans and the Blazor, sign-in, GraphQL and MCP SDK instrumentation (`ForgeTelemetry.cs`) | _(optional)_ |
 | `DataProtection__BlobUri` | Blob that holds the shared Data Protection key ring, for example `https://<account>.blob.core.windows.net/dataprotection-keys/keys.xml`. Set together with `DataProtection__KeyUri` (Bicep: `persistDataProtectionKeys`) | _(unset: keys stay with each container)_ |
 | `DataProtection__KeyUri` | Key Vault key that wraps the key ring, for example `https://<vault>.vault.azure.net/keys/forge-dataprotection` | _(unset)_ |
+
+The corresponding configuration key is `Forge:Scoring:Engine`. ScoreV2 shares the PowerShell definition and fixture suite, but the control-plane input source is simulated; this setting does not recompute recorded workspace results.
 
 ### What persists outside demo mode
 

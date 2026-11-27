@@ -23,6 +23,9 @@
     "persistDataProtectionKeys": {
       "value": false
     },
+    "scanResultsWorkspaceResourceId": {
+      "value": ""
+    },
     "vnetAddressPrefix": {
       "value": ""
     },

@@ -59,8 +59,9 @@ public abstract class PageTestBase : BunitContext
         Services.AddSingleton(AgentCatalogServiceMock.Object);
         Services.AddSingleton(MemoryExplorerServiceMock.Object);
         Services.AddSingleton(ScanCatalogServiceMock.Object);
+        Services.AddSingleton<IScanResultsReader, DemoScanResultsReader>();
 
-        // manifest publishing implementation: Blade primitives require IBladeService for pages that open blades.
+        // Blade primitives require IBladeService for pages that open blades.
         // Use the real implementation — it's parameterless and stateful per-test-instance.
         Services.AddSingleton<IBladeService, BladeService>();
 

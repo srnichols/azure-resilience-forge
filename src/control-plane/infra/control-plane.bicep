@@ -97,6 +97,9 @@ param demoAllowedIpRanges string[] = []
 @description('Keep the Data Protection key ring (antiforgery tokens, sign-in cookies, persisted Blazor state) in Blob Storage, wrapped by a Key Vault key, so every replica and revision shares it and it survives restarts. Needs a network path to the private seal storage account and Key Vault: VNet integration with private endpoints. Without one, leave it off; the keys then stay with each container.')
 param persistDataProtectionKeys bool = false
 
+@description('Resource ID of a persistent Log Analytics workspace containing scan results. Empty keeps the feed off.')
+param scanResultsWorkspaceResourceId string = ''
+
 @description('Tags applied to every resource.')
 param tags object = {}
 
@@ -133,6 +136,11 @@ var commonTags = union(tags, {
 // which would also turn on the developer exception page for anonymous visitors.
 var demoModeEnabled = demoMode && environmentName != 'prod'
 var aspNetCoreEnvironment = environmentName == 'prod' ? 'Production' : 'Staging'
+
+var scanResultsWorkspaceParts = split(scanResultsWorkspaceResourceId, '/')
+var scanResultsPartsKnown = length(scanResultsWorkspaceParts) > 4
+var scanResultsInOwnScope = scanResultsPartsKnown ? (toLower(scanResultsWorkspaceParts[2]) == toLower(subscription().subscriptionId) && toLower(scanResultsWorkspaceParts[4]) == toLower(resourceGroup().name)) : false
+var scanResultsEnabled = !empty(scanResultsWorkspaceResourceId) && !demoModeEnabled && !scanResultsInOwnScope
 
 // Combinations of parameters that cannot work, one sentence each that names the parameters; the guard below turns them
 // into a failed deployment. They read demoModeEnabled, not demoMode, because prod ignores demo mode.
@@ -178,6 +186,7 @@ var cosmosContainers = [
 // User below) and reads no secrets.
 var readerRoleId = 'acdd72a7-3385-48ef-bd42-f606fba81ae7'                 // Reader
 var logAnalyticsReaderRoleId = '73c42c96-874c-492b-b04d-ab87d138a893'     // Log Analytics Reader
+var logAnalyticsDataReaderRoleId = '3b03c2da-16b3-4a49-8834-0f8130efdd3b' // Log Analytics Data Reader
 var cosmosDbAccountReaderRoleId = 'fbdf93bf-df7d-467e-a4d2-9458aa1360c8' // Cosmos DB Account Reader Role
 var keyVaultCryptoUserRoleId = '12338af0-0e69-4776-bea7-57ae8d297424'    // Key Vault Crypto User (sign / verify with keys)
 var storageBlobDataOwnerRoleId = 'b7e6dc6d-f1e8-4753-8033-0f276bb0955b'  // Storage Blob Data Owner (write + legal hold)
@@ -225,6 +234,16 @@ resource managedIdentity 'Microsoft.ManagedIdentity/userAssignedIdentities@2024-
   name: managedIdentityName
   location: location
   tags: commonTags
+}
+
+module scanResultsAccess 'scan-results-access.bicep' = if (scanResultsEnabled) {
+  name: 'scan-results-access'
+  scope: resourceGroup(scanResultsPartsKnown ? scanResultsWorkspaceParts[2] : subscription().subscriptionId, scanResultsPartsKnown ? scanResultsWorkspaceParts[4] : resourceGroup().name)
+  params: {
+    workspaceName: scanResultsPartsKnown ? last(scanResultsWorkspaceParts) : ''
+    principalId: managedIdentity.properties.principalId
+    roleDefinitionGuid: logAnalyticsDataReaderRoleId
+  }
 }
 
 // ----------------------------------------------------------------------------
@@ -761,6 +780,10 @@ resource containerApp 'Microsoft.App/containerApps@2026-01-01' = {
             ...(persistDataProtectionKeys ? [
               { name: 'DataProtection__BlobUri',        value: '${sealStorage.properties.primaryEndpoints.blob}${dataProtectionContainer.name}/keys.xml' }
               { name: 'DataProtection__KeyUri',         value: dataProtectionKey!.properties.keyUri }
+            ] : [])
+            ...(scanResultsEnabled ? [
+              { name: 'ScanResults__Source',            value: 'workspace' }
+              { name: 'ScanResults__WorkspaceId',       value: scanResultsAccess!.outputs.workspaceCustomerId }
             ] : [])
           ]
           probes: [

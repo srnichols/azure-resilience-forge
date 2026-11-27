@@ -71,9 +71,9 @@ AcfrPluginHealth_CL
 | sort by TimeGenerated desc
 ```
 
-The PowerShell drill pipeline doesn't send results to `BCDRValidationResult_CL` yet, so the query that reads that table doesn't show those drills. Sending results to Microsoft Sentinel is planned. Until then, read a drill's result in its console output and its stage 6 result file.
+The public recovery pipeline doesn't send results to `BCDRValidationResult_CL` yet, so the table is empty until your deployment adds a separate evidence publisher. The control plane's recorded-results reader is read-only: it can display rows that another pipeline has already written, but it doesn't publish or trigger them. Until rows exist, read a local drill's result in its console output and stage 6 result file.
 
-If a table is empty, verify the table exists, the DCR is associated with the emitting identity or resource, and private endpoint DNS resolves to Azure Monitor ingestion endpoints.
+If a table is empty, verify the table exists, the DCR is associated with the emitting identity or resource, and private endpoint DNS resolves to Azure Monitor ingestion endpoints. To connect a non-demo portal to existing rows, follow [Recorded drill results](/azure-resilience-forge/manual/operate/recorded-drill-results/).
 
 ## Deploy content
 
@@ -93,9 +93,9 @@ The portal's **DR Reports** page charts the recovery confidence score over time 
 
 ![The DR Reports page with a recovery confidence trend chart and a history table of drills with confidence, RTO achieved, applications passed, and status](../../../../assets/screenshots/portal-dr-reports.png)
 
-_Figure: Drill results, with sample data._
+_Figure: Drill results in demo mode, with sample data._
 
-The page also lists attestation records for clean-room recoveries. In the preview, confidence values come from the control plane's drill workflow and are simulated. See [The drill pipeline](/azure-resilience-forge/manual/foundations/drill-pipeline/#recovery-confidence-score).
+The page also lists attestation records for clean-room recoveries. Demo confidence values come from the control-plane drill workflow and are simulated. In a private deployment, the page can instead show recorded operations from an external Log Analytics workspace while its source badge says **Workspace results**. The reader does not make those rows evidence unless the upstream drill and ingestion path measured them. See [Recorded drill results](/azure-resilience-forge/manual/operate/recorded-drill-results/) and [The drill pipeline](/azure-resilience-forge/manual/foundations/drill-pipeline/#recovery-confidence-score).
 
 ## Operational checks
 

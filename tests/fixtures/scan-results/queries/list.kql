@@ -1,0 +1,4 @@
+BCDRValidationResult_CL
+| summarize arg_max(TimeGenerated, *) by ValidationId
+| top 50 by TimeGenerated desc
+| project TimeGenerated, CellId, CustomerId, ValidationId, OverallResult, RTOActualSeconds, RTOTargetSeconds, RPOActualSeconds, RPOTargetSeconds, RTOMet, RPOMet, SmokeTestResults, ConfidenceScore, DataHealthScore, InfraHealthScore, RecoveryHealthScore, SecurityHealthScore, ScanEngineResults = column_ifexists("ScanEngineResults", dynamic(null))

@@ -96,12 +96,15 @@ A non-demo deployment uses the same installer and template with `-DeploymentProf
   -VnetAddressPrefix '10.40.0.0/24' `
   -EntraClientId '<your-entra-app-client-id>' `
   -EntraTenantId '<your-entra-tenant-id>' `
-  -EntraTenantDomain '<your-tenant-domain>'
+  -EntraTenantDomain '<your-tenant-domain>' `
+  -ScanResultsWorkspaceResourceId '<external-log-analytics-workspace-resource-id>'
 ```
+
+The recorded-results parameter is optional and valid only with `-DeploymentProfile Private`. Choose a persistent workspace other than the control plane's own application-logging workspace. The Bicep template grants the control-plane managed identity table-limited **Log Analytics Data Reader** access to `BCDRValidationResult_CL`; it does not send drill rows to the table. The selected workspace must already receive those rows from your drill or evidence pipeline.
 
 The private profile enables the shared Data Protection key ring because it runs with multiple replicas. The installer does **not** create an Entra application, app roles, role assignments in Entra ID, or Container Apps built-in authentication. Configure those separately in your own tenant before relying on the private profile. Outside demo mode, the control plane uses its Cosmos-backed services and requires an accepted Forge role plus the configured tenant ID.
 
-Private networking and dependency readiness are part of the checked-in control-plane template. Live customer onboarding, customer-delegated authorization, real backup restores, and signed recovery evidence remain explicit release gates.
+Private networking and dependency readiness are part of the checked-in control-plane template. Live customer onboarding, customer-delegated authorization, real backup restores, and signed recovery evidence remain explicit release gates. See the [recorded-results runbook](../docs/runbooks/scan-results-feed.md) for setup, verification, failure states, and rollback.
 
 ## Verify and tear down
 

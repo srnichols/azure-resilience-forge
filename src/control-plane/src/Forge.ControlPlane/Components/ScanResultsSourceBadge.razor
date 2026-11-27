@@ -1,0 +1,18 @@
+@inject IScanResultsReader Reader
+
+<FluentBadge Appearance="BadgeAppearance.Filled"
+             BackgroundColor="@Presentation.Color"
+             aria-description="@Presentation.Description">
+    @Presentation.Label
+</FluentBadge>
+
+@code {
+    private SourcePresentation Presentation => Reader.Source switch
+    {
+        ScanResultsSources.Demo => new("Demo data", StatusColors.Info, "DR results come from demo data."),
+        ScanResultsSources.Workspace => new("Workspace results", StatusColors.Success, "DR results come from the configured Log Analytics workspace."),
+        _ => new("Not configured", StatusColors.Warning, "Recorded drill results are not configured."),
+    };
+
+    private sealed record SourcePresentation(string Label, string Color, string Description);
+}

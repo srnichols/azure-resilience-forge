@@ -2,6 +2,7 @@ using System.Collections.Concurrent;
 using System.Security.Cryptography;
 using System.Text;
 using Forge.ControlPlane.Models;
+using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 
 namespace Forge.ControlPlane.Services;
@@ -16,7 +17,7 @@ namespace Forge.ControlPlane.Services;
 /// <c>simulateDrills</c> <see cref="TriggerAsync"/> and <see cref="ScheduleAsync"/> refuse. The default is off: a
 /// service built without the flag can't fabricate a result.
 /// </remarks>
-public sealed class DrValidationService : IDrValidationService
+public sealed partial class DrValidationService : IDrValidationService
 {
     /// <summary>The refusal outside demo mode (a <see cref="BusinessRuleException"/>, so MCP reports <c>BUSINESS_RULE</c>).</summary>
     public const string SimulationRefusal =
@@ -29,6 +30,9 @@ public sealed class DrValidationService : IDrValidationService
     private readonly bool _simulateDrills;
     private readonly IOptions<ForgeOptions>? _options;
     private readonly IScoreInputSource _scoreInputSource;
+    private readonly IScanResultsReader? _scanResultsReader;
+    private readonly IScanCatalogService? _scanCatalogService;
+    private readonly ILogger<DrValidationService> _logger;
 
     /// <param name="cellService">The CELLs a drill runs against.</param>
     /// <param name="timeProvider">The clock of every drill.</param>
@@ -38,18 +42,27 @@ public sealed class DrValidationService : IDrValidationService
     /// Without it the interim formula scores, as before.
     /// </param>
     /// <param name="scoreInputSource">The input of ScoreV2 for a simulated operation; the simulated source when none is given.</param>
+    /// <param name="scanResultsReader">The optional reader of drills recorded by the pipeline.</param>
+    /// <param name="scanCatalogService">The optional catalog whose defaults fill the recorded coverage read model.</param>
+    /// <param name="logger">The optional logger for bounded recorded-read counts.</param>
     public DrValidationService(
         ICellService cellService,
         TimeProvider timeProvider,
         bool simulateDrills = false,
         IOptions<ForgeOptions>? options = null,
-        IScoreInputSource? scoreInputSource = null)
+        IScoreInputSource? scoreInputSource = null,
+        IScanResultsReader? scanResultsReader = null,
+        IScanCatalogService? scanCatalogService = null,
+        ILogger<DrValidationService>? logger = null)
     {
         _cellService = cellService;
         _time = timeProvider;
         _simulateDrills = simulateDrills;
         _options = options;
         _scoreInputSource = scoreInputSource ?? new SimulatedScoreInputSource();
+        _scanResultsReader = scanResultsReader;
+        _scanCatalogService = scanCatalogService;
+        _logger = logger ?? NullLogger<DrValidationService>.Instance;
     }
 
     public async Task<Operation> TriggerAsync(string cellId, string testProfile, CancellationToken ct = default)
@@ -78,54 +91,79 @@ public sealed class DrValidationService : IDrValidationService
         return CompleteSimulatedDrill(op.Id, profile);
     }
 
-    public Task<Operation?> GetStatusAsync(string operationId, CancellationToken ct = default)
-        => Task.FromResult<Operation?>(_operations.GetValueOrDefault(operationId));
-
-    public Task<DrConfidenceResult?> GetConfidenceAsync(string operationId, CancellationToken ct = default)
+    public async Task<Operation?> GetStatusAsync(string operationId, CancellationToken ct = default)
     {
-        if (!_operations.TryGetValue(operationId, out var op))
-            return Task.FromResult<DrConfidenceResult?>(null);
+        if (_operations.TryGetValue(operationId, out var operation))
+        {
+            return operation;
+        }
 
-        // A succeeded operation that carries no score (restored demo data) is scored on the fly. The score is a
-        // function of the operation alone, so every read answers the same, and nothing is stored: a read must not
-        // change what the operation list shows. A stored result is shown as recorded, whichever engine is set (public contract).
-        var confidence = op.ConfidenceResult
-            ?? (op.Status == OperationStatus.Succeeded ? ScoreOperation(op) : null);
-        return Task.FromResult(confidence);
+        var recorded = await ReadRecordedAsync(operationId, ct);
+        return recorded is null ? null : await MapRecordedAsync(recorded, ct);
     }
 
-    public Task<DrScanCoverage?> GetScanCoverageAsync(string operationId, CancellationToken ct = default)
+    public async Task<DrConfidenceResult?> GetConfidenceAsync(string operationId, CancellationToken ct = default)
+    {
+        if (_operations.TryGetValue(operationId, out var operation))
+        {
+            return operation.ConfidenceResult
+                ?? (operation.Status == OperationStatus.Succeeded ? ScoreOperation(operation) : null);
+        }
+
+        var recorded = await ReadRecordedAsync(operationId, ct);
+        return recorded is null ? null : RecordedDrillMapper.ToConfidenceResult(recorded);
+    }
+
+    public async Task<DrScanCoverage?> GetScanCoverageAsync(string operationId, CancellationToken ct = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(operationId);
-        if (!_operations.TryGetValue(operationId, out var op))
-            throw new NotFoundException($"Operation '{ScanText.Safe(operationId)}' not found.");
+        if (_operations.TryGetValue(operationId, out var operation))
+        {
+            if (operation.Status != OperationStatus.Succeeded)
+            {
+                throw CoverageRefusal(operationId, operation.Status);
+            }
 
-        // Coverage exists once a drill has succeeded, a drill whose gate failed included (it is a succeeded operation with a failing
-        // verdict); a pending, running or failed drill has none to read, and the answer says which of them this is.
-        if (op.Status != OperationStatus.Succeeded)
-            throw new BusinessRuleException($"Operation '{ScanText.Safe(operationId)}' has no scan coverage: coverage exists once the operation has succeeded, and its status is {op.Status}.");
+            return operation.ScanCoverage;
+        }
 
-        return Task.FromResult(op.ScanCoverage);
+        var recorded = await ReadRecordedAsync(operationId, ct)
+            ?? throw new NotFoundException($"Operation '{ScanText.Safe(operationId)}' not found.");
+        var mapped = RecordedDrillMapper.ToOperation(recorded);
+        if (mapped.Status != OperationStatus.Succeeded)
+        {
+            throw CoverageRefusal(operationId, mapped.Status);
+        }
+
+        return await MapCoverageAsync(recorded, ct);
     }
 
-    public Task<IEnumerable<Operation>> ListAllAsync(string? typeFilter = null, CancellationToken ct = default)
+    public async Task<IEnumerable<Operation>> ListAllAsync(string? typeFilter = null, CancellationToken ct = default)
     {
-        IEnumerable<Operation> ops = _operations.Values.OrderByDescending(o => o.StartedAt);
+        var recorded = _scanResultsReader is null
+            ? []
+            : await ReadRecordedListAsync(new ScanResultsQuery(null, IDrValidationService.MaxHistoryLimit), ct);
+        var operations = MergeOperations(_operations.Values, recorded);
         if (!string.IsNullOrWhiteSpace(typeFilter))
-            ops = ops.Where(o => o.OperationType.Contains(typeFilter, StringComparison.OrdinalIgnoreCase));
-        return Task.FromResult(ops);
+        {
+            operations = operations.Where(operation =>
+                operation.OperationType.Contains(typeFilter, StringComparison.OrdinalIgnoreCase));
+        }
+
+        return operations;
     }
 
-    public Task<IEnumerable<Operation>> GetHistoryAsync(string cellId, int limit = 10, CancellationToken ct = default)
+    public async Task<IEnumerable<Operation>> GetHistoryAsync(string cellId, int limit = 10, CancellationToken ct = default)
     {
         if (limit is < 1 or > IDrValidationService.MaxHistoryLimit)
             throw new ArgumentOutOfRangeException(nameof(limit), limit, $"limit must be between 1 and {IDrValidationService.MaxHistoryLimit}.");
 
-        var history = _operations.Values
-            .Where(o => o.CellId == cellId && o.OperationType.StartsWith("dr-", StringComparison.Ordinal))
-            .OrderByDescending(o => o.StartedAt)
+        var recorded = _scanResultsReader is not null && ScanResultsQueryBuilder.IsValidId(cellId)
+            ? await ReadRecordedListAsync(new ScanResultsQuery(cellId, limit), ct)
+            : [];
+        return MergeOperations(_operations.Values, recorded)
+            .Where(operation => operation.CellId == cellId && operation.OperationType.StartsWith("dr-", StringComparison.Ordinal))
             .Take(limit);
-        return Task.FromResult(history);
     }
 
     public async Task<Operation> ScheduleAsync(string cellId, string cronExpression, string testProfile, CancellationToken ct = default)
@@ -161,6 +199,69 @@ public sealed class DrValidationService : IDrValidationService
     // -----------------------------------------------------------------------
     // Private helpers
     // -----------------------------------------------------------------------
+
+    private async Task<RecordedDrill?> ReadRecordedAsync(string operationId, CancellationToken ct)
+    {
+        if (_scanResultsReader is null || !ScanResultsQueryBuilder.IsValidId(operationId))
+        {
+            return null;
+        }
+
+        var drill = await _scanResultsReader.GetValidationAsync(operationId, ct);
+        LogRecordedRead(_logger, _scanResultsReader.Source, drill is null ? 0 : 1);
+        return drill;
+    }
+
+    private async Task<IReadOnlyList<Operation>> ReadRecordedListAsync(ScanResultsQuery query, CancellationToken ct)
+    {
+        var drills = await _scanResultsReader!.ListValidationsAsync(query, ct);
+        LogRecordedRead(_logger, _scanResultsReader.Source, drills.Count);
+        var operations = new List<Operation>(drills.Count);
+        foreach (var drill in drills)
+        {
+            operations.Add(await MapRecordedAsync(drill, ct));
+        }
+
+        return operations;
+    }
+
+    private async Task<Operation> MapRecordedAsync(RecordedDrill drill, CancellationToken ct) =>
+        RecordedDrillMapper.ToOperation(drill, await MapCoverageAsync(drill, ct));
+
+    private async Task<DrScanCoverage?> MapCoverageAsync(RecordedDrill drill, CancellationToken ct)
+    {
+        if (drill.ScanModules is not { } modules || modules.IsDefaultOrEmpty)
+        {
+            return null;
+        }
+
+        CellType? fallbackCellType = null;
+        if (drill.CellType is null)
+        {
+            fallbackCellType = (await _cellService.GetByIdAsync(drill.CellId, ct))?.Type;
+        }
+
+        var effectiveCellType = drill.CellType ?? fallbackCellType;
+        var cellTypeName = ScanTelemetryCoverageMapper.CellTypeName(effectiveCellType);
+        var defaults = cellTypeName is not null
+            ? _scanCatalogService?.GetDefaults(cellTypeName)
+            : null;
+        return ScanTelemetryCoverageMapper.ToCoverage(drill, fallbackCellType, defaults);
+    }
+
+    private static IEnumerable<Operation> MergeOperations(
+        IEnumerable<Operation> inMemory,
+        IEnumerable<Operation> recorded) => inMemory
+            .Concat(recorded)
+            .GroupBy(operation => operation.Id, StringComparer.Ordinal)
+            .Select(group => group.First())
+            .OrderByDescending(operation => operation.StartedAt);
+
+    private static BusinessRuleException CoverageRefusal(string operationId, OperationStatus status) => new(
+        $"Operation '{ScanText.Safe(operationId)}' has no scan coverage: coverage exists once the operation has succeeded, and its status is {status}.");
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Recorded drill results read from {Source}: {OperationCount} operations.")]
+    private static partial void LogRecordedRead(ILogger logger, string source, int operationCount);
 
     /// <summary>Refuses to start or schedule a drill that would be simulated when this host isn't a demo.</summary>
     private void RefuseUnlessSimulating()

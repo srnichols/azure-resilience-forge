@@ -99,7 +99,7 @@ To see the Pipeline view during a drill, see [Your first validation drill](/azur
 
 ## Drill results and clean-room sessions
 
-- **DR Reports** shows the recovery confidence trend, results for each drill, attestation records, and a read-only **Scan coverage** action for succeeded drills. The coverage view shows the verdict, security health, module state/fraction, reasons, finding counts, and recommended modules that did not run. A drill with no scan coverage says so explicitly. You can export report results to CSV. See [Monitoring](/azure-resilience-forge/manual/operate/monitoring/#review-drill-results-in-the-portal).
+- **DR Reports** shows the recovery confidence trend, results for each drill, attestation records, and a read-only **Scan coverage** action for succeeded drills. The coverage view shows the verdict, security health, module state/fraction, reasons, finding counts, and recommended modules that did not run. A drill with no scan coverage says so explicitly. You can export report results to CSV. The source badge says **Demo data**, **Workspace results**, or **Not configured**. Demo values are simulated; a private deployment can opt in to recorded rows from `BCDRValidationResult_CL` without adding a new API or trigger. See [Recorded drill results](/azure-resilience-forge/manual/operate/recorded-drill-results/) and [Monitoring](/azure-resilience-forge/manual/operate/monitoring/#review-drill-results-in-the-portal).
 - **Clean Room** lists clean-room recovery sessions with their status and attestation. See [Clean-room recovery](/azure-resilience-forge/manual/recovery/clean-room-recovery/#follow-a-session-in-the-portal).
 
 ## Platform pages

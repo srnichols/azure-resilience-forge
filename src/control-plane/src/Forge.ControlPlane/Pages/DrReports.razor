@@ -2,6 +2,7 @@
 @using System.Globalization
 @inject IDrValidationService DrService
 @inject IRecoveryService RecoveryService
+@inject IScanResultsReader ScanResults
 @inject IBladeService BladeService
 @inject ILogger<DrReports> Log
 @using FluentColor = Microsoft.FluentUI.AspNetCore.Components.Color
@@ -10,6 +11,8 @@
 
 <PageHeader Title="DR Reports & Compliance"
             Subtitle="Confidence scores, RTO/RPO achievement, and compliance attestations from validation drills." />
+
+<ScanResultsSourceBadge />
 
 <CommandBar>
     <Primary>
@@ -35,6 +38,12 @@ else if (_error is not null)
         @_error
     </FluentMessageBar>
 }
+else if (_unconfigured)
+{
+    <FluentMessageBar Intent="MessageBarIntent.Info" AllowDismiss="false">
+        Recorded drill results aren't configured. Set ScanResults:WorkspaceId to read them from a Log Analytics workspace.
+    </FluentMessageBar>
+}
 else
 {
     @* ── Confidence Score Trend ── *@
@@ -56,7 +65,14 @@ else
                             Class="forge-grid"
                             GridTemplateColumns="0.5fr 0.8fr 0.6fr 0.6fr 0.5fr 0.6fr 0.6fr 1fr"
                             OnRowClick="@((FluentDataGridRow<ComplianceRecord> row) => ShowCompliance(row.Item!))">
-                <PropertyColumn Property="@(r => r.OperationId)" Title="Operation" Sortable="true" />
+                <TemplateColumn Title="Operation" Sortable="true" SortBy="@(GridSort<ComplianceRecord>.ByAscending(r => r.OperationId))">
+                    <FluentStack Orientation="Orientation.Horizontal" VerticalAlignment="VerticalAlignment.Center" HorizontalGap="8">
+                        <span>@context.OperationId</span>
+                        <FluentBadge Appearance="BadgeAppearance.Filled" BackgroundColor="@context.SourceColor">
+                            @context.SourceLabel
+                        </FluentBadge>
+                    </FluentStack>
+                </TemplateColumn>
                 <PropertyColumn Property="@(r => r.CellId)" Title="Cell ID" Sortable="true" />
                 <TemplateColumn Title="Confidence" Sortable="true" SortBy="@(GridSort<ComplianceRecord>.ByDescending(r => r.ConfidenceScore))">
                     @{
@@ -208,6 +224,7 @@ else
 @code {
     private bool _loading = true;
     private string? _error;
+    private bool _unconfigured;
     private IReadOnlyList<Operation> _drOperations = [];
     private IQueryable<ComplianceRecord> _complianceRecords = Enumerable.Empty<ComplianceRecord>().AsQueryable();
     private List<AttestationSummary> _attestationRecords = [];
@@ -233,8 +250,19 @@ else
     {
         _loading = true;
         _error = null;
+        _selectedCompliance = null;
+        _selectedAttestation = null;
+        _drOperations = [];
+        _complianceRecords = Enumerable.Empty<ComplianceRecord>().AsQueryable();
+        _attestationRecords = [];
         try
         {
+            _unconfigured = ScanResults.Source == ScanResultsSources.Unconfigured;
+            if (_unconfigured)
+            {
+                return;
+            }
+
             var allOps = (await DrService.ListAllAsync("dr-validation")).ToList();
             _drOperations = allOps;
 
@@ -249,7 +277,9 @@ else
                     o.ConfidenceResult.ApplicationsTested,
                     o.ConfidenceResult.ApplicationsPassed,
                     o.Status.ToString(),
-                    o.ConfidenceResult.AssessedAt))
+                    o.ConfidenceResult.AssessedAt,
+                    o.OperationType == "dr-validation-recorded" ? "Recorded" : "Simulated",
+                    o.OperationType == "dr-validation-recorded" ? StatusColors.Success : StatusColors.Warning))
                 .OrderByDescending(r => r.AssessedAt)
                 .AsQueryable();
 
@@ -263,7 +293,7 @@ else
         }
         catch (Exception ex)
         {
-            _error = PortalErrors.LoadFailed(Log, "DR reports", ex);
+            _error = PortalErrors.ActionFailed(Log, "load DR reports", ex);
         }
         finally
         {
@@ -286,7 +316,8 @@ else
     ];
 
     private record ComplianceRecord(string OperationId, string CellId, double ConfidenceScore,
-        double RtoMinutes, int AppsTested, int AppsPassed, string Status, DateTimeOffset AssessedAt);
+        double RtoMinutes, int AppsTested, int AppsPassed, string Status, DateTimeOffset AssessedAt,
+        string SourceLabel, string SourceColor);
     private record AttestationSummary(string SessionId, string CellId, string Status,
         string? AttestationToken, DateTimeOffset ActivatedAt);
 }

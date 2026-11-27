@@ -66,8 +66,8 @@ The score is a number from 0 to 100 that summarizes how well a drill went. The P
 | Recovery health | 30% | Recovery and functional outcomes that the stages report. Measured RTO and RPO aren't an input yet. |
 | Security health | 20% | Identity and network test results, plus scan outcomes. |
 
-:::note[Scoring is being unified]
-The control plane's drill workflow, which feeds the portal's **DR Confidence** values, uses a simpler interim formula: RTO 30%, RPO 30%, and application test pass rate 40%, with simulated inputs in the preview. These will converge on a single scoring model before the first release.
+:::note[Evidence-based scoring]
+The control plane's default preview workflow still feeds **DR Confidence** from a simpler interim formula: RTO 30%, RPO 30%, and application test pass rate 40%, with simulated inputs. An evidence-based score is available behind the opt-in `Forge:Scoring:Engine` setting and is off by default. It derives recovery health from measured times, findings, and coverage, and never counts an unknown measurement as met.
 :::
 
 Forge writes the score and stage details to Microsoft Sentinel custom tables so workbooks can show trends over time. The current Sentinel content is in development and includes custom tables, analytics rules, workbooks, and playbooks.

@@ -41,6 +41,18 @@
         }
         else
         {
+            @if (_coverage is not null && _coverage.Modules.Any(module => module.Reason == ScanCoverageMapper.NotRecordedReason))
+            {
+                <FluentMessageBar Intent="MessageBarIntent.Info" AllowDismiss="false">
+                    Reason not recorded
+                </FluentMessageBar>
+            }
+            @if (_coverage?.CellType == "unknown")
+            {
+                <FluentMessageBar Intent="MessageBarIntent.Info" AllowDismiss="false">
+                    CELL type unknown. Recommended modules can't be compared.
+                </FluentMessageBar>
+            }
             if (_coverage is not null)
             {
                 var verdict = VerdictOf(_coverage.Overall);

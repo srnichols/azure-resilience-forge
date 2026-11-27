@@ -23,9 +23,13 @@ Azure subscription that will contain the resource group.
 .PARAMETER ResourceGroupName
 New or existing resource group dedicated to this Forge deployment.
 
-.PARAMETER Profile
+.PARAMETER DeploymentProfile
 Demo for a sealed, in-memory evaluation, or Private for a non-demo control plane with
 Cosmos persistence and configured Entra IDs.
+
+.PARAMETER ScanResultsWorkspaceResourceId
+Optional external Log Analytics workspace resource ID for recorded drill results. This
+setting is valid only with the Private profile and grants table-limited read access.
 
 .PARAMETER Apply
 Allow resource-group, ACR, Bicep, and role-assignment mutations. Omit for preview only.
@@ -56,6 +60,9 @@ param(
     [string]$EntraTenantDomain = '',
 
     [string]$VnetAddressPrefix = '10.40.0.0/24',
+
+    [ValidatePattern('^(|/subscriptions/[0-9a-fA-F-]{36}/resourceGroups/[^/]+/providers/Microsoft\.OperationalInsights/workspaces/[^/]+)$')]
+    [string]$ScanResultsWorkspaceResourceId = '',
 
     [string[]]$DemoAllowedIpRanges = @(),
 
@@ -114,6 +121,7 @@ function New-TemporaryParameterFile {
             vnetAddressPrefix = @{ value = $DeploymentOptions.VnetAddressPrefix }
             demoAllowedIpRanges = @{ value = @($DeploymentOptions.DemoAllowedIpRanges) }
             persistDataProtectionKeys = @{ value = $DeploymentOptions.PersistDataProtectionKeys }
+            scanResultsWorkspaceResourceId = @{ value = $DeploymentOptions.ScanResultsWorkspaceResourceId }
             tags = @{ value = [ordered]@{
                 Owner = $DeploymentOptions.Owner
                 CostCenter = $DeploymentOptions.CostCenter
@@ -141,6 +149,11 @@ if ($SubscriptionId -eq '00000000-0000-0000-0000-000000000000') {
 }
 
 $demoMode = $DeploymentProfile -eq 'Demo'
+$scanResultsConfigured = -not [string]::IsNullOrWhiteSpace($ScanResultsWorkspaceResourceId)
+if ($demoMode -and $scanResultsConfigured) {
+    throw 'Recorded drill results require a Private deployment profile.'
+}
+
 if (-not $demoMode) {
     $zeroGuid = '00000000-0000-0000-0000-000000000000'
     if ([string]::IsNullOrWhiteSpace($EntraClientId) -or $EntraClientId -eq $zeroGuid) {
@@ -165,6 +178,7 @@ $deploymentOptions = @{
     VnetAddressPrefix = if ($demoMode) { '' } else { $VnetAddressPrefix }
     DemoAllowedIpRanges = @($DemoAllowedIpRanges)
     PersistDataProtectionKeys = -not $demoMode
+    ScanResultsWorkspaceResourceId = $ScanResultsWorkspaceResourceId
     Owner = $Owner
     CostCenter = $CostCenter
     DataResidency = $DataResidency

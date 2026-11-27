@@ -72,8 +72,11 @@ A non-demo control plane uses the Cosmos-backed services and requires your own E
   -VnetAddressPrefix '10.40.0.0/24' `
   -EntraClientId '<your-entra-app-client-id>' `
   -EntraTenantId '<your-entra-tenant-id>' `
-  -EntraTenantDomain '<your-tenant-domain>'
+  -EntraTenantDomain '<your-tenant-domain>' `
+  -ScanResultsWorkspaceResourceId '<external-log-analytics-workspace-resource-id>'
 ```
+
+`ScanResultsWorkspaceResourceId` is optional and is accepted only by the private profile. It connects **DR Reports** to recorded rows in `BCDRValidationResult_CL` and grants the control-plane identity table-limited **Log Analytics Data Reader** access. It doesn't publish rows and doesn't make the private profile a real-recovery proof. Use a persistent workspace other than the control plane's own application-logging workspace; see [Recorded drill results](/azure-resilience-forge/manual/operate/recorded-drill-results/).
 
 The private profile enables the shared Data Protection key ring so sessions and antiforgery state survive replica and revision changes. The script does not create that Entra application, its app roles, or its assignments. It also does not create Container Apps built-in authentication. Protected requests still require `platform.admin`, `operator`, or `Forge.Automation` and the exact configured tenant; customer-delegated authorization is not part of this profile.
 

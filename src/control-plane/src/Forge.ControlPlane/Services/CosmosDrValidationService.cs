@@ -16,10 +16,20 @@ public sealed class CosmosDrValidationService : IDrValidationService
     private const string StoreUnavailableMessage = "The operation store is unavailable. Try again later.";
 
     private readonly CosmosRepository _repo;
+    private readonly IScanResultsReader? _scanResultsReader;
+    private readonly IScanCatalogService? _scanCatalogService;
+    private readonly ICellService? _cellService;
 
-    public CosmosDrValidationService(CosmosRepository repository)
+    public CosmosDrValidationService(
+        CosmosRepository repository,
+        IScanResultsReader? scanResultsReader = null,
+        IScanCatalogService? scanCatalogService = null,
+        ICellService? cellService = null)
     {
         _repo = repository;
+        _scanResultsReader = scanResultsReader;
+        _scanCatalogService = scanCatalogService;
+        _cellService = cellService;
     }
 
     public Task<Operation> TriggerAsync(string cellId, string testProfile, CancellationToken ct = default)
@@ -32,41 +42,51 @@ public sealed class CosmosDrValidationService : IDrValidationService
     public async Task<Operation?> GetStatusAsync(string operationId, CancellationToken ct = default)
     {
         var tagged = await ReadOperationAsync(operationId, ct);
-        return tagged?.Item.ToOperation();
+        if (tagged is not null)
+        {
+            return tagged.Item.ToOperation();
+        }
+
+        var recorded = await ReadRecordedAsync(operationId, ct);
+        return recorded is null ? null : await MapRecordedAsync(recorded, ct);
     }
 
     public async Task<DrConfidenceResult?> GetConfidenceAsync(string operationId, CancellationToken ct = default)
     {
-        var operation = await GetStatusAsync(operationId, ct);
-        if (operation is null)
+        var tagged = await ReadOperationAsync(operationId, ct);
+        if (tagged is not null)
         {
-            return null;
+            return tagged.Item.ToOperation().ConfidenceResult;
         }
 
-        return operation.ConfidenceResult;
+        var recorded = await ReadRecordedAsync(operationId, ct);
+        return recorded is null ? null : RecordedDrillMapper.ToConfidenceResult(recorded);
     }
 
     public async Task<DrScanCoverage?> GetScanCoverageAsync(string operationId, CancellationToken ct = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(operationId);
-        var operation = await GetStatusAsync(operationId, ct)
-            ?? throw new NotFoundException($"Operation '{ScanText.Safe(operationId)}' not found.");
-        if (operation.Status != OperationStatus.Succeeded)
+        var tagged = await ReadOperationAsync(operationId, ct);
+        if (tagged is not null)
         {
-            throw new BusinessRuleException(
-                $"Operation '{ScanText.Safe(operationId)}' has no scan coverage: coverage exists once the operation has succeeded, and its status is {operation.Status}.");
+            var operation = tagged.Item.ToOperation();
+            EnsureCoverageCanBeRead(operation, operationId);
+            return operation.ScanCoverage;
         }
 
-        return operation.ScanCoverage;
+        var recorded = await ReadRecordedAsync(operationId, ct)
+            ?? throw new NotFoundException($"Operation '{ScanText.Safe(operationId)}' not found.");
+        EnsureCoverageCanBeRead(RecordedDrillMapper.ToOperation(recorded), operationId);
+        return await MapCoverageAsync(recorded, ct);
     }
 
     public async Task<IEnumerable<Operation>> ListAllAsync(string? typeFilter = null, CancellationToken ct = default)
     {
-        var documents = await ReadStoreAsync(() => _repo.GetAllAsync<CosmosOperationDocument>(ContainerName, ct));
-        IEnumerable<Operation> operations = documents
-            .Where(document => document.Kind == CosmosOperationDocument.OperationKind)
-            .Select(document => document.ToOperation())
-            .OrderByDescending(operation => operation.StartedAt);
+        var stored = await ReadStoredOperationsAsync(ct);
+        var recorded = await ReadRecordedListAsync(
+            new ScanResultsQuery(null, IDrValidationService.MaxHistoryLimit),
+            ct);
+        IEnumerable<Operation> operations = MergeOperations(stored, recorded);
         if (!string.IsNullOrWhiteSpace(typeFilter))
         {
             operations = operations.Where(operation =>
@@ -89,12 +109,12 @@ public sealed class CosmosDrValidationService : IDrValidationService
                 $"limit must be between 1 and {IDrValidationService.MaxHistoryLimit}.");
         }
 
-        var documents = await ReadStoreAsync(() => _repo.GetAllAsync<CosmosOperationDocument>(ContainerName, ct));
-        return documents
-            .Where(document => document.Kind == CosmosOperationDocument.OperationKind)
-            .Select(document => document.ToOperation())
+        var stored = await ReadStoredOperationsAsync(ct);
+        var recorded = ScanResultsQueryBuilder.IsValidId(cellId)
+            ? await ReadRecordedListAsync(new ScanResultsQuery(cellId, limit), ct)
+            : [];
+        return MergeOperations(stored, recorded)
             .Where(operation => operation.CellId == cellId && operation.OperationType.StartsWith("dr-", StringComparison.Ordinal))
-            .OrderByDescending(operation => operation.StartedAt)
             .Take(limit)
             .ToArray();
     }
@@ -283,6 +303,85 @@ public sealed class CosmosDrValidationService : IDrValidationService
                 operationId,
                 CustomerPartition(match.CustomerId),
                 ct));
+    }
+
+    private async Task<IReadOnlyList<Operation>> ReadStoredOperationsAsync(CancellationToken ct)
+    {
+        var documents = await ReadStoreAsync(() => _repo.GetAllAsync<CosmosOperationDocument>(ContainerName, ct));
+        return documents
+            .Where(document => document.Kind == CosmosOperationDocument.OperationKind)
+            .Select(document => document.ToOperation())
+            .ToArray();
+    }
+
+    private async Task<RecordedDrill?> ReadRecordedAsync(string operationId, CancellationToken ct)
+    {
+        if (_scanResultsReader is null || !ScanResultsQueryBuilder.IsValidId(operationId))
+        {
+            return null;
+        }
+
+        return await _scanResultsReader.GetValidationAsync(operationId, ct);
+    }
+
+    private async Task<IReadOnlyList<Operation>> ReadRecordedListAsync(
+        ScanResultsQuery query,
+        CancellationToken ct)
+    {
+        if (_scanResultsReader is null)
+        {
+            return [];
+        }
+
+        var drills = await _scanResultsReader.ListValidationsAsync(query, ct);
+        var operations = new List<Operation>(drills.Count);
+        foreach (var drill in drills)
+        {
+            operations.Add(await MapRecordedAsync(drill, ct));
+        }
+
+        return operations;
+    }
+
+    private async Task<Operation> MapRecordedAsync(RecordedDrill drill, CancellationToken ct) =>
+        RecordedDrillMapper.ToOperation(drill, await MapCoverageAsync(drill, ct));
+
+    private async Task<DrScanCoverage?> MapCoverageAsync(RecordedDrill drill, CancellationToken ct)
+    {
+        if (drill.ScanModules is not { } modules || modules.IsDefaultOrEmpty)
+        {
+            return null;
+        }
+
+        CellType? fallbackCellType = null;
+        if (drill.CellType is null && _cellService is not null)
+        {
+            fallbackCellType = (await _cellService.GetByIdAsync(drill.CellId, ct))?.Type;
+        }
+
+        var effectiveCellType = drill.CellType ?? fallbackCellType;
+        var cellTypeName = ScanTelemetryCoverageMapper.CellTypeName(effectiveCellType);
+        var defaults = cellTypeName is not null
+            ? _scanCatalogService?.GetDefaults(cellTypeName)
+            : null;
+        return ScanTelemetryCoverageMapper.ToCoverage(drill, fallbackCellType, defaults);
+    }
+
+    private static IEnumerable<Operation> MergeOperations(
+        IEnumerable<Operation> stored,
+        IEnumerable<Operation> recorded) => stored
+            .Concat(recorded)
+            .GroupBy(operation => operation.Id, StringComparer.Ordinal)
+            .Select(group => group.First())
+            .OrderByDescending(operation => operation.StartedAt);
+
+    private static void EnsureCoverageCanBeRead(Operation operation, string operationId)
+    {
+        if (operation.Status != OperationStatus.Succeeded)
+        {
+            throw new BusinessRuleException(
+                $"Operation '{ScanText.Safe(operationId)}' has no scan coverage: coverage exists once the operation has succeeded, and its status is {operation.Status}.");
+        }
     }
 
     private async Task ReservePartitionAsync(string operationId, string customerId, CancellationToken ct)

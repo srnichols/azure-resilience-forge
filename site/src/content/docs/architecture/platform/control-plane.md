@@ -23,7 +23,7 @@ _Figure: Control plane request flow._
 1. **A client starts a workflow.** A user can use the Blazor operations portal, an agent can call the MCP server, or automation can call GraphQL. REST API, CLI, and SDK surfaces are Planned.
 2. **Microsoft Entra ID authenticates the caller.** The control plane expects authenticated requests and applies authorization before it accepts a mutation. Every change needs the `platform.admin` role. See [Interfaces](/azure-resilience-forge/architecture/reference/interfaces/#authentication) for the roles.
 3. **The API layer validates intent.** The GraphQL endpoint at `/graphql` and MCP endpoint at `/mcp` normalize requests into workflow commands. The MCP server uses the stateless Streamable HTTP transport and exposes 55 tools across 12 domains, including the read-only scan catalog, profile-resolution, and drill-coverage tools.
-4. **Application services load state.** Demo mode keeps sample state in memory. Outside demo mode, the core customer, cell, manifest, plug-in, recovery, and drill-operation services use their Cosmos-backed adapters; the application catalog is also stored in Cosmos DB. Every update is ETag conditional and an unavailable dependency fails as `UNAVAILABLE`, without a silent memory fallback.
+4. **Application services load state.** Demo mode keeps sample state in memory. Outside demo mode, the core customer, cell, manifest, plug-in, recovery, and drill-operation services use their Cosmos-backed adapters; the application catalog is also stored in Cosmos DB. Every update is ETag conditional and an unavailable dependency fails as `UNAVAILABLE`, without a silent memory fallback. An optional reader can overlay recorded drill operations and confidence/coverage data from an external Log Analytics workspace; a failed read never becomes an empty result.
 5. **The workflow creates or updates infrastructure.** Provisioning services call the Forge Cell modules that create network, identity, storage, monitoring, and compute resources.
 6. **Evidence is sealed.** In a deployed environment, manifest signing uses Azure Key Vault, and sealed manifests are kept in Azure Blob Storage so they can survive cell cleanup. In demo mode, both are held in memory.
 7. **Events tell operators what changed.** Every mutation emits a task event to the WebSocket event hub at `/ws/events`. Late-joining clients can replay recent events instead of polling blindly.
@@ -40,9 +40,10 @@ _Figure: Activation lifecycle and escalation path._
 | GraphQL API | `/graphql` | Handles structured queries and mutations for portal and automation scenarios. |
 | MCP server | `/mcp` | Lets agents discover and call Forge tools with Microsoft Entra ID authentication. |
 | WebSocket event hub | `/ws/events` | Streams task events and supports late-join replay for clients that connect after work has started. |
-| Health endpoint | `/health` | Reports service health for platform probes and operations checks. |
+| Health endpoint | `/health` | Reports service health for platform probes and operations checks. The optional workspace reader adds a `scan-results` check without making it a readiness dependency. |
 | Discovery document | `/.well-known/forge.json` | Generates a machine-readable map of Forge capabilities, interfaces, and endpoints. |
 | Azure Cosmos DB | Control-plane aggregates and catalog | Stores customers, cells, manifests, operations, plug-ins, recoveries, and the partner/capability catalog outside demo mode. The Bicep template creates the eight pinned containers; the public code has two-host, ETag, ambiguity, and failure-contract tests, while live scale-out acceptance remains a release gate. |
+| Azure Log Analytics | Recorded drill operations | Optionally supplies bounded `BCDRValidationResult_CL` rows to existing drill-report surfaces. The control-plane managed identity receives table-limited read access; failures are unavailable states, not empty history. |
 | Azure Key Vault | Managed keys and secrets | Signs manifests in deployed environments and keeps cryptographic material out of application configuration. |
 | Azure Blob Storage | Sealed manifest storage | Retains sealed manifests outside ephemeral Forge Cells in deployed environments. |
 
@@ -55,6 +56,7 @@ _Figure: Activation lifecycle and escalation path._
 | MCP | In development | `/mcp` exposes 55 tools in 12 domains, with role-filtered discovery and explicit read-only/destructive annotations. |
 | Authentication | In development | Deployed environments use Microsoft Entra ID. Outside demo mode, every protected request needs `platform.admin`, `operator`, or `Forge.Automation`; only the configured tenant is retained; `platform.admin` alone may mutate. Demo mode is local preview behavior and is refused in the Production environment. |
 | State persistence | Implemented, live acceptance pending | Outside demo mode, the six core aggregates use Cosmos-backed services and no memory fallback. Demo mode remains in memory. The public code is tested with two-host/ETag/outcome-unknown cases; a real Cosmos restart and scale-out drill is still a launch gate. |
+| Recorded drill results | Implemented, live connection pending | A non-demo host can read bounded recorded operations from an external Log Analytics workspace and expose them through existing drill, confidence, and scan-coverage surfaces. The reader is opt-in, table-limited, and does not publish evidence or gate readiness. |
 | Event hub | In development | `/ws/events` emits task events for each mutation and supports late-join replay. |
 | Discovery | In development | `/.well-known/forge.json` is generated from service capability metadata. |
 | REST API, CLI, SDKs | Planned | These are designed as future interfaces, not current entry points. |

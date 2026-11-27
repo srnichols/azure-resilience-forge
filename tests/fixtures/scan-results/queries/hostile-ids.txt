@@ -1,0 +1,48 @@
+(empty)
+\u0020
+a b
+a\tb
+a\nb
+val-1\n
+val-1\r\n
+-val
+.val
+_val
+:val
+v\u0430l-1
+v\uff41l-1
+val\u200b-1
+val\u0000
+val'
+val\"
+val\\
+val|take 1
+val;drop
+val//
+val/*x*/
+val')| take 1 //
+val\") | take 1 //
+x' or '1'='1
+val)
+val(
+val{
+val}
+val[
+val]
+val`
+val$
+val@
+val#
+val!
+val<
+val>
+val=
+val,
+val+
+val*
+val?
+val&
+val%00
+val~
+val^
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa

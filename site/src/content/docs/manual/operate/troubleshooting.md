@@ -2,7 +2,7 @@
 title: Troubleshooting
 description: Diagnose common Forge deployment and operations failures in preview environments.
 sidebar:
-  order: 4
+  order: 5
   badge:
     text: In development
     variant: caution
@@ -59,6 +59,8 @@ Use placeholders in commands until you substitute values from your environment.
 | `QuotaExceeded` during deployment | Regional vCPU quota is too low | Check `az vm list-usage` and request quota increase |
 | Private endpoint resolves to public IP | Private DNS zone missing or not linked | Verify `privatelink.*` zones and VNet links |
 | Microsoft Sentinel tables are empty | DCR, identity, or endpoint issue | Verify custom tables, DCR associations, RBAC, and ingestion DNS |
+| **DR Reports** says **Not configured** | The non-demo control plane has no recorded-results workspace | Review the deployment parameter. This state is distinct from a failed read; see [Recorded drill results](/azure-resilience-forge/manual/operate/recorded-drill-results/). |
+| The `scan-results` health entry is **Degraded** | The workspace read is unavailable with a fixed reason such as `access-denied` or `timeout` | Check the exact table-scoped role, workspace ID, table readiness, and the reason shown by `/health`; do not add a broad Reader role |
 | The Azure Monitor Logs Ingestion API returns HTTP 204, but the row never appears | The request body was a single JSON object. In testing, the API accepted one with 204, and the row never showed up in queries | Send a JSON array, even for one row |
 | Rows you just sent don't appear in a query or a rule | Ingestion delay. In one test, the first rows sent to a new workspace took about 5 to 7 minutes to become queryable, so a rule or a query that runs sooner may not see them | Wait and query again. See [Investigate monitoring ingestion](#investigate-monitoring-ingestion) for how long to wait before you treat ingestion as failed |
 | Importing an analytics rule fails with a 400 error, although the rule file looks valid | The rule breaks a limit that Sentinel enforces at import | Read the error message, which names the limit. Limits seen in testing: at most 3 placeholders in an alert description; each technique's tactic listed in the rule; a severity of Informational, Low, Medium, or High; a query period of at most 14 days; and a query frequency of at least 1 hour when the period is 2 days or more |
