@@ -1,0 +1,69 @@
+<svg width="960" height="650" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 650" role="img" aria-labelledby="twin-title twin-desc" font-family="'Segoe UI Variable Text','Segoe UI',system-ui,-apple-system,sans-serif">
+<title id="twin-title">Choose a target twin after live validation</title>
+<desc id="twin-desc">A target-state decision begins after a restore path has produced complete live validation evidence, then selects a twin by the job the Forge Cell must do. Proving that a restore works selects a Validation Twin, restoring or rehearsing a workload selects a Recovery Twin, investigating suspect data selects a Forensic Twin, and analyzing recovered or archival data selects an Analytics Twin. A Breach Twin combines forensic and analytics work as a pattern, not a separate module.</desc>
+<defs>
+  <marker id="arrow-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M1 1 9 5 1 9z" fill="#0f6cbd"/></marker>
+  <marker id="arrow-grey" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M1 1 9 5 1 9z" fill="#616161"/></marker>
+</defs>
+<rect width="960" height="650" rx="10" fill="#ffffff"/>
+<text x="30" y="38" font-size="22" font-weight="700" fill="#242424" text-anchor="start">Choose a target twin after live validation</text>
+<text x="30" y="62" font-size="14" font-weight="400" fill="#616161" text-anchor="start">Every twin uses the Forge Cell foundation. Select the target name after complete live validation evidence exists.</text>
+
+<rect x="270" y="92" width="420" height="78" rx="12" fill="#f5f5f5" stroke="#616161" stroke-width="2"/>
+<text x="480" y="121" font-size="14" font-weight="700" fill="#616161" text-anchor="middle">TARGET DECISION AFTER LIVE VALIDATION</text>
+<text x="480" y="148" font-size="18" font-weight="700" fill="#242424" text-anchor="middle">What must this Forge Cell do next?</text>
+
+<path d="M480 170 V194" fill="none" stroke="#0f6cbd" stroke-width="2.5" marker-end="url(#arrow-blue)"/>
+<line x1="170" y1="202" x2="790" y2="202" stroke="#0f6cbd" stroke-width="2.5"/>
+<path d="M170 202 V226" fill="none" stroke="#0f6cbd" stroke-width="2.5" marker-end="url(#arrow-blue)"/>
+<path d="M376 202 V226" fill="none" stroke="#0f6cbd" stroke-width="2.5" marker-end="url(#arrow-blue)"/>
+<path d="M584 202 V226" fill="none" stroke="#0f6cbd" stroke-width="2.5" marker-end="url(#arrow-blue)"/>
+<path d="M790 202 V226" fill="none" stroke="#0f6cbd" stroke-width="2.5" marker-end="url(#arrow-blue)"/>
+
+<rect x="30" y="232" width="220" height="230" rx="10" fill="#ebf3fc" stroke="#0f6cbd" stroke-width="2"/>
+<rect x="30" y="232" width="220" height="8" rx="4" fill="#0f6cbd"/>
+<text x="50" y="272" font-size="14" font-weight="700" fill="#0f6cbd" text-anchor="start">Prove recovery works</text>
+<text x="50" y="310" font-size="18" font-weight="700" fill="#0c3b5e" text-anchor="start">Validation Twin</text>
+<text x="50" y="338" font-size="14" font-weight="400" fill="#616161" text-anchor="start">Lifetime: ephemeral</text>
+<text x="50" y="368" font-size="14" font-weight="400" fill="#242424" text-anchor="start">Run an on-demand drill.</text>
+<text x="50" y="387" font-size="14" font-weight="400" fill="#242424" text-anchor="start">Then clean up the cell.</text>
+<text x="50" y="419" font-size="13" font-weight="400" fill="#616161" text-anchor="start">Scheduled drills are planned.</text>
+
+<rect x="266" y="232" width="220" height="230" rx="10" fill="#e8f5e8" stroke="#107c10" stroke-width="2"/>
+<rect x="266" y="232" width="220" height="8" rx="4" fill="#107c10"/>
+<text x="286" y="272" font-size="14" font-weight="700" fill="#107c10" text-anchor="start">Restore a workload</text>
+<text x="286" y="310" font-size="18" font-weight="700" fill="#0b5d0b" text-anchor="start">Recovery Twin</text>
+<text x="286" y="338" font-size="13.5" font-weight="400" fill="#616161" text-anchor="start">Lifetime: persistent, ephemeral,</text>
+<text x="286" y="355" font-size="13.5" font-weight="400" fill="#616161" text-anchor="start">or hybrid</text>
+<text x="286" y="385" font-size="14" font-weight="400" fill="#242424" text-anchor="start">Recover now or rehearse the</text>
+<text x="286" y="404" font-size="14" font-weight="400" fill="#242424" text-anchor="start">recovery path for later.</text>
+
+<rect x="502" y="232" width="220" height="230" rx="10" fill="#f3f0ff" stroke="#5c2e91" stroke-width="2"/>
+<rect x="502" y="232" width="220" height="8" rx="4" fill="#5c2e91"/>
+<text x="522" y="272" font-size="14" font-weight="700" fill="#5c2e91" text-anchor="start">Investigate suspect data</text>
+<text x="522" y="310" font-size="18" font-weight="700" fill="#44216d" text-anchor="start">Forensic Twin</text>
+<text x="522" y="338" font-size="14" font-weight="400" fill="#616161" text-anchor="start">Lifetime: incident-scoped</text>
+<text x="522" y="368" font-size="14" font-weight="400" fill="#242424" text-anchor="start">Inspect backups or restored</text>
+<text x="522" y="387" font-size="14" font-weight="400" fill="#242424" text-anchor="start">systems without touching</text>
+<text x="522" y="406" font-size="14" font-weight="400" fill="#242424" text-anchor="start">production.</text>
+
+<rect x="738" y="232" width="192" height="230" rx="10" fill="#fff4ce" stroke="#835b00" stroke-width="2"/>
+<rect x="738" y="232" width="192" height="8" rx="4" fill="#835b00"/>
+<text x="756" y="272" font-size="14" font-weight="700" fill="#835b00" text-anchor="start">Analyze recovered data</text>
+<text x="756" y="310" font-size="17" font-weight="700" fill="#684700" text-anchor="start">Analytics Twin</text>
+<text x="756" y="338" font-size="13.5" font-weight="400" fill="#616161" text-anchor="start">Lifetime: task-scoped or</text>
+<text x="756" y="355" font-size="13.5" font-weight="400" fill="#616161" text-anchor="start">persistent</text>
+<text x="756" y="385" font-size="14" font-weight="400" fill="#242424" text-anchor="start">Analyze restored or archival</text>
+<text x="756" y="404" font-size="14" font-weight="400" fill="#242424" text-anchor="start">data away from production.</text>
+
+<path d="M612 462 V492" fill="none" stroke="#616161" stroke-width="2" marker-end="url(#arrow-grey)"/>
+<path d="M834 462 V492" fill="none" stroke="#616161" stroke-width="2" marker-end="url(#arrow-grey)"/>
+<rect x="492" y="500" width="448" height="110" rx="10" fill="#f5f5f5" stroke="#616161" stroke-width="2"/>
+<text x="716" y="530" font-size="15" font-weight="700" fill="#242424" text-anchor="middle">Breach Twin pattern</text>
+<text x="716" y="554" font-size="14" font-weight="400" fill="#616161" text-anchor="middle">Use when an incident combines forensic and analytics work.</text>
+<text x="716" y="576" font-size="14" font-weight="700" fill="#b10e1c" text-anchor="middle">Pattern only, not a separate Forge Cell module.</text>
+<rect x="30" y="500" width="420" height="110" rx="10" fill="#ebf3fc" stroke="#0f6cbd" stroke-width="2"/>
+<text x="240" y="530" font-size="15" font-weight="700" fill="#0c3b5e" text-anchor="middle">Target selection follows live validation</text>
+<text x="240" y="554" font-size="14" font-weight="400" fill="#616161" text-anchor="middle">The twin name describes the next job; governance, networking,</text>
+<text x="240" y="576" font-size="14" font-weight="400" fill="#616161" text-anchor="middle">identity, storage, monitoring, and compute keep the same cell contract.</text>
+</svg>

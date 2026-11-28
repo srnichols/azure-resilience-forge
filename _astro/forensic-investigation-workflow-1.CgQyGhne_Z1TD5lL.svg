@@ -1,0 +1,110 @@
+<svg width="960" height="610" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 610" role="img" aria-labelledby="forensic-title forensic-desc" font-family="'Segoe UI Variable Text','Segoe UI',system-ui,-apple-system,sans-serif">
+  <title id="forensic-title">Forensic investigation: project source, public preview, and target</title>
+  <desc id="forensic-desc">Forensic templates and Microsoft Sentinel content are implemented in project source and pending public import. The public preview release tree does not run this complete workflow and shows no live forensic result. The target operator-run path opens an investigation, selects a backup, provisions a Forensic Twin, stops without read-only or zero-egress confirmation, hunts for threats, reviews and approves evidence, stores it immutably, and destroys the twin after the investigation window.</desc>
+  <defs>
+    <marker id="forensic-arrow-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M1 1 9 5 1 9z" fill="#0f6cbd"/></marker>
+    <marker id="forensic-arrow-grey" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M1 1 9 5 1 9z" fill="#616161"/></marker>
+    <marker id="forensic-arrow-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M1 1 9 5 1 9z" fill="#b10e1c"/></marker>
+  </defs>
+  <rect width="960" height="610" rx="8" fill="#ffffff"/>
+  <text x="30" y="38" font-size="22" font-weight="700" fill="#242424">Forensic investigation: source status and target evidence gate</text>
+  <text x="30" y="62" font-size="14" fill="#616161">PUBLIC PREVIEW: describes and simulates the target path; cannot run the complete forensic workflow.</text>
+
+  <rect x="30" y="86" width="438" height="66" rx="8" fill="#ebf3fc" stroke="#0f6cbd" stroke-width="2"/>
+  <text x="48" y="112" font-size="13" font-weight="700" fill="#0c3b5e">PROJECT SOURCE / PENDING PUBLIC IMPORT</text>
+  <text x="48" y="134" font-size="14" fill="#616161">Templates and Microsoft Sentinel content are implemented upstream.</text>
+  <text x="48" y="150" font-size="13" fill="#616161">Not runnable in this public preview; full validation is pending.</text>
+
+  <rect x="492" y="86" width="438" height="66" rx="8" fill="#fff4ce" stroke="#835b00" stroke-width="2"/>
+  <text x="510" y="112" font-size="13" font-weight="700" fill="#835b00">TARGET: OPERATOR-RUN RELEASE WORKFLOW</text>
+  <text x="510" y="134" font-size="14" fill="#616161">Analysts enter only after isolation controls are proven.</text>
+  <text x="510" y="150" font-size="13" fill="#616161">Only reviewed evidence may cross the boundary.</text>
+
+  <text x="30" y="186" font-size="13" font-weight="700" fill="#616161">TARGET PATH / OPERATOR APPROVAL REQUIRED</text>
+  <rect x="30" y="202" width="156" height="86" rx="8" fill="#ebf3fc" stroke="#0f6cbd" stroke-width="2"/>
+  <circle cx="52" cy="226" r="14" fill="#0f6cbd"/>
+  <text x="52" y="232" font-size="15" font-weight="700" fill="#ffffff" text-anchor="middle">1</text>
+  <text x="75" y="226" font-size="14" font-weight="700" fill="#0c3b5e">Open record</text>
+  <text x="44" y="251" font-size="13" fill="#616161">Assign investigation ID</text>
+  <text x="44" y="270" font-size="13" fill="#616161">and analyst.</text>
+
+  <line x1="188" y1="245" x2="205" y2="245" stroke="#0f6cbd" stroke-width="2.5" marker-end="url(#forensic-arrow-blue)"/>
+  <rect x="214" y="202" width="156" height="86" rx="8" fill="#ebf3fc" stroke="#0f6cbd" stroke-width="2"/>
+  <circle cx="236" cy="226" r="14" fill="#0f6cbd"/>
+  <text x="236" y="232" font-size="15" font-weight="700" fill="#ffffff" text-anchor="middle">2</text>
+  <text x="259" y="226" font-size="14" font-weight="700" fill="#0c3b5e">Select snapshot</text>
+  <text x="228" y="251" font-size="13" fill="#616161">Choose the restore</text>
+  <text x="228" y="270" font-size="13" fill="#616161">point to examine.</text>
+
+  <line x1="372" y1="245" x2="389" y2="245" stroke="#0f6cbd" stroke-width="2.5" marker-end="url(#forensic-arrow-blue)"/>
+  <rect x="398" y="202" width="156" height="86" rx="8" fill="#ebf3fc" stroke="#0f6cbd" stroke-width="2"/>
+  <circle cx="420" cy="226" r="14" fill="#0f6cbd"/>
+  <text x="420" y="232" font-size="15" font-weight="700" fill="#ffffff" text-anchor="middle">3</text>
+  <text x="443" y="226" font-size="14" font-weight="700" fill="#0c3b5e">Provision twin</text>
+  <text x="412" y="251" font-size="13" fill="#616161">Mount data read-only</text>
+  <text x="412" y="270" font-size="13" fill="#616161">inside zero-egress rules.</text>
+
+  <line x1="556" y1="245" x2="573" y2="245" stroke="#0f6cbd" stroke-width="2.5" marker-end="url(#forensic-arrow-blue)"/>
+  <path d="M660 202 738 245 660 288 582 245z" fill="#fff4ce" stroke="#835b00" stroke-width="2"/>
+  <text x="660" y="232" font-size="13" font-weight="700" fill="#835b00" text-anchor="middle">Read-only and</text>
+  <text x="660" y="250" font-size="13" font-weight="700" fill="#835b00" text-anchor="middle">zero egress</text>
+  <text x="660" y="268" font-size="13" font-weight="700" fill="#835b00" text-anchor="middle">confirmed?</text>
+
+  <line x1="740" y1="245" x2="757" y2="245" stroke="#107c10" stroke-width="2.5" marker-end="url(#forensic-arrow-grey)"/>
+  <rect x="766" y="202" width="164" height="86" rx="8" fill="#ebf3fc" stroke="#0f6cbd" stroke-width="2"/>
+  <circle cx="788" cy="226" r="14" fill="#0f6cbd"/>
+  <text x="788" y="232" font-size="15" font-weight="700" fill="#ffffff" text-anchor="middle">4</text>
+  <text x="811" y="226" font-size="14" font-weight="700" fill="#0c3b5e">Investigate</text>
+  <text x="780" y="251" font-size="13" fill="#616161">Hunt threats, correlate</text>
+  <text x="780" y="270" font-size="13" fill="#616161">hashes, log actions.</text>
+
+  <line x1="660" y1="290" x2="660" y2="313" stroke="#b10e1c" stroke-width="2.5" marker-end="url(#forensic-arrow-red)"/>
+  <rect x="540" y="322" width="240" height="58" rx="8" fill="#fde7e9" stroke="#b10e1c" stroke-width="2"/>
+  <text x="660" y="346" font-size="14" font-weight="700" fill="#b10e1c" text-anchor="middle">STOP: keep analysts out</text>
+  <text x="660" y="365" font-size="13" fill="#616161" text-anchor="middle">Fix isolation. Do not export evidence.</text>
+
+  <line x1="848" y1="290" x2="848" y2="416" stroke="#0f6cbd" stroke-width="2.5" marker-end="url(#forensic-arrow-blue)"/>
+  <rect x="766" y="420" width="164" height="92" rx="8" fill="#fff4ce" stroke="#835b00" stroke-width="2"/>
+  <circle cx="788" cy="444" r="14" fill="#835b00"/>
+  <text x="788" y="450" font-size="15" font-weight="700" fill="#ffffff" text-anchor="middle">5</text>
+  <text x="811" y="444" font-size="14" font-weight="700" fill="#835b00">Review findings</text>
+  <text x="780" y="469" font-size="13" fill="#616161">Approve only the</text>
+  <text x="780" y="488" font-size="13" fill="#616161">required evidence.</text>
+
+  <line x1="764" y1="466" x2="747" y2="466" stroke="#0f6cbd" stroke-width="2.5" marker-end="url(#forensic-arrow-blue)"/>
+  <rect x="582" y="420" width="164" height="92" rx="8" fill="#fff4ce" stroke="#835b00" stroke-width="2"/>
+  <circle cx="604" cy="444" r="14" fill="#835b00"/>
+  <text x="604" y="450" font-size="15" font-weight="700" fill="#ffffff" text-anchor="middle">6</text>
+  <text x="627" y="444" font-size="14" font-weight="700" fill="#835b00">Export package</text>
+  <text x="596" y="469" font-size="13" fill="#616161">Record package ID</text>
+  <text x="596" y="488" font-size="13" fill="#616161">and chain of custody.</text>
+
+  <line x1="580" y1="466" x2="563" y2="466" stroke="#0f6cbd" stroke-width="2.5" marker-end="url(#forensic-arrow-blue)"/>
+  <rect x="398" y="420" width="164" height="92" rx="8" fill="#e8f5e8" stroke="#107c10" stroke-width="2"/>
+  <circle cx="420" cy="444" r="14" fill="#107c10"/>
+  <text x="420" y="450" font-size="15" font-weight="700" fill="#ffffff" text-anchor="middle">7</text>
+  <text x="443" y="444" font-size="14" font-weight="700" fill="#107c10">Seal evidence</text>
+  <text x="412" y="469" font-size="13" fill="#616161">Generate hash and</text>
+  <text x="412" y="488" font-size="13" fill="#616161">link package manifest.</text>
+
+  <line x1="396" y1="466" x2="379" y2="466" stroke="#0f6cbd" stroke-width="2.5" marker-end="url(#forensic-arrow-blue)"/>
+  <rect x="214" y="420" width="164" height="92" rx="8" fill="#e8f5e8" stroke="#107c10" stroke-width="2"/>
+  <circle cx="236" cy="444" r="14" fill="#107c10"/>
+  <text x="236" y="450" font-size="15" font-weight="700" fill="#ffffff" text-anchor="middle">8</text>
+  <text x="259" y="444" font-size="14" font-weight="700" fill="#107c10">Store immutably</text>
+  <text x="228" y="469" font-size="13" fill="#616161">Use WORM-capable</text>
+  <text x="228" y="488" font-size="13" fill="#616161">storage; retain audit log.</text>
+
+  <line x1="212" y1="466" x2="195" y2="466" stroke="#0f6cbd" stroke-width="2.5" marker-end="url(#forensic-arrow-blue)"/>
+  <rect x="30" y="420" width="164" height="92" rx="8" fill="#f5f5f5" stroke="#616161" stroke-width="2"/>
+  <circle cx="52" cy="444" r="14" fill="#616161"/>
+  <text x="52" y="450" font-size="15" font-weight="700" fill="#ffffff" text-anchor="middle">9</text>
+  <text x="75" y="444" font-size="14" font-weight="700" fill="#242424">Teardown twin</text>
+  <text x="44" y="469" font-size="13" fill="#616161">Operator destroys after</text>
+  <text x="44" y="488" font-size="13" fill="#616161">the investigation window.</text>
+
+  <rect x="30" y="538" width="900" height="44" rx="8" fill="#f5f5f5" stroke="#c8c6c4"/>
+  <text x="48" y="560" font-size="13" font-weight="700" fill="#242424">Target audit trail</text>
+  <text x="130" y="560" font-size="13" fill="#616161">Investigation ID, analyst actions, result counts, package ID, hash, and teardown time stay with the case.</text>
+  <text x="130" y="578" font-size="13" fill="#616161">Raw secrets, personal data, tenant IDs, and full customer identifiers are excluded unless policy explicitly requires them.</text>
+</svg>

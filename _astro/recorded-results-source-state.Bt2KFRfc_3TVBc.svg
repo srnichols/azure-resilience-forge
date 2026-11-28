@@ -1,0 +1,65 @@
+<svg width="1240" height="700" viewBox="0 0 1240 700" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="recorded-state-title recorded-state-desc" style="font-family:'Segoe UI',sans-serif">
+  <title id="recorded-state-title">Recorded-results source state</title>
+  <desc id="recorded-state-desc">At startup, demo mode selects demo data. When demo mode is off, a configured workspace selects workspace results, while a missing workspace selects the not configured state. Workspace queries can return rows, no rows, or a fixed failure reason.</desc>
+
+  <defs>
+    <marker id="recorded-arrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0 0L10 5L0 10Z" fill="#605E5C"/>
+    </marker>
+  </defs>
+
+  <rect width="1240" height="700" fill="#FFFFFF"/>
+  <text x="620" y="44" text-anchor="middle" fill="#242424" font-size="24" font-weight="700">Recorded-results source state</text>
+  <text x="620" y="72" text-anchor="middle" fill="#605E5C" font-size="15">The portal badge identifies the selected source; a workspace query then has its own outcome.</text>
+
+  <rect x="44" y="108" width="1152" height="62" rx="8" fill="#F3F2F1" stroke="#8A8886" stroke-width="2"/>
+  <text x="620" y="146" text-anchor="middle" fill="#323130" font-size="18" font-weight="700">Control plane starts and selects one result source</text>
+
+  <path d="M620 170V214" stroke="#605E5C" stroke-width="3" marker-end="url(#recorded-arrow)"/>
+  <polygon points="620,214 542,270 620,326 698,270" fill="#FFFFFF" stroke="#0078D4" stroke-width="2"/>
+  <text x="620" y="261" text-anchor="middle" fill="#0B6AAB" font-size="15" font-weight="700">Demo mode</text>
+  <text x="620" y="282" text-anchor="middle" fill="#0B6AAB" font-size="15" font-weight="700">enabled?</text>
+
+  <path d="M542 270H260V366" stroke="#5C2D91" stroke-width="3" marker-end="url(#recorded-arrow)"/>
+  <text x="410" y="256" text-anchor="middle" fill="#5C2D91" font-size="14" font-weight="700">YES</text>
+
+  <path d="M698 270H952V366" stroke="#0078D4" stroke-width="3" marker-end="url(#recorded-arrow)"/>
+  <text x="824" y="256" text-anchor="middle" fill="#0B6AAB" font-size="14" font-weight="700">NO</text>
+
+  <rect x="84" y="366" width="352" height="142" rx="8" fill="#F5F0FA" stroke="#5C2D91" stroke-width="2"/>
+  <rect x="108" y="388" width="304" height="36" rx="18" fill="#5C2D91"/>
+  <text x="260" y="412" text-anchor="middle" fill="#FFFFFF" font-size="16" font-weight="700">Demo data</text>
+  <text x="260" y="454" text-anchor="middle" fill="#323130" font-size="14">Built-in sample drills</text>
+  <text x="260" y="479" text-anchor="middle" fill="#605E5C" font-size="13">Values are simulated</text>
+
+  <polygon points="952,366 858,430 952,494 1046,430" fill="#FFFFFF" stroke="#0078D4" stroke-width="2"/>
+  <text x="952" y="419" text-anchor="middle" fill="#0B6AAB" font-size="14" font-weight="700">Workspace reader</text>
+  <text x="952" y="439" text-anchor="middle" fill="#0B6AAB" font-size="14" font-weight="700">configured?</text>
+
+  <path d="M858 430H620V536" stroke="#107C10" stroke-width="3" marker-end="url(#recorded-arrow)"/>
+  <text x="740" y="416" text-anchor="middle" fill="#107C10" font-size="14" font-weight="700">YES</text>
+
+  <path d="M1046 430H1130V536" stroke="#986F0B" stroke-width="3" marker-end="url(#recorded-arrow)"/>
+  <text x="1088" y="416" text-anchor="middle" fill="#7A5710" font-size="14" font-weight="700">NO</text>
+
+  <rect x="428" y="536" width="384" height="118" rx="8" fill="#EDF8ED" stroke="#107C10" stroke-width="2"/>
+  <rect x="452" y="558" width="336" height="36" rx="18" fill="#107C10"/>
+  <text x="620" y="582" text-anchor="middle" fill="#FFFFFF" font-size="16" font-weight="700">Workspace results</text>
+  <text x="620" y="623" text-anchor="middle" fill="#323130" font-size="13">Recorded rows can appear with stored operations</text>
+  <text x="620" y="644" text-anchor="middle" fill="#605E5C" font-size="12">Selection is not evidence of a successful read</text>
+
+  <rect x="850" y="536" width="342" height="118" rx="8" fill="#FFF8E7" stroke="#986F0B" stroke-width="2"/>
+  <rect x="874" y="558" width="294" height="36" rx="18" fill="#986F0B"/>
+  <text x="1021" y="582" text-anchor="middle" fill="#FFFFFF" font-size="16" font-weight="700">Not configured</text>
+  <text x="1021" y="623" text-anchor="middle" fill="#323130" font-size="13">Missing configuration state</text>
+  <text x="1021" y="644" text-anchor="middle" fill="#605E5C" font-size="12">Not a failed workspace query</text>
+
+  <line x1="620" y1="654" x2="620" y2="674" stroke="#107C10" stroke-width="2" marker-end="url(#recorded-arrow)"/>
+  <text x="620" y="694" text-anchor="middle" fill="#605E5C" font-size="12">Workspace query outcome: rows, no rows, or a fixed failure reason</text>
+
+  <rect x="84" y="536" width="296" height="118" rx="8" fill="#FDF7F7" stroke="#A4262C" stroke-width="2"/>
+  <text x="232" y="567" text-anchor="middle" fill="#A4262C" font-size="15" font-weight="700">Do not conflate states</text>
+  <text x="232" y="596" text-anchor="middle" fill="#323130" font-size="13">No rows is not unavailable</text>
+  <text x="232" y="620" text-anchor="middle" fill="#605E5C" font-size="12">Failures carry a fixed reason</text>
+  <text x="232" y="641" text-anchor="middle" fill="#605E5C" font-size="12">and are not an empty history</text>
+</svg>

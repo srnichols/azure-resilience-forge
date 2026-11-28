@@ -1,0 +1,33 @@
+<svg width="960" height="430" viewBox="0 0 960 430" role="img" aria-labelledby="deployment-profile-title deployment-profile-desc" xmlns="http://www.w3.org/2000/svg" style="font-family:'Segoe UI',sans-serif">
+  <title id="deployment-profile-title">Deployment profile choice for the Forge control plane</title>
+  <desc id="deployment-profile-desc">Choose Demo for an in-memory evaluation with sealed ingress or Private for a Cosmos-backed control plane with Microsoft Entra sign-in and private service access. Both profiles require a preview, review, deliberate apply, and health checks. Neither profile proves workload recovery.</desc>
+  <defs>
+    <marker id="deployment-profile-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 Z" fill="#616161" />
+    </marker>
+  </defs>
+  <rect x="1" y="1" width="958" height="428" rx="10" fill="#ffffff" stroke="#d1d1d1" stroke-width="2" />
+  <text x="480" y="36" text-anchor="middle" font-size="22" font-weight="700" fill="#242424">Choose the control-plane deployment profile</text>
+  <text x="480" y="60" text-anchor="middle" font-size="14" fill="#616161">Start with your evaluation intent. Add private identity and data services only when you need them.</text>
+  <rect x="275" y="90" width="410" height="70" rx="8" fill="#fff4ce" stroke="#835b00" stroke-width="2" />
+  <text x="480" y="118" text-anchor="middle" font-size="17" font-weight="700" fill="#6b4e00">What shape should the control plane have?</text>
+  <text x="480" y="142" text-anchor="middle" font-size="14" fill="#242424">Choose an isolated evaluation or a private, identity-aware service.</text>
+  <path d="M 400 160 L 240 206" fill="none" stroke="#616161" stroke-width="2" marker-end="url(#deployment-profile-arrow)" />
+  <path d="M 560 160 L 720 206" fill="none" stroke="#616161" stroke-width="2" marker-end="url(#deployment-profile-arrow)" />
+  <text x="280" y="188" text-anchor="middle" font-size="13" font-weight="600" fill="#0c3b5e">Evaluation only</text>
+  <text x="680" y="188" text-anchor="middle" font-size="13" font-weight="600" fill="#0b5c2b">Private service</text>
+  <rect x="55" y="210" width="370" height="130" rx="8" fill="#ebf3fc" stroke="#0f6cbd" stroke-width="2" />
+  <text x="80" y="242" font-size="20" font-weight="700" fill="#0c3b5e">Demo</text>
+  <text x="80" y="270" font-size="15" fill="#242424">In-memory services and sample data</text>
+  <text x="80" y="294" font-size="15" fill="#242424">Ingress sealed by default</text>
+  <text x="80" y="318" font-size="15" fill="#242424">Use for installer and portal evaluation</text>
+  <rect x="535" y="210" width="370" height="130" rx="8" fill="#e8f5e8" stroke="#107c10" stroke-width="2" />
+  <text x="560" y="242" font-size="20" font-weight="700" fill="#0b5c2b">Private</text>
+  <text x="560" y="270" font-size="15" fill="#242424">Cosmos-backed control plane</text>
+  <text x="560" y="294" font-size="15" fill="#242424">Entra sign-in and workload identity</text>
+  <text x="560" y="318" font-size="15" fill="#242424">Private service access and scoped roles</text>
+  <path d="M 240 340 L 240 370 L 480 370" fill="none" stroke="#616161" stroke-width="2" marker-end="url(#deployment-profile-arrow)" />
+  <path d="M 720 340 L 720 370 L 480 370" fill="none" stroke="#616161" stroke-width="2" marker-end="url(#deployment-profile-arrow)" />
+  <rect x="55" y="370" width="850" height="40" rx="8" fill="#f5f5f5" stroke="#616161" stroke-width="1.5" />
+  <text x="480" y="395" text-anchor="middle" font-size="14" font-weight="600" fill="#242424">Both profiles: preview first - review the change - apply deliberately - verify health</text>
+</svg>

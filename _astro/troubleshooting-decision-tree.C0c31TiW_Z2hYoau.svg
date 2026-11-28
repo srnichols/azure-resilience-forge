@@ -1,0 +1,76 @@
+<svg width="1320" height="760" viewBox="0 0 1320 760" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="troubleshoot-tree-title troubleshoot-tree-desc" style="font-family:'Segoe UI',sans-serif">
+  <title id="troubleshoot-tree-title">Forge troubleshooting decision tree</title>
+  <desc id="troubleshoot-tree-desc">Collect the Azure context, deployment failure, resource state, and Activity Log first. Then follow the failing layer: deployment and quota, private DNS and connectivity, monitoring and recorded results, or runtime service-specific symptoms. Redact sensitive data before escalation.</desc>
+
+  <defs>
+    <marker id="tree-arrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0 0L10 5L0 10Z" fill="#605E5C"/>
+    </marker>
+  </defs>
+
+  <rect width="1320" height="760" fill="#FFFFFF"/>
+  <text x="660" y="44" text-anchor="middle" fill="#242424" font-size="24" font-weight="700">Troubleshooting decision tree</text>
+  <text x="660" y="72" text-anchor="middle" fill="#605E5C" font-size="15">Start with evidence, then narrow the failing layer before changing configuration.</text>
+
+  <rect x="390" y="104" width="540" height="112" rx="8" fill="#EAF5FC" stroke="#0078D4" stroke-width="2"/>
+  <text x="660" y="136" text-anchor="middle" fill="#0B6AAB" font-size="17" font-weight="700">1. Capture the baseline</text>
+  <text x="660" y="164" text-anchor="middle" fill="#323130" font-size="14">Azure CLI context, failed deployments, resource states, Activity Log</text>
+  <text x="660" y="188" text-anchor="middle" fill="#605E5C" font-size="13">Keep exact errors, resource types, and redacted identifiers</text>
+
+  <line x1="660" y1="216" x2="660" y2="258" stroke="#605E5C" stroke-width="3" marker-end="url(#tree-arrow)"/>
+  <polygon points="660,258 554,324 660,390 766,324" fill="#FFFFFF" stroke="#323130" stroke-width="2"/>
+  <text x="660" y="313" text-anchor="middle" fill="#323130" font-size="15" font-weight="700">Where is the failure</text>
+  <text x="660" y="336" text-anchor="middle" fill="#323130" font-size="15" font-weight="700">first observable?</text>
+
+  <path d="M554 324H206V420" stroke="#0078D4" stroke-width="3" marker-end="url(#tree-arrow)"/>
+  <path d="M610 366L514 420" stroke="#107C10" stroke-width="3" marker-end="url(#tree-arrow)"/>
+  <path d="M710 366L830 420" stroke="#5C2D91" stroke-width="3" marker-end="url(#tree-arrow)"/>
+  <path d="M766 324H1122V420" stroke="#986F0B" stroke-width="3" marker-end="url(#tree-arrow)"/>
+
+  <rect x="40" y="420" width="332" height="246" rx="8" fill="#F4F9FD" stroke="#0078D4" stroke-width="2"/>
+  <text x="206" y="454" text-anchor="middle" fill="#0B6AAB" font-size="16" font-weight="700">2A. Deployment or quota</text>
+  <line x1="68" y1="470" x2="344" y2="470" stroke="#BEDDF2" stroke-width="2"/>
+  <rect x="68" y="488" width="276" height="72" rx="6" fill="#FFFFFF" stroke="#0078D4"/>
+  <text x="206" y="515" text-anchor="middle" fill="#323130" font-size="14" font-weight="700">QuotaExceeded?</text>
+  <text x="206" y="540" text-anchor="middle" fill="#605E5C" font-size="12">Check regional SKU usage; request capacity</text>
+  <rect x="68" y="578" width="276" height="66" rx="6" fill="#FFFFFF" stroke="#8A8886"/>
+  <text x="206" y="606" text-anchor="middle" fill="#323130" font-size="14" font-weight="700">Other failed operation</text>
+  <text x="206" y="628" text-anchor="middle" fill="#605E5C" font-size="12">Read operation details and failed resource</text>
+
+  <rect x="382" y="420" width="264" height="246" rx="8" fill="#F7FBF7" stroke="#107C10" stroke-width="2"/>
+  <text x="514" y="454" text-anchor="middle" fill="#107C10" font-size="16" font-weight="700">2B. Connectivity</text>
+  <line x1="406" y1="470" x2="622" y2="470" stroke="#BEDDBE" stroke-width="2"/>
+  <text x="514" y="502" text-anchor="middle" fill="#323130" font-size="13" font-weight="700">Private endpoint resolves publicly?</text>
+  <text x="514" y="527" text-anchor="middle" fill="#605E5C" font-size="12">Check private DNS zones and VNet links</text>
+  <line x1="406" y1="546" x2="622" y2="546" stroke="#D2D0CE"/>
+  <text x="514" y="578" text-anchor="middle" fill="#323130" font-size="13" font-weight="700">Bastion cannot connect?</text>
+  <text x="514" y="603" text-anchor="middle" fill="#605E5C" font-size="12">Check subnet prefix and NSG rules</text>
+  <text x="514" y="642" text-anchor="middle" fill="#605E5C" font-size="12">Then verify identity, egress, and endpoint paths</text>
+
+  <rect x="656" y="420" width="348" height="246" rx="8" fill="#F5F0FA" stroke="#5C2D91" stroke-width="2"/>
+  <text x="830" y="454" text-anchor="middle" fill="#5C2D91" font-size="16" font-weight="700">2C. Monitoring or DR Reports</text>
+  <line x1="680" y1="470" x2="980" y2="470" stroke="#D6C8E8" stroke-width="2"/>
+  <rect x="680" y="488" width="300" height="52" rx="6" fill="#FFFFFF" stroke="#5C2D91"/>
+  <text x="830" y="519" text-anchor="middle" fill="#323130" font-size="13">Not configured: verify deployment parameter</text>
+  <rect x="680" y="550" width="300" height="52" rx="6" fill="#FFFFFF" stroke="#5C2D91"/>
+  <text x="830" y="581" text-anchor="middle" fill="#323130" font-size="13">Degraded: use the fixed health reason</text>
+  <rect x="680" y="612" width="300" height="34" rx="6" fill="#FFFFFF" stroke="#5C2D91"/>
+  <text x="830" y="634" text-anchor="middle" fill="#323130" font-size="12">Empty table: check table, DCR, identity, and DNS</text>
+
+  <rect x="1014" y="420" width="266" height="246" rx="8" fill="#FFF8E7" stroke="#986F0B" stroke-width="2"/>
+  <text x="1147" y="454" text-anchor="middle" fill="#7A5710" font-size="16" font-weight="700">2D. Service symptom</text>
+  <line x1="1038" y1="470" x2="1256" y2="470" stroke="#E7C977" stroke-width="2"/>
+  <text x="1147" y="502" text-anchor="middle" fill="#323130" font-size="13" font-weight="700">Key Vault / 403</text>
+  <text x="1147" y="524" text-anchor="middle" fill="#605E5C" font-size="12">Check role, scope, and propagation</text>
+  <text x="1147" y="558" text-anchor="middle" fill="#323130" font-size="13" font-weight="700">Plug-in 503</text>
+  <text x="1147" y="580" text-anchor="middle" fill="#605E5C" font-size="12">Check dependency, logs, and egress</text>
+  <text x="1147" y="614" text-anchor="middle" fill="#323130" font-size="13" font-weight="700">Budget or Defender issue</text>
+  <text x="1147" y="638" text-anchor="middle" fill="#605E5C" font-size="12">Check scope, provider, plan, and contacts</text>
+
+  <path d="M206 666V706H660" stroke="#605E5C" stroke-width="2" marker-end="url(#tree-arrow)"/>
+  <path d="M514 666V706H660" stroke="#605E5C" stroke-width="2"/>
+  <path d="M830 666V706H660" stroke="#605E5C" stroke-width="2"/>
+  <path d="M1147 666V706H660" stroke="#605E5C" stroke-width="2"/>
+  <rect x="526" y="706" width="268" height="38" rx="6" fill="#F3F2F1" stroke="#8A8886"/>
+  <text x="660" y="730" text-anchor="middle" fill="#323130" font-size="13" font-weight="700">Escalate with redacted evidence</text>
+</svg>

@@ -1,0 +1,117 @@
+<svg width="1280" height="700" viewBox="0 0 1280 700" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="monitoring-flow-title monitoring-flow-desc" style="font-family:'Segoe UI',sans-serif">
+  <title id="monitoring-flow-title">Forge monitoring data flow and evidence states</title>
+  <desc id="monitoring-flow-desc">The current recorded-results reader is read-only. Azure diagnostics, an external evidence publisher, lab-imported rows, and a planned target Forge publisher use distinct routes into Log Analytics, and none of the existing rows are created by the reader. Sentinel, workbooks, and playbooks consume workspace data, while the portal displays existing recorded validation rows.</desc>
+
+  <defs>
+    <marker id="arrow-blue" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0 0L10 5L0 10Z" fill="#0078D4"/>
+    </marker>
+    <marker id="arrow-green" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0 0L10 5L0 10Z" fill="#107C10"/>
+    </marker>
+    <marker id="arrow-gray" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0 0L10 5L0 10Z" fill="#605E5C"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1280" height="700" fill="#FFFFFF"/>
+  <text x="640" y="44" text-anchor="middle" fill="#242424" font-size="24" font-weight="700">Monitoring: separate origins, reader state, and target</text>
+  <text x="640" y="72" text-anchor="middle" fill="#605E5C" font-size="15">Current read-only access, external publishing, lab import, and the target publisher are distinct paths.</text>
+
+  <rect x="34" y="104" width="326" height="500" rx="8" fill="#F4F9FD" stroke="#0078D4" stroke-width="2"/>
+  <text x="58" y="140" fill="#0B6AAB" font-size="18" font-weight="700">1. Data-source states</text>
+  <line x1="58" y1="154" x2="336" y2="154" stroke="#BEDDF2" stroke-width="2"/>
+
+  <rect x="58" y="176" width="278" height="78" rx="6" fill="#FFFFFF" stroke="#0078D4"/>
+  <text x="78" y="203" fill="#242424" font-size="15" font-weight="700">Azure resource logs</text>
+  <text x="78" y="226" fill="#605E5C" font-size="13">Operational and security diagnostics</text>
+  <text x="78" y="245" fill="#605E5C" font-size="12">Current platform collection path</text>
+
+  <rect x="58" y="270" width="278" height="88" rx="6" fill="#FFFFFF" stroke="#107C10"/>
+  <text x="78" y="297" fill="#107C10" font-size="14" font-weight="700">EXTERNAL PUBLISHER</text>
+  <text x="78" y="321" fill="#242424" font-size="13" font-weight="700">Writes recorded drill rows</text>
+  <text x="78" y="342" fill="#605E5C" font-size="12">Separate pipeline or service; not the reader</text>
+
+  <rect x="58" y="374" width="278" height="88" rx="6" fill="#FFF8E7" stroke="#986F0B"/>
+  <text x="78" y="401" fill="#7A5710" font-size="14" font-weight="700">LAB-IMPORTED ROWS</text>
+  <text x="78" y="425" fill="#242424" font-size="13" font-weight="700">Explicitly imported for validation</text>
+  <text x="78" y="446" fill="#605E5C" font-size="12">Test evidence only; import is not publication</text>
+
+  <rect x="58" y="478" width="278" height="88" rx="6" fill="#F5F0FA" stroke="#5C2D91" stroke-dasharray="7 4"/>
+  <text x="78" y="505" fill="#5C2D91" font-size="14" font-weight="700">TARGET PUBLISHER: PLANNED</text>
+  <text x="78" y="529" fill="#242424" font-size="13" font-weight="700">Forge pipeline publishes its own result</text>
+  <text x="78" y="550" fill="#605E5C" font-size="12">Not implemented in the current public path</text>
+
+  <rect x="390" y="104" width="448" height="500" rx="8" fill="#F7F7F7" stroke="#605E5C" stroke-width="2"/>
+  <text x="414" y="140" fill="#323130" font-size="18" font-weight="700">2. Route and retain</text>
+  <line x1="414" y1="154" x2="814" y2="154" stroke="#D2D0CE" stroke-width="2"/>
+
+  <rect x="414" y="186" width="164" height="82" rx="6" fill="#EAF5FC" stroke="#0078D4"/>
+  <text x="496" y="218" text-anchor="middle" fill="#0B6AAB" font-size="14" font-weight="700">Diagnostic</text>
+  <text x="496" y="238" text-anchor="middle" fill="#0B6AAB" font-size="14" font-weight="700">settings</text>
+
+  <rect x="650" y="178" width="164" height="98" rx="6" fill="#EAF7EA" stroke="#107C10"/>
+  <text x="732" y="210" text-anchor="middle" fill="#107C10" font-size="14" font-weight="700">Data Collection</text>
+  <text x="732" y="230" text-anchor="middle" fill="#107C10" font-size="14" font-weight="700">Rules</text>
+  <text x="732" y="252" text-anchor="middle" fill="#605E5C" font-size="12">Route defined streams</text>
+
+  <rect x="414" y="310" width="400" height="210" rx="8" fill="#FFFFFF" stroke="#5C2D91" stroke-width="2"/>
+  <text x="614" y="342" text-anchor="middle" fill="#5C2D91" font-size="17" font-weight="700">Log Analytics workspace</text>
+  <text x="614" y="367" text-anchor="middle" fill="#605E5C" font-size="13">Persistent ingestion and query boundary</text>
+
+  <rect x="438" y="390" width="160" height="100" rx="6" fill="#F5F0FA" stroke="#5C2D91"/>
+  <text x="518" y="420" text-anchor="middle" fill="#5C2D91" font-size="14" font-weight="700">Standard tables</text>
+  <text x="518" y="445" text-anchor="middle" fill="#605E5C" font-size="12">Platform and</text>
+  <text x="518" y="464" text-anchor="middle" fill="#605E5C" font-size="12">resource diagnostics</text>
+
+  <rect x="630" y="390" width="160" height="100" rx="6" fill="#F5F0FA" stroke="#5C2D91"/>
+  <text x="710" y="420" text-anchor="middle" fill="#5C2D91" font-size="14" font-weight="700">Custom tables</text>
+  <text x="710" y="445" text-anchor="middle" fill="#605E5C" font-size="12">BCDRValidationResult_CL plus</text>
+  <text x="710" y="464" text-anchor="middle" fill="#605E5C" font-size="12">lifecycle and audit streams</text>
+
+  <rect x="650" y="548" width="164" height="36" rx="18" fill="#FFF8E7" stroke="#986F0B"/>
+  <text x="732" y="571" text-anchor="middle" fill="#7A5710" font-size="12" font-weight="700">Retention by policy</text>
+
+  <rect x="868" y="104" width="378" height="500" rx="8" fill="#F7FBF7" stroke="#107C10" stroke-width="2"/>
+  <text x="892" y="140" fill="#107C10" font-size="18" font-weight="700">3. Consume and display</text>
+  <line x1="892" y1="154" x2="1222" y2="154" stroke="#BEDDBE" stroke-width="2"/>
+
+  <rect x="892" y="178" width="330" height="84" rx="6" fill="#FFFFFF" stroke="#0078D4"/>
+  <text x="912" y="207" fill="#242424" font-size="15" font-weight="700">Microsoft Sentinel analytics</text>
+  <text x="912" y="232" fill="#605E5C" font-size="13">Rules detect signals and create incidents</text>
+
+  <rect x="892" y="282" width="154" height="84" rx="6" fill="#FFFFFF" stroke="#5C2D91"/>
+  <text x="969" y="313" text-anchor="middle" fill="#5C2D91" font-size="14" font-weight="700">Workbooks</text>
+  <text x="969" y="338" text-anchor="middle" fill="#605E5C" font-size="12">Operator views</text>
+
+  <rect x="1068" y="282" width="154" height="84" rx="6" fill="#FFFFFF" stroke="#986F0B"/>
+  <text x="1145" y="313" text-anchor="middle" fill="#7A5710" font-size="14" font-weight="700">Playbooks</text>
+  <text x="1145" y="338" text-anchor="middle" fill="#605E5C" font-size="12">Response workflows</text>
+
+  <rect x="892" y="394" width="330" height="112" rx="6" fill="#FFF8E7" stroke="#986F0B" stroke-width="2"/>
+  <text x="1057" y="425" text-anchor="middle" fill="#7A5710" font-size="15" font-weight="700">CURRENT: READ-ONLY READER</text>
+  <text x="1057" y="450" text-anchor="middle" fill="#605E5C" font-size="13">Reads existing BCDRValidationResult_CL rows</text>
+  <text x="1057" y="474" text-anchor="middle" fill="#A4262C" font-size="13" font-weight="700">No drill execution, import, or publication</text>
+
+  <rect x="892" y="528" width="330" height="54" rx="6" fill="#F3F2F1" stroke="#8A8886"/>
+  <text x="1057" y="561" text-anchor="middle" fill="#323130" font-size="13" font-weight="700">DR Reports and other portal views</text>
+
+  <line x1="336" y1="217" x2="414" y2="217" stroke="#0078D4" stroke-width="3" marker-end="url(#arrow-blue)"/>
+  <line x1="578" y1="227" x2="630" y2="420" stroke="#0078D4" stroke-width="3" marker-end="url(#arrow-blue)"/>
+  <line x1="336" y1="314" x2="650" y2="227" stroke="#107C10" stroke-width="3" marker-end="url(#arrow-green)"/>
+  <line x1="650" y1="227" x2="650" y2="390" stroke="#107C10" stroke-width="3" marker-end="url(#arrow-green)"/>
+  <path d="M336 418H590V450H630" stroke="#986F0B" stroke-width="3" stroke-dasharray="8 6" marker-end="url(#arrow-gray)"/>
+  <text x="482" y="433" text-anchor="middle" fill="#7A5710" font-size="12">lab import</text>
+  <path d="M336 522H606V480H630" stroke="#5C2D91" stroke-width="3" stroke-dasharray="8 6" marker-end="url(#arrow-gray)"/>
+  <text x="485" y="538" text-anchor="middle" fill="#5C2D91" font-size="12">target only</text>
+
+  <line x1="814" y1="418" x2="892" y2="218" stroke="#605E5C" stroke-width="3" marker-end="url(#arrow-gray)"/>
+  <line x1="814" y1="430" x2="892" y2="324" stroke="#5C2D91" stroke-width="3" marker-end="url(#arrow-gray)"/>
+  <path d="M814 475H852V450H892" stroke="#986F0B" stroke-width="3" marker-end="url(#arrow-gray)"/>
+  <text x="846" y="473" text-anchor="middle" fill="#7A5710" font-size="12">Read</text>
+  <line x1="1057" y1="506" x2="1057" y2="528" stroke="#605E5C" stroke-width="3" marker-end="url(#arrow-gray)"/>
+  <line x1="1046" y1="262" x2="969" y2="282" stroke="#5C2D91" stroke-width="2" marker-end="url(#arrow-gray)"/>
+  <line x1="1068" y1="262" x2="1145" y2="282" stroke="#986F0B" stroke-width="2" marker-end="url(#arrow-gray)"/>
+
+  <text x="640" y="650" text-anchor="middle" fill="#605E5C" font-size="13">Row provenance stays separate from read-only display; the target publisher is not yet implemented.</text>
+</svg>
