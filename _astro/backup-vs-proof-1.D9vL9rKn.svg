@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 550" role="img" aria-labelledby="t d" font-family="'Segoe UI Variable Text','Segoe UI',system-ui,-apple-system,sans-serif">
+<title id="t">A backup is not proof of recovery</title>
+<desc id="d">A ladder of five steps that shows how sure you can be that you can recover. Backups existing and being monitored come first. A restore tried once comes next. Restores that are rehearsed and timed, and then scanned, tested and recorded, give the most confidence. Backup and replication services cover the lower steps; Forge is built for the upper steps.</desc>
+<defs><marker id="a-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M1 1 9 5 1 9z" fill="#0f6cbd"/></marker><marker id="a-grey" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M1 1 9 5 1 9z" fill="#616161"/></marker><marker id="a-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M1 1 9 5 1 9z" fill="#107c10"/></marker><marker id="a-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M1 1 9 5 1 9z" fill="#b10e1c"/></marker></defs>
+<rect width="960" height="550" rx="10" fill="#ffffff"/>
+<text x="30" y="38" font-size="22" font-weight="700" fill="#242424" text-anchor="start">A backup is not proof of recovery</text>
+<text x="30" y="62" font-size="14" font-weight="400" fill="#616161" text-anchor="start">Each step up makes you more sure that you can recover on the day it matters.</text>
+<text x="930" y="104" font-size="14" font-weight="700" fill="#0f6cbd" text-anchor="end">More confidence</text>
+<line x1="560" y1="114" x2="930" y2="114" stroke="#0f6cbd" stroke-width="2.5" stroke-linecap="round" marker-end="url(#a-blue)"/>
+<rect x="30" y="264" width="172" height="156" rx="10" fill="#f5f5f5" stroke="#c8c6c4" stroke-width="2"/>
+<circle cx="56" cy="292" r="15" fill="#616161"/>
+<text x="56" y="298" font-size="17" font-weight="700" fill="#ffffff" text-anchor="middle">1</text>
+<text x="44" y="334" font-size="14.5" font-weight="700" fill="#242424" text-anchor="start">Backups</text>
+<text x="44" y="353" font-size="14.5" font-weight="700" fill="#242424" text-anchor="start">exist</text>
+<text x="44" y="378" font-size="14" font-weight="400" fill="#616161" text-anchor="start">Jobs run on a</text>
+<text x="44" y="395" font-size="14" font-weight="400" fill="#616161" text-anchor="start">schedule.</text>
+<rect x="214" y="236" width="172" height="184" rx="10" fill="#f5f5f5" stroke="#c8c6c4" stroke-width="2"/>
+<circle cx="240" cy="264" r="15" fill="#616161"/>
+<text x="240" y="270" font-size="17" font-weight="700" fill="#ffffff" text-anchor="middle">2</text>
+<text x="228" y="306" font-size="14.5" font-weight="700" fill="#242424" text-anchor="start">Backups are</text>
+<text x="228" y="325" font-size="14.5" font-weight="700" fill="#242424" text-anchor="start">monitored</text>
+<text x="228" y="350" font-size="14" font-weight="400" fill="#616161" text-anchor="start">You find out when</text>
+<text x="228" y="367" font-size="14" font-weight="400" fill="#616161" text-anchor="start">a job fails.</text>
+<rect x="398" y="208" width="172" height="212" rx="10" fill="#f5f5f5" stroke="#c8c6c4" stroke-width="2"/>
+<circle cx="424" cy="236" r="15" fill="#616161"/>
+<text x="424" y="242" font-size="17" font-weight="700" fill="#ffffff" text-anchor="middle">3</text>
+<text x="412" y="278" font-size="14.5" font-weight="700" fill="#242424" text-anchor="start">A restore was</text>
+<text x="412" y="297" font-size="14.5" font-weight="700" fill="#242424" text-anchor="start">tried</text>
+<text x="412" y="322" font-size="14" font-weight="400" fill="#616161" text-anchor="start">Once, by hand,</text>
+<text x="412" y="339" font-size="14" font-weight="400" fill="#616161" text-anchor="start">some time ago.</text>
+<rect x="582" y="180" width="172" height="240" rx="10" fill="#ebf3fc" stroke="#0f6cbd" stroke-width="2"/>
+<circle cx="608" cy="208" r="15" fill="#0f6cbd"/>
+<text x="608" y="214" font-size="17" font-weight="700" fill="#ffffff" text-anchor="middle">4</text>
+<text x="596" y="250" font-size="14.5" font-weight="700" fill="#0c3b5e" text-anchor="start">Restores are</text>
+<text x="596" y="269" font-size="14.5" font-weight="700" fill="#0c3b5e" text-anchor="start">rehearsed and timed</text>
+<text x="596" y="294" font-size="14" font-weight="400" fill="#616161" text-anchor="start">Again and again,</text>
+<text x="596" y="311" font-size="14" font-weight="400" fill="#616161" text-anchor="start">against your targets.</text>
+<rect x="766" y="152" width="172" height="268" rx="10" fill="#ebf3fc" stroke="#0f6cbd" stroke-width="2"/>
+<circle cx="792" cy="180" r="15" fill="#0f6cbd"/>
+<text x="792" y="186" font-size="17" font-weight="700" fill="#ffffff" text-anchor="middle">5</text>
+<text x="780" y="222" font-size="14.5" font-weight="700" fill="#0c3b5e" text-anchor="start">Rehearsals are</text>
+<text x="780" y="241" font-size="14.5" font-weight="700" fill="#0c3b5e" text-anchor="start">recorded as proof</text>
+<text x="780" y="266" font-size="14" font-weight="400" fill="#616161" text-anchor="start">Scanned, tested, and</text>
+<text x="780" y="283" font-size="14" font-weight="400" fill="#616161" text-anchor="start">kept as evidence.</text>
+<path d="M30 434 v10 h540 v-10" fill="none" stroke="#616161" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="300.0" y="470" font-size="14" font-weight="700" fill="#616161" text-anchor="middle">Backup and replication services cover these</text>
+<text x="300.0" y="490" font-size="14" font-weight="400" fill="#616161" text-anchor="middle">Azure Backup, Azure Site Recovery,</text>
+<text x="300.0" y="509" font-size="14" font-weight="400" fill="#616161" text-anchor="middle">and Resiliency in Azure</text>
+<path d="M582 434 v10 h356 v-10" fill="none" stroke="#0f6cbd" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="760.0" y="470" font-size="14" font-weight="700" fill="#0f6cbd" text-anchor="middle">Forge is built to automate these steps</text>
+<text x="760.0" y="490" font-size="14" font-weight="400" fill="#616161" text-anchor="middle">Some Azure services run drills of their own.</text>
+<text x="760.0" y="509" font-size="14" font-weight="400" fill="#616161" text-anchor="middle">Forge adds one across them.</text>
+</svg>
