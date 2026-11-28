@@ -16,6 +16,28 @@ import Default from '@astrojs/starlight/components/Footer.astro';
 	</p>
 </aside>
 
+<script>
+	const imagePreviewLabel = 'Image preview';
+	const labelImagePreviewDialogs = () => {
+		document.querySelectorAll<HTMLDialogElement>('.starlight-image-zoom-dialog').forEach((dialog) => {
+			dialog.setAttribute('aria-label', imagePreviewLabel);
+		});
+
+		document.querySelectorAll<HTMLTemplateElement>('starlight-image-zoom > template').forEach((template) => {
+			template.content
+				.querySelector<HTMLDialogElement>('.starlight-image-zoom-dialog')
+				?.setAttribute('aria-label', imagePreviewLabel);
+		});
+	};
+
+	labelImagePreviewDialogs();
+
+	if (!document.documentElement.hasAttribute('data-image-preview-label-listener')) {
+		document.documentElement.setAttribute('data-image-preview-label-listener', '');
+		document.addEventListener('astro:page-load', labelImagePreviewDialogs);
+	}
+</script>
+
 <style>
 	.forge-notice {
 		margin-top: 2rem;

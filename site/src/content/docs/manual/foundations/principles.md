@@ -7,6 +7,10 @@ sidebar:
 
 Forge is built for recovery work, so the design principles are intentionally conservative. The platform assumes that recovery data is sensitive, recovery environments are attack targets, and every deployment must be repeatable from infrastructure as code.
 
+![Four recovery risks mapped to the safeguards that contain them: immutable data, isolated execution, least-privilege identity, and validated recoverable tooling](../../../../assets/diagrams/principle-risk-decision-1.svg)
+
+_Figure: Forge principles turn recovery risks into safeguards that must be demonstrated before a change is applied._
+
 ## Core principles
 
 | Principle | What it means in practice |

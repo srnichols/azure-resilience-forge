@@ -1,4 +1,11 @@
-<svg viewBox="0 0 1060 720" fill="none" xmlns="http://www.w3.org/2000/svg" style="font-family:'Segoe UI',sans-serif;">
+<svg width="1060" height="762" viewBox="0 0 1060 762" fill="none" xmlns="http://www.w3.org/2000/svg" style="font-family:'Segoe UI',sans-serif;" role="img" aria-labelledby="partner-plugin-pipeline-1-title partner-plugin-pipeline-1-desc">
+<title id="partner-plugin-pipeline-1-title">Target architecture: plug-in pipeline</title>
+<desc id="partner-plugin-pipeline-1-desc">Target plug-in pipeline and sandbox. It is not live proof: registered capabilities, formal certification, Microsoft Sentinel publication, and production recovery are planned or unvalidated end to end.</desc>
+
+<rect x="10" y="8" width="360" height="28" rx="4" fill="#fff4ce" stroke="#835b00" stroke-width="1.5"/>
+<text x="190" y="27" fill="#835b00" font-size="12" font-weight="700" text-anchor="middle">TARGET ARCHITECTURE / NOT LIVE PROOF</text>
+
+<g transform="translate(0 42)">
             <!-- Azure Platform Badge -->
             <rect x="940" y="4" width="110" height="22" rx="4" fill="#0078d4"/>
             <text x="995" y="19" fill="#fff" font-size="10" font-weight="600" text-anchor="middle">Microsoft Azure</text>
@@ -6,12 +13,12 @@
             <defs><symbol id="flow-num" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#0078d4"/></symbol></defs>
 
             <!-- Title -->
-            <text x="530" y="24" text-anchor="middle" fill="#323130" font-size="16" font-weight="700">Plug-in pipeline — sandboxed execution</text>
-            <text x="530" y="42" text-anchor="middle" fill="#605e5c" font-size="11">Plug-ins never touch Forge Cell infrastructure directly — they go through the sandbox boundary</text>
+            <text x="530" y="24" text-anchor="middle" fill="#323130" font-size="16" font-weight="700">Target plug-in pipeline — planned sandboxed execution</text>
+            <text x="530" y="42" text-anchor="middle" fill="#605e5c" font-size="11">Target boundary: plug-ins reach Forge Cell infrastructure only through the sandbox</text>
 
             <!-- ══════════ PARTNER PLUGINS (TOP) ══════════ -->
             <rect x="30" y="60" width="1000" height="110" rx="10" fill="#e6f9e6" stroke="#1a8c1a" stroke-width="1.5"/>
-            <text x="50" y="86" fill="#1a8c1a" font-size="14" font-weight="700">Backup plug-ins (registered capabilities)</text>
+            <text x="50" y="86" fill="#1a8c1a" font-size="14" font-weight="700">Backup plug-ins (target capability model)</text>
 
             <!-- Backup platform plug-ins -->
             <rect x="50" y="100" width="130" height="52" rx="6" fill="#fff" stroke="#1a8c1a" stroke-width="1"/>
@@ -64,8 +71,8 @@
             <!-- ══════════ SANDBOX BOUNDARY ══════════ -->
             <rect x="30" y="210" width="1000" height="176" rx="10" fill="#fff8e1" stroke="#986f0b" stroke-width="2"/>
             <image href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxOCIgaGVpZ2h0PSIxOCIgdmlld0JveD0iMCAwIDE4IDE4Ij48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImIyN2YxYWQwLTdkMTEtNDI0Ny05ZGEzLTkxYmNlNjIxMWYzMiIgeDE9IjguNzk4IiB5MT0iOC43MDMiIHgyPSIxNC42ODMiIHkyPSI4LjcwMyIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPjxzdG9wIG9mZnNldD0iMC4wMDEiIHN0b3AtY29sb3I9IiM3NzNhZGMiIC8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjNTUyZjk5IiAvPjwvbGluZWFyR3JhZGllbnQ+PGxpbmVhckdyYWRpZW50IGlkPSJiMmY5MjExMi00Y2E5LTRiMTctYTAxOS1jOWYyNmMxYTRhOGYiIHgxPSI1Ljc2NCIgeTE9IjMuNzc3IiB4Mj0iNS43NjQiIHkyPSIxMy43OCIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2E2N2FmNCIgLz48c3RvcCBvZmZzZXQ9IjAuOTk5IiBzdG9wLWNvbG9yPSIjNzczYWRjIiAvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxnIGlkPSJiOGEwNDg2YS01NTAxLTRkOTItYjU0MC1hNzY2YzRiM2I1NDgiPjxnPjxnPjxnPjxwYXRoIGQ9Ik0xNi45MzIsMTEuNTc4YTguNDQ4LDguNDQ4LDAsMCwxLTcuOTUsNS41OSw4LjE1LDguMTUsMCwwLDEtMi4zMy0uMzMsMi4xMzMsMi4xMzMsMCwwLDAsLjE4LS44M2MuMDEsMCwuMDMuMDEuMDQuMDFhNy40MjIsNy40MjIsMCwwLDAsMi4xMS4zLDcuNjQ2LDcuNjQ2LDAsMCwwLDYuODUtNC4yOGwuMDEtLjAxWiIgZmlsbD0iIzMyYmVkZCIgLz48cGF0aCBkPSJNMy41ODIsMTQuMDY4YTIuMDI1LDIuMDI1LDAsMCwwLS42NC41Niw4LjYsOC42LDAsMCwxLTEuNjctMi40NGwxLjA0LjIzdi4yNmEuNi42LDAsMCwwLC40Ny41OWwuMTQuMDNhNi4xMzYsNi4xMzYsMCwwLDAsLjYyLjczWiIgZmlsbD0iIzMyYmVkZCIgLz48cGF0aCBkPSJNMTIuMzUyLjk1OGEyLjI4LDIuMjgsMCwwLDAtLjI3LjgxYy0uMDItLjAxLS4wNS0uMDItLjA3LS4wM2E3LjQ3OSw3LjQ3OSwwLDAsMC0zLjAzLS42Myw3LjY0Myw3LjY0MywwLDAsMC01LjksMi44bC0uMjkuMDZhLjYuNiwwLDAsMC0uNDguNTh2LjQ2bC0xLjAyLjE5QTguNDU0LDguNDU0LDAsMCwxLDguOTgyLjI2OCw4LjYsOC42LDAsMCwxLDEyLjM1Mi45NThaIiBmaWxsPSIjMzJiZWRkIiAvPjxwYXRoIGQ9Ik0xNi44NzIsNS43bC0xLjA5LS4zOGE2LjYsNi42LDAsMCwwLS43Mi0xLjE2Yy0uMDItLjAzLS4wNC0uMDUtLjA1LS4wN2EyLjA4MywyLjA4MywwLDAsMCwuNzItLjQ1QTcuODEsNy44MSwwLDAsMSwxNi44NzIsNS43WiIgZmlsbD0iIzMyYmVkZCIgLz48cGF0aCBkPSJNMTAuMDcyLDExLjkwOGwyLjU0LjU2TDguNjcyLDE0LjFjLS4wMiwwLS4wMy4wMS0uMDUuMDFhLjE1NC4xNTQsMCwwLDEtLjE1LS4xNVYzLjQ0OGEuMTU0LjE1NCwwLDAsMSwuMTUtLjE1LjA5LjA5LDAsMCwxLC4wNS4wMWw0LjQ2LDEuNTYtMy4wNS41N2EuNTY1LjU2NSwwLDAsMC0uNDQuNTR2NS40QS41MzcuNTM3LDAsMCwwLDEwLjA3MiwxMS45MDhaIiBmaWxsPSIjZmZmIiAvPjxnPjxnIGlkPSJlOTE4ZjI4Ni01MDMyLTQ5NDItYWQyOS1lYTE3ZTZmMWNjOTAiPjxwYXRoIGQ9Ik0xLjEsNS42NjhsMS4yMS0uMjN2Ni41NWwtMS4yMy0uMjctLjk5LS4yMmEuMTExLjExMSwwLDAsMS0uMDktLjEydi01LjRhLjEyLjEyLDAsMCwxLC4wOS0uMTJaIiBmaWxsPSIjYTY3YWY0IiAvPjwvZz48Zz48ZyBpZD0iYTQ3YTk5ZGQtNGQ0Ny00YzcwLThjNDItYzVhYzI3NGNlNDk2Ij48Zz48cGF0aCBkPSJNMTAuMDcyLDExLjkwOGwyLjU0LjU2TDguNjcyLDE0LjFjLS4wMiwwLS4wMy4wMS0uMDUuMDFhLjE1NC4xNTQsMCwwLDEtLjE1LS4xNVYzLjQ0OGEuMTU0LjE1NCwwLDAsMSwuMTUtLjE1LjA5LjA5LDAsMCwxLC4wNS4wMWw0LjQ2LDEuNTYtMy4wNS41N2EuNTY1LjU2NSwwLDAsMC0uNDQuNTR2NS40QS41MzcuNTM3LDAsMCwwLDEwLjA3MiwxMS45MDhaIiBmaWxsPSJ1cmwoI2IyN2YxYWQwLTdkMTEtNDI0Ny05ZGEzLTkxYmNlNjIxMWYzMikiIC8+PHBhdGggZD0iTTguNTg2LDMuMywyLjg3OCw0LjM3OGEuMTc3LjE3NywwLDAsMC0uMTQuMTc1VjEyLjY4YS4xNzcuMTc3LDAsMCwwLC4xMzcuMTc0TDguNTgxLDE0LjFhLjE3Ni4xNzYsMCwwLDAsLjIxLS4xNzRWMy40NzhBLjE3NS4xNzUsMCwwLDAsOC42MTksMy4zWiIgZmlsbD0idXJsKCNiMmY5MjExMi00Y2E5LTRiMTctYTAxOS1jOWYyNmMxYTRhOGYpIiAvPjwvZz48L2c+PHBvbHlnb24gcG9pbnRzPSI1Ljk0OCA0LjkyMSA1Ljk0OCAxMi40ODMgNy45MzQgMTIuODE0IDcuOTM0IDQuNTY0IDUuOTQ4IDQuOTIxIiBmaWxsPSIjYjc5NmY5IiBvcGFjaXR5PSIwLjUiIC8+PHBvbHlnb24gcG9pbnRzPSIzLjUwOSA1LjMyOSAzLjUwOSAxMS45NTQgNS4yMzggMTIuMzE3IDUuMjM4IDUuMDMxIDMuNTA5IDUuMzI5IiBmaWxsPSIjYjc5NmY5IiBvcGFjaXR5PSIwLjUiIC8+PC9nPjwvZz48L2c+PHBhdGggZD0iTTE2LDIuMDQ4YTEuNzU1LDEuNzU1LDAsMSwxLTEuNzYtMS43NkExLjc1NiwxLjc1NiwwLDAsMSwxNiwyLjA0OFoiIGZpbGw9IiMzMmJlZGQiIC8+PGNpcmNsZSBjeD0iNC42NSIgY3k9IjE1Ljk3MyIgcj0iMS43NTkiIGZpbGw9IiMzMmJlZGQiIC8+PC9nPjxwYXRoIGQ9Ik0xOCw2LjY4OXYzLjg0NGEuMjIyLjIyMiwwLDAsMS0uMTMzLjJsLS43NjYuMzE2LTMuMDcsMS4yNjgtLjAxMSwwYS4xMjYuMTI2LDAsMCwxLS4wMzgsMCwuMS4xLDAsMCwxLS4xLS4xVjUuMjM0YS4xLjEsMCwwLDEsLjA1NC0uMDg4bDAsMCwuMDE5LDBhLjAzMS4wMzEsMCwwLDEsLjAxOSwwLC4wNTUuMDU1LDAsMCwxLC4wMzQuMDA4bC4wMTEsMCwuMDEyLDBMMTcuMDUsNi4ybC44LjI4MkEuMjEzLjIxMywwLDAsMSwxOCw2LjY4OVoiIGZpbGw9IiM3NzNhZGMiIC8+PHBhdGggZD0iTTEzLjk1OSw1LjE0bC0zLjguNzE1YS4xMTguMTE4LDAsMCwwLS4wOTMuMTE3djUuNDA5YS4xMTguMTE4LDAsMCwwLC4wOTEuMTE2bDMuOC44MzFhLjExNS4xMTUsMCwwLDAsLjEzNy0uMDkuMTA5LjEwOSwwLDAsMCwwLS4wMjZWNS4yNTZhLjExNy4xMTcsMCwwLDAtLjExNS0uMTE4QS4wODIuMDgyLDAsMCwwLDEzLjk1OSw1LjE0WiIgZmlsbD0iI2E2N2FmNCIgLz48L2c+PC9nPjwvc3ZnPg==" x="990" y="216" width="28" height="28"/>
-            <text x="50" y="236" fill="#986f0b" font-size="14" font-weight="700">Plugin Sandbox Boundary (Azure Container Apps)</text>
-            <text x="50" y="254" fill="#605e5c" font-size="10">Sandboxed execution — no direct VNet access, scoped identity, CPU/memory limits, audit trail</text>
+            <text x="50" y="236" fill="#986f0b" font-size="14" font-weight="700">Target plug-in sandbox boundary (Azure Container Apps)</text>
+            <text x="50" y="254" fill="#605e5c" font-size="10">Planned controls: constrained network access, scoped identity, limits, and audit trail</text>
 
             <!-- Sandbox components -->
             <rect x="50" y="270" width="280" height="92" rx="6" fill="#fff" stroke="#986f0b" stroke-width="1"/>
@@ -75,16 +82,16 @@
             <text x="190" y="344" text-anchor="middle" fill="#605e5c" font-size="9">New hooks optional — old plugins ignore them</text>
 
             <rect x="360" y="270" width="280" height="92" rx="6" fill="#fff" stroke="#986f0b" stroke-width="1"/>
-            <text x="500" y="296" text-anchor="middle" fill="#986f0b" font-size="12" font-weight="600">Plugin Registry</text>
-            <text x="500" y="314" text-anchor="middle" fill="#605e5c" font-size="9">Registered plugins + certified capabilities</text>
-            <text x="500" y="330" text-anchor="middle" fill="#605e5c" font-size="9">Version range enforcement</text>
-            <text x="500" y="344" text-anchor="middle" fill="#605e5c" font-size="9">Unsigned images rejected</text>
+            <text x="500" y="296" text-anchor="middle" fill="#986f0b" font-size="12" font-weight="600">Target plug-in registry</text>
+            <text x="500" y="314" text-anchor="middle" fill="#605e5c" font-size="8">Registered capabilities; formal certification planned</text>
+            <text x="500" y="330" text-anchor="middle" fill="#605e5c" font-size="9">Target version range enforcement</text>
+            <text x="500" y="344" text-anchor="middle" fill="#605e5c" font-size="9">Target: reject unsigned images</text>
 
             <rect x="670" y="270" width="340" height="92" rx="6" fill="#fde7e9" stroke="#a4262c" stroke-width="1"/>
-            <text x="840" y="296" text-anchor="middle" fill="#a4262c" font-size="12" font-weight="600">Security Constraints</text>
-            <text x="840" y="314" text-anchor="middle" fill="#323130" font-size="9">Egress: vendor API + Sentinel + Key Vault ONLY</text>
-            <text x="840" y="330" text-anchor="middle" fill="#323130" font-size="9">Identity: Managed ID scoped to cell (read-only)</text>
-            <text x="840" y="344" text-anchor="middle" fill="#323130" font-size="9">Limits: 4GB RAM, 2 CPU, 60-min timeout</text>
+            <text x="840" y="296" text-anchor="middle" fill="#a4262c" font-size="12" font-weight="600">Planned security constraints</text>
+            <text x="840" y="314" text-anchor="middle" fill="#323130" font-size="8">Target allow-list: required APIs, Sentinel, and Key Vault</text>
+            <text x="840" y="330" text-anchor="middle" fill="#323130" font-size="8">Target: managed identity scoped to the cell</text>
+            <text x="840" y="344" text-anchor="middle" fill="#323130" font-size="8">Proposed limits: 4 GB RAM, 2 CPU, 60-minute timeout</text>
 
             <!-- Arrow down -->
             <line x1="530" y1="386" x2="530" y2="400" stroke="#a19f9d" stroke-width="1.5"/>
@@ -93,8 +100,8 @@
             <!-- ══════════ PIPELINE STAGES ══════════ -->
             <rect x="30" y="410" width="1000" height="100" rx="10" fill="#e6f1fb" stroke="#0078d4" stroke-width="2"/>
             <image href="data:image/svg+xml;base64,PHN2ZyBpZD0iZjc4ZWYzN2ItZmRlNC00NjFjLTk0ZTItZGNjZmYzMmRkNWQ3IiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxOCIgaGVpZ2h0PSIxOCIgdmlld0JveD0iMCAwIDE4IDE4Ij48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImJmOGE5NTgzLWFhZTktNDhmZi04N2Q4LWZiOGY0NGU3ZDZiZCIgeDE9IjkiIHkxPSIxNi44MiIgeDI9IjkiIHkyPSIxLjE4IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMTk4YWIzIiAvPjxzdG9wIG9mZnNldD0iMC4wOSIgc3RvcC1jb2xvcj0iIzFmOWRjNCIgLz48c3RvcCBvZmZzZXQ9IjAuMjQiIHN0b3AtY29sb3I9IiMyOGI1ZDkiIC8+PHN0b3Agb2Zmc2V0PSIwLjQiIHN0b3AtY29sb3I9IiMyZGM2ZTkiIC8+PHN0b3Agb2Zmc2V0PSIwLjU3IiBzdG9wLWNvbG9yPSIjMzFkMWYyIiAvPjxzdG9wIG9mZnNldD0iMC43OCIgc3RvcC1jb2xvcj0iIzMyZDRmNSIgLz48L2xpbmVhckdyYWRpZW50PjxsaW5lYXJHcmFkaWVudCBpZD0iZjliMWJiOGMtNzI4ZS00YWJmLWJjZTUtNmMxMWFjMTcwYzViIiB4MT0iOC4zNiIgeTE9IjExLjM1IiB4Mj0iOC4zNiIgeTI9IjE0LjQ2IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjYzY5YWViIiAvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzZmNGJiMiIgLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48dGl0bGU+SWNvbi13ZWItNDI8L3RpdGxlPjxwYXRoIGQ9Ik0xNC4xOCw1Ljg5QTQuODUsNC44NSwwLDAsMCw5LjIzLDEuMTgsNSw1LDAsMCwwLDQuNDgsNC40Nyw0LjYxLDQuNjEsMCwwLDAsLjUsOSw0LjY3LDQuNjcsMCwwLDAsNS4yOSwxMy41YTMsMywwLDAsMCwuNDIsMGgxLjJhMS40NywxLjQ3LDAsMCwxLS4xMS0uNTZ2MEExLjUxLDEuNTEsMCwwLDEsNywxMi4yMUg1LjZsLS4zMSwwQTMuNDEsMy40MSwwLDAsMSwxLjc3LDksMy4zMywzLjMzLDAsMCwxLDQuNjgsNS43M2wuNzYtLjEyLjI1LS43M0EzLjczLDMuNzMsMCwwLDEsOS4yMywyLjQ1LDMuNiwzLjYsMCwwLDEsMTIuOTEsNS45VjdMMTQsNy4xNWEyLjU5LDIuNTksMCwwLDEsMi4yNiwyLjQ5LDIuNjMsMi42MywwLDAsMS0yLjYyLDIuNTRoLS4xNWwtLjA4LDBoLTFBMy45MiwzLjkyLDAsMCwwLDguNTQsOWEuNjQuNjQsMCwxLDAsMCwxLjI3LDIuNjUsMi42NSwwLDAsMSwwLDUuMjkuNjQuNjQsMCwxLDAsMCwxLjI3LDMuOTIsMy45MiwwLDAsMCwzLjg3LTMuMzRoMS4wNWEuNjQuNjQsMCwwLDAsLjIsMEEzLjkxLDMuOTEsMCwwLDAsMTcuNSw5LjY0LDMuODYsMy44NiwwLDAsMCwxNC4xOCw1Ljg5WiIgZmlsbD0idXJsKCNiZjhhOTU4My1hYWU5LTQ4ZmYtODdkOC1mYjhmNDRlN2Q2YmQpIiAvPjxyZWN0IHg9IjYuOCIgeT0iMTEuMzUiIHdpZHRoPSIzLjEyIiBoZWlnaHQ9IjMuMTIiIHJ4PSIxLjU0IiBmaWxsPSJ1cmwoI2Y5YjFiYjhjLTcyOGUtNGFiZi1iY2U1LTZjMTFhYzE3MGM1YikiIC8+PC9zdmc+" x="990" y="416" width="28" height="28"/>
-            <text x="50" y="436" fill="#0078d4" font-size="14" font-weight="700">Plugin Pipeline Stages</text>
-            <text x="50" y="454" fill="#605e5c" font-size="10">Same pipeline for Recovery Twin and Validation Twin — different plugin configurations per workflow</text>
+            <text x="50" y="436" fill="#0078d4" font-size="14" font-weight="700">Target plug-in pipeline stages</text>
+            <text x="50" y="454" fill="#605e5c" font-size="9">Planned shared stations for Recovery Twin and Validation Twin workflows</text>
 
             <!-- Stage boxes -->
             <rect x="60" y="466" width="170" height="32" rx="6" fill="#fff" stroke="#0078d4" stroke-width="1.5"/>
@@ -122,7 +129,7 @@
             <polygon points="842,478 850,482 842,486" fill="#0078d4"/>
 
             <rect x="852" y="466" width="158" height="32" rx="6" fill="#fff" stroke="#0078d4" stroke-width="1.5"/>
-            <text x="931" y="487" text-anchor="middle" fill="#0078d4" font-size="11" font-weight="600">5 • RECOVER</text>
+            <text x="931" y="487" text-anchor="middle" fill="#0078d4" font-size="10" font-weight="600">5 • RECOVER (TARGET)</text>
 
             <!-- Arrows down to CELL and Sentinel -->
             <line x1="400" y1="510" x2="400" y2="550" stroke="#1a8c1a" stroke-width="1.5"/>
@@ -133,14 +140,14 @@
             <!-- ══════════ CELL INFRASTRUCTURE ══════════ -->
             <rect x="30" y="560" width="500" height="80" rx="10" fill="#e6f9e6" stroke="#1a8c1a" stroke-width="1.5"/>
             <image href="data:image/svg+xml;base64,PHN2ZyBpZD0iYTE2MDZhNTItZmIxNC00NjM3LTg3ZGUtNGQ1MjRiYmExODI5IiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxOCIgaGVpZ2h0PSIxOCIgdmlld0JveD0iMCAwIDE4IDE4Ij48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImYwMjBmYjdlLTIyNDMtNDUwMS04MTUzLTVkNjliZDNjMzRmNyIgeDE9IjkuODgiIHkxPSI4LjU5IiB4Mj0iMTEuNTIiIHkyPSIxMC4yMyIgZ3JhZGllbnRUcmFuc2Zvcm09InRyYW5zbGF0ZSgyLjAzIC0wLjQpIHJvdGF0ZSgtMC4wOCkiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM4NmQ2MzMiIC8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjNWU5NjI0IiAvPjwvbGluZWFyR3JhZGllbnQ+PGxpbmVhckdyYWRpZW50IGlkPSJiM2MyYmM5NC04YzdjLTQ4YTItOTcxOS02ZWU4OTlhNDNhOTciIHgxPSI2LjE4IiB5MT0iOC41OSIgeDI9IjcuODEiIHkyPSIxMC4yMyIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzg2ZDYzMyIgLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM1ZTk2MjQiIC8+PC9saW5lYXJHcmFkaWVudD48bGluZWFyR3JhZGllbnQgaWQ9ImU5MDBjMzVkLTA5NTgtNGQ0Zi1iMjhmLTMwMmVlYWFmNTJmNSIgeDE9IjIuNDgiIHkxPSI4LjU5IiB4Mj0iNC4xMSIgeTI9IjEwLjIzIiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjODZkNjMzIiAvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzVlOTYyNCIgLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48dGl0bGU+SWNvbi1uZXR3b3JraW5nLTYxPC90aXRsZT48Y2lyY2xlIGN4PSIxMi43NCIgY3k9IjguOTkiIHI9IjEuMTYiIGZpbGw9InVybCgjZjAyMGZiN2UtMjI0My00NTAxLTgxNTMtNWQ2OWJkM2MzNGY3KSIgLz48Y2lyY2xlIGN4PSI5LjA0IiBjeT0iOSIgcj0iMS4xNiIgZmlsbD0idXJsKCNiM2MyYmM5NC04YzdjLTQ4YTItOTcxOS02ZWU4OTlhNDNhOTcpIiAvPjxjaXJjbGUgY3g9IjUuMzQiIGN5PSI5IiByPSIxLjE2IiBmaWxsPSJ1cmwoI2U5MDBjMzVkLTA5NTgtNGQ0Zi1iMjhmLTMwMmVlYWFmNTJmNSkiIC8+PHBhdGggZD0iTTIuNjEsNy4yOGguOTRhLjMuMywwLDAsMSwuMy4zdjYuOTRhLjYuNiwwLDAsMS0uNi42SDIuMzFhMCwwLDAsMCwxLDAsMFY3LjU4YS4zLjMsMCwwLDEsLjMtLjNaIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMy4xOCAxNi45Mykgcm90YXRlKDEzNC45MikiIGZpbGw9IiM1MGU2ZmYiIC8+PHBhdGggZD0iTTIuNTYsMi45MUgzLjVhLjMuMywwLDAsMSwuMy4zdjcuNDNhMCwwLDAsMCwxLDAsMEgyLjg2YS42LjYsMCwwLDEtLjYtLjZWMy4yMWEuMy4zLDAsMCwxLC4zLS4zWiIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNS42NiAtMC4xNikgcm90YXRlKDQ0LjkyKSIgZmlsbD0iIzE0OTBkZiIgLz48cGF0aCBkPSJNMTQuMTUsNy4yOGguOTRhLjYuNiwwLDAsMSwuNi42djYuOTRhLjMuMywwLDAsMS0uMy4zaC0uOTRhLjMuMywwLDAsMS0uMy0uM1Y3LjI4YTAsMCwwLDAsMSwwLDBaIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMi4zMiAtNy4yOCkgcm90YXRlKDQ1LjA4KSIgZmlsbD0iIzUwZTZmZiIgLz48cGF0aCBkPSJNMTQuODEsMi45MWguOTRhMCwwLDAsMCwxLDAsMHY3LjQzYS4zLjMsMCwwLDEtLjMuM0gxNC41YS4zLjMsMCwwLDEtLjMtLjNWMy41MWEuNi42LDAsMCwxLC42LS42WiIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMzAuMzYgMC45OSkgcm90YXRlKDEzNS4wOCkiIGZpbGw9IiMxNDkwZGYiIC8+PC9zdmc+" x="490" y="566" width="28" height="28"/>
-            <text x="50" y="586" fill="#1a8c1a" font-size="13" font-weight="700">Forge Cell infrastructure (foundation/)</text>
+            <text x="50" y="586" fill="#1a8c1a" font-size="13" font-weight="700">Forge Cell infrastructure (target foundation)</text>
             <text x="50" y="606" fill="#605e5c" font-size="10">cell-networking • cell-identity • cell-monitoring • cell-storage</text>
-            <text x="50" y="624" fill="#605e5c" font-size="9">Plug-ins access cell resources only through the sandbox boundary — never directly</text>
+            <text x="50" y="624" fill="#605e5c" font-size="8">Target: plug-ins use cell resources only through the sandbox boundary</text>
 
             <!-- ══════════ SENTINEL TELEMETRY ══════════ -->
             <rect x="560" y="560" width="470" height="80" rx="10" fill="#f4ecff" stroke="#7719aa" stroke-width="1.5"/>
             <image href="data:image/svg+xml;base64,PHN2ZyBpZD0iYTc1ZTNmM2EtMjY2MS00MTBiLTgyZmItZDMwMGQzN2RlYTJkIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxOCIgaGVpZ2h0PSIxOCIgdmlld0JveD0iMCAwIDE4IDE4Ij48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImFmZjYwZGRmLWVlYzEtNDBiZi04YmY1LWYzZTNiNTBlODgxOCIgeDE9IjkiIHkxPSIxNi4yMSIgeDI9IjkiIHkyPSIwLjYyIiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMWI5M2ViIiAvPjxzdG9wIG9mZnNldD0iMC4yMSIgc3RvcC1jb2xvcj0iIzIwOTVlYiIgLz48c3RvcCBvZmZzZXQ9IjAuNDQiIHN0b3AtY29sb3I9IiMyZTljZWQiIC8+PHN0b3Agb2Zmc2V0PSIwLjY5IiBzdG9wLWNvbG9yPSIjNDVhN2VmIiAvPjxzdG9wIG9mZnNldD0iMC45NSIgc3RvcC1jb2xvcj0iIzY0YjZmMSIgLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM2YmI5ZjIiIC8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PHRpdGxlPkljb24tc2VjdXJpdHktMjQ4PC90aXRsZT48cGF0aCBkPSJNMTYsOC40NGMwLDQuNTctNS41Myw4LjI1LTYuNzMsOWEuNDMuNDMsMCwwLDEtLjQ2LDBDNy41NywxNi42OSwyLDEzLDIsOC40NFYyLjk0YS40NC40NCwwLDAsMSwuNDMtLjQ0QzYuNzcsMi4zOSw1Ljc4LjUsOSwuNXMyLjIzLDEuODksNi41MywyYS40NC40NCwwLDAsMSwuNDMuNDRaIiBmaWxsPSIjMWI5M2ViIiAvPjxwYXRoIGQ9Ik0xNS4zOCw4LjQ4YzAsNC4yLTUuMDcsNy41Ny02LjE3LDguMjVhLjQuNCwwLDAsMS0uNDIsMGMtMS4xLS42OC02LjE3LTQuMDUtNi4xNy04LjI1di01QS40MS40MSwwLDAsMSwzLDNjMy45NC0uMTEsMy0xLjgzLDYtMS44M1MxMS4wNSwyLjkzLDE1LDNhLjQxLjQxLDAsMCwxLC4zOS40WiIgZmlsbD0idXJsKCNhZmY2MGRkZi1lZWMxLTQwYmYtOGJmNS1mM2UzYjUwZTg4MTgpIiAvPjxwYXRoIGQ9Ik05LDYuNTNBMi44OCwyLjg4LDAsMCwxLDExLjg0LDlhLjQ5LjQ5LDAsMCwwLC40OS40aDEuNGEuNDkuNDksMCwwLDAsLjUtLjUzLDUuMjYsNS4yNiwwLDAsMC0xMC40NiwwLC40OS40OSwwLDAsMCwuNS41M2gxLjRBLjQ5LjQ5LDAsMCwwLDYuMTYsOSwyLjg4LDIuODgsMCwwLDEsOSw2LjUzWiIgZmlsbD0iI2MzZjFmZiIgLz48Y2lyY2xlIGN4PSI5IiBjeT0iOS40IiByPSIxLjkxIiBmaWxsPSIjZmZmIiAvPjwvc3ZnPg==" x="990" y="566" width="28" height="28"/>
-            <text x="580" y="586" fill="#7719aa" font-size="13" font-weight="700">Sentinel Plugin Telemetry</text>
+            <text x="580" y="586" fill="#7719aa" font-size="13" font-weight="700">Planned Sentinel plug-in telemetry</text>
 
             <rect x="580" y="600" width="140" height="26" rx="4" fill="#fff" stroke="#7719aa" stroke-width="1"/>
             <text x="650" y="618" text-anchor="middle" fill="#7719aa" font-size="9">Forge_PluginHealth_CL</text>
@@ -153,7 +160,7 @@
 
             <!-- ══════════ CERTIFICATION PIPELINE ══════════ -->
             <rect x="30" y="660" width="1000" height="50" rx="8" fill="#fff" stroke="#edebe9" stroke-width="1.5"/>
-            <text x="50" y="684" fill="#323130" font-size="12" font-weight="600">Certification (planned):</text>
+            <text x="50" y="684" fill="#323130" font-size="12" font-weight="600">Certification remains planned:</text>
             <text x="230" y="684" fill="#605e5c" font-size="11">Functional testing → Security review → Load and chaos testing → Production pilot</text>
-
+</g>
         </svg>

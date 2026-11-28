@@ -1,0 +1,100 @@
+<svg width="960" height="790" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 790" role="img" aria-labelledby="score-title score-desc" font-family="'Segoe UI Variable Text','Segoe UI',system-ui,-apple-system,sans-serif">
+  <title id="score-title">Validation score composition and evidence flow</title>
+  <desc id="score-desc">The PowerShell stage sources feed data, infrastructure, recovery, and security dimensions weighted 30, 20, 30, and 20 percent. The score can be calculated on both the current simulated or unverified path and the target path. Provenance separately determines live eligibility, so only complete live target evidence can qualify for a live pass. The console and JSON evidence record the score, grade, and quotability; sending results to Sentinel is planned.</desc>
+  <defs>
+    <marker id="score-arrow-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M1 1 9 5 1 9z" fill="#0f6cbd"/></marker>
+    <marker id="score-arrow-grey" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M1 1 9 5 1 9z" fill="#616161"/></marker>
+    <marker id="score-arrow-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M1 1 9 5 1 9z" fill="#b10e1c"/></marker>
+  </defs>
+  <rect width="960" height="790" rx="8" fill="#ffffff"/>
+  <text x="30" y="38" font-size="22" font-weight="700" fill="#242424">Recovery confidence score: calculation and eligibility are separate</text>
+  <text x="30" y="62" font-size="14" fill="#616161">The weighted score is calculated on each branch; only complete live target evidence qualifies for a live pass.</text>
+
+  <rect x="30" y="86" width="438" height="70" rx="8" fill="#fde7e9" stroke="#b10e1c" stroke-width="2"/>
+  <text x="48" y="112" font-size="13" font-weight="700" fill="#b10e1c">CURRENT: MOCK EVIDENCE PATH</text>
+  <text x="48" y="134" font-size="14" fill="#616161">The mock plug-in supplied stages 2 to 5.</text>
+  <text x="48" y="151" font-size="13" fill="#b10e1c">Score calculated, then labeled SIMULATED and not live-eligible.</text>
+
+  <rect x="492" y="86" width="438" height="70" rx="8" fill="#fff4ce" stroke="#835b00" stroke-width="2" stroke-dasharray="7 4"/>
+  <text x="510" y="112" font-size="13" font-weight="700" fill="#835b00">TARGET: LIVE AND COMPLETE EVIDENCE</text>
+  <text x="510" y="134" font-size="14" fill="#616161">Every required stage marks its evidence live.</text>
+  <text x="510" y="151" font-size="13" fill="#616161">Only then is the calculated score eligible for a live pass.</text>
+
+  <text x="30" y="190" font-size="13" font-weight="700" fill="#616161">STAGE EVIDENCE</text>
+  <rect x="30" y="206" width="210" height="84" rx="8" fill="#ebf3fc" stroke="#0f6cbd" stroke-width="2"/>
+  <text x="48" y="232" font-size="14" font-weight="700" fill="#0c3b5e">Stages 2 and 3</text>
+  <text x="48" y="256" font-size="13" fill="#616161">Restore success, integrity,</text>
+  <text x="48" y="274" font-size="13" fill="#616161">and clean-backup signals.</text>
+
+  <rect x="260" y="206" width="210" height="84" rx="8" fill="#ebf3fc" stroke="#0f6cbd" stroke-width="2"/>
+  <text x="278" y="232" font-size="14" font-weight="700" fill="#0c3b5e">Stage 1</text>
+  <text x="278" y="256" font-size="13" fill="#616161">Recovery environment</text>
+  <text x="278" y="274" font-size="13" fill="#616161">readiness and checks.</text>
+
+  <rect x="490" y="206" width="210" height="84" rx="8" fill="#ebf3fc" stroke="#0f6cbd" stroke-width="2"/>
+  <text x="508" y="232" font-size="14" font-weight="700" fill="#0c3b5e">Stage 5</text>
+  <text x="508" y="256" font-size="13" fill="#616161">Recovery and functional</text>
+  <text x="508" y="274" font-size="13" fill="#616161">outcomes reported by tests.</text>
+
+  <rect x="720" y="206" width="210" height="84" rx="8" fill="#ebf3fc" stroke="#0f6cbd" stroke-width="2"/>
+  <text x="738" y="232" font-size="14" font-weight="700" fill="#0c3b5e">Stage 4</text>
+  <text x="738" y="256" font-size="13" fill="#616161">Identity, network, findings,</text>
+  <text x="738" y="274" font-size="13" fill="#616161">coverage, and security posture.</text>
+
+  <path d="M135 290V320H480" fill="none" stroke="#0f6cbd" stroke-width="2"/>
+  <path d="M365 290V320H480" fill="none" stroke="#0f6cbd" stroke-width="2"/>
+  <path d="M595 290V320H480" fill="none" stroke="#0f6cbd" stroke-width="2"/>
+  <path d="M825 290V320H480" fill="none" stroke="#0f6cbd" stroke-width="2"/>
+  <line x1="480" y1="320" x2="480" y2="350" stroke="#0f6cbd" stroke-width="2.5" marker-end="url(#score-arrow-blue)"/>
+
+  <rect x="260" y="354" width="440" height="66" rx="8" fill="#f5f5f5" stroke="#616161" stroke-width="2"/>
+  <text x="480" y="380" font-size="15" font-weight="700" fill="#242424" text-anchor="middle">Evidence provenance classification</text>
+  <text x="480" y="401" font-size="13" fill="#616161" text-anchor="middle">Do the inputs behind the calculated score have complete live evidence?</text>
+
+  <line x1="260" y1="387" x2="190" y2="387" stroke="#b10e1c" stroke-width="2.5" marker-end="url(#score-arrow-red)"/>
+  <text x="220" y="371" font-size="13" font-weight="700" fill="#b10e1c">NOT LIVE</text>
+  <rect x="30" y="434" width="288" height="130" rx="8" fill="#fde7e9" stroke="#b10e1c" stroke-width="2"/>
+  <text x="48" y="460" font-size="14" font-weight="700" fill="#b10e1c">CURRENT: CALCULATE + CLASSIFY</text>
+  <text x="48" y="486" font-size="13" fill="#616161">Use the same 30-20-30-20 formula.</text>
+  <text x="48" y="508" font-size="14" font-weight="700" fill="#242424">Mock: SIMULATED</text>
+  <text x="48" y="529" font-size="14" font-weight="700" fill="#242424">Not marked live: UNVERIFIED</text>
+  <text x="48" y="552" font-size="13" fill="#616161">Calculated score; not eligible for a live pass.</text>
+
+  <text x="728" y="371" font-size="13" font-weight="700" fill="#107c10">LIVE + COMPLETE</text>
+  <path d="M700 387H748V432" fill="none" stroke="#0f6cbd" stroke-width="2.5" stroke-dasharray="6 4" marker-end="url(#score-arrow-blue)"/>
+  <rect x="348" y="434" width="582" height="130" rx="8" fill="#fff4ce" stroke="#835b00" stroke-width="2" stroke-dasharray="7 4"/>
+  <text x="366" y="460" font-size="14" font-weight="700" fill="#835b00">TARGET: CALCULATE + CHECK LIVE ELIGIBILITY</text>
+  <rect x="366" y="478" width="126" height="66" rx="6" fill="#ffffff" stroke="#0f6cbd"/>
+  <text x="429" y="500" font-size="13" font-weight="700" fill="#0c3b5e" text-anchor="middle">dataHealth</text>
+  <text x="429" y="522" font-size="18" font-weight="700" fill="#0c3b5e" text-anchor="middle">30%</text>
+  <rect x="504" y="478" width="126" height="66" rx="6" fill="#ffffff" stroke="#0f6cbd"/>
+  <text x="567" y="500" font-size="13" font-weight="700" fill="#0c3b5e" text-anchor="middle">infraHealth</text>
+  <text x="567" y="522" font-size="18" font-weight="700" fill="#0c3b5e" text-anchor="middle">20%</text>
+  <rect x="642" y="478" width="126" height="66" rx="6" fill="#ffffff" stroke="#0f6cbd"/>
+  <text x="705" y="500" font-size="13" font-weight="700" fill="#0c3b5e" text-anchor="middle">recoveryHealth</text>
+  <text x="705" y="522" font-size="18" font-weight="700" fill="#0c3b5e" text-anchor="middle">30%</text>
+  <rect x="780" y="478" width="126" height="66" rx="6" fill="#ffffff" stroke="#0f6cbd"/>
+  <text x="843" y="500" font-size="13" font-weight="700" fill="#0c3b5e" text-anchor="middle">securityHealth</text>
+  <text x="843" y="522" font-size="18" font-weight="700" fill="#0c3b5e" text-anchor="middle">20%</text>
+
+  <line x1="639" y1="566" x2="639" y2="592" stroke="#0f6cbd" stroke-width="2.5" stroke-dasharray="6 4" marker-end="url(#score-arrow-blue)"/>
+  <rect x="348" y="600" width="582" height="72" rx="8" fill="#ebf3fc" stroke="#0f6cbd" stroke-width="2" stroke-dasharray="7 4"/>
+  <text x="366" y="626" font-size="14" font-weight="700" fill="#0c3b5e">TARGET LIVE-ELIGIBILITY GATE</text>
+  <text x="366" y="649" font-size="13" fill="#616161">A calculated score can qualify as a live pass only with complete live evidence.</text>
+  <text x="366" y="666" font-size="13" fill="#616161">A missing dimension fails closed; partial scan coverage never passes; RTO and RPO are not inputs yet.</text>
+
+  <rect x="30" y="692" width="280" height="72" rx="8" fill="#f5f5f5" stroke="#616161" stroke-width="2"/>
+  <text x="48" y="716" font-size="14" font-weight="700" fill="#242424">Console result</text>
+  <text x="48" y="739" font-size="13" fill="#616161">Last line: SIMULATED, UNVERIFIED,</text>
+  <text x="48" y="756" font-size="13" fill="#616161">PASSED, FAILED, or INCOMPLETE.</text>
+
+  <rect x="340" y="692" width="280" height="72" rx="8" fill="#f5f5f5" stroke="#616161" stroke-width="2"/>
+  <text x="358" y="716" font-size="14" font-weight="700" fill="#242424">stage-6-result.json</text>
+  <text x="358" y="739" font-size="13" fill="#616161">Records score, grade, quotability,</text>
+  <text x="358" y="756" font-size="13" fill="#616161">and overall result.</text>
+
+  <rect x="650" y="692" width="280" height="72" rx="8" fill="#fff4ce" stroke="#835b00" stroke-width="2"/>
+  <text x="668" y="716" font-size="14" font-weight="700" fill="#835b00">Sentinel results: PLANNED</text>
+  <text x="668" y="739" font-size="13" fill="#616161">The PowerShell pipeline does not</text>
+  <text x="668" y="756" font-size="13" fill="#616161">write the score to a Sentinel table yet.</text>
+</svg>

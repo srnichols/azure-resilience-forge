@@ -1,5 +1,11 @@
-<svg viewBox="0 0 1200 920" fill="none" xmlns="http://www.w3.org/2000/svg" style="font-family:'Segoe UI',sans-serif;">
+<svg width="1200" height="962" viewBox="0 0 1200 962" fill="none" xmlns="http://www.w3.org/2000/svg" style="font-family:'Segoe UI',sans-serif;" role="img" aria-labelledby="multi-region-infrastructure-1-title multi-region-infrastructure-1-desc">
+<title id="multi-region-infrastructure-1-title">Target architecture: multi-region Forge infrastructure</title>
+<desc id="multi-region-infrastructure-1-desc">Target multi-region infrastructure and failover flow. It is not live proof: secondary-region activation, failover timing, recovery objectives, replication behavior, and live recovery require end-to-end validation.</desc>
 
+<rect x="10" y="8" width="360" height="28" rx="4" fill="#fff4ce" stroke="#835b00" stroke-width="1.5"/>
+<text x="190" y="27" fill="#835b00" font-size="12" font-weight="700" text-anchor="middle">TARGET ARCHITECTURE / NOT LIVE PROOF</text>
+
+<g transform="translate(0 42)">
             <defs><symbol id="flow-num" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#0078d4"/></symbol></defs>
 
             <!-- ══════════ GLOBAL TIER ══════════ -->
@@ -52,8 +58,8 @@
             <!-- ══════════ REGION A: PRIMARY (East US) ══════════ -->
             <rect x="20" y="165" width="570" height="730" rx="12" fill="#f9f9f9" stroke="#0078d4" stroke-width="2"/>
             <rect x="20" y="165" width="570" height="5" rx="2" fill="#0078d4"/>
-            <text x="40" y="192" fill="#0078d4" font-size="15" font-weight="700">Region A: East US (Primary)</text>
-            <text x="40" y="208" fill="#605e5c" font-size="10">3 Availability Zones • Active region • Hub-spoke networking</text>
+            <text x="40" y="192" fill="#0078d4" font-size="15" font-weight="700">Region A: East US (target primary)</text>
+            <text x="40" y="208" fill="#605e5c" font-size="10">Target: three-zone primary and hub-spoke networking</text>
 
             <!-- ═══ HUB VNET ═══ -->
             <rect x="40" y="225" width="530" height="145" rx="8" fill="#fff" stroke="#a4262c" stroke-width="1.5"/>
@@ -94,8 +100,8 @@
             <!-- ═══ SPOKE VNET: Recovery Twin STAMP ═══ -->
             <rect x="40" y="400" width="530" height="480" rx="8" fill="#e6f1fb" stroke="#0078d4" stroke-width="1.5"/>
             <rect x="40" y="400" width="530" height="4" rx="2" fill="#0078d4"/>
-            <text x="60" y="424" fill="#0078d4" font-size="12" font-weight="700">Spoke VNet — Recovery Twin Stamp (East US)</text>
-            <text x="60" y="440" fill="#605e5c" font-size="10">Isolated recovery infrastructure • Forge Cells deployed across AZs</text>
+            <text x="60" y="424" fill="#0078d4" font-size="12" font-weight="700">Spoke VNet — target Recovery Twin stamp (East US)</text>
+            <text x="60" y="440" fill="#605e5c" font-size="10">Target isolated recovery infrastructure • cells across availability zones</text>
 
             <!-- AZ 1 -->
             <rect x="55" y="455" width="160" height="260" rx="6" fill="#fff" stroke="#1a8c1a" stroke-width="1.5"/>
@@ -105,10 +111,10 @@
             <!-- Cell A -->
             <rect x="65" y="490" width="140" height="95" rx="6" fill="#e6f9e6" stroke="#1a8c1a" stroke-width="1"/>
             <text x="135" y="510" text-anchor="middle" fill="#1a8c1a" font-size="10" font-weight="600">Cell A (Dedicated)</text>
-            <text x="135" y="526" text-anchor="middle" fill="#605e5c" font-size="9">Enterprise Healthcare</text>
+            <text x="135" y="526" text-anchor="middle" fill="#605e5c" font-size="9">Enterprise Healthcare (example)</text>
             <text x="135" y="542" text-anchor="middle" fill="#605e5c" font-size="9">VMs • SQL • Storage</text>
-            <text x="135" y="558" text-anchor="middle" fill="#605e5c" font-size="9">Shadow AD • Managed ID</text>
-            <text x="135" y="574" text-anchor="middle" fill="#605e5c" font-size="9">Persistent Recovery Twin • 3-zone HA</text>
+            <text x="135" y="558" text-anchor="middle" fill="#605e5c" font-size="9">Shadow AD • Managed ID (target)</text>
+            <text x="135" y="574" text-anchor="middle" fill="#605e5c" font-size="8">Persistent Recovery Twin (target) • 3-zone HA</text>
 
             <!-- Cell B -->
             <rect x="65" y="595" width="140" height="80" rx="6" fill="#e6f9e6" stroke="#1a8c1a" stroke-width="1"/>
@@ -125,10 +131,10 @@
             <!-- Cell C -->
             <rect x="235" y="490" width="140" height="95" rx="6" fill="#e6f9e6" stroke="#1a8c1a" stroke-width="1"/>
             <text x="305" y="510" text-anchor="middle" fill="#1a8c1a" font-size="10" font-weight="600">Cell C (Dedicated)</text>
-            <text x="305" y="526" text-anchor="middle" fill="#605e5c" font-size="9">Financial Services</text>
+            <text x="305" y="526" text-anchor="middle" fill="#605e5c" font-size="9">Financial Services (example)</text>
             <text x="305" y="542" text-anchor="middle" fill="#605e5c" font-size="9">VMs • SQL • Storage</text>
-            <text x="305" y="558" text-anchor="middle" fill="#605e5c" font-size="9">Confidential VMs (DCasv5)</text>
-            <text x="305" y="574" text-anchor="middle" fill="#605e5c" font-size="9">Persistent Recovery Twin • regulated data</text>
+            <text x="305" y="558" text-anchor="middle" fill="#605e5c" font-size="8">Target confidential VMs (DCasv5)</text>
+            <text x="305" y="574" text-anchor="middle" fill="#605e5c" font-size="8">Persistent Recovery Twin (target)</text>
 
             <!-- Cell D -->
             <rect x="235" y="595" width="140" height="80" rx="6" fill="#fff" stroke="#c8c6c4" stroke-width="1" stroke-dasharray="4 3"/>
@@ -144,21 +150,21 @@
             <text x="475" y="510" text-anchor="middle" fill="#1a8c1a" font-size="10" font-weight="600">Cell E (Dedicated)</text>
             <text x="475" y="526" text-anchor="middle" fill="#605e5c" font-size="9">Government Agency</text>
             <text x="475" y="542" text-anchor="middle" fill="#605e5c" font-size="9">VMs • SQL • Storage</text>
-            <text x="475" y="558" text-anchor="middle" fill="#605e5c" font-size="9">Regulated workload</text>
-            <text x="475" y="574" text-anchor="middle" fill="#605e5c" font-size="9">Persistent Recovery Twin</text>
+            <text x="475" y="558" text-anchor="middle" fill="#605e5c" font-size="9">Regulated workload (target)</text>
+            <text x="475" y="574" text-anchor="middle" fill="#605e5c" font-size="8">Persistent Recovery Twin (target)</text>
 
             <!-- Cell F -->
             <rect x="405" y="595" width="140" height="80" rx="6" fill="#e6f9e6" stroke="#1a8c1a" stroke-width="1"/>
-            <text x="475" y="615" text-anchor="middle" fill="#1a8c1a" font-size="10" font-weight="600">Cell F (Forensic)</text>
-            <text x="475" y="631" text-anchor="middle" fill="#605e5c" font-size="9">Clean room investigation</text>
-            <text x="475" y="647" text-anchor="middle" fill="#605e5c" font-size="9">Ephemeral</text>
-            <text x="475" y="663" text-anchor="middle" fill="#605e5c" font-size="9">Sentinel + Defender TI</text>
+            <text x="475" y="615" text-anchor="middle" fill="#1a8c1a" font-size="10" font-weight="600">Cell F (Forensic target)</text>
+            <text x="475" y="631" text-anchor="middle" fill="#605e5c" font-size="9">Planned clean-room investigation</text>
+            <text x="475" y="647" text-anchor="middle" fill="#605e5c" font-size="9">Ephemeral (target)</text>
+            <text x="475" y="663" text-anchor="middle" fill="#605e5c" font-size="8">Planned: Sentinel + Defender TI</text>
 
             <!-- Stamp shared services -->
             <rect x="55" y="730" width="500" height="60" rx="6" fill="#f4ecff" stroke="#7719aa" stroke-width="1"/>
-            <text x="305" y="752" text-anchor="middle" fill="#7719aa" font-size="10" font-weight="600">Stamp Shared Services</text>
-            <text x="305" y="770" text-anchor="middle" fill="#605e5c" font-size="9">Defender for Cloud • Sentinel Workspace • Container Registry • Cost Management</text>
-            <text x="305" y="784" text-anchor="middle" fill="#605e5c" font-size="9">Plug-in pipeline • Private endpoints • Private DNS Zones</text>
+            <text x="305" y="752" text-anchor="middle" fill="#7719aa" font-size="10" font-weight="600">Target stamp shared services</text>
+            <text x="305" y="770" text-anchor="middle" fill="#605e5c" font-size="8">Target: Defender for Cloud • Sentinel • registry • cost management</text>
+            <text x="305" y="784" text-anchor="middle" fill="#605e5c" font-size="8">Planned: plug-in pipeline • private endpoints • private DNS zones</text>
 
             <!-- Backup Storage -->
             <rect x="55" y="800" width="500" height="45" rx="6" fill="#e6f9e6" stroke="#107c10" stroke-width="1.5"/>
@@ -168,8 +174,8 @@
             <!-- ══════════ REGION B: DR (West US) ══════════ -->
             <rect x="610" y="165" width="570" height="730" rx="12" fill="#f9f9f9" stroke="#986f0b" stroke-width="2"/>
             <rect x="610" y="165" width="570" height="5" rx="2" fill="#986f0b"/>
-            <text x="630" y="192" fill="#986f0b" font-size="15" font-weight="700">Region B: West US (Disaster Recovery)</text>
-            <text x="630" y="208" fill="#605e5c" font-size="10">3 Availability Zones • Standby region • Mirrors primary hub-spoke</text>
+            <text x="630" y="192" fill="#986f0b" font-size="15" font-weight="700">Region B: West US (planned DR)</text>
+            <text x="630" y="208" fill="#605e5c" font-size="10">Target: three-zone standby and mirrored hub-spoke</text>
 
             <!-- ═══ HUB VNET DR ═══ -->
             <rect x="630" y="225" width="530" height="145" rx="8" fill="#fff" stroke="#a4262c" stroke-width="1.5"/>
@@ -206,8 +212,8 @@
             <!-- ═══ SPOKE VNET DR: Recovery Twin STAMP ═══ -->
             <rect x="630" y="400" width="530" height="480" rx="8" fill="#fff8e1" stroke="#986f0b" stroke-width="1.5"/>
             <rect x="630" y="400" width="530" height="4" rx="2" fill="#986f0b"/>
-            <text x="650" y="424" fill="#986f0b" font-size="12" font-weight="700">Spoke VNet — Recovery Twin Stamp (West US DR)</text>
-            <text x="650" y="440" fill="#605e5c" font-size="10">Standby Forge Cells • Deallocated compute • Activated on regional failover</text>
+            <text x="650" y="424" fill="#986f0b" font-size="12" font-weight="700">Spoke VNet — planned Recovery Twin stamp (West US)</text>
+            <text x="650" y="440" fill="#605e5c" font-size="9">Planned standby cells • target activation after an approved failover decision</text>
 
             <!-- DR AZ 1 -->
             <rect x="645" y="455" width="160" height="200" rx="6" fill="#fff" stroke="#986f0b" stroke-width="1"/>
@@ -243,14 +249,14 @@
             <!-- DR AZ 3 -->
             <rect x="985" y="455" width="160" height="200" rx="6" fill="#fff" stroke="#c8c6c4" stroke-width="1" stroke-dasharray="4 3"/>
             <rect x="985" y="455" width="160" height="4" rx="2" fill="#c8c6c4"/>
-            <text x="1065" y="477" text-anchor="middle" fill="#605e5c" font-size="11" font-weight="600">Zone 3 (DR)</text>
-            <text x="1065" y="545" text-anchor="middle" fill="#605e5c" font-size="10">Capacity available</text>
-            <text x="1065" y="562" text-anchor="middle" fill="#8a8886" font-size="9">for scale-out</text>
+            <text x="1065" y="477" text-anchor="middle" fill="#605e5c" font-size="11" font-weight="600">Zone 3 (planned DR)</text>
+            <text x="1065" y="545" text-anchor="middle" fill="#605e5c" font-size="10">Capacity planned</text>
+            <text x="1065" y="562" text-anchor="middle" fill="#8a8886" font-size="9">for target scale-out</text>
 
             <!-- DR shared services -->
             <rect x="645" y="670" width="500" height="50" rx="6" fill="#f4ecff" stroke="#7719aa" stroke-width="1"/>
-            <text x="895" y="692" text-anchor="middle" fill="#7719aa" font-size="10" font-weight="600">Stamp Shared Services (DR)</text>
-            <text x="895" y="708" text-anchor="middle" fill="#605e5c" font-size="9">Defender • Sentinel • ACR (geo-replicated) • Cost Mgmt • Plugin Pipeline • Private DNS</text>
+            <text x="895" y="692" text-anchor="middle" fill="#7719aa" font-size="10" font-weight="600">Planned stamp shared services (DR)</text>
+            <text x="895" y="708" text-anchor="middle" fill="#605e5c" font-size="8">Target: Defender • Sentinel • registry • cost • plug-ins • private DNS</text>
 
             <!-- DR Backup Storage -->
             <rect x="645" y="730" width="500" height="45" rx="6" fill="#fff8e1" stroke="#986f0b" stroke-width="1.5"/>
@@ -281,18 +287,18 @@
 
             <!-- ══════════ FLOW 6: Failover ══════════ -->
             <rect x="645" y="790" width="500" height="48" rx="6" fill="#fde7e9" stroke="#a4262c" stroke-width="1.5"/>
-            <text x="895" y="808" text-anchor="middle" fill="#a4262c" font-size="9" font-weight="700">Regional Failover: Traffic Manager DNS reroutes → standby cells activate</text>
-            <text x="895" y="822" text-anchor="middle" fill="#a4262c" font-size="9" font-weight="700">→ VMs start → Recovery resumes</text>
-            <text x="895" y="834" text-anchor="middle" fill="#605e5c" font-size="9">Health probe • RTO &lt;15 min (persistent) / &lt;30 min (ephemeral) • RPO per repl. lag</text>
+            <text x="895" y="808" text-anchor="middle" fill="#a4262c" font-size="9" font-weight="700">Planned failover: approved routing decision and target standby activation</text>
+            <text x="895" y="822" text-anchor="middle" fill="#a4262c" font-size="9" font-weight="700">Target: start VMs and resume recovery only after validation checks</text>
+            <text x="895" y="834" text-anchor="middle" fill="#605e5c" font-size="8">Measure RTO in a live drill; RPO comes from measured replication lag</text>
             <use href="#flow-num" x="1120" y="800" width="22" height="22"/>
             <text x="1131" y="815" fill="#fff" font-size="11" font-weight="700" text-anchor="middle">6</text>
 
             <!-- ══════════ LEGEND ══════════ -->
             <rect x="20" y="130" width="1160" height="28" rx="6" fill="#fff" stroke="#edebe9" stroke-width="1"/>
             <rect x="35" y="137" width="14" height="14" rx="3" fill="#e6f1fb" stroke="#0078d4" stroke-width="1"/>
-            <text x="55" y="149" fill="#605e5c" font-size="9">Primary region</text>
+            <text x="55" y="149" fill="#605e5c" font-size="9">Target primary region</text>
             <rect x="155" y="137" width="14" height="14" rx="3" fill="#fff8e1" stroke="#986f0b" stroke-width="1"/>
-            <text x="175" y="149" fill="#605e5c" font-size="9">DR region</text>
+            <text x="175" y="149" fill="#605e5c" font-size="9">Planned DR region</text>
             <rect x="245" y="137" width="14" height="14" rx="3" fill="#fde7e9" stroke="#a4262c" stroke-width="1"/>
             <text x="265" y="149" fill="#605e5c" font-size="9">Hub (shared networking)</text>
             <rect x="405" y="137" width="14" height="14" rx="3" fill="#e6f9e6" stroke="#1a8c1a" stroke-width="1"/>
@@ -319,5 +325,5 @@
             <!-- Azure Platform Badge (drawn last for z-order) -->
             <rect x="1080" y="4" width="110" height="22" rx="4" fill="#0078d4"/>
             <text x="1135" y="19" fill="#fff" font-size="10" font-weight="600" text-anchor="middle">Microsoft Azure</text>
-
+</g>
         </svg>

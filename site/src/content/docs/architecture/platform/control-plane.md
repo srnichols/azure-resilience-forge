@@ -28,9 +28,9 @@ _Figure: Control plane request flow._
 6. **Evidence is sealed.** In a deployed environment, manifest signing uses Azure Key Vault, and sealed manifests are kept in Azure Blob Storage so they can survive cell cleanup. In demo mode, both are held in memory.
 7. **Events tell operators what changed.** Every mutation emits a task event to the WebSocket event hub at `/ws/events`. Late-joining clients can replay recent events instead of polling blindly.
 
-![Activation lifecycle showing request intake, provisioning, validation, escalation, and completion states](../../../../assets/diagrams/forge-request-flow-2.svg)
+![TARGET ARCHITECTURE / NOT LIVE PROOF: planned activation states for request intake, provisioning, validation, live recovery, and cleanup](../../../../assets/diagrams/forge-request-flow-2.svg)
 
-_Figure: Activation lifecycle and escalation path._
+_Figure: Target activation lifecycle. Scheduled triggers, Sentinel checks, live recovery, and TTL cleanup aren't release-proven._
 
 ## Runtime components
 

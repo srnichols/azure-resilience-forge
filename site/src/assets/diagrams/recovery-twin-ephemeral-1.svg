@@ -1,4 +1,6 @@
-<svg viewBox="0 0 1100 600" fill="none" xmlns="http://www.w3.org/2000/svg" style="font-family:'Segoe UI',sans-serif;">
+<svg width="1100" height="600" viewBox="0 0 1100 600" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="t d" style="font-family:'Segoe UI',sans-serif;">
+            <title id="t">Ephemeral Recovery Twin: project source, public preview, and target lifecycle</title>
+            <desc id="d">The Forge Cell Bicep and PowerShell lifecycle are implemented in project source and pending public import. The public preview release tree cannot run the complete cell or drill pipeline. The project-source drill uses mock evidence in stages two to five and a separate operator-run cleanup script. Real restore, measured RTO and RPO, Microsoft Sentinel publication, retained validation proof, and automatic cleanup are target behavior. Standing backup, evidence, and storage costs remain while a cell is absent.</desc>
             <!-- Azure Platform Badge -->
             <rect x="980" y="4" width="110" height="22" rx="4" fill="#0078d4"/>
             <text x="1035" y="19" fill="#fff" font-size="10" font-weight="600" text-anchor="middle">Microsoft Azure</text>
@@ -30,12 +32,14 @@
             </defs>
 
             <!-- ══════════ PHASE LABELS ══════════ -->
-            <text x="170" y="30" text-anchor="middle" fill="#323130" font-size="14" font-weight="700">BEFORE INCIDENT</text>
-            <text x="170" y="46" fill="#605e5c" font-size="11">(Minimal cost — storage only)</text>
-            <text x="550" y="30" text-anchor="middle" fill="#323130" font-size="14" font-weight="700">DURING INCIDENT</text>
-            <text x="550" y="46" fill="#605e5c" font-size="11">(Full CELL deployed on-demand)</text>
-            <text x="960" y="44" text-anchor="middle" fill="#323130" font-size="14" font-weight="700">AFTER RECOVERY</text>
-            <text x="960" y="58" text-anchor="middle" fill="#605e5c" font-size="11">(CELL destroyed — costs return to zero)</text>
+            <text x="170" y="30" text-anchor="middle" fill="#323130" font-size="14" font-weight="700">PROJECT SOURCE / PENDING IMPORT</text>
+            <text x="170" y="46" text-anchor="middle" fill="#605e5c" font-size="11">Backup, evidence, and storage costs remain</text>
+            <text x="550" y="30" text-anchor="middle" fill="#835b00" font-size="14" font-weight="700">TARGET: DURING INCIDENT</text>
+            <text x="550" y="46" text-anchor="middle" fill="#605e5c" font-size="11">Real restore, measurement, publication, and proof</text>
+            <text x="550" y="58" text-anchor="middle" fill="#b10e1c" font-size="10">Public preview cannot run the source pipeline</text>
+            <text x="960" y="30" text-anchor="middle" fill="#323130" font-size="14" font-weight="700">AFTER EVENT</text>
+            <text x="960" y="46" text-anchor="middle" fill="#605e5c" font-size="11">SOURCE PATH: operator-run cleanup; pending import</text>
+            <text x="960" y="58" text-anchor="middle" fill="#835b00" font-size="10">TARGET: verified automatic cleanup; costs return to baseline</text>
 
             <!-- ══════════ PHASE 1: BEFORE ══════════ -->
             <rect x="20" y="60" width="300" height="420" rx="10" fill="#f9f9f9" stroke="#c8c6c4" stroke-width="1.5"/>
@@ -56,27 +60,27 @@
             <!-- Cost callout -->
             <rect x="50" y="290" width="240" height="70" rx="8" fill="#fff" stroke="#edebe9" stroke-width="1"/>
             <image href="data:image/svg+xml;base64,PHN2ZyBpZD0iYjczMWY2ODQtN2NiOS00ZGI3LWIyYzEtMTUwNjhhYmYxMzNkIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxOCIgaGVpZ2h0PSIxOCIgdmlld0JveD0iMCAwIDE4IDE4Ij48ZGVmcz48cmFkaWFsR3JhZGllbnQgaWQ9ImY2NTM5OGEzLWRmNjktNDY4OS04ZDVhLTI1OTY5MTYwZDQzNyIgY3g9IjcuMTgiIGN5PSI5LjUiIHI9IjcuMzgiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM3NmJjMmQiIC8+PHN0b3Agb2Zmc2V0PSIwLjQxIiBzdG9wLWNvbG9yPSIjNzRiOTJjIiAvPjxzdG9wIG9mZnNldD0iMC42NiIgc3RvcC1jb2xvcj0iIzZmYjEyYSIgLz48c3RvcCBvZmZzZXQ9IjAuODgiIHN0b3AtY29sb3I9IiM2NmEyMjciIC8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjNWU5NjI0IiAvPjwvcmFkaWFsR3JhZGllbnQ+PC9kZWZzPjxnPjxwYXRoIGQ9Ik0xMCwxMC4yNGExLDEsMCwwLDEtLjMxLjc5LDEuNDksMS40OSwwLDAsMS0uODkuMzdWMTJIOC4zNnYtLjYyYTIuMzYsMi4zNiwwLDAsMS0xLjEtLjI4di0uODFhMS44LDEuOCwwLDAsMCwuNS4yNSwyLjQ5LDIuNDksMCwwLDAsLjYuMTRWOS42NGEyLjQyLDIuNDIsMCwwLDEtLjkxLS41MywxLjE1LDEuMTUsMCwwLDEsLjA2LTEuNTUsMS40MSwxLjQxLDAsMCwxLC44NS0uMzhWNi42M2guNDN2LjU0YTIuMjEsMi4yMSwwLDAsMSwuOTIuMnYuOGEyLjI4LDIuMjgsMCwwLDAtLjkyLS4zMVY5YTIuMzQsMi4zNCwwLDAsMSwuOTIuNTRBMSwxLDAsMCwxLDEwLDEwLjI0Wk04LjM2LDguODFWNy44OEEuNC40LDAsMCwwLDgsOC4zYzAsLjIxLjEzLjM4LjQuNTFabS44NSwxLjQ3YzAtLjE5LS4xNC0uMzQtLjQyLS40N3YuOWMuMjgtLjA1LjQyLS4xOS40Mi0uNDNaIiBmaWxsPSIjMjU4Mjc3IiAvPjxwYXRoIGQ9Ik0xNi41NCw5LjQ5aC0zLjZhNC40Myw0LjQzLDAsMCwxLTEuNDgsMy4zbDIuMzksMi42OWE4LDgsMCwwLDAsMi42OS02IiBmaWxsPSIjZmZjYTAwIiAvPjxwYXRoIGQ9Ik04LjUyLDEzLjkzYTQuNDMsNC40MywwLDAsMSwwLTguODZWMS40OWE4LDgsMCwwLDAtOCw4aDBhOCw4LDAsMCwwLDgsOGgwYTgsOCwwLDAsMCw1LjM0LTJsLTIuNC0yLjY5QTQuMzgsNC4zOCwwLDAsMSw4LjUyLDEzLjkzWiIgZmlsbD0idXJsKCNmNjUzOThhMy1kZjY5LTQ2ODktOGQ1YS0yNTk2OTE2MGQ0MzcpIiAvPjxwYXRoIGQ9Ik04LjE1LjQ4aDBWNC42NGgwYTUuMDksNS4wOSwwLDAsMSw1LjE3LDUuMThIMTcuNUE5LjM0LDkuMzQsMCwwLDAsOC4xNS40OFoiIGZpbGw9IiNjY2MiIC8+PHBhdGggZD0iTTEzLjM0LDkuODJBNS4xMyw1LjEzLDAsMCwwLDguMjgsNC42NEg4LjE1bC4zMy42MmE0LjUsNC41LDAsMCwxLDQuMjMsNC4yNVoiIGZpbGw9IiM5OTkiIC8+PC9nPjwvc3ZnPg==" x="65" y="300" width="40" height="40"/>
-            <text x="115" y="318" fill="#323130" font-size="12" font-weight="600">Monthly Cost</text>
-            <text x="115" y="336" fill="#605e5c" font-size="10">Storage only: Cool/Archive tier pricing</text>
-            <text x="115" y="350" fill="#107c10" font-size="10" font-weight="600">No compute charges</text>
+            <text x="115" y="318" fill="#323130" font-size="12" font-weight="600">Standing Cost</text>
+            <text x="115" y="336" fill="#605e5c" font-size="10">Backup storage + retained evidence</text>
+            <text x="115" y="350" fill="#107c10" font-size="10" font-weight="600">No recovery-cell compute while inactive</text>
 
             <!-- No infrastructure callout -->
             <rect x="50" y="380" width="240" height="50" rx="8" fill="#f3f2f1" stroke="#c8c6c4" stroke-width="1"/>
-            <text x="170" y="402" text-anchor="middle" fill="#605e5c" font-size="11">No CELLs, VMs, VNets, or Firewall</text>
-            <text x="170" y="418" text-anchor="middle" fill="#605e5c" font-size="10">Infrastructure defined in Bicep only</text>
+            <text x="170" y="402" text-anchor="middle" fill="#605e5c" font-size="11">No running Cell, VMs, VNet, or Firewall</text>
+            <text x="170" y="418" text-anchor="middle" fill="#605e5c" font-size="10">Retained data and evidence still incur cost</text>
 
             <!-- ══════════ TRANSITION ARROW: Deploy ══════════ -->
             <line x1="322" y1="260" x2="378" y2="260" stroke="#0078d4" stroke-width="2"/>
             <polygon points="376,254 386,260 376,266" fill="#0078d4"/>
             <use href="#icon-bicep" x="334" y="218" width="38" height="38"/>
-            <text x="353" y="214" text-anchor="middle" fill="#0078d4" font-size="10" font-weight="600">Bicep / ARM</text>
+            <text x="353" y="214" text-anchor="middle" fill="#0078d4" font-size="10" font-weight="600">SOURCE PATH / PENDING IMPORT</text>
             <use href="#flow-num" x="342" y="270" width="22" height="22"/>
             <text x="353" y="285" fill="#fff" font-size="11" font-weight="700" text-anchor="middle">2</text>
 
             <!-- ══════════ PHASE 2: DURING ══════════ -->
             <rect x="388" y="60" width="340" height="420" rx="10" fill="#e6f1fb" stroke="#0078d4" stroke-width="1.5"/>
-            <text x="408" y="84" fill="#0078d4" font-size="12" font-weight="600">Isolated Recovery Twin Cell</text>
-            <text x="408" y="98" fill="#605e5c" font-size="10">Azure Subscription (dedicated, Landing Zone aligned)</text>
+            <text x="408" y="84" fill="#0078d4" font-size="12" font-weight="600">PUBLIC PREVIEW: no pipeline / TARGET: live recovery</text>
+            <text x="408" y="98" fill="#605e5c" font-size="10">Source-only cell and mock stages are not present in this public tree</text>
 
             <!-- VNet -->
             <rect x="408" y="112" width="300" height="160" rx="8" fill="#fff" stroke="#0078d4" stroke-width="1" stroke-dasharray="5 3"/>
@@ -85,9 +89,9 @@
             <!-- Recovery VMs -->
             <rect x="420" y="142" width="130" height="62" rx="6" fill="#e6f9e6" stroke="#1a8c1a" stroke-width="1"/>
             <image href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MCA1MCI+CiAgPHJlY3Qgd2lkdGg9IjUwIiBoZWlnaHQ9IjUwIiByeD0iNCIgZmlsbD0iI2ZmZiIvPgogIDxwYXRoIGQ9Ik0xMSAxMyBWMzYgQzExIDM5LjMgMTcuMyA0MiAyNSA0MiBDMzIuNyA0MiAzOSAzOS4zIDM5IDM2IFYxMyBaIiBmaWxsPSIjNjA1ZTVjIi8+CiAgPGVsbGlwc2UgY3g9IjI1IiBjeT0iMTMiIHJ4PSIxNCIgcnk9IjUuNSIgZmlsbD0iIzhhODg4NiIvPgogIDxwYXRoIGQ9Ik0xMSAyMiBDMTEgMjUuMyAxNy4zIDI4IDI1IDI4IEMzMi43IDI4IDM5IDI1LjMgMzkgMjIgTTExIDMwIEMxMSAzMy4zIDE3LjMgMzYgMjUgMzYgQzMyLjcgMzYgMzkgMzMuMyAzOSAzMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjEuNiIvPgo8L3N2Zz4=" x="424" y="150" width="14" height="14"/>
-            <text x="496" y="165" text-anchor="middle" fill="#1a8c1a" font-size="9" font-weight="600">Recovery runtime</text>
-            <text x="485" y="181" text-anchor="middle" fill="#605e5c" font-size="9">Recovery VMs active</text>
-            <text x="485" y="195" text-anchor="middle" fill="#605e5c" font-size="9">Orchestration running</text>
+            <text x="496" y="165" text-anchor="middle" fill="#835b00" font-size="9" font-weight="600">TARGET recovery runtime</text>
+            <text x="485" y="181" text-anchor="middle" fill="#605e5c" font-size="9">Real restored workload</text>
+            <text x="485" y="195" text-anchor="middle" fill="#b10e1c" font-size="9">SOURCE PATH: mock only; pending import</text>
 
             <!-- Bastion -->
             <rect x="570" y="142" width="120" height="60" rx="6" fill="#fff" stroke="#c8c6c4" stroke-width="1"/>
@@ -98,18 +102,18 @@
             <!-- Private Endpoints -->
             <rect x="420" y="214" width="270" height="46" rx="6" fill="#fff" stroke="#c8c6c4" stroke-width="1"/>
             <image href="data:image/svg+xml;base64,PHN2ZyBpZD0iYTc1ZTNmM2EtMjY2MS00MTBiLTgyZmItZDMwMGQzN2RlYTJkIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxOCIgaGVpZ2h0PSIxOCIgdmlld0JveD0iMCAwIDE4IDE4Ij48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImFmZjYwZGRmLWVlYzEtNDBiZi04YmY1LWYzZTNiNTBlODgxOCIgeDE9IjkiIHkxPSIxNi4yMSIgeDI9IjkiIHkyPSIwLjYyIiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMWI5M2ViIiAvPjxzdG9wIG9mZnNldD0iMC4yMSIgc3RvcC1jb2xvcj0iIzIwOTVlYiIgLz48c3RvcCBvZmZzZXQ9IjAuNDQiIHN0b3AtY29sb3I9IiMyZTljZWQiIC8+PHN0b3Agb2Zmc2V0PSIwLjY5IiBzdG9wLWNvbG9yPSIjNDVhN2VmIiAvPjxzdG9wIG9mZnNldD0iMC45NSIgc3RvcC1jb2xvcj0iIzY0YjZmMSIgLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM2YmI5ZjIiIC8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PHRpdGxlPkljb24tc2VjdXJpdHktMjQ4PC90aXRsZT48cGF0aCBkPSJNMTYsOC40NGMwLDQuNTctNS41Myw4LjI1LTYuNzMsOWEuNDMuNDMsMCwwLDEtLjQ2LDBDNy41NywxNi42OSwyLDEzLDIsOC40NFYyLjk0YS40NC40NCwwLDAsMSwuNDMtLjQ0QzYuNzcsMi4zOSw1Ljc4LjUsOSwuNXMyLjIzLDEuODksNi41MywyYS40NC40NCwwLDAsMSwuNDMuNDRaIiBmaWxsPSIjMWI5M2ViIiAvPjxwYXRoIGQ9Ik0xNS4zOCw4LjQ4YzAsNC4yLTUuMDcsNy41Ny02LjE3LDguMjVhLjQuNCwwLDAsMS0uNDIsMGMtMS4xLS42OC02LjE3LTQuMDUtNi4xNy04LjI1di01QS40MS40MSwwLDAsMSwzLDNjMy45NC0uMTEsMy0xLjgzLDYtMS44M1MxMS4wNSwyLjkzLDE1LDNhLjQxLjQxLDAsMCwxLC4zOS40WiIgZmlsbD0idXJsKCNhZmY2MGRkZi1lZWMxLTQwYmYtOGJmNS1mM2UzYjUwZTg4MTgpIiAvPjxwYXRoIGQ9Ik05LDYuNTNBMi44OCwyLjg4LDAsMCwxLDExLjg0LDlhLjQ5LjQ5LDAsMCwwLC40OS40aDEuNGEuNDkuNDksMCwwLDAsLjUtLjUzLDUuMjYsNS4yNiwwLDAsMC0xMC40NiwwLC40OS40OSwwLDAsMCwuNS41M2gxLjRBLjQ5LjQ5LDAsMCwwLDYuMTYsOSwyLjg4LDIuODgsMCwwLDEsOSw2LjUzWiIgZmlsbD0iI2MzZjFmZiIgLz48Y2lyY2xlIGN4PSI5IiBjeT0iOS40IiByPSIxLjkxIiBmaWxsPSIjZmZmIiAvPjwvc3ZnPg==" x="424" y="220" width="16" height="16"/>
-            <text x="555" y="236" text-anchor="middle" fill="#323130" font-size="10" font-weight="600">Private Endpoints: Storage • Key Vault • Log Analytics • Sentinel</text>
-            <text x="555" y="250" text-anchor="middle" fill="#605e5c" font-size="9">All PaaS via Private Link — no public endpoints</text>
+            <text x="555" y="236" text-anchor="middle" fill="#323130" font-size="10" font-weight="600">Private Endpoints: Storage, Key Vault, Log Analytics</text>
+            <text x="555" y="250" text-anchor="middle" fill="#835b00" font-size="9">TARGET: complete evidence publication to customer Sentinel</text>
 
             <!-- Platform services -->
             <rect x="408" y="290" width="300" height="90" rx="8" fill="#fff" stroke="#edebe9" stroke-width="1"/>
-            <text x="425" y="312" fill="#0078d4" font-size="11" font-weight="600">Azure Platform Services (auto-configured)</text>
+            <text x="425" y="312" fill="#0078d4" font-size="11" font-weight="600">Azure Platform Services (configured scaffolding)</text>
 
             <image href="data:image/svg+xml;base64,PHN2ZyBpZD0iZmU2MmM0ZGEtYWI5OC00YmIzLWExYTUtOWEyMmIyMjk2MTRjIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxOCIgaGVpZ2h0PSIxOCIgdmlld0JveD0iMCAwIDE4IDE4Ij48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImYzNjEzNmU2LWY1NjgtNDEzNC1hYjZmLWMwZmVmYmMwNGY4MyIgeDE9IjkiIHkxPSIxNi43OTUiIHgyPSI5IiB5Mj0iMS4yMDUiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM1ZTk2MjQiIC8+PHN0b3Agb2Zmc2V0PSIwLjMyMSIgc3RvcC1jb2xvcj0iIzYzOWQyNiIgLz48c3RvcCBvZmZzZXQ9IjAuNzk0IiBzdG9wLWNvbG9yPSIjNmZiMTJhIiAvPjxzdG9wIG9mZnNldD0iMC45OTkiIHN0b3AtY29sb3I9IiM3NmJjMmQiIC8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PGc+PHBhdGggZD0iTTE2LjA4Myw4LjQzOGMwLDQuNTcxLTUuNjI2LDguMjUtNi44NSw5YS40NDkuNDQ5LDAsMCwxLS40NjYsMGMtMS4yMjQtLjc0Ny02Ljg1LTQuNDI2LTYuODUtOXYtNS41QS40NC40NCwwLDAsMSwyLjM1MSwyLjVDNi43MjgsMi4zODYsNS43Mi41LDksLjVzMi4yNzIsMS44ODYsNi42NDksMmEuNDQuNDQsMCwwLDEsLjQzNC40MzVaIiBmaWxsPSIjNzZiYzJkIiAvPjxwYXRoIGQ9Ik0xNS41LDguNDg1YzAsNC4xOTEtNS4xNiw3LjU2Ni02LjI4Miw4LjI1YS40MTIuNDEyLDAsMCwxLS40MjgsMEM3LjY2NCwxNi4wNTEsMi41LDEyLjY3NiwyLjUsOC40ODVWMy40NDFhLjQuNCwwLDAsMSwuNC0uNEM2LjkxNiwyLjkzNSw1Ljk5MiwxLjIwNSw5LDEuMjA1czIuMDg0LDEuNzMsNi4xLDEuODM3YS40LjQsMCwwLDEsLjQuNFoiIGZpbGw9InVybCgjZjM2MTM2ZTYtZjU2OC00MTM0LWFiNmYtYzBmZWZiYzA0ZjgzKSIgLz48cGF0aCBkPSJNMTEuODUzLDcuNjZoLS40MDhsMC0xLjQxN2EyLjY1MiwyLjY1MiwwLDAsMC0uNy0xLjgwOSwyLjM1OCwyLjM1OCwwLDAsMC0zLjQ4MywwLDIuNjA2LDIuNjA2LDAsMCwwLS43LDEuODA4VjcuNjZINi4xNDdhLjMyOC4zMjgsMCwwLDAtLjMyNi4zMnYzLjY4MmEuMzI5LjMyOSwwLDAsMCwuMzI2LjMyaDUuNzA2YS4zMjkuMzI5LDAsMCwwLC4zMjYtLjMyVjcuOThBLjMyOC4zMjgsMCwwLDAsMTEuODUzLDcuNjZabS0xLjU0OSwwSDcuN1Y2LjIxOWExLjQzNCwxLjQzNCwwLDAsMSwuNDEtLjk5LDEuMiwxLjIsMCwwLDEsMS43ODgsMCwxLjM5NCwxLjM5NCwwLDAsMSwuMTUzLjJoMGExLjQ0NSwxLjQ0NSwwLDAsMSwuMjU4Ljc5MVoiIGZpbGw9IiNmZmYiIC8+PHBhdGggZD0iTTYuMTQ4LDcuNjU4aDUuNzA1YS4zMjguMzI4LDAsMCwxLC4yMS4wOEw1LjkzOCwxMS45YS4zMTMuMzEzLDAsMCwxLS4xMTYtLjI0MVY3Ljk3OUEuMzI4LjMyOCwwLDAsMSw2LjE0OCw3LjY1OFoiIGZpbGw9IiNiM2IzYjMiIG9wYWNpdHk9IjAuMTUiIC8+PHBhdGggZD0iTTExLjg1Myw3LjY1OEg2LjE0N2EuMzI4LjMyOCwwLDAsMC0uMjA5LjA4TDEyLjA2MiwxMS45YS4zMTQuMzE0LDAsMCwwLC4xMTctLjI0MVY3Ljk3OUEuMzI5LjMyOSwwLDAsMCwxMS44NTMsNy42NThaIiBmaWxsPSIjYTNhM2EzIiBvcGFjaXR5PSIwLjA5IiAvPjwvZz48L3N2Zz4=" x="419" y="324" width="28" height="28"/>
-            <text x="433" y="368" text-anchor="middle" fill="#323130" font-size="9">Defender</text>
+            <text x="433" y="368" text-anchor="middle" fill="#835b00" font-size="9">Defender (target)</text>
 
             <image href="data:image/svg+xml;base64,PHN2ZyBpZD0iYTc1ZTNmM2EtMjY2MS00MTBiLTgyZmItZDMwMGQzN2RlYTJkIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxOCIgaGVpZ2h0PSIxOCIgdmlld0JveD0iMCAwIDE4IDE4Ij48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImFmZjYwZGRmLWVlYzEtNDBiZi04YmY1LWYzZTNiNTBlODgxOCIgeDE9IjkiIHkxPSIxNi4yMSIgeDI9IjkiIHkyPSIwLjYyIiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMWI5M2ViIiAvPjxzdG9wIG9mZnNldD0iMC4yMSIgc3RvcC1jb2xvcj0iIzIwOTVlYiIgLz48c3RvcCBvZmZzZXQ9IjAuNDQiIHN0b3AtY29sb3I9IiMyZTljZWQiIC8+PHN0b3Agb2Zmc2V0PSIwLjY5IiBzdG9wLWNvbG9yPSIjNDVhN2VmIiAvPjxzdG9wIG9mZnNldD0iMC45NSIgc3RvcC1jb2xvcj0iIzY0YjZmMSIgLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM2YmI5ZjIiIC8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PHRpdGxlPkljb24tc2VjdXJpdHktMjQ4PC90aXRsZT48cGF0aCBkPSJNMTYsOC40NGMwLDQuNTctNS41Myw4LjI1LTYuNzMsOWEuNDMuNDMsMCwwLDEtLjQ2LDBDNy41NywxNi42OSwyLDEzLDIsOC40NFYyLjk0YS40NC40NCwwLDAsMSwuNDMtLjQ0QzYuNzcsMi4zOSw1Ljc4LjUsOSwuNXMyLjIzLDEuODksNi41MywyYS40NC40NCwwLDAsMSwuNDMuNDRaIiBmaWxsPSIjMWI5M2ViIiAvPjxwYXRoIGQ9Ik0xNS4zOCw4LjQ4YzAsNC4yLTUuMDcsNy41Ny02LjE3LDguMjVhLjQuNCwwLDAsMS0uNDIsMGMtMS4xLS42OC02LjE3LTQuMDUtNi4xNy04LjI1di01QS40MS40MSwwLDAsMSwzLDNjMy45NC0uMTEsMy0xLjgzLDYtMS44M1MxMS4wNSwyLjkzLDE1LDNhLjQxLjQxLDAsMCwxLC4zOS40WiIgZmlsbD0idXJsKCNhZmY2MGRkZi1lZWMxLTQwYmYtOGJmNS1mM2UzYjUwZTg4MTgpIiAvPjxwYXRoIGQ9Ik05LDYuNTNBMi44OCwyLjg4LDAsMCwxLDExLjg0LDlhLjQ5LjQ5LDAsMCwwLC40OS40aDEuNGEuNDkuNDksMCwwLDAsLjUtLjUzLDUuMjYsNS4yNiwwLDAsMC0xMC40NiwwLC40OS40OSwwLDAsMCwuNS41M2gxLjRBLjQ5LjQ5LDAsMCwwLDYuMTYsOSwyLjg4LDIuODgsMCwwLDEsOSw2LjUzWiIgZmlsbD0iI2MzZjFmZiIgLz48Y2lyY2xlIGN4PSI5IiBjeT0iOS40IiByPSIxLjkxIiBmaWxsPSIjZmZmIiAvPjwvc3ZnPg==" x="474" y="324" width="28" height="28"/>
-            <text x="488" y="368" text-anchor="middle" fill="#323130" font-size="9">Sentinel</text>
+            <text x="488" y="368" text-anchor="middle" fill="#835b00" font-size="9">Sentinel (target)</text>
 
             <image href="data:image/svg+xml;base64,PHN2ZyBpZD0idXVpZC1mZGQ3NjgwZS04YWNlLTQ0MWEtOGEzYS03MzQxMGMzYjFmMjEiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgd2lkdGg9IjE4IiBoZWlnaHQ9IjE4IiB2aWV3Qm94PSIwIDAgMTggMTgiPjxkZWZzPjxsaW5lYXJHcmFkaWVudCBpZD0idXVpZC0zOGMwNzk3Ny1hYjlhLTQ4ZWItYTY2OC1jZGEzMTAyYmJkODUiIHgxPSI3LjY5NyIgeTE9Ijc3OS4xNjgiIHgyPSIxNC4wODIiIHkyPSI3ODYuNjMxIiBncmFkaWVudFRyYW5zZm9ybT0idHJhbnNsYXRlKDAgNzkxLjUxNikgc2NhbGUoMSAtMSkiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiMyMjUwODYiIC8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMDA1NWM1IiAvPjwvbGluZWFyR3JhZGllbnQ+PGxpbmVhckdyYWRpZW50IGlkPSJ1dWlkLWFlZDRhN2JjLWIzODAtNGMzNC1iODQxLTJkMGYzNGQyNGYxNyIgeDE9IjYuMzY0IiB5MT0iNzc4LjE2NCIgeDI9IjYuMzY0IiB5Mj0iNzk0LjQxMiIgZ3JhZGllbnRUcmFuc2Zvcm09InRyYW5zbGF0ZSgwIDc5MS41MTYpIHNjYWxlKDEgLTEpIiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjNmRmIiAvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzAyOTRlNCIgLz48L2xpbmVhckdyYWRpZW50PjxsaW5lYXJHcmFkaWVudCBpZD0idXVpZC1lMmE3YjdmMi1iZjE2LTRhNzYtYmEyNy03ZDE0OWFiOGExOTQiIHgxPSI5LjAwMSIgeTE9Ijc3NS45NTYiIHgyPSI5LjAwMSIgeTI9Ijc5NC44NDUiIGdyYWRpZW50VHJhbnNmb3JtPSJ0cmFuc2xhdGUoMCA3OTEuNTE2KSBzY2FsZSgxIC0xKSIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzQ0ZGJmOSIgLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNjYmY4ZmYiIC8+PC9saW5lYXJHcmFkaWVudD48bGluZWFyR3JhZGllbnQgaWQ9InV1aWQtYzY3ZjMzNjQtMDcxYy00MWY5LWExNzUtZDNkZTFmODM3ZTBhIiB4MT0iMTMuNSIgeTE9Ijc3NC43MjEiIHgyPSIxMy41IiB5Mj0iNzkwLjc4MiIgZ3JhZGllbnRUcmFuc2Zvcm09InRyYW5zbGF0ZSgwIDc5MS41MTYpIHNjYWxlKDEgLTEpIiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMDQxNjQyIiAvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzA0MTY0MiIgc3RvcC1vcGFjaXR5PSIuMjUiIC8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PGc+PHBhdGggZD0ibTE3LjY0Nyw5LjkwNkwxMC4xNDcsMS40NDVjLS41OTktLjY3Ni0xLjY5NC0uNjc2LTIuMjk0LDBMLjM1Myw5LjkwNmMtLjU3OS42NTQtLjQyOCwxLjY0MS4zMjMsMi4xMTFsNy40OTksNC42ODhjLjUuMzEzLDEuMTQ4LjMxMywxLjY0OCwwbDcuNDk5LTQuNjg4Yy43NTEtLjQ2OS45MDItMS40NTcuMzIzLTIuMTExaDBaIiBmaWxsPSJ1cmwoI3V1aWQtMzhjMDc5NzctYWI5YS00OGViLWE2NjgtY2RhMzEwMmJiZDg1KSIgc3Ryb2tlLXdpZHRoPSIwIiAvPjxwYXRoIGQ9Im0xMC4xNDgsMS40NDVjLS41OTktLjY3Ni0xLjY5NC0uNjc2LTIuMjk0LDBMLjM1NCw5LjkwNmMtLjU3OS42NTQtLjQyOCwxLjY0MS4zMjMsMi4xMTEsMCwwLDIuNzc2LDEuNzM1LDMuMTI2LDEuOTU0LjM4OC4yNDIsMS4wMzMuNTExLDEuNzE1LjUxMS42MjEsMCwxLjE5Ny0uMTgsMS42NzYtLjQ4NywwLDAsMCwwLC4wMDItLjAwMWwxLjgwNC0xLjEyOC00LjM2NC0yLjcyOCw0LjQ3NC01LjA0N2MuNTUtLjYyNywxLjM3Ny0xLjAyNiwyLjMwMi0xLjAyNi40NzIsMCwuOTE3LjEwNywxLjMxNC4yOTJsLTIuNTc5LTIuOTA5di0uMDAyWiIgZmlsbD0idXJsKCN1dWlkLWFlZDRhN2JjLWIzODAtNGMzNC1iODQxLTJkMGYzNGQyNGYxNykiIHN0cm9rZS13aWR0aD0iMCIgLz48cG9seWdvbiBwb2ludHM9IjQuNjM2IDEwLjEzOCA0LjY4OCAxMC4xNyA5LjAwMSAxMi44NjYgOS4wMDEgMTIuODY2IDEzLjM2NSAxMC4xMzggMTMuMzY2IDEwLjEzOCAxMy4zNjUgMTAuMTM4IDkuMDAxIDUuMjE0IDQuNjM2IDEwLjEzOCIgZmlsbD0idXJsKCN1dWlkLWUyYTdiN2YyLWJmMTYtNGE3Ni1iYTI3LTdkMTQ5YWI4YTE5NCkiIHN0cm9rZS13aWR0aD0iMCIgLz48cGF0aCBkPSJtOS4wMDEsMTYuOTM5Yy4yODcsMCwuNTc0LS4wNzguODI0LS4yMzRsNy40OTktNC42ODhjLjc1MS0uNDY5LjkwMi0xLjQ1Ny4zMjMtMi4xMTFMMTAuMTQ4LDEuNDQ1Yy0uMy0uMzM4LS43MjMtLjUwNy0xLjE0Ny0uNTA3djE2LjAwMVoiIGZpbGw9InVybCgjdXVpZC1jNjdmMzM2NC0wNzFjLTQxZjktYTE3NS1kM2RlMWY4MzdlMGEpIiBmaWxsLW9wYWNpdHk9Ii41IiBpc29sYXRpb249Imlzb2xhdGUiIG9wYWNpdHk9Ii41IiBzdHJva2Utd2lkdGg9IjAiIC8+PC9nPjxnPjxwYXRoIGlkPSJ1dWlkLWY2NjQ4ZDg2LTA0OGEtNGY0MC1hNmRmLTdjZTEyMDExNmE5OCIgZD0ibTE2LjUxMiwxMC44MzFjLjQ2NC0uNDU4LjQ2OC0xLjIwNi4wMS0xLjY3LS4wMDMtLjAwMy0uMDA2LS4wMDYtLjAxLS4wMWgwbC0yLjAzNS0yLjAzNWMtLjQ2MS0uNDYxLTEuMjA4LS40NjEtMS42NjksMGgwbC0yLjAzNSwyLjAzNWMtLjQ1Ni40NjctLjQ1NiwxLjIxMywwLDEuNjc5bDEuNywxLjdjLjA2MS4wNjMuMDk0LjE0Ny4wOTIuMjM0djMuMTU1Yy0uMDAzLjEwOC4wNDEuMjEzLjEyMi4yODVsLjc3My43NzNjLjA5NS4xMDQuMjU1LjExMi4zNTkuMDE3LjAwNi0uMDA1LjAxMi0uMDExLjAxNy0uMDE3bC43NDMtLjc0M2gwbC40NDgtLjQ0OGMuMDU4LS4wNTkuMDU4LS4xNTQsMC0uMjE0bC0uMzE2LS4zMTVjLS4wNjctLjA1OS0uMDc0LS4xNjItLjAxNC0uMjMuMDA1LS4wMDUuMDA5LS4wMS4wMTQtLjAxNGwuMzE2LS4zMTZjLjA1OS0uMDYzLjA1OS0uMTYxLDAtLjIyNGwtLjMxNi0uMzE2Yy0uMDY1LS4wNTQtLjA3My0uMTUtLjAxOS0uMjE1LjAwNi0uMDA3LjAxMi0uMDEzLjAxOS0uMDE5bC4zMTYtLjMyNmMuMDU4LS4wNTkuMDU4LS4xNTQsMC0uMjE0bC0uNDQ4LS40NDh2LS4xNjNsMS45MzQtMS45NDRabS0yLjg3LTMuMjI2Yy4zNzEsMCwuNjcyLjMwMS42NzIuNjcycy0uMzAxLjY3Mi0uNjcyLjY3Mi0uNjcyLS4zMDEtLjY3Mi0uNjcyaDBjMC0uMzcxLjMwMS0uNjcyLjY3Mi0uNjcyWiIgZmlsbD0iI2ZmY2EwMCIgc3Ryb2tlLXdpZHRoPSIwIiAvPjxwYXRoIGlkPSJ1dWlkLWUxNjk3YmY0LThlNWQtNGQ2Mi05MGM5LTY1NjlkNzlkNDk0NCIgZD0ibTEzLjEzMywxNi4wNDJoMGMuMDU1LjA1Ny4xNDUuMDU4LjIwMS4wMDMuMDMxLS4wMy4wNDctLjA3Mi4wNDMtLjExNXYtMi42MDVjLjAwMi0uMDUxLS4wMjEtLjEtLjA2MS0uMTMyaDBjLS4wNjQtLjA0NS0uMTUzLS4wMy0uMTk5LjAzNC0uMDIuMDI5LS4wMjkuMDY0LS4wMjUuMDk4djIuNTU1Yy0uMDIuMDU4LS4wMDQuMTIyLjA0MS4xNjNaIiBmaWxsPSIjZmY5MzAwIiBpc29sYXRpb249Imlzb2xhdGUiIG9wYWNpdHk9Ii43NSIgc3Ryb2tlLXdpZHRoPSIwIiAvPjxyZWN0IGlkPSJ1dWlkLWM5MzBkNGMyLTlmNDEtNDhjNy1hZGY3LWFjYmQ3M2FmNmZiZiIgeD0iMTIuMDE0IiB5PSI5LjgzNCIgd2lkdGg9IjMuMzQ4IiBoZWlnaHQ9Ii4zOTciIHJ4PSIuMTgzIiByeT0iLjE4MyIgZmlsbD0iI2ZmOTMwMCIgaXNvbGF0aW9uPSJpc29sYXRlIiBvcGFjaXR5PSIuNzUiIHN0cm9rZS13aWR0aD0iMCIgLz48cmVjdCBpZD0idXVpZC03NTVhYWE0Ni04Yjg5LTQ1ZjUtOWRhMC04YTQyNzgyYzVkZGQiIHg9IjEyLjAxNCIgeT0iMTAuNDc1IiB3aWR0aD0iMy4zNDgiIGhlaWdodD0iLjM5NyIgcng9Ii4xODMiIHJ5PSIuMTgzIiBmaWxsPSIjZmY5MzAwIiBpc29sYXRpb249Imlzb2xhdGUiIG9wYWNpdHk9Ii43NSIgc3Ryb2tlLXdpZHRoPSIwIiAvPjwvZz48L3N2Zz4=" x="529" y="324" width="28" height="28"/>
             <text x="543" y="368" text-anchor="middle" fill="#323130" font-size="9">Managed ID</text>
@@ -124,13 +128,13 @@
 
             <!-- Cost callout -->
             <rect x="408" y="450" width="300" height="24" rx="4" fill="#fff8e1" stroke="#986f0b" stroke-width="1"/>
-            <text x="558" y="466" text-anchor="middle" fill="#986f0b" font-size="10" font-weight="600">Pay only during incident — all on Azure bill</text>
+            <text x="558" y="466" text-anchor="middle" fill="#986f0b" font-size="10" font-weight="600">Incident cost ends, but standing evidence/storage costs remain</text>
 
             <!-- ══════════ TRANSITION ARROW: Destroy ══════════ -->
-            <line x1="730" y1="260" x2="786" y2="260" stroke="#e74856" stroke-width="2"/>
+            <line x1="730" y1="260" x2="786" y2="260" stroke="#e74856" stroke-width="2" stroke-dasharray="6 4"/>
             <polygon points="784,254 794,260 784,266" fill="#e74856"/>
             <use href="#icon-destroy" x="740" y="218" width="38" height="38"/>
-            <text x="759" y="214" text-anchor="middle" fill="#e74856" font-size="10" font-weight="600">Destroy</text>
+            <text x="759" y="214" text-anchor="middle" fill="#e74856" font-size="10" font-weight="600">SOURCE: operator cleanup</text>
             <use href="#flow-num" x="749" y="270" width="22" height="22"/>
             <text x="760" y="285" fill="#fff" font-size="11" font-weight="700" text-anchor="middle">5</text>
 
@@ -139,24 +143,24 @@
 
             <!-- Compliance report -->
             <rect x="826" y="100" width="220" height="100" rx="8" fill="#fff" stroke="#edebe9" stroke-width="1"/>
-            <text x="846" y="124" fill="#323130" font-size="12" font-weight="600">Drill report</text>
-            <text x="846" y="142" fill="#605e5c" font-size="10">Timestamped, auditable evidence</text>
-            <text x="846" y="158" fill="#605e5c" font-size="10">RTO/RPO verification results</text>
-            <text x="846" y="174" fill="#605e5c" font-size="10">Defender + Sentinel scan results</text>
-            <text x="846" y="190" fill="#605e5c" font-size="9">Stored in immutable audit log</text>
+            <text x="846" y="124" fill="#835b00" font-size="12" font-weight="600">Validation evidence (TARGET)</text>
+            <text x="846" y="142" fill="#605e5c" font-size="10">Complete, live drill measurements</text>
+            <text x="846" y="158" fill="#605e5c" font-size="10">RTO/RPO only when measured</text>
+            <text x="846" y="174" fill="#605e5c" font-size="10">Sentinel publication not verified</text>
+            <text x="846" y="190" fill="#605e5c" font-size="9">Retained evidence still incurs cost</text>
 
-            <!-- Cost returns to zero -->
+            <!-- Cost returns to baseline -->
             <rect x="826" y="220" width="220" height="80" rx="8" fill="#e6f9e6" stroke="#107c10" stroke-width="1"/>
             <image href="data:image/svg+xml;base64,PHN2ZyBpZD0iYjczMWY2ODQtN2NiOS00ZGI3LWIyYzEtMTUwNjhhYmYxMzNkIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxOCIgaGVpZ2h0PSIxOCIgdmlld0JveD0iMCAwIDE4IDE4Ij48ZGVmcz48cmFkaWFsR3JhZGllbnQgaWQ9ImY2NTM5OGEzLWRmNjktNDY4OS04ZDVhLTI1OTY5MTYwZDQzNyIgY3g9IjcuMTgiIGN5PSI5LjUiIHI9IjcuMzgiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM3NmJjMmQiIC8+PHN0b3Agb2Zmc2V0PSIwLjQxIiBzdG9wLWNvbG9yPSIjNzRiOTJjIiAvPjxzdG9wIG9mZnNldD0iMC42NiIgc3RvcC1jb2xvcj0iIzZmYjEyYSIgLz48c3RvcCBvZmZzZXQ9IjAuODgiIHN0b3AtY29sb3I9IiM2NmEyMjciIC8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjNWU5NjI0IiAvPjwvcmFkaWFsR3JhZGllbnQ+PC9kZWZzPjxnPjxwYXRoIGQ9Ik0xMCwxMC4yNGExLDEsMCwwLDEtLjMxLjc5LDEuNDksMS40OSwwLDAsMS0uODkuMzdWMTJIOC4zNnYtLjYyYTIuMzYsMi4zNiwwLDAsMS0xLjEtLjI4di0uODFhMS44LDEuOCwwLDAsMCwuNS4yNSwyLjQ5LDIuNDksMCwwLDAsLjYuMTRWOS42NGEyLjQyLDIuNDIsMCwwLDEtLjkxLS41MywxLjE1LDEuMTUsMCwwLDEsLjA2LTEuNTUsMS40MSwxLjQxLDAsMCwxLC44NS0uMzhWNi42M2guNDN2LjU0YTIuMjEsMi4yMSwwLDAsMSwuOTIuMnYuOGEyLjI4LDIuMjgsMCwwLDAtLjkyLS4zMVY5YTIuMzQsMi4zNCwwLDAsMSwuOTIuNTRBMSwxLDAsMCwxLDEwLDEwLjI0Wk04LjM2LDguODFWNy44OEEuNC40LDAsMCwwLDgsOC4zYzAsLjIxLjEzLjM4LjQuNTFabS44NSwxLjQ3YzAtLjE5LS4xNC0uMzQtLjQyLS40N3YuOWMuMjgtLjA1LjQyLS4xOS40Mi0uNDNaIiBmaWxsPSIjMjU4Mjc3IiAvPjxwYXRoIGQ9Ik0xNi41NCw5LjQ5aC0zLjZhNC40Myw0LjQzLDAsMCwxLTEuNDgsMy4zbDIuMzksMi42OWE4LDgsMCwwLDAsMi42OS02IiBmaWxsPSIjZmZjYTAwIiAvPjxwYXRoIGQ9Ik04LjUyLDEzLjkzYTQuNDMsNC40MywwLDAsMSwwLTguODZWMS40OWE4LDgsMCwwLDAtOCw4aDBhOCw4LDAsMCwwLDgsOGgwYTgsOCwwLDAsMCw1LjM0LTJsLTIuNC0yLjY5QTQuMzgsNC4zOCwwLDAsMSw4LjUyLDEzLjkzWiIgZmlsbD0idXJsKCNmNjUzOThhMy1kZjY5LTQ2ODktOGQ1YS0yNTk2OTE2MGQ0MzcpIiAvPjxwYXRoIGQ9Ik04LjE1LjQ4aDBWNC42NGgwYTUuMDksNS4wOSwwLDAsMSw1LjE3LDUuMThIMTcuNUE5LjM0LDkuMzQsMCwwLDAsOC4xNS40OFoiIGZpbGw9IiNjY2MiIC8+PHBhdGggZD0iTTEzLjM0LDkuODJBNS4xMyw1LjEzLDAsMCwwLDguMjgsNC42NEg4LjE1bC4zMy42MmE0LjUsNC41LDAsMCwxLDQuMjMsNC4yNVoiIGZpbGw9IiM5OTkiIC8+PC9nPjwvc3ZnPg==" x="840" y="234" width="40" height="40"/>
-            <text x="890" y="252" fill="#107c10" font-size="12" font-weight="600">Costs Return to Zero</text>
-            <text x="890" y="270" fill="#605e5c" font-size="10">All compute destroyed</text>
-            <text x="890" y="286" fill="#605e5c" font-size="10">Only storage remains</text>
+            <text x="890" y="252" fill="#107c10" font-size="12" font-weight="600">TARGET: Costs Return to Baseline</text>
+            <text x="890" y="270" fill="#605e5c" font-size="10">Cell charges end after cleanup</text>
+            <text x="890" y="286" fill="#605e5c" font-size="10">Backup/evidence/storage costs remain</text>
 
             <!-- No infrastructure -->
             <rect x="826" y="320" width="220" height="80" rx="8" fill="#f3f2f1" stroke="#c8c6c4" stroke-width="1"/>
-            <text x="936" y="350" text-anchor="middle" fill="#605e5c" font-size="11" font-weight="600">CELL Fully Destroyed</text>
-            <text x="936" y="368" text-anchor="middle" fill="#605e5c" font-size="10">VMs, VNets, NSGs, Firewall</text>
-            <text x="936" y="384" text-anchor="middle" fill="#605e5c" font-size="10">Shadow Identity objects deleted</text>
+            <text x="936" y="350" text-anchor="middle" fill="#605e5c" font-size="11" font-weight="600">SOURCE PATH: operator-run cleanup</text>
+            <text x="936" y="368" text-anchor="middle" fill="#605e5c" font-size="10">Pending import; not runnable in public preview</text>
+            <text x="936" y="384" text-anchor="middle" fill="#835b00" font-size="10">Automatic cleanup is a target</text>
 
             <!-- Data flow numbers at key points -->
             <!-- 1: Backup replication (before) -->
@@ -177,8 +181,8 @@
 
             <!-- ══════════ BOTTOM: DEPLOYMENT OPTIONS ══════════ -->
             <rect x="20" y="510" width="1060" height="70" rx="10" fill="#fff" stroke="#edebe9" stroke-width="1"/>
-            <text x="40" y="536" fill="#323130" font-size="12" font-weight="600">Deployment Options</text>
-            <text x="40" y="554" fill="#605e5c" font-size="11">Bicep templates • PowerShell automation • Azure CLI • Terraform-compatible design • Azure Deployment Environments</text>
-            <text x="40" y="570" fill="#605e5c" font-size="10">All deployment methods produce identical CELL configurations. Infrastructure-as-Code ensures repeatability. Azure Policy enforces compliance from creation.</text>
+            <text x="40" y="536" fill="#323130" font-size="12" font-weight="600">Deployment boundary</text>
+            <text x="40" y="554" fill="#605e5c" font-size="11">PROJECT SOURCE: Bicep + PowerShell, pending public import. PUBLIC PREVIEW: portal simulation, not this pipeline.</text>
+            <text x="40" y="570" fill="#605e5c" font-size="10">TARGET: real restore, measured RTO/RPO, Sentinel publication, retained proof, and automatic cleanup.</text>
 
         </svg>

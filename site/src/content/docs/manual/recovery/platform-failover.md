@@ -8,17 +8,17 @@ sidebar:
     variant: caution
 ---
 
-:::caution[Preview]
-This procedure hasn't been validated end to end yet. Commands and parameters may change before the first release.
+:::caution[Public release boundary]
+Regional failover templates and scripts are implemented in project source and pending public import. This public preview contains design guidance and a placeholder command, but no runnable or validated production failover pipeline.
 :::
 
-Platform failover is about Forge recovering itself. It is separate from workload recovery in a Forge Cell. Use it when the control plane, portal, platform state store, registry, hub networking, or monitoring plane is degraded.
+Platform failover is the target procedure for Forge recovering itself. It is separate from workload recovery in a Forge Cell. A future operator run applies it when the control plane, portal, platform state store, registry, hub networking, or monitoring plane is degraded.
 
-The platform resilience design is **in development**. Treat this page as a preview runbook for non-production testing.
+The project-source platform resilience design is **in development**. Treat this page as a target, operator-run decision guide for non-production testing after public import, not as a live public-preview capability.
 
-## Protected components
+## Target protected components
 
-| Component | Recovery pattern |
+| Component | Target recovery pattern |
 | --- | --- |
 | Cosmos DB platform state | Continuous backup and multi-region configuration |
 | Container registry | Geo-replicated images where configured |
@@ -28,9 +28,9 @@ The platform resilience design is **in development**. Treat this page as a previ
 | Hub networking | Secondary hub or redeployment from Bicep |
 | Traffic Manager or routing layer | Health-probe based routing to the active endpoint |
 
-## Split-brain prevention
+## Target split-brain prevention
 
-Only one region should be active for platform writes at a time. The preview design uses:
+Only one region should be active for platform writes at a time. The target operator-run design uses:
 
 1. A failover lock stored in platform state.
 2. Priority routing rather than weighted routing.
@@ -39,9 +39,13 @@ Only one region should be active for platform writes at a time. The preview desi
 
 If the lock can't be acquired, stop. Don't change routing manually unless you are following an emergency break-glass process.
 
-## Failover decision matrix
+## Target failover decision matrix
 
-| Condition | Action |
+![PROJECT SOURCE: regional templates and scripts implemented upstream and pending public import. PUBLIC PREVIEW: design and placeholder only, no runnable production failover. TARGET: operator-controlled component repair or regional failover with split-brain guards.](../../../../assets/diagrams/platform-failover-decision-1.svg)
+
+_Figure: The complete regional path is target and operator-run. Missing any guard stops failover without a routing change; the diagram is not evidence that failover completed in public preview._
+
+| Condition | Target operator action |
 | --- | --- |
 | Single transient health probe failure | Wait and monitor |
 | Control plane revision unhealthy | Roll back or redeploy Container Apps |
@@ -50,7 +54,9 @@ If the lock can't be acquired, stop. Don't change routing manually unless you ar
 | Primary hub unreachable | Activate or redeploy the secondary hub |
 | Full regional outage confirmed | Execute regional failover with approval |
 
-## Regional failover steps
+## Target operator regional failover steps
+
+The full failover flow is a target procedure. The project-source script is pending public import, and no operator can run this complete path from the public preview tree today.
 
 1. Confirm the outage isn't a local auth, quota, or deployment issue.
 2. Confirm secondary-region capacity and quota.
@@ -62,7 +68,7 @@ If the lock can't be acquired, stop. Don't change routing manually unless you ar
 8. Verify `/health`, `/graphql`, `/mcp`, and `/ws/events`.
 9. Log the reason, operator, regions, status, and duration.
 
-Example placeholder command:
+This example is a placeholder for the pending project-source script; it is not runnable from the public preview:
 
 ```powershell
 pwsh -NoProfile -File .\src\scripts\Invoke-RegionalFailover.ps1 `
@@ -75,7 +81,7 @@ pwsh -NoProfile -File .\src\scripts\Invoke-RegionalFailover.ps1 `
   -OperatorId "operator@contoso.com"
 ```
 
-## Failback steps
+## Target operator failback steps
 
 1. Wait until the primary region is stable.
 2. Verify state replication and service health.
@@ -87,7 +93,7 @@ pwsh -NoProfile -File .\src\scripts\Invoke-RegionalFailover.ps1 `
 8. Watch errors for at least 15 minutes.
 9. Record actual recovery time and any data loss window.
 
-## Validation checklist
+## Target validation checklist
 
 - [ ] Active endpoint is healthy.
 - [ ] Portal loads.

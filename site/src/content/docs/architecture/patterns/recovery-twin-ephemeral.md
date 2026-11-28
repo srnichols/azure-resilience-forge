@@ -12,13 +12,13 @@ sidebar:
 This pattern describes in-development infrastructure and orchestration. It is not validated for production recovery.
 :::
 
-An ephemeral Recovery Twin is an isolated Forge Cell that is created on demand, used for a recovery event or test, and then destroyed. It is the lowest-standing-cost Recovery Twin pattern because the recovery environment does not exist until you need it.
+An ephemeral Recovery Twin is intended to create an isolated Forge Cell on demand, use it for a recovery event or test, and remove it afterwards. It targets low standing Cell compute cost because the recovery environment does not exist between events, but backups, retained evidence, monitoring, and storage still incur cost.
 
-This pattern uses the same foundation as the [validation drill](/azure-resilience-forge/architecture/patterns/validation-drill/), but the purpose is different: a validation drill proves recoverability, while a Recovery Twin gives you a clean place to recover or investigate during an incident.
+This pattern uses the same foundation as the [validation drill](/azure-resilience-forge/architecture/patterns/validation-drill/), but the purpose is different: the target drill validates a restore, while the target Recovery Twin gives responders a clean place to recover or investigate during an incident. The current drill uses mock stages 2 to 5, and cleanup is a separate operator-run script.
 
-![Ephemeral Recovery Twin lifecycle before, during, and after a recovery event](../../../../assets/diagrams/recovery-twin-ephemeral-1.svg)
+![CURRENT: retained backup/evidence costs and operator-run cleanup. TARGET: real restore, complete validation, measured RTO/RPO, Sentinel publication, retained proof, and verified automatic cleanup.](../../../../assets/diagrams/recovery-twin-ephemeral-1.svg)
 
-_Figure: Ephemeral Recovery Twin lifecycle._
+_Figure: CURRENT infrastructure scaffolding versus the TARGET ephemeral Recovery Twin lifecycle. The Cell is not created automatically for an incident today, and retained costs do not fall to zero._
 
 ## When to use it
 
@@ -37,11 +37,11 @@ The pattern has three states:
 
 | State | What exists | Cost profile |
 | --- | --- | --- |
-| Before activation | Backups, manifests, IaC templates, and retained evidence. | Storage and normal monitoring costs only. |
-| During recovery | A Forge Cell with network isolation, compute, storage, private endpoints, managed identities, monitoring, and plug-in runtime. | Azure resources consumed during the event. |
-| After teardown | Temporary compute, networking, restore storage, and identities are removed. Evidence is retained. | Returns to standing storage and evidence costs. |
+| Before activation | Backups, manifests, IaC templates, and retained evidence. | Backup/evidence storage and normal monitoring costs remain. |
+| During recovery | TARGET: a Forge Cell with network isolation, compute, storage, private endpoints, managed identities, monitoring, and a real restore runtime. | Azure Cell resources are consumed during the event. |
+| After teardown | CURRENT: an operator runs the cleanup script and verifies removal. TARGET: automatic, verified cleanup. Evidence is retained. | Returns to standing backup, evidence, storage, and monitoring costs. |
 
-The activation flow starts from a manual action, schedule, alert, or agent-confirmed workflow. Forge deploys the cell using Bicep, applies tags and expiry metadata, configures monitoring, and invokes the restore plug-in. When the event ends, the teardown step deletes the temporary environment and verifies cleanup.
+The target activation flow starts from a manual action, schedule, alert, or agent-confirmed workflow. Forge is intended to deploy the cell with Bicep, apply tags and expiry metadata, configure monitoring, and invoke a real restore plug-in. Today, the drill path uses mock stages 2 to 5, and the operator runs `Invoke-TtlCleanup.ps1` separately; it does not provide automatic incident cleanup.
 
 ## Components
 
@@ -49,10 +49,10 @@ The activation flow starts from a manual action, schedule, alert, or agent-confi
 | --- | --- |
 | Bicep cell modules | Provision network isolation, private endpoints, Key Vault, storage, optional Azure Bastion, monitoring, and managed identities. |
 | Backup plug-in | Restores or mounts data into the cell through the vendor-neutral contract. |
-| Azure Blob Storage | Holds immutable backup copies or restored evidence where configured. |
-| Microsoft Defender for Cloud | Scans restored assets and provides security posture signals. |
-| Microsoft Sentinel | Receives drill and recovery telemetry in the customer workspace. |
-| Azure Resource Graph | Supports inventory and cleanup verification. |
+| Azure Blob Storage | Can hold retained backups or evidence where configured; those retained copies still incur storage cost. |
+| Microsoft Defender for Cloud | Target source for checks and security posture signals from restored assets. |
+| Microsoft Sentinel | Target publication destination in the customer workspace; end-to-end publication and proof are not verified today. |
+| Azure Resource Graph | Supports inventory and operator-run cleanup verification. |
 
 ## Design decisions
 
@@ -68,7 +68,7 @@ The activation flow starts from a manual action, schedule, alert, or agent-confi
 | --- | --- |
 | Provisioning time | Include cell deployment time in your RTO planning. The current templates are in development and timings are environment-specific. |
 | Restore time | Restore duration depends on backup platform, recovery point location, data volume, and rehydration tier. |
-| Cleanup | Use expiry tags and teardown verification so canceled or failed runs do not leave orphaned resources. |
+| Cleanup | An operator runs the cleanup script and verifies removal. Expiry tags can support that action; automatic teardown is target behavior. |
 | Access | Prefer Azure Bastion or private administrative paths. Do not expose SSH or RDP directly. |
 | Evidence | Store reports and Sentinel records outside the ephemeral cell so they remain available after teardown. |
 

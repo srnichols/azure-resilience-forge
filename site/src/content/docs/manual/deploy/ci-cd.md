@@ -9,6 +9,10 @@ sidebar:
 The public repository validates code, scripts, documentation, and publication content in GitHub Actions. Azure deployment remains an operator-driven step through the preview-before-apply installer; no public workflow signs in to or changes an Azure environment.
 :::
 
+![Public validation and downstream Azure deployment flow, showing public CI stopping before a separate operator lane previews, reviews, applies, and verifies changes](../../../../assets/diagrams/deployment-ci-cd.svg)
+
+_Figure: Public CI validates the repository and stops. A separate operator or downstream path must preview, review, apply, and verify independently._
+
 ## Current pull request checks
 
 | Workflow | Trigger and scope | Validation performed |

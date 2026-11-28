@@ -11,6 +11,14 @@ This procedure hasn't been validated end to end yet. Commands and parameters may
 
 Forge upgrades should be treated like infrastructure changes: review the difference, preview with `what-if`, test in non-production, and only then apply to production-like cells.
 
+:::tip[Decision rule]
+A successful command is not a completed validation. Promote only after the intended resources, health checks, and environment-specific drill evidence are reviewed; otherwise return to the last known-good template and parameters.
+:::
+
+![Forge upgrade flow from target review, local validation, and what-if through stop, apply, promote, or previewed code rollback decisions](../../../../assets/diagrams/upgrade-rollback-flow.svg)
+
+_Figure: The intended upgrade flow stops on unexpected destructive change and uses a previewed code rollback when environment checks are unacceptable. It is guidance, not evidence that an upgrade or rollback completed._
+
 ## Upgrade principles
 
 | Principle | Practice |

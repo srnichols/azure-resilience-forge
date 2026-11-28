@@ -1,0 +1,71 @@
+<svg width="1200" height="510" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 510" role="img" aria-labelledby="title desc" style="font-family:'Segoe UI',sans-serif;background:#ffffff">
+  <title id="title">How to read Forge readiness status</title>
+  <desc id="desc">A four-stage ladder separates public preview surfaces from implemented and tested code, capabilities still in development, and live production acceptance.</desc>
+  <rect width="1200" height="510" fill="#ffffff"/>
+  <text x="42" y="46" fill="#1f1f1f" font-size="26" font-weight="700">How to read Forge readiness</text>
+  <text x="42" y="75" fill="#5b5b5b" font-size="15">A surface can be usable in preview while the recovery outcome is not yet proven for production.</text>
+
+  <g aria-label="Public preview">
+    <rect x="40" y="112" width="250" height="270" rx="8" fill="#eef6ff" stroke="#0b6aab" stroke-width="2"/>
+    <rect x="40" y="112" width="250" height="8" rx="4" fill="#0b6aab"/>
+    <circle cx="72" cy="153" r="18" fill="#0b6aab"/>
+    <path d="M64 153l6 6 11-13" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="102" y="160" fill="#0b3355" font-size="20" font-weight="700">Public preview</text>
+    <text x="60" y="204" fill="#1f1f1f" font-size="15" font-weight="600">You can run it now</text>
+    <text x="60" y="235" fill="#424242" font-size="14">- Operations portal</text>
+    <text x="60" y="262" fill="#424242" font-size="14">- MCP, GraphQL, events</text>
+    <text x="60" y="289" fill="#424242" font-size="14">- Demo and deployment docs</text>
+    <text x="60" y="345" fill="#0b3355" font-size="13" font-weight="600">Evidence: local or demo mode</text>
+  </g>
+
+  <path d="M290 246h24l-10-10m10 10-10 10" fill="none" stroke="#605e5c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <g aria-label="Implemented and tested">
+    <rect x="320" y="112" width="250" height="270" rx="8" fill="#edf8f5" stroke="#08745f" stroke-width="2"/>
+    <rect x="320" y="112" width="250" height="8" rx="4" fill="#08745f"/>
+    <circle cx="352" cy="153" r="18" fill="#08745f"/>
+    <path d="M344 154l6 6 11-14" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="382" y="160" fill="#073f34" font-size="20" font-weight="700">Implemented + tested</text>
+    <text x="340" y="204" fill="#1f1f1f" font-size="15" font-weight="600">Code and offline proof exist</text>
+    <text x="340" y="235" fill="#424242" font-size="14">- Private Entra bootstrap</text>
+    <text x="340" y="262" fill="#424242" font-size="14">- Cosmos and auth adapters</text>
+    <text x="340" y="289" fill="#424242" font-size="14">- Scan and stage catalogs</text>
+    <text x="340" y="345" fill="#073f34" font-size="13" font-weight="600">Evidence: fixtures or lab</text>
+  </g>
+
+  <path d="M570 246h24l-10-10m10 10-10 10" fill="none" stroke="#605e5c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <g aria-label="In development">
+    <rect x="600" y="112" width="250" height="270" rx="8" fill="#fff7df" stroke="#8a5a00" stroke-width="2"/>
+    <rect x="600" y="112" width="250" height="8" rx="4" fill="#8a5a00"/>
+    <circle cx="632" cy="153" r="18" fill="#8a5a00"/>
+    <path d="M632 143v13m0 7v1" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+    <text x="662" y="160" fill="#5b3a00" font-size="20" font-weight="700">In development</text>
+    <text x="620" y="204" fill="#1f1f1f" font-size="15" font-weight="600">Capability is incomplete</text>
+    <text x="620" y="235" fill="#424242" font-size="14">- Real restore providers</text>
+    <text x="620" y="262" fill="#424242" font-size="14">- Measured recovery proof</text>
+    <text x="620" y="289" fill="#424242" font-size="14">- Production failover</text>
+    <text x="620" y="345" fill="#5b3a00" font-size="13" font-weight="600">Evidence: partial or simulated</text>
+  </g>
+
+  <path d="M850 246h24l-10-10m10 10-10 10" fill="none" stroke="#605e5c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <g aria-label="Not yet production-ready">
+    <rect x="880" y="112" width="280" height="270" rx="8" fill="#f4f4f4" stroke="#605e5c" stroke-width="2"/>
+    <rect x="880" y="112" width="280" height="8" rx="4" fill="#605e5c"/>
+    <circle cx="912" cy="153" r="18" fill="#605e5c"/>
+    <path d="M905 146l14 14m0-14-14 14" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+    <text x="942" y="151" fill="#323130" font-size="20" font-weight="700">Live acceptance</text>
+    <text x="942" y="176" fill="#323130" font-size="20" font-weight="700">still required</text>
+    <text x="900" y="213" fill="#1f1f1f" font-size="15" font-weight="600">Not a production claim</text>
+    <text x="900" y="244" fill="#424242" font-size="14">- Real sign-in acceptance</text>
+    <text x="900" y="271" fill="#424242" font-size="14">- Cosmos restart and scale-out</text>
+    <text x="900" y="298" fill="#424242" font-size="14">- Real restore, repoint, delete</text>
+    <text x="900" y="345" fill="#323130" font-size="13" font-weight="600">Evidence: owner-gated</text>
+  </g>
+
+  <rect x="40" y="413" width="1120" height="62" rx="8" fill="#f7f7f7" stroke="#8a8886"/>
+  <text x="64" y="440" fill="#323130" font-size="14" font-weight="700">Key</text>
+  <text x="118" y="440" fill="#424242" font-size="14">Public preview means the surface is usable. It does not mean a real backup, drill, or recovery has been proven.</text>
+  <text x="118" y="461" fill="#424242" font-size="14">Live Azure evidence and measured production outcomes are the gates for changing recovery capabilities to a stronger release status.</text>
+</svg>

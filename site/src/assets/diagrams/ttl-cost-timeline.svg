@@ -1,0 +1,94 @@
+<svg width="1320" height="700" viewBox="0 0 1320 700" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="ttl-cost-title ttl-cost-desc" style="font-family:'Segoe UI',sans-serif">
+  <title id="ttl-cost-title">TTL and cost control timeline</title>
+  <desc id="ttl-cost-desc">A qualitative timeline shows cost controls before deployment, during cell operation, at the operator-run cleanup deadline, and after teardown. Operators select a validation TTL, tag resources, assign a cleanup owner, run cleanup when due, and verify deletion without treating expiry as automatic teardown, a recovery objective, or a guaranteed spend amount.</desc>
+
+  <defs>
+    <marker id="ttl-arrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0 0L10 5L0 10Z" fill="#605E5C"/>
+    </marker>
+  </defs>
+
+  <rect width="1320" height="700" fill="#FFFFFF"/>
+  <text x="660" y="44" text-anchor="middle" fill="#242424" font-size="24" font-weight="700">TTL and cost control timeline</text>
+  <text x="660" y="72" text-anchor="middle" fill="#605E5C" font-size="15">Use lifecycle controls to keep temporary recovery resources attributable and bounded.</text>
+
+  <line x1="92" y1="184" x2="1228" y2="184" stroke="#8A8886" stroke-width="4" marker-end="url(#ttl-arrow)"/>
+
+  <circle cx="118" cy="184" r="14" fill="#0078D4"/>
+  <circle cx="342" cy="184" r="14" fill="#107C10"/>
+  <circle cx="566" cy="184" r="14" fill="#5C2D91"/>
+  <circle cx="790" cy="184" r="14" fill="#986F0B"/>
+  <circle cx="1014" cy="184" r="14" fill="#A4262C"/>
+  <circle cx="1216" cy="184" r="14" fill="#323130"/>
+
+  <text x="118" y="130" text-anchor="middle" fill="#0078D4" font-size="15" font-weight="700">PLAN</text>
+  <text x="342" y="130" text-anchor="middle" fill="#107C10" font-size="15" font-weight="700">CREATE</text>
+  <text x="566" y="130" text-anchor="middle" fill="#5C2D91" font-size="15" font-weight="700">VALIDATE</text>
+  <text x="790" y="130" text-anchor="middle" fill="#7A5710" font-size="15" font-weight="700">EXPIRY</text>
+  <text x="1014" y="130" text-anchor="middle" fill="#A4262C" font-size="15" font-weight="700">TEARDOWN</text>
+  <text x="1216" y="130" text-anchor="middle" fill="#323130" font-size="15" font-weight="700">VERIFY</text>
+
+  <text x="118" y="224" text-anchor="middle" fill="#323130" font-size="13" font-weight="700">Check before use</text>
+  <text x="342" y="224" text-anchor="middle" fill="#323130" font-size="13" font-weight="700">Resources begin to exist</text>
+  <text x="566" y="224" text-anchor="middle" fill="#323130" font-size="13" font-weight="700">Recovery proof window</text>
+  <text x="790" y="224" text-anchor="middle" fill="#323130" font-size="13" font-weight="700">Operator cleanup due</text>
+  <text x="1014" y="224" text-anchor="middle" fill="#323130" font-size="13" font-weight="700">Delete temporary resources</text>
+  <text x="1216" y="224" text-anchor="middle" fill="#323130" font-size="13" font-weight="700">Confirm ownership and state</text>
+
+  <path d="M342 256V280H790V256" stroke="#5C2D91" stroke-width="3"/>
+  <rect x="454" y="280" width="224" height="38" rx="19" fill="#F5F0FA" stroke="#5C2D91"/>
+  <text x="566" y="305" text-anchor="middle" fill="#5C2D91" font-size="13" font-weight="700">Operator-selected TTL window</text>
+
+  <rect x="42" y="356" width="224" height="236" rx="8" fill="#F4F9FD" stroke="#0078D4" stroke-width="2"/>
+  <text x="154" y="390" text-anchor="middle" fill="#0078D4" font-size="16" font-weight="700">Plan controls</text>
+  <line x1="66" y1="406" x2="242" y2="406" stroke="#BEDDF2" stroke-width="2"/>
+  <text x="68" y="438" fill="#323130" font-size="13" font-weight="700">Capacity</text>
+  <text x="68" y="461" fill="#605E5C" font-size="12">Check region and quota</text>
+  <text x="68" y="493" fill="#323130" font-size="13" font-weight="700">TTL</text>
+  <text x="68" y="516" fill="#605E5C" font-size="12">Fit the validation window</text>
+  <text x="68" y="548" fill="#323130" font-size="13" font-weight="700">Cleanup owner</text>
+  <text x="68" y="571" fill="#605E5C" font-size="12">Assign operator and teardown time</text>
+
+  <rect x="286" y="356" width="224" height="236" rx="8" fill="#F7FBF7" stroke="#107C10" stroke-width="2"/>
+  <text x="398" y="390" text-anchor="middle" fill="#107C10" font-size="16" font-weight="700">Create controls</text>
+  <line x1="310" y1="406" x2="486" y2="406" stroke="#BEDDBE" stroke-width="2"/>
+  <text x="312" y="438" fill="#323130" font-size="13" font-weight="700">Tags</text>
+  <text x="312" y="461" fill="#605E5C" font-size="12">Cell, workload, owner, expiry</text>
+  <text x="312" y="493" fill="#323130" font-size="13" font-weight="700">Scope</text>
+  <text x="312" y="516" fill="#605E5C" font-size="12">Group resources for attribution</text>
+  <text x="312" y="548" fill="#323130" font-size="13" font-weight="700">Budgets</text>
+  <text x="312" y="571" fill="#605E5C" font-size="12">Use alerts at chosen scope</text>
+
+  <rect x="530" y="356" width="264" height="236" rx="8" fill="#F5F0FA" stroke="#5C2D91" stroke-width="2"/>
+  <text x="662" y="390" text-anchor="middle" fill="#5C2D91" font-size="16" font-weight="700">Operate controls</text>
+  <line x1="554" y1="406" x2="770" y2="406" stroke="#D6C8E8" stroke-width="2"/>
+  <text x="556" y="438" fill="#323130" font-size="13" font-weight="700">Ephemeral resources</text>
+  <text x="556" y="461" fill="#605E5C" font-size="12">Keep active only for the proof window</text>
+  <text x="556" y="493" fill="#323130" font-size="13" font-weight="700">Telemetry</text>
+  <text x="556" y="516" fill="#605E5C" font-size="12">Collect focused operational evidence</text>
+  <text x="556" y="548" fill="#323130" font-size="13" font-weight="700">Retention</text>
+  <text x="556" y="571" fill="#605E5C" font-size="12">Review evidence and log requirements</text>
+
+  <rect x="814" y="356" width="224" height="236" rx="8" fill="#FFF8E7" stroke="#986F0B" stroke-width="2"/>
+  <text x="926" y="390" text-anchor="middle" fill="#7A5710" font-size="16" font-weight="700">Expiry controls</text>
+  <line x1="838" y1="406" x2="1014" y2="406" stroke="#E7C977" stroke-width="2"/>
+  <text x="840" y="438" fill="#323130" font-size="13" font-weight="700">Operator-run cleanup</text>
+  <text x="840" y="461" fill="#605E5C" font-size="12">Run cleanup using tags or outputs</text>
+  <text x="840" y="493" fill="#323130" font-size="13" font-weight="700">If the cell is overdue</text>
+  <text x="840" y="516" fill="#605E5C" font-size="12">Escalate to the assigned owner</text>
+  <text x="840" y="548" fill="#323130" font-size="13" font-weight="700">Do not expect auto-delete</text>
+  <text x="840" y="571" fill="#605E5C" font-size="12">Expiry is a deadline, not a trigger</text>
+
+  <rect x="1058" y="356" width="224" height="236" rx="8" fill="#FDF7F7" stroke="#A4262C" stroke-width="2"/>
+  <text x="1170" y="390" text-anchor="middle" fill="#A4262C" font-size="16" font-weight="700">Teardown controls</text>
+  <line x1="1082" y1="406" x2="1258" y2="406" stroke="#E7B7BA" stroke-width="2"/>
+  <text x="1084" y="438" fill="#323130" font-size="13" font-weight="700">Destroy the cell</text>
+  <text x="1084" y="461" fill="#605E5C" font-size="12">Remove temporary resources</text>
+  <text x="1084" y="493" fill="#323130" font-size="13" font-weight="700">Check the result</text>
+  <text x="1084" y="516" fill="#605E5C" font-size="12">Find orphaned or expired resources</text>
+  <text x="1084" y="548" fill="#323130" font-size="13" font-weight="700">Reconcile cost view</text>
+  <text x="1084" y="571" fill="#605E5C" font-size="12">Use tags and resource groups</text>
+
+  <rect x="238" y="624" width="844" height="46" rx="8" fill="#F3F2F1" stroke="#8A8886"/>
+  <text x="660" y="653" text-anchor="middle" fill="#323130" font-size="14" font-weight="700">TTL is an operator-run cleanup boundary, not automatic teardown or an RTO/RPO promise.</text>
+</svg>

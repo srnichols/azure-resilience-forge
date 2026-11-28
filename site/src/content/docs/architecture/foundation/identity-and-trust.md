@@ -10,9 +10,9 @@ sidebar:
 
 Forge assumes a recovery environment must not trust production blindly. During a ransomware event or a validation drill, the production identity system might be unavailable, misconfigured, or compromised. Forge uses managed identities, Microsoft Entra ID controls, privileged access workflows, and time-bounded shadow identities to keep each Forge Cell isolated.
 
-![Identity and trust boundary diagram showing one-way shadow identity provisioning, managed identities, PIM, and audit telemetry](../../../../assets/diagrams/identity-trust-boundaries-1.svg)
+![TARGET ARCHITECTURE / NOT LIVE PROOF: planned one-way shadow identity boundaries, PIM, managed identity, Sentinel audit, and approved cleanup](../../../../assets/diagrams/identity-trust-boundaries-1.svg)
 
-_Figure: Identity and trust boundaries for a Forge Cell._
+_Figure: Target identity and trust boundaries. Shadow identity, Sentinel automation, and breach cleanup aren't validated end to end._
 
 ## Components
 

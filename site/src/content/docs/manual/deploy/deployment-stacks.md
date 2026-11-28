@@ -1,17 +1,25 @@
 ---
 title: Deployment Stacks
-description: Use Azure Deployment Stacks to manage Forge Cell lifecycle, deny settings, and cleanup.
+description: Target pattern for managing Forge Cell lifecycle, deny settings, and operator cleanup after public import.
 sidebar:
   order: 2
 ---
 
-:::caution[Preview]
-This procedure hasn't been validated end to end yet. Commands and parameters may change before the first release.
+:::caution[Public release boundary]
+The Forge Cell templates referenced here are implemented in project source and pending public import. This public preview release tree does not contain those templates, so this target procedure is not runnable here.
 :::
 
-Azure Deployment Stacks manage a group of Azure resources as a unit. They are useful for Forge because a cell contains many related resources and ephemeral cells must be cleaned up reliably.
+Azure Deployment Stacks manage a group of Azure resources as a unit. They are useful for the target Forge design because a cell contains many related resources and ephemeral cells must be cleaned up reliably.
 
 Learn more in the Azure documentation for [Deployment Stacks](https://learn.microsoft.com/azure/azure-resource-manager/bicep/deployment-stacks).
+
+:::note[Lifecycle boundary]
+A Deployment Stack is an infrastructure ownership boundary. After the templates are imported, it can create, update, list, deny, or delete managed resources, but it doesn't prove that a restore or drill succeeded.
+:::
+
+![PROJECT SOURCE: six Forge Cell modules implemented upstream and pending public import. PUBLIC PREVIEW: no runnable cell stack. TARGET: four twin workflows with live validation proof and automatic cleanup.](../../../../assets/diagrams/cell-and-twins-1.svg)
+
+_Figure: Stack management is a target after public import. The source Validation Twin uses mock stages 2 to 5 and operator-run cleanup; the complete live flow is not available in this public preview._
 
 ## Why use stacks for Forge?
 
@@ -32,9 +40,9 @@ Learn more in the Azure documentation for [Deployment Stacks](https://learn.micr
 
 Keep break-glass access separate and audited. Do not use deny settings as a substitute for least-privilege role assignments.
 
-## Create a subscription stack
+## Target: create a subscription stack
 
-Forge Cell templates are subscription-scoped and create their own resource group, so use one subscription-scope stack per Forge Cell:
+In project source, Forge Cell templates are subscription-scoped and create their own resource group. After public import, use one subscription-scope stack per Forge Cell. The template path below is absent from this public preview and the command is not runnable from this release tree:
 
 ```powershell
 az stack sub create `
@@ -72,9 +80,9 @@ az stack sub show `
   --output table
 ```
 
-## Delete an ephemeral cell
+## Target: delete an ephemeral cell
 
-For short-lived Validation Twins, delete the stack together with everything it manages, including the cell's resource group:
+After public import, an operator can delete the stack together with everything it manages, including the cell's resource group. This is not automatic cleanup and is not a live public-preview procedure:
 
 ```powershell
 az stack sub delete `

@@ -8,13 +8,17 @@ sidebar:
     variant: caution
 ---
 
-The validation drill pipeline is the repeatable workflow that turns a backup into evidence. It creates or uses an isolated Validation Twin, restores data, checks that data and the environment, then produces a recovery confidence score.
+The validation drill pipeline is the target repeatable workflow that turns a backup into evidence. It creates or uses an isolated Validation Twin, restores data, checks that data and the environment, then produces a recovery confidence score.
 
-The implementation is in development. It has been exercised with a mock backup plug-in, not with real production backups. Its deploy and cleanup ends have also run on real Azure in a test subscription, but the score from that run isn't evidence that anything can be recovered, because the mock plug-in supplied stages 2 to 5.
+:::caution[Public release boundary]
+The six-stage Bicep/PowerShell implementation described here exists in project source and is pending public import. It is not runnable from this public preview release tree. The public-preview portal has a separate simulated workflow.
+:::
 
-![Five plain steps (create the cell, restore, check the restore, test the application, score and clean up) mapped to the six stages of the pipeline, with a timeline showing the recovery point as the recent data you would lose and the recovery time as how long you are down](../../../../assets/diagrams/drill-steps-and-clock-1.svg)
+In project source, the pipeline has been exercised with a mock backup plug-in, not with real production backups. Its deploy and cleanup ends have also run on real Azure in a test subscription, but the score from that run isn't evidence that anything can be recovered, because the mock plug-in supplied stages 2 to 5. Cleanup uses a separate operator-run script and is not automatic.
 
-_Figure: A drill in five steps, and what recovery time and recovery point mean._
+![PROJECT SOURCE: a six-stage mock-backed pipeline implemented upstream and pending public import. PUBLIC PREVIEW: portal simulation only. TARGET: real restore, measured RTO/RPO, Sentinel publication, retained live evidence, and automatic cleanup.](../../../../assets/diagrams/drill-steps-and-clock-1.svg)
+
+_Figure: Source stages 2 to 5 use mock evidence and are not present in the public release tree. RTO/RPO measurement and automatic cleanup are target capabilities._
 
 ## Steps, stages, and stations
 
@@ -27,11 +31,11 @@ Four words describe the same drill at different levels, so it helps to keep them
 | Station | One of the five jobs a plug-in can do in the control plane's pipeline view: Ingest, Scan, Forensics, Validate, and Recover. | 5 |
 | Module | One switchable check or action that runs inside a stage, such as a scan module in stage 4. A module isn't a plug-in. | Varies |
 
-The steps and stages line up like this: step 1 is stage 1, step 2 is stage 2, step 3 is stages 3 and 4, step 4 is stage 5, and step 5 is stage 6. Cleanup isn't one of the six stages. Every Validation Twin records an expiry time, and a separate cleanup script, `Invoke-TtlCleanup.ps1`, deletes it when you run it. The script deletes a resource group only when the group's own tags show that it belongs to the drill, and it refuses otherwise. The drill driver doesn't run it for you. In restore-provider mode the driver does remove the resources that the restore created when the drill ends, but never the twin. [First validation drill](/azure-resilience-forge/manual/recovery/first-validation-drill/#postflight-cleanup) shows how to run the cleanup script and confirm that the twin is gone.
+In project source, the steps and stages line up like this: step 1 is stage 1, step 2 is stage 2, step 3 is stages 3 and 4, step 4 is stage 5, and step 5 is stage 6. These scripts are pending public import. Cleanup isn't one of the six stages. Every project-source Validation Twin records an expiry time, and a separate operator-run script, `Invoke-TtlCleanup.ps1`, deletes it when an operator runs the script. The script deletes a resource group only when the group's own tags show that it belongs to the drill, and it refuses otherwise. The driver doesn't run it automatically. In restore-provider mode, the project-source driver removes the resources that the restore created when the drill ends, but never the twin. [First validation drill](/azure-resilience-forge/manual/recovery/first-validation-drill/#postflight-cleanup) documents the source procedure after public import.
 
 ## Pipeline stages
 
-The current PowerShell driver runs six stages in order:
+The project-source PowerShell driver runs six stages in order. The public preview release tree does not contain these scripts:
 
 | Stage | Script | Purpose |
 | --- | --- | --- |
@@ -105,7 +109,11 @@ Plug-ins run behind a sandbox boundary and should not reach production directly.
 
 The scoring module is deterministic and uses four dimensions:
 
-| Dimension | Weight in current module | What it represents |
+![Six drill stages from deployment through scoring, the four project-source score weights pending public import, and an evidence gate that keeps simulated, unverified, or partial results from being called a pass](../../../../assets/diagrams/drill-stage-score-1.svg)
+
+_Figure: The project-source stage flow produces a number, while live evidence and complete coverage determine whether that number can be used as a pass. The public preview does not run this pipeline._
+
+| Dimension | Weight in the project-source module | What it represents |
 | --- | --- | --- |
 | `dataHealth` | 30% | Restore success, data integrity, and clean backup signals. |
 | `infraHealth` | 20% | Recovery environment readiness and infrastructure checks. |
@@ -121,9 +129,9 @@ Scores are returned on a 0-100 scale with grades:
 | 50-69.9 | Fair |
 | 0-49.9 | Poor |
 
-The current pass threshold is 70. A missing dimension fails closed instead of returning a misleading success. A score of 70 or more on live evidence is a pass, but a pass doesn't by itself mean that every recovery target was met, because the score blends several dimensions. Nothing measures recovery time or recovery point yet, so a pass says nothing about them.
+The project-source pass threshold is 70. A missing dimension fails closed instead of returning a misleading success. A score of 70 or more on live evidence is a pass, but a pass doesn't by itself mean that every recovery target was met, because the score blends several dimensions. The pending public source path does not measure recovery time or recovery point, so a pass says nothing about them.
 
-A score is quotable only when every stage that feeds it used live evidence. When the mock plug-in supplied the evidence, the score is graded **Simulated**. When a plug-in didn't mark its evidence as live, it's graded **Unverified**. Neither is a pass or a recovery result, whatever the number says. The last line of a drill's output says which case applies: see [Interpret the result](/azure-resilience-forge/manual/recovery/first-validation-drill/#interpret-the-result).
+A score is quotable only when every stage that feeds it used live evidence. When the mock plug-in supplied the evidence, the score is graded **Simulated**. When a plug-in didn't mark its evidence as live, it's graded **Unverified**. Neither is a pass or a recovery result, whatever the number says. The last line of a project-source drill's output says which case applies: see [Interpret the result](/azure-resilience-forge/manual/recovery/first-validation-drill/#interpret-the-result).
 
 When stage 4 runs scan modules, `securityHealth` comes from the scan result and is coverage-aware: a module that is off, skipped, or only partly covered can lower it and never raises it. The stage 6 result file also records an overall result of `pass`, `partial`, `fail`, or `error`. `partial` means that nothing failed but a scored scan module wasn't complete, and it's never a pass.
 

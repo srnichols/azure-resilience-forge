@@ -14,9 +14,9 @@ A Forge Cell is temporary by default. Forge creates it for a validation drill or
 The validation drill pipeline is in development. The six-stage flow exists, and a separate cleanup script removes the cell when you run it. The flow has been exercised with a mock backup plug-in rather than real backup platforms.
 :::
 
-![Forge Cell lifecycle showing schedule, provision, rehydrate, validate, report, and destroy stages](../../../../assets/diagrams/cell-lifecycle-1.svg)
+![TARGET ARCHITECTURE / NOT LIVE PROOF: planned Forge Cell stages from scheduled request through restore, validation, evidence, and verified cleanup](../../../../assets/diagrams/cell-lifecycle-1.svg)
 
-_Figure: Forge Cell lifecycle from request through cleanup._
+_Figure: Target Forge Cell lifecycle. Scheduled triggers, live restore, measured results, Sentinel publication, and automatic cleanup aren't validated; cleanup is operator-run today._
 
 ## Components
 

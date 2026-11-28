@@ -50,9 +50,9 @@ These examples use made-up companies and numbers to show the idea.
 
 **Northwind has a ransomware scare.** Northwind suspects that its newest backups contain the attacker's tools. It restores older recovery points into a clean room, scans them in isolation, and promotes only a copy that a person has approved. Clean-room recovery is in development.
 
-![Two lanes of steps. A drill restores, scans, tests, scores and keeps the evidence, then cleans up the cell. A clean room restores, scans, confirms the copy is clean, has a person decide, and only then promotes a clean copy to production.](../../../../assets/diagrams/drill-vs-incident-1.svg)
+![TARGET ARCHITECTURE / NOT LIVE PROOF: planned drill and clean-room lanes. The portal currently demonstrates sample data, not live recovery proof.](../../../../assets/diagrams/drill-vs-incident-1.svg)
 
-_Figure: A drill is practice. A clean room is the real thing._
+_Figure: Target drill and clean-room flows. Cleanup is operator-run today; automatic cleanup and live production promotion remain planned._
 
 ## When Forge may not be worth it
 

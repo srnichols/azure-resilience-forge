@@ -1,4 +1,11 @@
-<svg viewBox="0 0 1060 480" fill="none" xmlns="http://www.w3.org/2000/svg" style="font-family:'Segoe UI',sans-serif;">
+<svg width="1060" height="522" viewBox="0 0 1060 522" fill="none" xmlns="http://www.w3.org/2000/svg" style="font-family:'Segoe UI',sans-serif;" role="img" aria-labelledby="cell-lifecycle-1-title cell-lifecycle-1-desc">
+<title id="cell-lifecycle-1-title">Target architecture: Forge Cell lifecycle</title>
+<desc id="cell-lifecycle-1-desc">Target lifecycle for scheduled or on-demand Forge Cell workflows. It is not live proof: restore, measurement, evidence publication, and automatic cleanup remain planned or in development pending end-to-end validation.</desc>
+
+<rect x="10" y="8" width="360" height="28" rx="4" fill="#fff4ce" stroke="#835b00" stroke-width="1.5"/>
+<text x="190" y="27" fill="#835b00" font-size="12" font-weight="700" text-anchor="middle">TARGET ARCHITECTURE / NOT LIVE PROOF</text>
+
+<g transform="translate(0 42)">
             <!-- Azure Platform Badge -->
             <rect x="940" y="4" width="110" height="22" rx="4" fill="#0078d4"/>
             <text x="995" y="19" fill="#fff" font-size="10" font-weight="600" text-anchor="middle">Microsoft Azure</text>
@@ -8,8 +15,8 @@
             </defs>
 
             <!-- Title -->
-            <text x="530" y="24" text-anchor="middle" fill="#323130" font-size="16" font-weight="700">Forge Cell lifecycle — Six stages</text>
-            <text x="530" y="42" text-anchor="middle" fill="#605e5c" font-size="11">Applies to recovery and validation workflows</text>
+            <text x="530" y="24" text-anchor="middle" fill="#323130" font-size="16" font-weight="700">Forge Cell lifecycle — six target stages</text>
+            <text x="530" y="42" text-anchor="middle" fill="#605e5c" font-size="11">Planned recovery and validation workflow; not live proof</text>
 
             <!-- ══════════ TIMELINE ══════════ -->
             <line x1="80" y1="130" x2="980" y2="130" stroke="#edebe9" stroke-width="3"/>
@@ -20,13 +27,13 @@
 
             <rect x="64" y="172" width="112" height="130" rx="8" fill="#fff" stroke="#0078d4" stroke-width="1.5"/>
             <image href="data:image/svg+xml;base64,PHN2ZyBpZD0iZTBjMmEyZjAtZTY0Ny00ZjAxLWI5MWItYWZiN2JmMTUwNDBkIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxOCIgaGVpZ2h0PSIxOCIgdmlld0JveD0iMCAwIDE4IDE4Ij48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImE3ZjczMWE5LTVjNTgtNDRmNC04MDM3LTNjMzYyN2U5ODAwOCIgeDE9IjguNDUiIHkxPSIxMS40NyIgeDI9IjguNDUiIHkyPSI2LjI0IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMTk4YWIzIiAvPjxzdG9wIG9mZnNldD0iMC4xNiIgc3RvcC1jb2xvcj0iIzFmOWFjMiIgLz48c3RvcCBvZmZzZXQ9IjAuNSIgc3RvcC1jb2xvcj0iIzI5YmFkZSIgLz48c3RvcCBvZmZzZXQ9IjAuOCIgc3RvcC1jb2xvcj0iIzMwY2RlZiIgLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMzMmQ0ZjUiIC8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PHRpdGxlPkljb24tbWFuYWdlLTMxNjwvdGl0bGU+PGVsbGlwc2UgY3g9IjguNDUiIGN5PSI4Ljg1IiByeD0iMi42IiByeT0iMi42MSIgZmlsbD0idXJsKCNhN2Y3MzFhOS01YzU4LTQ0ZjQtODAzNy0zYzM2MjdlOTgwMDgpIiAvPjxlbGxpcHNlIGN4PSIxNS43MyIgY3k9IjQuNzciIHJ4PSIxLjI3IiByeT0iMS4yOCIgZmlsbD0iIzMyYmVkZCIgLz48ZWxsaXBzZSBjeD0iMTUuNzMiIGN5PSI4Ljk1IiByeD0iMS4yNyIgcnk9IjEuMjgiIGZpbGw9IiMzMmJlZGQiIC8+PGVsbGlwc2UgY3g9IjE1LjczIiBjeT0iMTMuMTIiIHJ4PSIxLjI3IiByeT0iMS4yOCIgZmlsbD0iIzMyYmVkZCIgLz48ZWxsaXBzZSBjeD0iMTIuODMiIGN5PSI2LjkxIiByeD0iMS4yNyIgcnk9IjEuMjgiIGZpbGw9IiM1MGU2ZmYiIC8+PGVsbGlwc2UgY3g9IjEyLjgzIiBjeT0iMTEuMDkiIHJ4PSIxLjI3IiByeT0iMS4yOCIgZmlsbD0iIzUwZTZmZiIgLz48cGF0aCBkPSJNMi40MSw1LjU4QS4yNC4yNCwwLDAsMSwyLjUsNS41TDguMzIsMi4xMWMuMDgsMCw1LDIuNzgsNSwyLjc4YS4yNC4yNCwwLDAsMCwuMzYtLjIxVjMuNTlhLjI0LjI0LDAsMCwwLS4xMi0uMjFTOC40LjQ2LDguMzMuNUwxLjExLDQuNjQsMSw0LjcyWiIgZmlsbD0iIzk0OTQ5NCIgLz48cGF0aCBkPSJNMTMuMywxMy4xNCw4LjU2LDE1Ljg3YS4zNS4zNSwwLDAsMS0uMTEsMHYxLjZhLjIuMiwwLDAsMCwuMTEsMGw1LTIuODZhLjI0LjI0LDAsMCwwLC4xMi0uMlYxMy4zNUEuMjQuMjQsMCwwLDAsMTMuMywxMy4xNFoiIGZpbGw9IiM5NDk0OTQiIC8+PHBhdGggZD0iTTguNDUsMTUuOWEuMzEuMzEsMCwwLDEtLjEzLDBMMi41LDEyLjQ3YS4yMi4yMiwwLDAsMS0uMTItLjJWNS43YS4yNy4yNywwLDAsMSwwLS4xMkwxLDQuNzJhLjI4LjI4LDAsMCwwLDAsLjEzdjguMjdhLjI0LjI0LDAsMCwwLC4xMS4yMWw3LjIyLDQuMTRhLjI0LjI0LDAsMCwwLC4xMiwwWiIgZmlsbD0iI2IzYjNiMyIgLz48L3N2Zz4=" x="70" y="176" width="20" height="20"/>
-            <text x="120" y="196" text-anchor="middle" fill="#0078d4" font-size="13" font-weight="700">Schedule</text>
+            <text x="120" y="196" text-anchor="middle" fill="#0078d4" font-size="12" font-weight="700">Schedule (planned)</text>
             <line x1="76" y1="204" x2="164" y2="204" stroke="#edebe9" stroke-width="1"/>
-            <text x="120" y="222" text-anchor="middle" fill="#323130" font-size="10">DR drill trigger</text>
-            <text x="120" y="240" text-anchor="middle" fill="#605e5c" font-size="9">Customer portal</text>
-            <text x="120" y="254" text-anchor="middle" fill="#605e5c" font-size="9">Plug-in API</text>
-            <text x="120" y="268" text-anchor="middle" fill="#605e5c" font-size="9">Cron schedule</text>
-            <text x="120" y="282" text-anchor="middle" fill="#605e5c" font-size="9">Incident trigger</text>
+            <text x="120" y="222" text-anchor="middle" fill="#323130" font-size="10">Validation drill trigger</text>
+            <text x="120" y="240" text-anchor="middle" fill="#605e5c" font-size="9">Customer portal (target)</text>
+            <text x="120" y="254" text-anchor="middle" fill="#605e5c" font-size="9">Plug-in API (target)</text>
+            <text x="120" y="268" text-anchor="middle" fill="#605e5c" font-size="8">Scheduled trigger (planned)</text>
+            <text x="120" y="282" text-anchor="middle" fill="#605e5c" font-size="8">Incident trigger (planned)</text>
 
             <!-- Owner badge -->
             <rect x="72" y="308" width="96" height="20" rx="10" fill="#f3f0ff" stroke="#8661c5" stroke-width="1"/>
@@ -84,13 +91,13 @@
 
             <rect x="600" y="172" width="100" height="130" rx="8" fill="#fff" stroke="#7719aa" stroke-width="1.5"/>
             <image href="data:image/svg+xml;base64,PHN2ZyBpZD0iZmU2MmM0ZGEtYWI5OC00YmIzLWExYTUtOWEyMmIyMjk2MTRjIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxOCIgaGVpZ2h0PSIxOCIgdmlld0JveD0iMCAwIDE4IDE4Ij48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImYzNjEzNmU2LWY1NjgtNDEzNC1hYjZmLWMwZmVmYmMwNGY4MyIgeDE9IjkiIHkxPSIxNi43OTUiIHgyPSI5IiB5Mj0iMS4yMDUiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM1ZTk2MjQiIC8+PHN0b3Agb2Zmc2V0PSIwLjMyMSIgc3RvcC1jb2xvcj0iIzYzOWQyNiIgLz48c3RvcCBvZmZzZXQ9IjAuNzk0IiBzdG9wLWNvbG9yPSIjNmZiMTJhIiAvPjxzdG9wIG9mZnNldD0iMC45OTkiIHN0b3AtY29sb3I9IiM3NmJjMmQiIC8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PGc+PHBhdGggZD0iTTE2LjA4Myw4LjQzOGMwLDQuNTcxLTUuNjI2LDguMjUtNi44NSw5YS40NDkuNDQ5LDAsMCwxLS40NjYsMGMtMS4yMjQtLjc0Ny02Ljg1LTQuNDI2LTYuODUtOXYtNS41QS40NC40NCwwLDAsMSwyLjM1MSwyLjVDNi43MjgsMi4zODYsNS43Mi41LDksLjVzMi4yNzIsMS44ODYsNi42NDksMmEuNDQuNDQsMCwwLDEsLjQzNC40MzVaIiBmaWxsPSIjNzZiYzJkIiAvPjxwYXRoIGQ9Ik0xNS41LDguNDg1YzAsNC4xOTEtNS4xNiw3LjU2Ni02LjI4Miw4LjI1YS40MTIuNDEyLDAsMCwxLS40MjgsMEM3LjY2NCwxNi4wNTEsMi41LDEyLjY3NiwyLjUsOC40ODVWMy40NDFhLjQuNCwwLDAsMSwuNC0uNEM2LjkxNiwyLjkzNSw1Ljk5MiwxLjIwNSw5LDEuMjA1czIuMDg0LDEuNzMsNi4xLDEuODM3YS40LjQsMCwwLDEsLjQuNFoiIGZpbGw9InVybCgjZjM2MTM2ZTYtZjU2OC00MTM0LWFiNmYtYzBmZWZiYzA0ZjgzKSIgLz48cGF0aCBkPSJNMTEuODUzLDcuNjZoLS40MDhsMC0xLjQxN2EyLjY1MiwyLjY1MiwwLDAsMC0uNy0xLjgwOSwyLjM1OCwyLjM1OCwwLDAsMC0zLjQ4MywwLDIuNjA2LDIuNjA2LDAsMCwwLS43LDEuODA4VjcuNjZINi4xNDdhLjMyOC4zMjgsMCwwLDAtLjMyNi4zMnYzLjY4MmEuMzI5LjMyOSwwLDAsMCwuMzI2LjMyaDUuNzA2YS4zMjkuMzI5LDAsMCwwLC4zMjYtLjMyVjcuOThBLjMyOC4zMjgsMCwwLDAsMTEuODUzLDcuNjZabS0xLjU0OSwwSDcuN1Y2LjIxOWExLjQzNCwxLjQzNCwwLDAsMSwuNDEtLjk5LDEuMiwxLjIsMCwwLDEsMS43ODgsMCwxLjM5NCwxLjM5NCwwLDAsMSwuMTUzLjJoMGExLjQ0NSwxLjQ0NSwwLDAsMSwuMjU4Ljc5MVoiIGZpbGw9IiNmZmYiIC8+PHBhdGggZD0iTTYuMTQ4LDcuNjU4aDUuNzA1YS4zMjguMzI4LDAsMCwxLC4yMS4wOEw1LjkzOCwxMS45YS4zMTMuMzEzLDAsMCwxLS4xMTYtLjI0MVY3Ljk3OUEuMzI4LjMyOCwwLDAsMSw2LjE0OCw3LjY1OFoiIGZpbGw9IiNiM2IzYjMiIG9wYWNpdHk9IjAuMTUiIC8+PHBhdGggZD0iTTExLjg1Myw3LjY1OEg2LjE0N2EuMzI4LjMyOCwwLDAsMC0uMjA5LjA4TDEyLjA2MiwxMS45YS4zMTQuMzE0LDAsMCwwLC4xMTctLjI0MVY3Ljk3OUEuMzI5LjMyOSwwLDAsMCwxMS44NTMsNy42NThaIiBmaWxsPSIjYTNhM2EzIiBvcGFjaXR5PSIwLjA5IiAvPjwvZz48L3N2Zz4=" x="606" y="176" width="20" height="20"/>
-            <text x="650" y="196" text-anchor="middle" fill="#7719aa" font-size="12" font-weight="700">Validate</text>
+            <text x="650" y="196" text-anchor="middle" fill="#7719aa" font-size="12" font-weight="700">Validate (target)</text>
             <line x1="612" y1="204" x2="688" y2="204" stroke="#edebe9" stroke-width="1"/>
-            <text x="650" y="222" text-anchor="middle" fill="#323130" font-size="9">Boot apps, run tests</text>
-            <text x="650" y="238" text-anchor="middle" fill="#605e5c" font-size="8">AD, SQL, SAP checks</text>
-            <text x="650" y="252" text-anchor="middle" fill="#605e5c" font-size="8">RTO/RPO measure</text>
-            <text x="650" y="266" text-anchor="middle" fill="#605e5c" font-size="8">Defender scan</text>
-            <text x="650" y="280" text-anchor="middle" fill="#605e5c" font-size="8">Chaos injection</text>
+            <text x="650" y="222" text-anchor="middle" fill="#323130" font-size="8">Target: boot and run checks</text>
+            <text x="650" y="238" text-anchor="middle" fill="#605e5c" font-size="8">AD, SQL, SAP checks (target)</text>
+            <text x="650" y="252" text-anchor="middle" fill="#605e5c" font-size="8">Measure RTO/RPO (target)</text>
+            <text x="650" y="266" text-anchor="middle" fill="#605e5c" font-size="8">Defender scan (planned)</text>
+            <text x="650" y="280" text-anchor="middle" fill="#605e5c" font-size="8">Chaos injection (planned)</text>
 
             <rect x="608" y="308" width="84" height="20" rx="10" fill="#f3f0ff" stroke="#8661c5" stroke-width="1"/>
             <text x="650" y="322" text-anchor="middle" fill="#8661c5" font-size="8" font-weight="600">All Parties</text>
@@ -105,13 +112,13 @@
 
             <rect x="744" y="172" width="100" height="130" rx="8" fill="#fff" stroke="#986f0b" stroke-width="1.5"/>
             <image href="data:image/svg+xml;base64,PHN2ZyBpZD0iYjM4OGU5NDQtNTUwOS00OWM5LTg0ZDctZjM4YmZmYTk5NWIyIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxOCIgaGVpZ2h0PSIxOCIgdmlld0JveD0iMCAwIDE4IDE4Ij48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImE5OTdlMjAzLTFkN2QtNGNiOS1iMTMxLTVkYzQ0ZTAyOWI0NiIgeDE9IjUuMjMiIHkxPSIxNy40NSIgeDI9IjUuMjMiIHkyPSI4LjA5IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMTk4OGQ5IiAvPjxzdG9wIG9mZnNldD0iMC45IiBzdG9wLWNvbG9yPSIjNTRhZWYwIiAvPjwvbGluZWFyR3JhZGllbnQ+PGxpbmVhckdyYWRpZW50IGlkPSJlMTIyZTlkOC1hZWU1LTRmMWEtYTYwZS1iMWVhZTM1NWRhYTUiIHgxPSIxMS41IiB5MT0iMTIuNDUiIHgyPSIxMS41IiB5Mj0iMC41NSIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzE5OGFiMyIgLz48c3RvcCBvZmZzZXQ9IjAuMDEiIHN0b3AtY29sb3I9IiMxOThiYjQiIC8+PHN0b3Agb2Zmc2V0PSIwLjQ0IiBzdG9wLWNvbG9yPSIjMjdiMmQ3IiAvPjxzdG9wIG9mZnNldD0iMC43OSIgc3RvcC1jb2xvcj0iIzJmY2JlZCIgLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMzMmQ0ZjUiIC8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PHRpdGxlPkljb24tbWFuYWdlLTMwNzwvdGl0bGU+PHBhdGggZD0iTTUuNTksMTMuMTNIOS45MXY0LjMySDUuNTlaTTEuMTUsMTcuNDVINC44N1YxMy4xM0guNTV2My43MkEuNi42LDAsMCwwLDEuMTUsMTcuNDVabS0uNi01SDQuODdWOC4wOUguNTVaIiBmaWxsPSJ1cmwoI2E5OTdlMjAzLTFkN2QtNGNiOS1iMTMxLTVkYzQ0ZTAyOWI0NikiIC8+PHBhdGggZD0iTTExLjUuNTVhNS44OSw1Ljg5LDAsMCwxLDUuOTUsNiw1Ljg5LDUuODksMCwwLDEtNS45NSw1Ljk1SDUuNTVWNi41QTUuODksNS44OSwwLDAsMSwxMS41LjU1WiIgZmlsbC1ydWxlPSJldmVub2RkIiBmaWxsPSJ1cmwoI2UxMjJlOWQ4LWFlZTUtNGYxYS1hNjBlLWIxZWFlMzU1ZGFhNSkiIC8+PHJlY3QgeD0iNy41OSIgeT0iNS42NSIgd2lkdGg9IjEuMzYiIGhlaWdodD0iNC4wOCIgZmlsbD0iI2ZmZiIgLz48cmVjdCB4PSIxMC4zMSIgeT0iNy4wMSIgd2lkdGg9IjEuMzYiIGhlaWdodD0iMi43MiIgZmlsbD0iI2ZmZiIgLz48cmVjdCB4PSIxMy4wMyIgeT0iNC4yOSIgd2lkdGg9IjEuMzYiIGhlaWdodD0iNS40NCIgZmlsbD0iI2ZmZiIgLz48L3N2Zz4=" x="750" y="176" width="20" height="20"/>
-            <text x="794" y="196" text-anchor="middle" fill="#986f0b" font-size="12" font-weight="700">Report</text>
+            <text x="794" y="196" text-anchor="middle" fill="#986f0b" font-size="12" font-weight="700">Report (target)</text>
             <line x1="756" y1="204" x2="832" y2="204" stroke="#edebe9" stroke-width="1"/>
-            <text x="794" y="222" text-anchor="middle" fill="#323130" font-size="9">Compliance evidence</text>
-            <text x="794" y="238" text-anchor="middle" fill="#605e5c" font-size="8">Recovery confidence score</text>
-            <text x="794" y="252" text-anchor="middle" fill="#605e5c" font-size="8">3-2-1+ validation</text>
-            <text x="794" y="266" text-anchor="middle" fill="#605e5c" font-size="8">Signed report</text>
-            <text x="794" y="280" text-anchor="middle" fill="#605e5c" font-size="8">Auditor / insurer</text>
+            <text x="794" y="222" text-anchor="middle" fill="#323130" font-size="8">Target validation evidence</text>
+            <text x="794" y="238" text-anchor="middle" fill="#605e5c" font-size="8">Recovery confidence score (target)</text>
+            <text x="794" y="252" text-anchor="middle" fill="#605e5c" font-size="8">3-2-1+ checks (target)</text>
+            <text x="794" y="266" text-anchor="middle" fill="#605e5c" font-size="8">Signed report (planned)</text>
+            <text x="794" y="280" text-anchor="middle" fill="#605e5c" font-size="8">Audience to be defined</text>
 
             <rect x="752" y="308" width="84" height="20" rx="10" fill="#fff8e1" stroke="#986f0b" stroke-width="1"/>
             <text x="794" y="322" text-anchor="middle" fill="#986f0b" font-size="8" font-weight="600">Platform</text>
@@ -126,16 +133,16 @@
 
             <rect x="890" y="172" width="100" height="130" rx="8" fill="#fff" stroke="#a4262c" stroke-width="1.5"/>
             <image href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxOCIgaGVpZ2h0PSIxOCIgdmlld0JveD0iMCAwIDE4IDE4Ij48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImJlNDk4NDcyLTI5MGEtNGM1Yy1iYzlkLTVjYmJiODdjZmZkOCIgeDE9IjkiIHgyPSI5IiB5Mj0iMTMuNSIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2U4MzIzMSIgLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNjZTE4MTciIC8+PC9saW5lYXJHcmFkaWVudD48bGluZWFyR3JhZGllbnQgaWQ9ImI4MmM5YmIyLWYxNzYtNDNjNy1iZmNhLWNkMTQwM2NlNTBiNCIgeDE9IjE2LjYxIiB5MT0iMTYuNzUiIHgyPSI0LjM4IiB5Mj0iNC4zIiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHN0b3Agb2Zmc2V0PSIwLjA0IiBzdG9wLWNvbG9yPSIjYTgwMDAwIiAvPjxzdG9wIG9mZnNldD0iMC4zMiIgc3RvcC1jb2xvcj0iI2EzMDMwMiIgLz48c3RvcCBvZmZzZXQ9IjAuNjMiIHN0b3AtY29sb3I9IiM5NjBjMDYiIC8+PHN0b3Agb2Zmc2V0PSIwLjcxIiBzdG9wLWNvbG9yPSIjOTEwZjA4IiAvPjxzdG9wIG9mZnNldD0iMC43NCIgc3RvcC1jb2xvcj0iIzhiMGUwNyIgLz48c3RvcCBvZmZzZXQ9IjAuNzkiIHN0b3AtY29sb3I9IiM3OTBhMDUiIC8+PHN0b3Agb2Zmc2V0PSIwLjg1IiBzdG9wLWNvbG9yPSIjNWIwNTAyIiAvPjxzdG9wIG9mZnNldD0iMC44OSIgc3RvcC1jb2xvcj0iIzQwMCIgLz48L2xpbmVhckdyYWRpZW50PjxsaW5lYXJHcmFkaWVudCBpZD0iYmM0YWVkMzgtZjVhZS00NDFiLWJiYjQtZjY5ZWI1NWZjZWNmIiB4MT0iMTcuMzgiIHkxPSIxNi4zMiIgeDI9IjExLjYxIiB5Mj0iNy42NCIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPjxzdG9wIG9mZnNldD0iMC4zNSIgc3RvcC1jb2xvcj0iI2E4MDAwMCIgLz48c3RvcCBvZmZzZXQ9IjAuNTIiIHN0b3AtY29sb3I9IiNhMjA0MDIiIC8+PHN0b3Agb2Zmc2V0PSIwLjc1IiBzdG9wLWNvbG9yPSIjOTEwZjA4IiAvPjxzdG9wIG9mZnNldD0iMC44IiBzdG9wLWNvbG9yPSIjOGIwZTA3IiAvPjxzdG9wIG9mZnNldD0iMC44NyIgc3RvcC1jb2xvcj0iIzc5MGEwNSIgLz48c3RvcCBvZmZzZXQ9IjAuOTQiIHN0b3AtY29sb3I9IiM1YjA1MDIiIC8+PHN0b3Agb2Zmc2V0PSIwLjk5IiBzdG9wLWNvbG9yPSIjNDAwIiAvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxwYXRoIGQ9Ik0xMC4xOCw5VjMuMzJMMCwxMy41VjRBNC45LDQuOSwwLDAsMSwxLjMzLDEuMzEsNC40Myw0LjQzLDAsMCwxLDQuMjcsMEgxMy41TDE4LDQuNSwxMy41LDlaIiBmaWxsPSJ1cmwoI2JlNDk4NDcyLTI5MGEtNGM1Yy1iYzlkLTVjYmJiODdjZmZkOCkiIC8+PHBhdGggZD0iTTcuODIsOXY1LjY4TDE4LDQuNVYxNGE0LjksNC45LDAsMCwxLTEuMzMsMi43MUE0LjQ5LDQuNDksMCwwLDEsMTMuNzMsMThINC41TDAsMTMuNSw0LjUsOVoiIGZpbGw9InVybCgjYjgyYzliYjItZjE3Ni00M2M3LWJmY2EtY2QxNDAzY2U1MGI0KSIgLz48cGF0aCBkPSJNNy44MiwxNC42OCwxOCw0LjVWMTRhNC45LDQuOSwwLDAsMS0xLjMzLDIuNzFBNC40OSw0LjQ5LDAsMCwxLDEzLjczLDE4WiIgZmlsbD0idXJsKCNiYzRhZWQzOC1mNWFlLTQ0MWItYmJiNC1mNjllYjU1ZmNlY2YpIiAvPjwvc3ZnPg==" x="896" y="176" width="20" height="20"/>
-            <text x="940" y="196" text-anchor="middle" fill="#a4262c" font-size="12" font-weight="700">Destroy</text>
+            <text x="940" y="196" text-anchor="middle" fill="#a4262c" font-size="12" font-weight="700">Clean up (target)</text>
             <line x1="902" y1="204" x2="978" y2="204" stroke="#edebe9" stroke-width="1"/>
-            <text x="940" y="222" text-anchor="middle" fill="#323130" font-size="9">Cell torn down</text>
-            <text x="940" y="238" text-anchor="middle" fill="#605e5c" font-size="8">az group delete</text>
-            <text x="940" y="252" text-anchor="middle" fill="#605e5c" font-size="8">or TTL auto-destroy</text>
-            <text x="940" y="266" text-anchor="middle" fill="#605e5c" font-size="8">Shadow ID deleted</text>
-            <text x="940" y="280" text-anchor="middle" fill="#605e5c" font-size="8">Audit log preserved</text>
+            <text x="940" y="222" text-anchor="middle" fill="#323130" font-size="8">Target: verified teardown</text>
+            <text x="940" y="238" text-anchor="middle" fill="#605e5c" font-size="8">Operator cleanup script</text>
+            <text x="940" y="252" text-anchor="middle" fill="#605e5c" font-size="8">TTL auto-cleanup: target</text>
+            <text x="940" y="266" text-anchor="middle" fill="#605e5c" font-size="8">Identity cleanup: target</text>
+            <text x="940" y="280" text-anchor="middle" fill="#605e5c" font-size="8">Evidence retention: target</text>
 
             <rect x="898" y="308" width="84" height="20" rx="10" fill="#e6f1fb" stroke="#0078d4" stroke-width="1"/>
-            <text x="940" y="322" text-anchor="middle" fill="#0078d4" font-size="8" font-weight="600">Azure (auto)</text>
+            <text x="940" y="322" text-anchor="middle" fill="#0078d4" font-size="7" font-weight="600">Manual now / auto target</text>
 
             <!-- ══════════ STAMPS PATTERN: BELOW ══════════ -->
             <rect x="30" y="360" width="1000" height="110" rx="10" fill="#faf9f8" stroke="#edebe9" stroke-width="1.5"/>
@@ -188,5 +195,5 @@
             <rect x="900" y="418" width="120" height="36" rx="6" fill="#fff" stroke="#edebe9" stroke-width="1"/>
             <text x="960" y="436" text-anchor="middle" fill="#605e5c" font-size="9">Shared per Stamp:</text>
             <text x="960" y="448" text-anchor="middle" fill="#605e5c" font-size="9">FW • Bastion • Logs • KV</text>
-
+</g>
         </svg>

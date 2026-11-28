@@ -1,21 +1,29 @@
 ---
 title: Quickstart
-description: Preview the fastest path to a first Forge Cell deployment in a non-production subscription.
+description: Target Forge Cell deployment steps for after public import; not runnable from the current public preview tree.
 sidebar:
   order: 3
 ---
 
-:::caution[Preview]
-This procedure hasn't been validated end to end yet. Commands and parameters may change before the first release.
+:::caution[Public release boundary]
+The Forge Cell Bicep path below is implemented in project source and pending public import. The referenced templates do not exist in this public preview release tree, so this is a target procedure and its commands are not runnable here.
 :::
 
-This quickstart deploys an empty Forge Cell. It doesn't restore a backup, run a drill, or produce a score. To see what a drill looks like, start with [Try Forge in 10 minutes](/azure-resilience-forge/manual/get-started/explore-the-portal/), which needs no Azure subscription.
+The target quickstart deploys an empty Forge Cell only. It doesn't restore a backup, run a drill, or produce a score. The runnable public preview is [Try Forge in 10 minutes](/azure-resilience-forge/manual/get-started/explore-the-portal/), which shows simulated portal behavior and needs no Azure subscription.
 
-Use this quickstart to understand the intended flow for deploying a first Forge Cell. Run it only in a non-production subscription.
+:::note[Target quickstart boundary]
+After public import, the target commands stop after infrastructure deployment and resource checks. They don't create a recovery point, restore a workload, or produce drill evidence. Project-source Validation Twin stages 2 to 5 are mock, and cleanup is operator-run.
+:::
 
-## Before you start
+![PROJECT SOURCE: a Forge Cell and mock Validation Twin path implemented upstream and pending public import. PUBLIC PREVIEW: no runnable cell deployment. TARGET: real restore, checks, measured RTO/RPO, proof, and automatic cleanup.](../../../../assets/diagrams/cell-and-twins-1.svg)
 
-Complete [Prerequisites](/azure-resilience-forge/manual/get-started/prerequisites/) first. You need Azure CLI, Bicep, PowerShell 7, Azure Developer CLI (`azd`), .NET 10 SDK, Git, and permission to create role assignments.
+_Figure: The diagram is a target deployment map, not a public-preview command path. The imported source path uses mock stages 2 to 5 and operator-run cleanup._
+
+Use these steps to understand the intended flow after public import. Run any later deployment only in a non-production subscription.
+
+## Target procedure after public import
+
+After the Forge Cell templates are imported, complete [Prerequisites](/azure-resilience-forge/manual/get-started/prerequisites/) first. The project-source path uses Azure CLI, Bicep, PowerShell 7, Azure Developer CLI (`azd`), .NET 10 SDK, Git, and permission to create role assignments. None of the cell commands below are runnable from the public preview tree today.
 
 ## 1. Clone and sign in
 
@@ -77,13 +85,14 @@ az resource list `
 
 The provisioning state should be `Succeeded`, and the resource group should contain networking, identity, storage, and monitoring resources. Exact names and counts may change before release.
 
-## Clean up
+## Target operator cleanup
 
-A Validation Twin is designed to be torn down after a drill. To remove it now:
+After a future drill, an operator must remove the Validation Twin; automatic cleanup is not implemented in the project-source path. The public preview cannot run this command:
 
 ```powershell
 az group delete --name rg-forge-vtwin-dev-001 --yes
 ```
+
 ## Related
 
 - [Deployment guide](/azure-resilience-forge/manual/deploy/deployment-guide/)

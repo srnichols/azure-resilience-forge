@@ -1,4 +1,11 @@
-<svg viewBox="0 0 1060 700" fill="none" xmlns="http://www.w3.org/2000/svg" style="font-family:'Segoe UI',sans-serif;">
+<svg width="1060" height="742" viewBox="0 0 1060 742" fill="none" xmlns="http://www.w3.org/2000/svg" style="font-family:'Segoe UI',sans-serif;" role="img" aria-labelledby="identity-trust-boundaries-1-title identity-trust-boundaries-1-desc">
+<title id="identity-trust-boundaries-1-title">Target architecture: identity trust boundaries</title>
+<desc id="identity-trust-boundaries-1-desc">Target identity trust boundaries for Forge Cells. It is not live proof: shadow identity provisioning, Microsoft Sentinel telemetry, breach response, and cleanup automation remain planned or require end-to-end validation.</desc>
+
+<rect x="10" y="8" width="360" height="28" rx="4" fill="#fff4ce" stroke="#835b00" stroke-width="1.5"/>
+<text x="190" y="27" fill="#835b00" font-size="12" font-weight="700" text-anchor="middle">TARGET ARCHITECTURE / NOT LIVE PROOF</text>
+
+<g transform="translate(0 42)">
             <!-- Azure Platform Badge -->
             <rect x="940" y="4" width="110" height="22" rx="4" fill="#0078d4"/>
             <text x="995" y="19" fill="#fff" font-size="10" font-weight="600" text-anchor="middle">Microsoft Azure</text>
@@ -12,8 +19,8 @@
             </defs>
 
             <!-- Title -->
-            <text x="530" y="28" text-anchor="middle" fill="#323130" font-size="16" font-weight="700">Shadow Identity Model &amp; Trust Boundaries</text>
-            <text x="530" y="46" text-anchor="middle" fill="#605e5c" font-size="11">Production identity is never connected to the Recovery Twin recovery environment</text>
+            <text x="530" y="28" text-anchor="middle" fill="#323130" font-size="16" font-weight="700">Target shadow identity model and trust boundaries</text>
+            <text x="530" y="46" text-anchor="middle" fill="#605e5c" font-size="11">Target boundary: no direct trust from production identity into a Recovery Twin cell</text>
 
             <!-- ══════════ PRODUCTION ENTRA TENANT ══════════ -->
             <rect x="30" y="70" width="300" height="200" rx="10" fill="#fff8e1" stroke="#986f0b" stroke-width="1.5"/>
@@ -51,19 +58,19 @@
             <path d="M180 270 L180 310 L460 310 L460 330" stroke="#0078d4" stroke-width="1.5" stroke-dasharray="6 3" fill="none"/>
             <polygon points="456,328 460,336 464,328" fill="#0078d4"/>
             <rect x="250" y="296" width="150" height="20" rx="10" fill="#e6f1fb" stroke="#0078d4" stroke-width="1"/>
-            <text x="325" y="310" text-anchor="middle" fill="#0078d4" font-size="9" font-weight="600">One-way sync (read-only)</text>
+            <text x="325" y="310" text-anchor="middle" fill="#0078d4" font-size="8" font-weight="600">Target one-way sync (read-only)</text>
             <use href="#flow-num" x="210" y="278" width="22" height="22"/>
             <text x="221" y="293" fill="#fff" font-size="11" font-weight="700" text-anchor="middle">1</text>
 
             <!-- ══════════ SHADOW IDENTITY PROVISIONING ══════════ -->
             <rect x="350" y="340" width="360" height="120" rx="10" fill="#e6f1fb" stroke="#0078d4" stroke-width="1.5"/>
-            <text x="370" y="366" fill="#0078d4" font-size="13" font-weight="700">Shadow Identity Provisioning</text>
-            <text x="370" y="384" fill="#605e5c" font-size="10">Graph API sync (production → Recovery Twin)</text>
+            <text x="370" y="366" fill="#0078d4" font-size="13" font-weight="700">Planned shadow identity provisioning</text>
+            <text x="370" y="384" fill="#605e5c" font-size="10">Target Graph API sync: production → Recovery Twin</text>
 
-            <text x="370" y="406" fill="#323130" font-size="10">&#9654; Selected users only (PIM-activated)</text>
-            <text x="370" y="422" fill="#323130" font-size="10">&#9654; No passwords synced — new temporary credentials</text>
-            <text x="370" y="438" fill="#323130" font-size="10">&#9654; 24-hour max session TTL</text>
-            <text x="370" y="454" fill="#323130" font-size="10">&#9654; MFA required for all sessions</text>
+            <text x="370" y="406" fill="#323130" font-size="10">&#9654; Target: selected users, PIM-activated</text>
+            <text x="370" y="422" fill="#323130" font-size="10">&#9654; Target: no passwords, temporary credentials</text>
+            <text x="370" y="438" fill="#323130" font-size="10">&#9654; Proposed session limit: 24 hours maximum</text>
+            <text x="370" y="454" fill="#323130" font-size="10">&#9654; Target: MFA for every session</text>
 
             <use href="#flow-num" x="519" y="458" width="22" height="22"/>
             <text x="530" y="473" fill="#fff" font-size="11" font-weight="700" text-anchor="middle">2</text>
@@ -74,17 +81,17 @@
 
             <!-- ══════════ Recovery Twin Cell (Isolated Entra Boundary) ══════════ -->
             <rect x="350" y="510" width="680" height="170" rx="10" fill="#f9f9f9" stroke="#0078d4" stroke-width="2"/>
-            <text x="370" y="536" fill="#0078d4" font-size="14" font-weight="700">Recovery Twin Cell — Isolated Entra Boundary</text>
-            <text x="370" y="554" fill="#605e5c" font-size="10">Isolated boundary • No federation • No trust to production</text>
+            <text x="370" y="536" fill="#0078d4" font-size="14" font-weight="700">Target Recovery Twin cell — isolated identity boundary</text>
+            <text x="370" y="554" fill="#605e5c" font-size="10">Target boundary: no federation and no trust path to production</text>
 
             <!-- Shadow AD -->
             <rect x="370" y="570" width="160" height="80" rx="8" fill="#fff" stroke="#986f0b" stroke-width="1"/>
             <rect x="370" y="570" width="160" height="4" rx="2" fill="#986f0b"/>
             <image href="data:image/svg+xml;base64,PHN2ZyBpZD0iYmM5MzE2OWEtMjRjNC00Njg2LTlmMzctYzdlNGY1M2IzZDM0IiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxOCIgaGVpZ2h0PSIxOCIgdmlld0JveD0iMCAwIDE4IDE4Ij48ZGVmcz48cmFkaWFsR3JhZGllbnQgaWQ9ImZiMTE0YzkzLTdjMTYtNDU0MC04OTlhLTA3OTYwNDE2MjllNiIgY3g9IjkiIGN5PSI5IiByPSI4LjUiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj48c3RvcCBvZmZzZXQ9IjAuMTgiIHN0b3AtY29sb3I9IiM1ZWEwZWYiIC8+PHN0b3Agb2Zmc2V0PSIwLjU2IiBzdG9wLWNvbG9yPSIjNWM5ZmVlIiAvPjxzdG9wIG9mZnNldD0iMC42OSIgc3RvcC1jb2xvcj0iIzU1OWNlZCIgLz48c3RvcCBvZmZzZXQ9IjAuNzgiIHN0b3AtY29sb3I9IiM0YTk3ZTkiIC8+PHN0b3Agb2Zmc2V0PSIwLjg2IiBzdG9wLWNvbG9yPSIjMzk5MGU0IiAvPjxzdG9wIG9mZnNldD0iMC45MyIgc3RvcC1jb2xvcj0iIzIzODdkZSIgLz48c3RvcCBvZmZzZXQ9IjAuOTkiIHN0b3AtY29sb3I9IiMwODdiZDYiIC8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMDA3OGQ0IiAvPjwvcmFkaWFsR3JhZGllbnQ+PHJhZGlhbEdyYWRpZW50IGlkPSJlYzQ3OGJkMy01YjM4LTRlN2YtYjY2MS0xMWYzNTU1NzhiZmYiIGN4PSIzOC45NSIgY3k9IjE4Mi4wNyIgcj0iOS44OCIgZ3JhZGllbnRUcmFuc2Zvcm09InRyYW5zbGF0ZSgtMjguNzEgLTE2My4yNCkgc2NhbGUoMC45NCAwLjk0KSIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPjxzdG9wIG9mZnNldD0iMC4yNyIgc3RvcC1jb2xvcj0iI2ZmZDcwZiIgLz48c3RvcCBvZmZzZXQ9IjAuNDkiIHN0b3AtY29sb3I9IiNmZmNiMTIiIC8+PHN0b3Agb2Zmc2V0PSIwLjg4IiBzdG9wLWNvbG9yPSIjZmVhYzE5IiAvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2ZlYTExYiIgLz48L3JhZGlhbEdyYWRpZW50PjwvZGVmcz48dGl0bGU+SWNvbi1zZWN1cml0eS0yNDU8L3RpdGxlPjxwYXRoIGlkPSJhYWNmODMxMS1hMzE3LTQwMGYtYjYxMy03NGJkMDBkYTVjZTMiIGQ9Ik05LC41QTguNSw4LjUsMCwxLDAsMTcuNSw5LDguNTEsOC41MSwwLDAsMCw5LC41Wk05LDE2LjM0QTcuMzQsNy4zNCwwLDEsMSwxNi4zNCw5LDcuMzQsNy4zNCwwLDAsMSw5LDE2LjM0WiIgZmlsbD0idXJsKCNmYjExNGM5My03YzE2LTQ1NDAtODk5YS0wNzk2MDQxNjI5ZTYpIiAvPjxjaXJjbGUgY3g9IjkiIGN5PSI5IiByPSI3LjM0IiBmaWxsPSIjZmZmIiAvPjxnPjxwYXRoIGlkPSJiZDk4M2M0MS1kYjczLTQwZWMtYTRmNC1kYTEyMTNmYzk5MjQiIGQ9Ik0xMy40NCw3LjMzYTEuODQsMS44NCwwLDAsMCwwLTIuNTloMEwxMC4yOSwxLjU4YTEuODMsMS44MywwLDAsMC0yLjU4LDBoMEw0LjU2LDQuNzRhMS44NCwxLjg0LDAsMCwwLDAsMi41OUw3LjE4LDEwYS41MS41MSwwLDAsMSwuMTUuMzZ2NC44OGEuNjMuNjMsMCwwLDAsLjE4LjQ0bDEuMiwxLjJhLjQxLjQxLDAsMCwwLC41OCwwbDEuMTYtMS4xNmgwbC42OC0uNjhhLjI1LjI1LDAsMCwwLDAtLjM0bC0uNDktLjQ5YS4yNy4yNywwLDAsMSwwLS4zN2wuNDktLjQ5YS4yNS4yNSwwLDAsMCwwLS4zNGwtLjQ5LS40OWEuMjcuMjcsMCwwLDEsMC0uMzdsLjQ5LS40OWEuMjUuMjUsMCwwLDAsMC0uMzRsLS42OC0uNjl2LS4yNVpNOSwyLjM1QTEsMSwwLDAsMSw5LDQuNDIsMSwxLDAsMSwxLDksMi4zNVoiIGZpbGw9InVybCgjZWM0NzhiZDMtNWIzOC00ZTdmLWI2NjEtMTFmMzU1NTc4YmZmKSIgLz48cGF0aCBpZD0iYWQyZTdlNDQtOWJmZC00Nzc1LThiZjQtOGVmMjZhNTQ0OTIxIiBkPSJNOC4xOCwxNS4zaDBhLjIzLjIzLDAsMCwwLC4zOC0uMTd2LTRhLjI0LjI0LDAsMCwwLS4xMS0uMmgwYS4yMi4yMiwwLDAsMC0uMzQuMnY0QS4yOC4yOCwwLDAsMCw4LjE4LDE1LjNaIiBmaWxsPSIjZmY5MzAwIiBvcGFjaXR5PSIwLjc1IiAvPjxyZWN0IGlkPSJhOTk2ZmJmZi0zOTM2LTRiMjQtYjQwNy0zNjkzMzZjMTQzYmEiIHg9IjYuNDgiIHk9IjUuNzkiIHdpZHRoPSI1LjE3IiBoZWlnaHQ9IjAuNjEiIHJ4PSIwLjI4IiBmaWxsPSIjZmY5MzAwIiBvcGFjaXR5PSIwLjc1IiAvPjxyZWN0IGlkPSJiYjEyZDMxYy0zMzUyLTRhMTgtODdkZC1hMTY5YTRhODcyMWQiIHg9IjYuNDgiIHk9IjYuNzgiIHdpZHRoPSI1LjE3IiBoZWlnaHQ9IjAuNjEiIHJ4PSIwLjI4IiBmaWxsPSIjZmY5MzAwIiBvcGFjaXR5PSIwLjc1IiAvPjwvZz48L3N2Zz4=" x="375" y="576" width="20" height="20"/>
-            <text x="450" y="596" text-anchor="middle" fill="#986f0b" font-size="11" font-weight="600">Shadow AD Forest</text>
-            <text x="450" y="614" text-anchor="middle" fill="#605e5c" font-size="9">Temporary AD objects</text>
-            <text x="450" y="628" text-anchor="middle" fill="#605e5c" font-size="9">Destroyed with cell</text>
-            <text x="450" y="642" text-anchor="middle" fill="#605e5c" font-size="9">Per-cell isolation</text>
+            <text x="450" y="596" text-anchor="middle" fill="#986f0b" font-size="11" font-weight="600">Shadow AD Forest (target)</text>
+            <text x="450" y="614" text-anchor="middle" fill="#605e5c" font-size="9">Planned temporary AD objects</text>
+            <text x="450" y="628" text-anchor="middle" fill="#605e5c" font-size="8">Target deletion with verified cleanup</text>
+            <text x="450" y="642" text-anchor="middle" fill="#605e5c" font-size="9">Target per-cell isolation</text>
 
             <!-- Managed Identity -->
             <rect x="560" y="570" width="160" height="80" rx="8" fill="#fff" stroke="#00b7c3" stroke-width="1"/>
@@ -99,21 +106,21 @@
             <rect x="750" y="570" width="160" height="80" rx="8" fill="#fff" stroke="#7719aa" stroke-width="1"/>
             <rect x="750" y="570" width="160" height="4" rx="2" fill="#7719aa"/>
             <image href="data:image/svg+xml;base64,PHN2ZyBpZD0idXVpZC0yNmM4NmU4Yy02YWZkLTQ2OWMtOGViYS1jMDk5ZWRkOGZhNmIiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgd2lkdGg9IjE4IiBoZWlnaHQ9IjE4IiB2aWV3Qm94PSIwIDAgMTggMTgiPjxkZWZzPjxsaW5lYXJHcmFkaWVudCBpZD0idXVpZC1hOTVmNTQ2Yy0xYmFiLTQ1ZTMtYTk5Mi0zMmUxY2NkZjMyMDciIHgxPSItODUiIHkxPSI3NzcuNTE2IiB4Mj0iLTg1IiB5Mj0iNzk1LjUxNiIgZ3JhZGllbnRUcmFuc2Zvcm09InRyYW5zbGF0ZSg5NCA3OTUuNTE2KSBzY2FsZSgxIC0xKSIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzc3M2FkYyIgLz48c3RvcCBvZmZzZXQ9Ii44MiIgc3RvcC1jb2xvcj0iI2E2N2FmNCIgLz48L2xpbmVhckdyYWRpZW50PjxsaW5lYXJHcmFkaWVudCBpZD0idXVpZC1kNGZmMThiNC01ZDE5LTRhZmYtYWVkMy05MzYxMDhhNmZjOTMiIHgxPSI3Ljk5NiIgeTE9Ijc3OS45NjkiIHgyPSIxMi45MTEiIHkyPSI3ODUuNzE0IiBncmFkaWVudFRyYW5zZm9ybT0idHJhbnNsYXRlKDAgNzkxLjUxNikgc2NhbGUoMSAtMSkiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiMyMjUwODYiIC8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMDA1NWM1IiAvPjwvbGluZWFyR3JhZGllbnQ+PGxpbmVhckdyYWRpZW50IGlkPSJ1dWlkLWZkM2M0ZWQwLWE1ZmYtNDNjNC1iMDdlLWE0M2FhNzcxY2NjYiIgeDE9IjkiIHkxPSI3NzcuNDk3IiB4Mj0iOSIgeTI9Ijc5Mi4wMzYiIGdyYWRpZW50VHJhbnNmb3JtPSJ0cmFuc2xhdGUoMCA3OTEuNTE2KSBzY2FsZSgxIC0xKSIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzQ0ZGJmOSIgLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNjYmY4ZmYiIC8+PC9saW5lYXJHcmFkaWVudD48bGluZWFyR3JhZGllbnQgaWQ9InV1aWQtMWI4NmI2MTgtZmU1Mi00YTFlLWJhNTAtYTFhYWQ2MDE0MmMzIiB4MT0iNi45NyIgeTE9Ijc3OS4xOTYiIHgyPSI2Ljk3IiB5Mj0iNzkxLjcwMyIgZ3JhZGllbnRUcmFuc2Zvcm09InRyYW5zbGF0ZSgwIDc5MS41MTYpIHNjYWxlKDEgLTEpIiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjNmRmIiAvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzAyOTRlNCIgLz48L2xpbmVhckdyYWRpZW50PjxsaW5lYXJHcmFkaWVudCBpZD0idXVpZC1iNTFlZjgwZC0yY2ZjLTQ3OGEtYTM4Zi00NmM3NDNiZmI5MWQiIHgxPSIxMi40NjMiIHkxPSI3NzYuNTQ2IiB4Mj0iMTIuNDYzIiB5Mj0iNzg4LjkwOSIgZ3JhZGllbnRUcmFuc2Zvcm09InRyYW5zbGF0ZSgwIDc5MS41MTYpIHNjYWxlKDEgLTEpIiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMDQxNjQyIiAvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzA0MTY0MiIgc3RvcC1vcGFjaXR5PSIuMjUiIC8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PGNpcmNsZSBjeD0iOSIgY3k9IjkiIHI9IjkiIGZpbGw9InVybCgjdXVpZC1hOTVmNTQ2Yy0xYmFiLTQ1ZTMtYTk5Mi0zMmUxY2NkZjMyMDcpIiBzdHJva2Utd2lkdGg9IjAiIC8+PGc+PHBhdGggZD0ibTE1LjY1NSw5LjY2N2wtNS43NzMtNi41MTJjLS40NjEtLjUyLTEuMzA0LS41Mi0xLjc2NiwwbC01Ljc3Myw2LjUxMmMtLjQ0Ni41MDMtLjMyOSwxLjI2My4yNDksMS42MjVsNS43NzMsMy42MDljLjM4NS4yNDEuODg0LjI0MSwxLjI2OSwwbDUuNzczLTMuNjA5Yy41NzgtLjM2MS42OTQtMS4xMjIuMjQ5LTEuNjI1aDBaIiBmaWxsPSJ1cmwoI3V1aWQtZDRmZjE4YjQtNWQxOS00YWZmLWFlZDMtOTM2MTA4YTZmYzkzKSIgc3Ryb2tlLXdpZHRoPSIwIiAvPjxwb2x5Z29uIHBvaW50cz0iNS42NCA5Ljg0NSA1LjY4IDkuODcgOSAxMS45NDUgOSAxMS45NDUgMTIuMzU5IDkuODQ1IDEyLjM2IDkuODQ1IDEyLjM1OSA5Ljg0NSA5IDYuMDU1IDUuNjQgOS44NDUiIGZpbGw9InVybCgjdXVpZC1mZDNjNGVkMC1hNWZmLTQzYzQtYjA3ZS1hNDNhYTc3MWNjY2IpIiBzdHJva2Utd2lkdGg9IjAiIC8+PGc+PHBhdGggZD0ibTkuODgzLDMuMTU0Yy0uNDYxLS41Mi0xLjMwNC0uNTItMS43NjYsMGwtNS43NzMsNi41MTJjLS40NDYuNTAzLS4zMjksMS4yNjMuMjQ5LDEuNjI1LDAsMCwyLjEzNywxLjMzNiwyLjQwNiwxLjUwNC4yOTkuMTg2Ljc5NS4zOTMsMS4zMi4zOTMuNDc4LDAsLjkyMS0uMTM5LDEuMjktLjM3NSwwLDAsMCwwLC4wMDIsMGwxLjM4OS0uODY4LTMuMzU5LTIuMSwzLjQ0NC0zLjg4NWMuNDIzLS40ODMsMS4wNi0uNzksMS43NzItLjc5LjM2MywwLC43MDYuMDgyLDEuMDEyLjIyNWwtMS45ODUtMi4yMzl2LS4wMDJaIiBmaWxsPSJ1cmwoI3V1aWQtMWI4NmI2MTgtZmU1Mi00YTFlLWJhNTAtYTFhYWQ2MDE0MmMzKSIgc3Ryb2tlLXdpZHRoPSIwIiAvPjxwYXRoIGQ9Im05LDE1LjA4MWMuMjIxLDAsLjQ0Mi0uMDYuNjM0LS4xOGw1Ljc3My0zLjYwOWMuNTc4LS4zNjEuNjk0LTEuMTIyLjI0OS0xLjYyNWwtNS43NzMtNi41MTJjLS4yMzEtLjI2LS41NTctLjM5LS44ODMtLjM5djEyLjMxN1oiIGZpbGw9InVybCgjdXVpZC1iNTFlZjgwZC0yY2ZjLTQ3OGEtYTM4Zi00NmM3NDNiZmI5MWQpIiBmaWxsLW9wYWNpdHk9Ii41IiBpc29sYXRpb249Imlzb2xhdGUiIG9wYWNpdHk9Ii41IiBzdHJva2Utd2lkdGg9IjAiIC8+PC9nPjwvZz48L3N2Zz4=" x="755" y="576" width="20" height="20"/>
-            <text x="830" y="596" text-anchor="middle" fill="#7719aa" font-size="11" font-weight="600">Entra ID PIM</text>
+            <text x="830" y="596" text-anchor="middle" fill="#7719aa" font-size="11" font-weight="600">Entra ID PIM (target use)</text>
             <text x="830" y="614" text-anchor="middle" fill="#605e5c" font-size="9">JIT privileged access</text>
-            <text x="830" y="628" text-anchor="middle" fill="#605e5c" font-size="9">8-hour max activation</text>
-            <text x="830" y="642" text-anchor="middle" fill="#605e5c" font-size="9">Approval + MFA + justification</text>
+            <text x="830" y="628" text-anchor="middle" fill="#605e5c" font-size="8">Proposed activation limit: 8 hours</text>
+            <text x="830" y="642" text-anchor="middle" fill="#605e5c" font-size="8">Target: approval + MFA + justification</text>
 
             <!-- ══════════ BLAST RADIUS CONTAINMENT ══════════ -->
             <rect x="30" y="510" width="300" height="170" rx="10" fill="#fde7e9" stroke="#e74856" stroke-width="1.5"/>
-            <text x="50" y="536" fill="#a4262c" font-size="14" font-weight="700">Blast Radius Containment</text>
-            <text x="50" y="556" fill="#605e5c" font-size="10">If a Forge Cell is compromised, damage is contained:</text>
+            <text x="50" y="536" fill="#a4262c" font-size="14" font-weight="700">Target blast-radius containment</text>
+            <text x="50" y="556" fill="#605e5c" font-size="9">Planned controls for a compromised Forge Cell:</text>
 
-            <text x="50" y="582" fill="#323130" font-size="11">&#10005; No lateral movement to production</text>
-            <text x="50" y="602" fill="#323130" font-size="11">&#10005; No lateral movement to other cells</text>
-            <text x="50" y="622" fill="#323130" font-size="11">&#10005; No access to Foundation internals</text>
-            <text x="50" y="642" fill="#323130" font-size="11">&#10003; Auto-destruction on breach detection</text>
-            <text x="50" y="664" fill="#605e5c" font-size="9">Sentinel analytics rule triggers auto-teardown</text>
+            <text x="50" y="582" fill="#323130" font-size="10">Target: block lateral movement to production</text>
+            <text x="50" y="602" fill="#323130" font-size="10">Target: block lateral movement to other cells</text>
+            <text x="50" y="622" fill="#323130" font-size="10">Target: block access to foundation internals</text>
+            <text x="50" y="642" fill="#323130" font-size="10">Planned: approved teardown after breach detection</text>
+            <text x="50" y="664" fill="#605e5c" font-size="8">Planned Sentinel rule requests operator-approved cleanup</text>
 
             <!-- Blocked arrows from cell back to production -->
             <line x1="350" y1="540" x2="200" y2="280" stroke="#e74856" stroke-width="1.5" stroke-dasharray="6 4"/>
@@ -122,8 +129,8 @@
             <!-- ══════════ SENTINEL AUDIT ══════════ -->
             <rect x="730" y="70" width="300" height="216" rx="10" fill="#f4ecff" stroke="#7719aa" stroke-width="1.5"/>
             <image href="data:image/svg+xml;base64,PHN2ZyBpZD0iYTc1ZTNmM2EtMjY2MS00MTBiLTgyZmItZDMwMGQzN2RlYTJkIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxOCIgaGVpZ2h0PSIxOCIgdmlld0JveD0iMCAwIDE4IDE4Ij48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImFmZjYwZGRmLWVlYzEtNDBiZi04YmY1LWYzZTNiNTBlODgxOCIgeDE9IjkiIHkxPSIxNi4yMSIgeDI9IjkiIHkyPSIwLjYyIiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMWI5M2ViIiAvPjxzdG9wIG9mZnNldD0iMC4yMSIgc3RvcC1jb2xvcj0iIzIwOTVlYiIgLz48c3RvcCBvZmZzZXQ9IjAuNDQiIHN0b3AtY29sb3I9IiMyZTljZWQiIC8+PHN0b3Agb2Zmc2V0PSIwLjY5IiBzdG9wLWNvbG9yPSIjNDVhN2VmIiAvPjxzdG9wIG9mZnNldD0iMC45NSIgc3RvcC1jb2xvcj0iIzY0YjZmMSIgLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM2YmI5ZjIiIC8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PHRpdGxlPkljb24tc2VjdXJpdHktMjQ4PC90aXRsZT48cGF0aCBkPSJNMTYsOC40NGMwLDQuNTctNS41Myw4LjI1LTYuNzMsOWEuNDMuNDMsMCwwLDEtLjQ2LDBDNy41NywxNi42OSwyLDEzLDIsOC40NFYyLjk0YS40NC40NCwwLDAsMSwuNDMtLjQ0QzYuNzcsMi4zOSw1Ljc4LjUsOSwuNXMyLjIzLDEuODksNi41MywyYS40NC40NCwwLDAsMSwuNDMuNDRaIiBmaWxsPSIjMWI5M2ViIiAvPjxwYXRoIGQ9Ik0xNS4zOCw4LjQ4YzAsNC4yLTUuMDcsNy41Ny02LjE3LDguMjVhLjQuNCwwLDAsMS0uNDIsMGMtMS4xLS42OC02LjE3LTQuMDUtNi4xNy04LjI1di01QS40MS40MSwwLDAsMSwzLDNjMy45NC0uMTEsMy0xLjgzLDYtMS44M1MxMS4wNSwyLjkzLDE1LDNhLjQxLjQxLDAsMCwxLC4zOS40WiIgZmlsbD0idXJsKCNhZmY2MGRkZi1lZWMxLTQwYmYtOGJmNS1mM2UzYjUwZTg4MTgpIiAvPjxwYXRoIGQ9Ik05LDYuNTNBMi44OCwyLjg4LDAsMCwxLDExLjg0LDlhLjQ5LjQ5LDAsMCwwLC40OS40aDEuNGEuNDkuNDksMCwwLDAsLjUtLjUzLDUuMjYsNS4yNiwwLDAsMC0xMC40NiwwLC40OS40OSwwLDAsMCwuNS41M2gxLjRBLjQ5LjQ5LDAsMCwwLDYuMTYsOSwyLjg4LDIuODgsMCwwLDEsOSw2LjUzWiIgZmlsbD0iI2MzZjFmZiIgLz48Y2lyY2xlIGN4PSI5IiBjeT0iOS40IiByPSIxLjkxIiBmaWxsPSIjZmZmIiAvPjwvc3ZnPg==" x="990" y="75" width="28" height="28"/>
-            <text x="750" y="96" fill="#7719aa" font-size="14" font-weight="700">Sentinel Identity Audit</text>
-            <text x="750" y="114" fill="#605e5c" font-size="10">Every identity action logged &amp; monitored</text>
+            <text x="750" y="96" fill="#7719aa" font-size="14" font-weight="700">Planned Sentinel identity audit</text>
+            <text x="750" y="114" fill="#605e5c" font-size="10">Target: identity actions logged and monitored</text>
 
             <rect x="750" y="130" width="260" height="28" rx="4" fill="#fff" stroke="#7719aa" stroke-width="1"/>
             <text x="880" y="148" text-anchor="middle" fill="#7719aa" font-size="10">shadow-identity-creation.yaml</text>
@@ -136,7 +143,7 @@
 
             <rect x="750" y="232" width="260" height="42" rx="4" fill="#fff" stroke="#7719aa" stroke-width="1"/>
             <text x="880" y="248" text-anchor="middle" fill="#7719aa" font-size="10">stale-shadow-identity.yaml</text>
-            <text x="880" y="264" text-anchor="middle" fill="#7719aa" font-size="9">(cleanup for persistent cells)</text>
+            <text x="880" y="264" text-anchor="middle" fill="#7719aa" font-size="9">(planned cleanup for persistent cells)</text>
 
             <use href="#flow-num" x="867" y="284" width="22" height="22"/>
             <text x="878" y="299" fill="#fff" font-size="11" font-weight="700" text-anchor="middle">3</text>
@@ -147,25 +154,25 @@
 
             <!-- ══════════ BREAK-GLASS ══════════ -->
             <rect x="430" y="155" width="270" height="104" rx="8" fill="#fff" stroke="#edebe9" stroke-width="1.5"/>
-            <text x="450" y="181" fill="#323130" font-size="12" font-weight="700">Break-Glass Emergency Access</text>
-            <text x="450" y="199" fill="#605e5c" font-size="9">Sealed Key Vault — dual-approval to unseal</text>
-            <text x="450" y="215" fill="#605e5c" font-size="9">Bypasses PIM for extreme emergencies</text>
-            <text x="450" y="233" fill="#605e5c" font-size="9">Every unsealing logged to Sentinel</text>
-            <text x="450" y="247" fill="#605e5c" font-size="9">+ paged to security team</text>
+            <text x="450" y="181" fill="#323130" font-size="12" font-weight="700">Planned break-glass emergency access</text>
+            <text x="450" y="199" fill="#605e5c" font-size="9">Target: sealed Key Vault with dual approval</text>
+            <text x="450" y="215" fill="#605e5c" font-size="9">Target emergency exception to PIM</text>
+            <text x="450" y="233" fill="#605e5c" font-size="9">Planned: every unsealing logged to Sentinel</text>
+            <text x="450" y="247" fill="#605e5c" font-size="9">Planned: notify the security team</text>
 
             <!-- ══════════ LEGEND ══════════ -->
             <rect x="30" y="340" width="290" height="155" rx="8" fill="#fff" stroke="#edebe9" stroke-width="1"/>
             <text x="50" y="364" fill="#323130" font-size="12" font-weight="600">Identity Flow Legend</text>
             <line x1="50" y1="384" x2="90" y2="384" stroke="#0078d4" stroke-width="1.5" stroke-dasharray="6 3"/>
-            <text x="98" y="388" fill="#605e5c" font-size="10">One-way sync (prod → Recovery Twin)</text>
+            <text x="98" y="388" fill="#605e5c" font-size="9">Target one-way sync (prod → Recovery Twin)</text>
             <line x1="50" y1="404" x2="90" y2="404" stroke="#e74856" stroke-width="1.5" stroke-dasharray="6 4"/>
             <use href="#blocked" x="90" y="394" width="16" height="16"/>
-            <text x="112" y="408" fill="#605e5c" font-size="10">Blocked (no reverse trust)</text>
+            <text x="112" y="408" fill="#605e5c" font-size="10">Target: blocked reverse trust</text>
             <line x1="50" y1="428" x2="90" y2="428" stroke="#7719aa" stroke-width="1.5"/>
-            <text x="98" y="432" fill="#605e5c" font-size="10">Sentinel audit telemetry</text>
+            <text x="98" y="432" fill="#605e5c" font-size="10">Planned Sentinel audit telemetry</text>
             <rect x="50" y="444" width="14" height="14" rx="3" fill="#fff8e1" stroke="#986f0b" stroke-width="1"/>
             <text x="72" y="456" fill="#605e5c" font-size="10">Identity source (AD / Entra)</text>
             <rect x="50" y="464" width="14" height="14" rx="3" fill="#fff" stroke="#00b7c3" stroke-width="1"/>
             <text x="72" y="476" fill="#605e5c" font-size="10">Managed Identity</text>
-
+</g>
         </svg>

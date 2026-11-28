@@ -30,7 +30,11 @@ Forge is designed to restore and validate a range of workloads, but the first ta
 
 ## How far along each part is
 
-Every part is labeled with one of three statuses. **In development** means the code exists but hasn't been released or validated end to end. **Planned** means it's designed but not built. **Future** means it's an idea on the roadmap.
+The status table uses three capability-maturity labels. **In development** means the code exists but has not completed end-to-end or live validation. **Planned** means it is designed but not built. **Future** means it is an idea on the roadmap. A public-preview surface can be usable now while a recovery capability still needs live acceptance.
+
+![Forge readiness ladder separating public preview, implemented and tested code, in-development recovery capabilities, and missing live acceptance](../../../../assets/diagrams/status-readiness-key-1.svg)
+
+_Figure: Read capability maturity together with the available evidence. A Preview badge does not mean a real recovery has been proven._
 
 | Part | Status | Where it stands |
 | --- | --- | --- |

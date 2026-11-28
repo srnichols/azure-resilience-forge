@@ -8,17 +8,21 @@ sidebar:
     variant: caution
 ---
 
-A **Forge Cell** is a sealed, temporary environment in Azure where a restore is tested or a recovery is run. It combines governance, networking, identity, storage, monitoring, and compute modules into one unit that can host a recovery workload, validation drill, forensic investigation, or analysis workflow.
+A **Forge Cell** is the target sealed, temporary environment in Azure where a restore is tested or a recovery is run. It combines governance, networking, identity, storage, monitoring, and compute modules into one unit that can host a recovery workload, validation drill, forensic investigation, or analysis workflow.
 
 A **twin** is a Forge Cell doing one job. The cell is the environment, and the twin name says what it's for: validating, recovering, investigating, or analyzing.
 
-![A Forge Cell built from six modules (governance, networking, identity, storage, monitoring, and compute), and the four jobs it can do: Validation Twin, Recovery Twin, Forensic Twin, and Analytics Twin](../../../../assets/diagrams/cell-and-twins-1.svg)
+:::caution[Public release boundary]
+The six-module Forge Cell foundation and mock-backed Validation Twin path are implemented in project source and pending public import. The public preview release tree does not contain the full Bicep/drill pipeline, so it cannot deploy or run these cells. The portal's sample workflows are not live recovery evidence.
+:::
 
-_Figure: One Forge Cell, four jobs._
+![PROJECT SOURCE: six Forge Cell Bicep modules and a mock-backed Validation Twin path, implemented upstream and pending public import. PUBLIC PREVIEW: simulated portal workflows only. TARGET: four twin workflows with complete live proof and validated cleanup.](../../../../assets/diagrams/cell-and-twins-1.svg)
+
+_Figure: The foundation is source-implemented but not present as a runnable public-preview path. The twin roles are targets, and operator-run cleanup is not automatic._
 
 ## Cell building blocks
 
-Forge Cell infrastructure is in development. The current Bicep contract organizes a cell into six modules deployed in order:
+Forge Cell infrastructure is in development. The project-source Bicep contract organizes a cell into the six modules below, but those modules are pending public import and cannot be deployed from this release tree:
 
 | Module | Purpose |
 | --- | --- |
@@ -39,7 +43,11 @@ Forge Cell infrastructure is in development. The current Bicep contract organize
 | Analytics Twin | Task-scoped or persistent | Analyze recovered or archival data away from production. |
 | Breach Twin | Pattern, not a separate module | Combine forensic and analytics workflows during an incident. |
 
-Use the Recovery Twin when you need a place to recover. Use the Validation Twin when you need proof that recovery works.
+In the target design, job-based twin selection follows complete live validation. The Validation Twin is the proof path; after live evidence exists, use a Recovery, Forensic, or Analytics Twin for the next job.
+
+![Target-state selection after live validation from a Forge Cell's job to a Validation Twin, Recovery Twin, Forensic Twin, or Analytics Twin, with the Breach Twin shown as a combined pattern](../../../../assets/diagrams/twin-selection-flow-1.svg)
+
+_Figure: Target twin selection follows live validation. The twin name describes the job, and a Breach Twin combines forensic and analytics work as a pattern, not a separate module._
 
 ## Cell sizes
 

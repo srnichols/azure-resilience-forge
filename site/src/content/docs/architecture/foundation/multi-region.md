@@ -14,9 +14,9 @@ Multi-region infrastructure is in development. Bicep templates for a secondary h
 This page describes a multi-region architecture that is in development. Don't treat the failover timings, routing behavior, or standby patterns as validated release commitments.
 :::
 
-![Multi-region Forge architecture with global routing, primary and standby regional stamps, hub-spoke networking, and replicated backup storage](../../../../assets/diagrams/multi-region-infrastructure-1.svg)
+![TARGET ARCHITECTURE / NOT LIVE PROOF: planned primary and standby regional stamps, routing, replication, and approved failover](../../../../assets/diagrams/multi-region-infrastructure-1.svg)
 
-_Figure: Multi-region Forge infrastructure (in development)._
+_Figure: Target multi-region infrastructure. Standby activation, failover timing, and live RTO/RPO remain unvalidated._
 
 ## Components
 

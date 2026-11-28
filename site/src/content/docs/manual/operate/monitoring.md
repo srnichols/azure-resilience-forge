@@ -27,6 +27,10 @@ Forge complements Microsoft Sentinel and Azure Monitor. It doesn't replace your 
 | Workbooks | Show recovery confidence, backup health, security posture, clean-room operations, forensic hunting, and agent activity |
 | Playbooks | Run response workflows such as isolation, validation, restore-point selection, and attestation |
 
+![Monitoring data flow separating the current read-only reader, an external evidence publisher, lab-imported rows, and the planned target Forge publisher](../../../../assets/diagrams/monitoring-data-flow.svg)
+
+_Figure: The current reader only displays existing rows. External publication and lab import are separate row sources; direct Forge publication remains a target capability._
+
 ## Set up a workspace
 
 1. Choose a dedicated Log Analytics workspace for Forge telemetry.
@@ -71,7 +75,7 @@ AcfrPluginHealth_CL
 | sort by TimeGenerated desc
 ```
 
-The public recovery pipeline doesn't send results to `BCDRValidationResult_CL` yet, so the table is empty until your deployment adds a separate evidence publisher. The control plane's recorded-results reader is read-only: it can display rows that another pipeline has already written, but it doesn't publish or trigger them. Until rows exist, read a local drill's result in its console output and stage 6 result file.
+The public recovery pipeline doesn't send results to `BCDRValidationResult_CL` yet. Existing rows must come from an external evidence publisher or an explicitly lab-imported dataset; the current control-plane reader is read-only and doesn't publish or trigger either source. Lab-imported rows validate the read path only, not live recoverability. Direct Forge publication remains the target state. Until rows exist, read a local drill's result in its console output and stage 6 result file.
 
 If a table is empty, verify the table exists, the DCR is associated with the emitting identity or resource, and private endpoint DNS resolves to Azure Monitor ingestion endpoints. To connect a non-demo portal to existing rows, follow [Recorded drill results](/azure-resilience-forge/manual/operate/recorded-drill-results/).
 

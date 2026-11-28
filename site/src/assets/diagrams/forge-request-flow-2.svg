@@ -1,9 +1,16 @@
-<svg viewBox="0 0 1100 500" fill="none" xmlns="http://www.w3.org/2000/svg" style="font-family:'Segoe UI',sans-serif;">
+<svg width="1100" height="542" viewBox="0 0 1100 542" fill="none" xmlns="http://www.w3.org/2000/svg" style="font-family:'Segoe UI',sans-serif;" role="img" aria-labelledby="forge-request-flow-2-title forge-request-flow-2-desc">
+<title id="forge-request-flow-2-title">Target architecture: Forge runtime state machine</title>
+<desc id="forge-request-flow-2-desc">Target runtime and troubleshooting states for Forge workflows. It is not live proof: incident and scheduled triggers, Microsoft Sentinel checks, live recovery, and automatic cleanup are planned or remain release-gated.</desc>
+
+<rect x="10" y="8" width="360" height="28" rx="4" fill="#fff4ce" stroke="#835b00" stroke-width="1.5"/>
+<text x="190" y="27" fill="#835b00" font-size="12" font-weight="700" text-anchor="middle">TARGET ARCHITECTURE / NOT LIVE PROOF</text>
+
+<g transform="translate(0 42)">
             <!-- Azure Platform Badge -->
             <rect x="980" y="4" width="110" height="22" rx="4" fill="#0078d4"/>
             <text x="1035" y="19" fill="#fff" font-size="10" font-weight="600" text-anchor="middle">Microsoft Azure</text>
 
-            <text x="550" y="24" text-anchor="middle" fill="#323130" font-size="15" font-weight="700">Forge Runtime State Machine (Operator Troubleshooting View)</text>
+            <text x="550" y="24" text-anchor="middle" fill="#323130" font-size="15" font-weight="700">Target Forge runtime state machine (troubleshooting view)</text>
 
             <!-- State: IDLE -->
             <rect x="30" y="50" width="140" height="80" rx="30" fill="#e6f9e6" stroke="#1a8c1a" stroke-width="2"/>
@@ -14,7 +21,7 @@
             <!-- Arrow: IDLE → TRIGGERED -->
             <line x1="170" y1="90" x2="220" y2="90" stroke="#323130" stroke-width="1.5"/>
             <polygon points="218,86 226,90 218,94" fill="#323130"/>
-            <text x="195" y="82" text-anchor="middle" fill="#605e5c" font-size="9">Incident / Schedule</text>
+            <text x="195" y="82" text-anchor="middle" fill="#605e5c" font-size="8">Planned: incident / schedule</text>
 
             <!-- State: TRIGGERED -->
             <rect x="228" y="50" width="140" height="80" rx="30" fill="#fff8e1" stroke="#986f0b" stroke-width="2"/>
@@ -51,9 +58,9 @@
 
             <!-- State: VALIDATING -->
             <rect x="842" y="50" width="140" height="80" rx="30" fill="#f4ecff" stroke="#7719aa" stroke-width="2"/>
-            <text x="912" y="82" text-anchor="middle" fill="#7719aa" font-size="12" font-weight="700">VALIDATING</text>
-            <text x="912" y="98" text-anchor="middle" fill="#605e5c" font-size="9">RTO/RPO testing</text>
-            <text x="912" y="112" text-anchor="middle" fill="#605e5c" font-size="9">Check: Sentinel, Defender</text>
+            <text x="912" y="82" text-anchor="middle" fill="#7719aa" font-size="12" font-weight="700">VALIDATING (TARGET)</text>
+            <text x="912" y="98" text-anchor="middle" fill="#605e5c" font-size="8">Target: measure RTO/RPO</text>
+            <text x="912" y="112" text-anchor="middle" fill="#605e5c" font-size="8">Planned: Sentinel + Defender checks</text>
 
             <!-- Arrow: VALIDATING → ACTIVE/RECOVERED -->
             <line x1="912" y1="130" x2="912" y2="180" stroke="#323130" stroke-width="1.5"/>
@@ -62,9 +69,9 @@
 
             <!-- State: ACTIVE -->
             <rect x="842" y="190" width="140" height="80" rx="30" fill="#e6f1fb" stroke="#0078d4" stroke-width="2"/>
-            <text x="912" y="222" text-anchor="middle" fill="#0078d4" font-size="12" font-weight="700">ACTIVE</text>
-            <text x="912" y="238" text-anchor="middle" fill="#605e5c" font-size="9">Recovery environment live</text>
-            <text x="912" y="252" text-anchor="middle" fill="#605e5c" font-size="9">Monitor: all services</text>
+            <text x="912" y="222" text-anchor="middle" fill="#0078d4" font-size="11" font-weight="700">ACTIVE (TARGET)</text>
+            <text x="912" y="238" text-anchor="middle" fill="#605e5c" font-size="8">Target: recovery environment available</text>
+            <text x="912" y="252" text-anchor="middle" fill="#605e5c" font-size="8">Planned monitoring: all services</text>
 
             <!-- Arrow: ACTIVE → DESTROYING -->
             <line x1="842" y1="230" x2="780" y2="230" stroke="#a4262c" stroke-width="1.5"/>
@@ -72,9 +79,9 @@
 
             <!-- State: DESTROYING -->
             <rect x="634" y="190" width="140" height="80" rx="30" fill="#fde7e9" stroke="#a4262c" stroke-width="2"/>
-            <text x="704" y="222" text-anchor="middle" fill="#a4262c" font-size="12" font-weight="700">DESTROYING</text>
-            <text x="704" y="238" text-anchor="middle" fill="#605e5c" font-size="9">az group delete / TTL</text>
-            <text x="704" y="252" text-anchor="middle" fill="#605e5c" font-size="9">Check: Resource Graph</text>
+            <text x="704" y="222" text-anchor="middle" fill="#a4262c" font-size="10" font-weight="700">CLEANING UP (TARGET)</text>
+            <text x="704" y="238" text-anchor="middle" fill="#605e5c" font-size="7">Operator cleanup now / TTL target</text>
+            <text x="704" y="252" text-anchor="middle" fill="#605e5c" font-size="8">Verify with Resource Graph</text>
 
             <!-- Arrow: DESTROYING → IDLE -->
             <line x1="634" y1="230" x2="170" y2="230" stroke="#a4262c" stroke-width="1.5" stroke-dasharray="5 3"/>
@@ -93,13 +100,13 @@
 
             <!-- ══════════ ARROW LABELS (z-order: rendered last to stay on top) ══════════ -->
             <rect x="275" y="237" width="250" height="15" rx="2" fill="#fff" fill-opacity="0.85"/>
-            <text x="400" y="249" text-anchor="middle" fill="#605e5c" font-size="9">Cell fully destroyed — returns to IDLE</text>
+            <text x="400" y="249" text-anchor="middle" fill="#605e5c" font-size="8">Target: verified cleanup returns the cell to IDLE</text>
             <rect x="768" y="213" width="84" height="13" rx="2" fill="#fff" fill-opacity="0.85"/>
-            <text x="810" y="223" text-anchor="middle" fill="#605e5c" font-size="9">Recovery complete</text>
+            <text x="810" y="223" text-anchor="middle" fill="#605e5c" font-size="7">Target: approved recovery</text>
 
             <!-- ══════════ TROUBLESHOOTING TABLE ══════════ -->
             <rect x="30" y="300" width="1040" height="190" rx="8" fill="#fff" stroke="#edebe9" stroke-width="1"/>
-            <text x="50" y="326" fill="#323130" font-size="13" font-weight="700">Operator Troubleshooting Guide by State</text>
+            <text x="50" y="326" fill="#323130" font-size="13" font-weight="700">Target operator troubleshooting guide by state</text>
 
             <text x="50" y="350" fill="#605e5c" font-size="9" font-weight="600">State</text>
             <text x="200" y="350" fill="#605e5c" font-size="9" font-weight="600">Check First</text>
@@ -123,12 +130,12 @@
             <text x="700" y="412" fill="#605e5c" font-size="9">Recovery team (agent), Network (PE)</text>
 
             <text x="50" y="432" fill="#7719aa" font-size="9" font-weight="600">VALIDATING</text>
-            <text x="200" y="432" fill="#605e5c" font-size="9">Sentinel workspace, app health checks</text>
+            <text x="200" y="432" fill="#605e5c" font-size="8">Target Sentinel workspace and app checks</text>
             <text x="400" y="432" fill="#605e5c" font-size="9">AD auth failure, SQL consistency error, Defender alert, RTO exceeded</text>
             <text x="700" y="432" fill="#605e5c" font-size="9">Identity (AD), Recovery (restore), Security (alerts)</text>
 
             <text x="50" y="452" fill="#0078d4" font-size="9" font-weight="600">ACTIVE</text>
-            <text x="200" y="452" fill="#605e5c" font-size="9">All: Sentinel, Defender, Monitor</text>
+            <text x="200" y="452" fill="#605e5c" font-size="8">Planned: Sentinel, Defender, Monitor</text>
             <text x="400" y="452" fill="#605e5c" font-size="9">Performance degradation, security alert, cost overrun, network issue</text>
             <text x="700" y="452" fill="#605e5c" font-size="9">Depends on alert type</text>
 
@@ -136,5 +143,5 @@
             <text x="200" y="472" fill="#605e5c" font-size="9">Resource Graph, Activity Log</text>
             <text x="400" y="472" fill="#605e5c" font-size="9">Delete lock blocking, orphaned resources, identity cleanup pending</text>
             <text x="700" y="472" fill="#605e5c" font-size="9">Cloud ops (locks), Identity (cleanup)</text>
-
+</g>
         </svg>
