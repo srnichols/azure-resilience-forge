@@ -6,7 +6,7 @@ sidebar:
 ---
 
 :::caution[Preview]
-The checked-in installer deploys the control plane and its support services. It is not a production-recovery release, and it does not create an Entra application, app roles, a real backup provider, or an end-to-end recovery proof.
+The checked-in installer can deploy the control plane and bootstrap its Entra application and managed-identity federation. It is not a production-recovery release: the real backup provider and end-to-end recovery proof are still release gates.
 :::
 
 Use [`deploy/Deploy-ControlPlane.ps1`](https://github.com/srnichols/azure-resilience-forge/blob/main/deploy/Deploy-ControlPlane.ps1) for a clean evaluation install. The script validates Bicep, previews the deployment, creates the resource group only with `-Apply`, builds the image from this clone, pushes it to the registry created by the deployment, and redeploys with that image tag.
@@ -50,17 +50,17 @@ Review the what-if before applying it. Stop on a delete, an unexpected modificat
   -Apply
 ```
 
-The installer performs two deployments. The first creates the registry with the documented placeholder image. It then runs:
+The installer performs two deployments. For Demo, the first keeps the sealed sample-image path so the registry can be bootstrapped. For Private, the first deployment creates support infrastructure but no Container App; the actual Forge image is the first app image. The installer runs:
 
 ```text
 docker build --platform linux/amd64
 ```
 
-against `src/control-plane/Dockerfile`, pushes the image, runs a second what-if, and redeploys with the image that came from this checkout. It uses the public NuGet feed and writes environment-specific parameter JSON only under the system temp folder.
+against `src/control-plane/Dockerfile`, pushes the image, runs a second what-if, deploys it, and waits for `/health/live` and `/health/ready` to answer HTTP 200. It uses the public NuGet feed and writes environment-specific parameter JSON only under the system temp folder. Dirty checkouts receive unique image tags.
 
 ## 4. Private profile
 
-A non-demo control plane uses the Cosmos-backed services and requires your own Entra application and tenant IDs:
+A non-demo control plane uses the Cosmos-backed services. The recommended path lets the installer create or reuse the dedicated Entra application without a client secret:
 
 ```powershell
 ./deploy/Deploy-ControlPlane.ps1 `
@@ -69,16 +69,18 @@ A non-demo control plane uses the Cosmos-backed services and requires your own E
   -EnvironmentName stg `
   -Location $location `
   -DeploymentProfile Private `
+  -BootstrapPrivateIdentity `
   -VnetAddressPrefix '10.40.0.0/24' `
-  -EntraClientId '<your-entra-app-client-id>' `
-  -EntraTenantId '<your-entra-tenant-id>' `
-  -EntraTenantDomain '<your-tenant-domain>' `
   -ScanResultsWorkspaceResourceId '<external-log-analytics-workspace-resource-id>'
 ```
 
+Run the command without `-Apply` first. It shows the infrastructure what-if and performs no Entra mutation. After approval, re-run it with `-Apply`. The installer creates support infrastructure without a Container App, builds and pushes the real image, then registers or reconciles the app and Forge roles, adds a federated credential for the control-plane managed identity, assigns the signed-in operator as `platform.admin`, and grants the identity Microsoft Graph `User.ReadBasic.All`. It deploys that Container App image, adds its redirect URI, and waits for both health endpoints. No client secret is created. `-OperatorObjectId`, `-OperatorRole` and `-SkipDirectoryPermissionGrant` are available when the deployment runs under automation or your organization separates those approvals.
+
+If `-BootstrapPrivateIdentity` is omitted, pass `-EntraClientId` and `-EntraTenantId` for an app previously configured by this installer. Before the real image deploys, Forge validates the exact deployment ownership marker and bootstrap-operator ownership, refuses long-lived app credentials, verifies the expected managed-identity federation and audience, checks the exact canonical Forge role/scope/redirect manifest, and requires the service principal's role assignment gate. Same-name, unrelated, and marker-only apps are never adopted. The bootstrap path is recommended because the identity principal exists only after the infrastructure's first deployment.
+
 `ScanResultsWorkspaceResourceId` is optional and is accepted only by the private profile. It connects **DR Reports** to recorded rows in `BCDRValidationResult_CL` and grants the control-plane identity table-limited **Log Analytics Data Reader** access. It doesn't publish rows and doesn't make the private profile a real-recovery proof. Use a persistent workspace other than the control plane's own application-logging workspace; see [Recorded drill results](/azure-resilience-forge/manual/operate/recorded-drill-results/).
 
-The private profile enables the shared Data Protection key ring so sessions and antiforgery state survive replica and revision changes. The script does not create that Entra application, its app roles, or its assignments. It also does not create Container Apps built-in authentication. Protected requests still require `platform.admin`, `operator`, or `Forge.Automation` and the exact configured tenant; customer-delegated authorization is not part of this profile.
+The private profile enables the shared Data Protection key ring so sessions and antiforgery state survive replica and revision changes. The app signs portal users in directly through Microsoft.Identity.Web and uses the managed-identity federated credential for confidential-client authentication. Protected requests still require `platform.admin`, `operator`, or `Forge.Automation` and the exact configured tenant; customer-delegated authorization is not part of this profile.
 
 ## 5. Verify
 
@@ -104,6 +106,8 @@ az group delete --subscription $subscriptionId --name $resourceGroup --yes
 ```
 
 If the manifest-seal container has immutable data, Azure may refuse deletion. Do not unlock or delete production seals. Remove an empty evaluation environment only after following its immutability policy and confirming that no evidence remains.
+
+A successful Private bootstrap creates Entra objects outside the resource group. Preserve and review the installer's `IdentityTeardown` command; it binds cleanup to the exact app, ownership marker, managed identity, and either the exact directory-assignment ID or `-SkipDirectoryPermissionCleanup`. Run it with `-WhatIf` before deletion; repeating a completed teardown is idempotent. A failed install rolls back an app created by that invocation. On a reused app it removes only exact grants created by that invocation and never deletes the app.
 
 ## Related
 

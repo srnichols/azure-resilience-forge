@@ -143,6 +143,29 @@ Describe 'control-plane.bicep — Container App Resources' {
         ($probes | Where-Object type -EQ 'Liveness').httpGet.path | Should -Be '/health/live'
         ($probes | Where-Object type -EQ 'Readiness').httpGet.path | Should -Be '/health/ready'
     }
+
+    It 'can provision the Private support infrastructure before the first Container App image' {
+        $parameter = Get-ArmParameter -Arm $Arm -Name 'deployContainerApp'
+        $parameter.type | Should -Be 'bool'
+        $parameter.defaultValue | Should -BeTrue
+        $app = Get-ArmResourcesByType -Arm $Arm -Type 'Microsoft.App/containerApps'
+        $app[0].condition | Should -Match "parameters\('deployContainerApp'\)"
+        $Arm.outputs.containerAppFqdn.value | Should -Match "parameters\('deployContainerApp'\)"
+        $Arm.outputs.containerAppUrl.value | Should -Match "parameters\('deployContainerApp'\)"
+    }
+}
+
+Describe 'control-plane.bicep — Seal Storage' {
+
+    It 'preserves explicit retention and account-encryption defaults during redeploy' {
+        $blobServices = Get-ArmResourcesByType -Arm $Arm -Type 'Microsoft.Storage/storageAccounts/blobServices'
+        $manifestContainer = @(Get-ArmResourcesByType -Arm $Arm -Type 'Microsoft.Storage/storageAccounts/blobServices/containers' |
+                Where-Object { $_.__symbolicName -eq 'manifestSealsContainer' })[0]
+
+        $blobServices[0].properties.deleteRetentionPolicy.allowPermanentDelete | Should -BeFalse
+        $manifestContainer.properties.defaultEncryptionScope | Should -BeExactly '$account-encryption-key'
+        $manifestContainer.properties.denyEncryptionScopeOverride | Should -BeFalse
+    }
 }
 
 Describe 'control-plane.bicep — Managed Identity & RBAC' {
@@ -269,6 +292,23 @@ Describe 'control-plane.bicep — Sign-in settings' {
         $setting = @(Get-ContainerEnv -App $app[0] | Where-Object name -EQ $Name)
         $setting.Count | Should -Be 1
         $setting[0].value | Should -Match "^\[?(\w+\()*parameters\('$Parameter'\)"
+    }
+
+    It 'uses the user-assigned managed identity as the private OIDC client credential' {
+        $app = Get-ArmResourcesByType -Arm $Arm -Type 'Microsoft.App/containerApps'
+        $settings = @(Get-ContainerEnv -App $app[0])
+        $source = @($settings | Where-Object name -EQ 'AzureAd__ClientCredentials__0__SourceType')
+        $managedIdentity = @($settings | Where-Object name -EQ 'AzureAd__ClientCredentials__0__ManagedIdentityClientId')
+
+        $source.Count | Should -Be 1
+        $source[0].value | Should -Match 'SignedAssertionFromManagedIdentity'
+        $managedIdentity.Count | Should -Be 1
+        $managedIdentity[0].value | Should -Match 'managedIdentity'
+        $Src | Should -Not -Match 'AzureAd__ClientSecret'
+    }
+
+    It 'returns the managed identity principal ID needed to federate the Entra app' {
+        $Arm.outputs.managedIdentityPrincipalId | Should -Not -BeNullOrEmpty
     }
 }
 

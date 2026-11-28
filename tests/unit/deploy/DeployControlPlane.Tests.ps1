@@ -40,6 +40,15 @@ Describe 'Deploy-ControlPlane.ps1' {
         $content | Should -Match 'api\.nuget\.org/v3/index\.json'
     }
 
+    It 'offers an explicit passwordless Private identity bootstrap' {
+        $content = Get-Content -LiteralPath $script:ScriptPath -Raw
+
+        $content | Should -Match '\[switch\]\$BootstrapPrivateIdentity'
+        $content | Should -Match 'Initialize-ForgePrivateIdentity'
+        $content | Should -Not -Match 'az ad app credential reset'
+        $content | Should -Not -Match 'ClientSecret'
+    }
+
     It 'keeps the demo sealed unless the caller provides an IP range' {
         $example = Get-Content -LiteralPath $script:ExamplePath -Raw | ConvertFrom-Json
 
@@ -64,9 +73,12 @@ Describe 'Deploy-ControlPlane.ps1 execution contract' {
             Az = [System.Collections.Generic.List[object]]::new()
             Docker = [System.Collections.Generic.List[object]]::new()
             Git = [System.Collections.Generic.List[object]]::new()
+            RestRequests = [System.Collections.Generic.List[string]]::new()
             ParameterDocuments = [System.Collections.Generic.List[object]]::new()
             ParameterPaths = [System.Collections.Generic.List[string]]::new()
+            TenantId = [guid]::NewGuid().Guid
             FailDockerBuild = $false
+            DirtyWorktree = $false
         }
 
         function az {
@@ -74,6 +86,11 @@ Describe 'Deploy-ControlPlane.ps1 execution contract' {
             $global:ForgeDeployCalls.Az.Add($argumentList)
             $global:LASTEXITCODE = 0
             $commandLine = $argumentList -join ' '
+
+            if ($argumentList[0] -eq 'account' -and $argumentList[1] -eq 'show') {
+                $global:ForgeDeployCalls.TenantId
+                return
+            }
 
             if ($argumentList[0] -eq 'group' -and $argumentList[1] -eq 'exists') {
                 'true'
@@ -100,7 +117,9 @@ Describe 'Deploy-ControlPlane.ps1 execution contract' {
 
             if ($commandLine.Contains('containerAppFqdn.value')) {
                 'forge-test.example'
+                return
             }
+
         }
 
         function docker {
@@ -115,7 +134,17 @@ Describe 'Deploy-ControlPlane.ps1 execution contract' {
             $global:LASTEXITCODE = 0
             if ($argumentList -contains 'rev-parse') {
                 'abcdef123456'
+                return
             }
+            if ($argumentList -contains 'status' -and $global:ForgeDeployCalls.DirtyWorktree) {
+                ' M deploy/Deploy-ControlPlane.ps1'
+            }
+        }
+
+        function Invoke-WebRequest {
+            param([string]$Uri, [int]$TimeoutSec, [string]$Method, [switch]$UseBasicParsing)
+            $global:ForgeDeployCalls.RestRequests.Add($Uri)
+            [pscustomobject]@{ StatusCode = 200 }
         }
     }
 
@@ -128,13 +157,14 @@ Describe 'Deploy-ControlPlane.ps1 execution contract' {
         Remove-Item -Path Function:az -ErrorAction SilentlyContinue
         Remove-Item -Path Function:docker -ErrorAction SilentlyContinue
         Remove-Item -Path Function:git -ErrorAction SilentlyContinue
+        Remove-Item -Path Function:Invoke-WebRequest -ErrorAction SilentlyContinue
         Remove-Variable -Name ForgeDeployCalls -Scope Global -ErrorAction SilentlyContinue
     }
 
     It 'generates the private profile with recorded results and previews only' {
         $subscriptionId = [guid]::NewGuid().Guid
         $clientId = [guid]::NewGuid().Guid
-        $tenantId = [guid]::NewGuid().Guid
+        $tenantId = $global:ForgeDeployCalls.TenantId
         $workspaceResourceId = "/subscriptions/$subscriptionId/resourceGroups/rg-forge-monitoring/providers/Microsoft.OperationalInsights/workspaces/forge-results"
 
         $output = & $script:ScriptPath `
@@ -161,6 +191,58 @@ Describe 'Deploy-ControlPlane.ps1 execution contract' {
         $global:ForgeDeployCalls.ParameterPaths | ForEach-Object { Test-Path -LiteralPath $_ | Should -BeFalse }
     }
 
+    It 'refuses malformed Entra IDs before any Azure command' {
+        {
+            & $script:ScriptPath `
+                -SubscriptionId ([guid]::NewGuid().Guid) `
+                -ResourceGroupName 'rg-forge-test-bad-client' `
+                -DeploymentProfile Private `
+                -EntraClientId 'not-a-guid' `
+                -EntraTenantId ([guid]::NewGuid().Guid) `
+                -Confirm:$false
+        } | Should -Throw '*EntraClientId*'
+
+        $global:ForgeDeployCalls.Az.Count | Should -Be 0
+    }
+
+    It 'refuses a Private tenant that differs from the selected subscription tenant' {
+        $subscriptionId = [guid]::NewGuid().Guid
+        $differentTenantId = [guid]::NewGuid().Guid
+
+        {
+            & $script:ScriptPath `
+                -SubscriptionId $subscriptionId `
+                -ResourceGroupName 'rg-forge-test-wrong-tenant' `
+                -DeploymentProfile Private `
+                -EntraClientId ([guid]::NewGuid().Guid) `
+                -EntraTenantId $differentTenantId `
+                -Confirm:$false
+        } | Should -Throw '*selected subscription tenant*'
+
+        @($global:ForgeDeployCalls.Az | ForEach-Object { $_ -join ' ' }) | Should -Not -Match 'deployment group (what-if|create)'
+    }
+
+    It 'previews a passwordless Private bootstrap without Entra identifiers or Graph mutations' {
+        $subscriptionId = [guid]::NewGuid().Guid
+
+        $output = & $script:ScriptPath `
+            -SubscriptionId $subscriptionId `
+            -ResourceGroupName 'rg-forge-test-bootstrap' `
+            -EnvironmentName stg `
+            -Location eastus2 `
+            -DeploymentProfile Private `
+            -BootstrapPrivateIdentity `
+            -Confirm:$false
+
+        $output | Should -Match 'Preview completed'
+        $global:ForgeDeployCalls.ParameterDocuments.Count | Should -Be 1
+        $privateParameters = $global:ForgeDeployCalls.ParameterDocuments[0].parameters
+        $privateParameters.entraClientId.value | Should -Not -BeNullOrEmpty
+        $privateParameters.entraTenantId.value | Should -Not -BeNullOrEmpty
+        @($global:ForgeDeployCalls.Az | ForEach-Object { $_ -join ' ' }) | Should -Not -Match 'ad app|federated-credential|servicePrincipals|appRoleAssignments'
+        $global:ForgeDeployCalls.Docker.Count | Should -Be 0
+    }
+
     It 'refuses a recorded-results workspace in demo mode' {
         $subscriptionId = [guid]::NewGuid().Guid
         $workspaceResourceId = "/subscriptions/$subscriptionId/resourceGroups/rg-forge-monitoring/providers/Microsoft.OperationalInsights/workspaces/forge-results"
@@ -175,6 +257,25 @@ Describe 'Deploy-ControlPlane.ps1 execution contract' {
 
         $global:ForgeDeployCalls.Az.Count | Should -Be 0
         $global:ForgeDeployCalls.Docker.Count | Should -Be 0
+    }
+
+    It 'builds the image before reconciling or validating Private identity' {
+        $content = Get-Content -LiteralPath $script:ScriptPath -Raw
+        $placeholder = $content.IndexOf("name 'forge-control-plane-bootstrap'")
+        $imageBuild = $content.IndexOf('docker build --platform linux/amd64')
+        $bootstrap = $content.IndexOf('Initialize-ForgePrivateIdentity')
+        $validation = $content.IndexOf('Assert-ForgePrivateIdentityConfiguration')
+        $realDeployment = $content.IndexOf("name 'forge-control-plane'")
+
+        $placeholder | Should -BeGreaterOrEqual 0
+        $imageBuild | Should -BeGreaterThan $placeholder
+        $bootstrap | Should -BeGreaterThan $imageBuild
+        $validation | Should -BeGreaterThan $imageBuild
+        $realDeployment | Should -BeGreaterThan $validation
+        $content | Should -Match 'DeployContainerApp = \$false[\s\S]+Infrastructure-only Private Bicep what-if failed'
+        $content | Should -Match 'DeployContainerApp = \$true'
+        $content | Should -Match 'Invoke-ForgePrivateIdentityRollback -Options'
+        $content | Should -Match 'finally[\s\S]+Invoke-ForgePrivateIdentityRollback -Options'
     }
 
     It 'applies the placeholder, publishes the image, redeploys, and scopes teardown to the subscription' {
@@ -203,7 +304,24 @@ Describe 'Deploy-ControlPlane.ps1 execution contract' {
         $result.Teardown | Should -BeExactly "az group delete --subscription $subscriptionId --name rg-forge-test-demo --yes"
         $result.CosmosAccount | Should -BeExactly 'cosmos-forge-test'
         $result.Url | Should -BeExactly 'https://forge-test.example'
+        $global:ForgeDeployCalls.RestRequests | Should -Contain 'https://forge-test.example/health/live'
+        $global:ForgeDeployCalls.RestRequests | Should -Contain 'https://forge-test.example/health/ready'
+        $result.Health | Should -BeExactly 'Ready'
         $global:ForgeDeployCalls.ParameterPaths | ForEach-Object { Test-Path -LiteralPath $_ | Should -BeFalse }
+    }
+
+    It 'uses a unique image tag for a dirty checkout' {
+        $global:ForgeDeployCalls.DirtyWorktree = $true
+        $subscriptionId = [guid]::NewGuid().Guid
+
+        $result = & $script:ScriptPath `
+            -SubscriptionId $subscriptionId `
+            -ResourceGroupName 'rg-forge-test-dirty' `
+            -Location eastus2 `
+            -Apply `
+            -Confirm:$false
+
+        $result.Image | Should -Match '^forge-test\.azurecr\.io/forge-control-plane:abcdef123456-dirty-[0-9a-f]{12}$'
     }
 
     It 'removes the temporary registry login and parameters when the image build fails' {
@@ -235,7 +353,7 @@ Describe 'Deploy-ControlPlane.ps1 execution contract' {
             -WhatIf `
             -Confirm:$false
 
-        $output | Should -Match 'Stopped before deploying the control-plane placeholder'
+        $output | Should -Match 'Stopped before deploying the control-plane infrastructure bootstrap'
         $azCalls = @($global:ForgeDeployCalls.Az | ForEach-Object { $_ -join ' ' })
         $azCalls | Should -Not -Match 'deployment group create'
         $azCalls | Should -Not -Match 'deployment group show'

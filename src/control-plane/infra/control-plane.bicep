@@ -67,6 +67,9 @@ param appInsightsName string = 'appi-forge-${environmentName}-${location}'
 @description('Container App image. Default: mcr.microsoft.com/dotnet/samples:aspnetapp (placeholder).')
 param containerImage string = 'mcr.microsoft.com/dotnet/samples:aspnetapp'
 
+@description('Create the Container App. The Private installer sets this to false for the infrastructure-only bootstrap deployment, then enables it for the real control-plane image. Defaults to true for the demo and all direct Bicep deployments.')
+param deployContainerApp bool = true
+
 @description('Minimum Container App replicas. Default: 2 for tier zone; 1 in prod; 0 elsewhere (scale to zero when idle — first request after idle cold-starts). Tier zone refuses a value below 2: with one replica, the loss of its zone takes the app down.')
 @minValue(0)
 @maxValue(5)
@@ -409,6 +412,7 @@ resource sealStorageBlobServices 'Microsoft.Storage/storageAccounts/blobServices
     deleteRetentionPolicy: {
       enabled: true
       days: environmentName == 'prod' ? 30 : 7
+      allowPermanentDelete: false
     }
     containerDeleteRetentionPolicy: {
       enabled: true
@@ -422,6 +426,8 @@ resource manifestSealsContainer 'Microsoft.Storage/storageAccounts/blobServices/
   name: manifestSealsContainerName
   properties: {
     publicAccess: 'None'
+    defaultEncryptionScope: '$account-encryption-key'
+    denyEncryptionScopeOverride: false
     immutableStorageWithVersioning: {
       enabled: true
     }
@@ -436,6 +442,8 @@ resource dataProtectionContainer 'Microsoft.Storage/storageAccounts/blobServices
   name: dataProtectionContainerName
   properties: {
     publicAccess: 'None'
+    defaultEncryptionScope: '$account-encryption-key'
+    denyEncryptionScopeOverride: false
   }
 }
 
@@ -694,7 +702,7 @@ resource containerAppsEnv 'Microsoft.App/managedEnvironments@2026-01-01' = {
 // Container App — Forge Control Plane (minReplicas-5 replicas)
 // ----------------------------------------------------------------------------
 
-resource containerApp 'Microsoft.App/containerApps@2026-01-01' = {
+resource containerApp 'Microsoft.App/containerApps@2026-01-01' = if (deployContainerApp) {
   name: containerAppName
   location: location
   tags: commonTags
@@ -775,6 +783,8 @@ resource containerApp 'Microsoft.App/containerApps@2026-01-01' = {
               { name: 'AzureAd__Instance',              value: environment().authentication.loginEndpoint }
               { name: 'AzureAd__TenantId',              value: entraTenantId }
               { name: 'AzureAd__ClientId',              value: entraClientId }
+              { name: 'AzureAd__ClientCredentials__0__SourceType', value: 'SignedAssertionFromManagedIdentity' }
+              { name: 'AzureAd__ClientCredentials__0__ManagedIdentityClientId', value: managedIdentity.properties.clientId }
             ] : [])
             // Shared Data Protection key ring (ForgeDataProtection.cs); without these, keys stay with each container.
             ...(persistDataProtectionKeys ? [
@@ -925,13 +935,15 @@ resource acrScopeMapAdminRole 'Microsoft.Authorization/roleAssignments@2022-04-0
 output cosmosAccountName string = cosmosAccount.name
 output cosmosEndpoint string = cosmosAccount.properties.documentEndpoint
 output cosmosDatabaseName string = cosmosDatabase.name
-output containerAppFqdn string = containerApp.properties.configuration.ingress.fqdn
-output containerAppUrl string = 'https://${containerApp.properties.configuration.ingress.fqdn}'
+output containerAppName string = deployContainerApp ? containerApp!.name : ''
+output containerAppFqdn string = deployContainerApp ? containerApp!.properties.configuration.ingress.fqdn : ''
+output containerAppUrl string = deployContainerApp ? 'https://${containerApp!.properties.configuration.ingress.fqdn}' : ''
 output containerRegistryLoginServer string = containerRegistry.properties.loginServer
 output containerRegistrySku string = containerRegistry.sku.name
 output appInsightsConnectionString string = appInsights.properties.ConnectionString
 output managedIdentityId string = managedIdentity.id
 output managedIdentityClientId string = managedIdentity.properties.clientId
+output managedIdentityPrincipalId string = managedIdentity.properties.principalId
 output keyVaultName string = keyVault.name
 output keyVaultUri string = keyVault.properties.vaultUri
 output manifestSigningKeyName string = manifestSigningKey.name
