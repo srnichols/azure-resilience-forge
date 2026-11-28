@@ -8,23 +8,23 @@ sidebar:
     variant: caution
 ---
 
-:::caution[Preview]
-This procedure hasn't been validated end to end yet. Commands and parameters may change before the first release.
+:::caution[Public release boundary]
+Clean-room templates, playbooks, and orchestration contracts are implemented in project source and pending public import. This public preview shows design and sample portal states; it cannot run the complete clean-room recovery flow.
 :::
 
-Clean-room recovery is the process of restoring a workload into an isolated Recovery Twin before you trust it. The goal is to choose a clean restore point, recover into a hardened cell, scan and validate the result, and preserve evidence for your incident record.
+Clean-room recovery is the target process for restoring a workload into an isolated Recovery Twin before you trust it. The target flow chooses a clean restore point, recovers into a hardened cell, scans and validates the result, and preserves evidence for your incident record.
 
-The workflow is **in development**. Playbooks and orchestration contracts exist, but end-to-end recovery with real backup platforms hasn't been validated for release.
+The project-source workflow is **in development** and has not completed end-to-end recovery with real backup platforms. Its implementation is pending public import, and the public preview provides no live recovery result.
 
-In plain terms: a clean room is the real-incident version of a drill. A drill is practice, and nothing goes back to production. In a clean room, a person confirms that the restored copy is clean and approves it, and only then does a clean copy go back to production.
+In plain terms: a target clean room is the real-incident version of a drill. A drill is practice, and nothing goes back to production. In the target clean room, an operator confirms that the restored copy is clean and approves it before a clean copy goes back to production.
 
-![Two lanes of steps. A drill restores, scans, tests, scores and keeps the evidence, then cleans up the cell. A clean room restores, scans, confirms the copy is clean, has a person decide, and only then promotes a clean copy to production.](../../../../assets/diagrams/drill-vs-incident-1.svg)
+![TARGET ARCHITECTURE / NOT LIVE PROOF: planned drill and clean-room lanes for restore, scan, evidence, approval, cleanup, and production promotion](../../../../assets/diagrams/drill-vs-incident-1.svg)
 
-_Figure: A drill is practice. A clean room is the real thing._
+_Figure: Target drill and clean-room flows. They are in development, use sample data in the portal, and aren't live recovery proof._
 
-## Recovery flow
+## Target recovery flow
 
-| Step | Purpose | Output |
+| Step | Target purpose | Target output |
 | --- | --- | --- |
 | Select restore point | Find a restore point before the earliest known compromise | Recommended restore point and confidence |
 | Approve activation | Require human confirmation before recovery starts | Approved request with verifier and incident ID |
@@ -32,6 +32,10 @@ _Figure: A drill is practice. A clean room is the real thing._
 | Mount backup | Attach approved restore data | Mounted data or workload images |
 | Validate recovery | Run threat, network, identity, and posture checks | Attestation score and findings |
 | Preserve evidence | Store the report in immutable storage and record a base64-encoded copy of it; signing and a cryptographic hash are planned | Chain-of-custody record |
+
+![PROJECT SOURCE: a Forge Cell and mock-backed lifecycle implemented upstream and pending public import. PUBLIC PREVIEW: no complete clean-room execution. TARGET: operator-approved real restore, measured RTO/RPO, Sentinel publication, retained proof, and automatic cleanup.](../../../../assets/diagrams/recovery-twin-ephemeral-1.svg)
+
+_Figure: The complete clean-room lifecycle is a target. The pending project-source path uses mock stages 2 to 5 and operator-run cleanup; retained backup and evidence costs remain._
 
 ## Inputs to gather
 
@@ -47,7 +51,9 @@ _Figure: A drill is practice. A clean room is the real thing._
 
 Use out-of-band verification if you have reason to distrust the identity system involved in normal approval.
 
-## Select a restore point
+## Target: select a restore point
+
+An operator performs these target steps after the recovery path is available in the public release:
 
 1. Review backup catalog history for the affected workload.
 2. Identify the earliest known compromise time from security telemetry.
@@ -59,7 +65,7 @@ Use out-of-band verification if you have reason to distrust the identity system 
 Preview clean-point scoring is a decision aid. Your incident response team remains responsible for approving or overriding the recommendation.
 :::
 
-## Activate the clean room
+## Target: activate the clean room
 
 1. Confirm the restore point and incident ID.
 2. Confirm the target region and resource group naming.
@@ -71,7 +77,7 @@ Preview clean-point scoring is a decision aid. Your incident response team remai
 
 ## Validate before promotion
 
-Run checks before you consider the recovered workload safe:
+This is a target, operator-run gate. Run checks before you consider the recovered workload safe:
 
 | Check | What it proves |
 | --- | --- |

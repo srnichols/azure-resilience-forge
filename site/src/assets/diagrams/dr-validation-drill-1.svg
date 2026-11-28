@@ -1,12 +1,18 @@
-<svg viewBox="0 0 1100 820" fill="none" xmlns="http://www.w3.org/2000/svg" style="font-family:'Segoe UI',sans-serif;">
+<svg width="1100" height="862" viewBox="0 0 1100 862" fill="none" xmlns="http://www.w3.org/2000/svg" style="font-family:'Segoe UI',sans-serif;" role="img" aria-labelledby="dr-validation-drill-1-title dr-validation-drill-1-desc">
+<title id="dr-validation-drill-1-title">Target architecture: validation drill</title>
+<desc id="dr-validation-drill-1-desc">Target architecture for a validation drill. It is not live proof: scheduled restore, measured recovery objectives, Microsoft Sentinel publication, retained evidence, and cleanup remain planned or in development pending end-to-end validation.</desc>
 
+<rect x="10" y="8" width="360" height="28" rx="4" fill="#fff4ce" stroke="#835b00" stroke-width="1.5"/>
+<text x="190" y="27" fill="#835b00" font-size="12" font-weight="700" text-anchor="middle">TARGET ARCHITECTURE / NOT LIVE PROOF</text>
+
+<g transform="translate(0 42)">
             <!-- Azure Platform Badge -->
             <rect x="980" y="4" width="110" height="22" rx="4" fill="#0078d4"/>
             <text x="1035" y="19" fill="#fff" font-size="10" font-weight="600" text-anchor="middle">Microsoft Azure</text>
 
             <!-- Title -->
-            <text x="550" y="24" text-anchor="middle" fill="#323130" font-size="16" font-weight="700">Validation drill — restore, validate, score, and clean up</text>
-            <text x="550" y="42" text-anchor="middle" fill="#605e5c" font-size="11">Customer triggers • Backup plug-in restores data • Forge creates isolated Azure infrastructure • Evidence is retained</text>
+            <text x="550" y="24" text-anchor="middle" fill="#323130" font-size="16" font-weight="700">Validation drill — target restore, validate, score, and cleanup flow</text>
+            <text x="550" y="42" text-anchor="middle" fill="#605e5c" font-size="11">Planned sequence: trigger, restore, isolated validation, evidence publication, and verified cleanup</text>
 
             <!-- ══════════ THREE SWIM LANES ══════════ -->
             <!-- Customer Lane -->
@@ -31,15 +37,15 @@
             <text x="820" y="81" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">AZURE (Ephemeral Forge Cell)</text>
 
             <!-- ══════════ STEP 1: SCHEDULE ══════════ -->
-            <text x="50" y="115" fill="#7719aa" font-size="11" font-weight="700">STEP 1 — SCHEDULE</text>
+            <text x="50" y="115" fill="#7719aa" font-size="11" font-weight="700">STEP 1 — SCHEDULE (PLANNED)</text>
 
             <!-- Customer: Schedule Drill -->
             <rect x="40" y="126" width="200" height="70" rx="8" fill="#fff" stroke="#7719aa" stroke-width="1.5"/>
             <circle cx="58" cy="142" r="12" fill="#7719aa"/>
             <text x="58" y="147" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">1</text>
-            <text x="140" y="148" text-anchor="middle" fill="#323130" font-size="11" font-weight="600">Schedule validation drill</text>
-            <text x="140" y="164" text-anchor="middle" fill="#605e5c" font-size="9">Azure Portal / ARM / CLI</text>
-            <text x="140" y="178" text-anchor="middle" fill="#605e5c" font-size="9">Terraform / cron schedule</text>
+            <text x="140" y="148" text-anchor="middle" fill="#323130" font-size="11" font-weight="600">Schedule validation drill (target)</text>
+            <text x="140" y="164" text-anchor="middle" fill="#605e5c" font-size="9">Target clients: portal / ARM / CLI</text>
+            <text x="140" y="178" text-anchor="middle" fill="#605e5c" font-size="9">Scheduled trigger (planned)</text>
 
             <!-- Arrow: customer to plug-in -->
             <line x1="240" y1="161" x2="298" y2="161" stroke="#7719aa" stroke-width="1.5"/>
@@ -100,8 +106,8 @@
 
             <!-- Provision time badge -->
             <rect x="300" y="260" width="220" height="36" rx="6" fill="#fff8e1" stroke="#986f0b" stroke-width="1"/>
-            <text x="410" y="278" text-anchor="middle" fill="#986f0b" font-size="10" font-weight="600">Provisioning: 8–12 min</text>
-            <text x="410" y="290" text-anchor="middle" fill="#986f0b" font-size="9">Bicep validated templates</text>
+            <text x="410" y="278" text-anchor="middle" fill="#986f0b" font-size="10" font-weight="600">Timing: measure after live validation</text>
+            <text x="410" y="290" text-anchor="middle" fill="#986f0b" font-size="9">Bicep templates in development</text>
 
             <!-- Arrow: Azure status to plug-in -->
             <line x1="580" y1="279" x2="522" y2="279" stroke="#0078d4" stroke-width="1.5" stroke-dasharray="4 3"/>
@@ -146,7 +152,7 @@
             <rect x="580" y="482" width="480" height="72" rx="8" fill="#fff" stroke="#7719aa" stroke-width="1.5"/>
             <circle cx="598" cy="498" r="12" fill="#7719aa"/>
             <text x="598" y="503" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">4</text>
-            <text x="820" y="504" text-anchor="middle" fill="#7719aa" font-size="11" font-weight="600">Boot Applications &amp; Execute Automated Test Suite</text>
+            <text x="820" y="504" text-anchor="middle" fill="#7719aa" font-size="11" font-weight="600">Target: boot applications and run validation checks</text>
 
             <!-- App sub-boxes -->
             <rect x="622" y="516" width="72" height="30" rx="4" fill="#f3f0ff" stroke="#c8c6c4" stroke-width="1"/>
@@ -166,13 +172,13 @@
 
             <!-- Validation test categories in customer + backup plug-in lanes -->
             <rect x="40" y="482" width="200" height="114" rx="8" fill="#fff" stroke="#7719aa" stroke-width="1.5"/>
-            <text x="140" y="502" text-anchor="middle" fill="#7719aa" font-size="10" font-weight="600">Validation Criteria</text>
+            <text x="140" y="502" text-anchor="middle" fill="#7719aa" font-size="10" font-weight="600">Target validation criteria</text>
             <line x1="52" y1="510" x2="228" y2="510" stroke="#edebe9" stroke-width="1"/>
-            <text x="56" y="528" fill="#323130" font-size="9">&#10003; RTO target met (time to boot)</text>
-            <text x="56" y="544" fill="#323130" font-size="9">&#10003; RPO verified (data freshness)</text>
-            <text x="56" y="560" fill="#323130" font-size="9">&#10003; App health checks pass</text>
-            <text x="56" y="576" fill="#323130" font-size="9">&#10003; Data integrity (row counts)</text>
-            <text x="56" y="592" fill="#323130" font-size="9">&#10003; Identity services functional</text>
+            <text x="56" y="528" fill="#323130" font-size="9">Measure RTO against configured target</text>
+            <text x="56" y="544" fill="#323130" font-size="9">Measure RPO from selected restore point</text>
+            <text x="56" y="560" fill="#323130" font-size="9">Target: application health checks</text>
+            <text x="56" y="576" fill="#323130" font-size="9">Target: data integrity checks</text>
+            <text x="56" y="592" fill="#323130" font-size="9">Target: identity service checks</text>
 
             <!-- Threat scan -->
             <rect x="300" y="482" width="220" height="70" rx="8" fill="#fff" stroke="#1a8c1a" stroke-width="1.5"/>
@@ -190,18 +196,18 @@
             <rect x="300" y="562" width="220" height="50" rx="8" fill="#fff" stroke="#0078d4" stroke-width="1.5"/>
             <image href="data:image/svg+xml;base64,PHN2ZyBpZD0iYTc1ZTNmM2EtMjY2MS00MTBiLTgyZmItZDMwMGQzN2RlYTJkIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxOCIgaGVpZ2h0PSIxOCIgdmlld0JveD0iMCAwIDE4IDE4Ij48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImFmZjYwZGRmLWVlYzEtNDBiZi04YmY1LWYzZTNiNTBlODgxOCIgeDE9IjkiIHkxPSIxNi4yMSIgeDI9IjkiIHkyPSIwLjYyIiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMWI5M2ViIiAvPjxzdG9wIG9mZnNldD0iMC4yMSIgc3RvcC1jb2xvcj0iIzIwOTVlYiIgLz48c3RvcCBvZmZzZXQ9IjAuNDQiIHN0b3AtY29sb3I9IiMyZTljZWQiIC8+PHN0b3Agb2Zmc2V0PSIwLjY5IiBzdG9wLWNvbG9yPSIjNDVhN2VmIiAvPjxzdG9wIG9mZnNldD0iMC45NSIgc3RvcC1jb2xvcj0iIzY0YjZmMSIgLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM2YmI5ZjIiIC8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PHRpdGxlPkljb24tc2VjdXJpdHktMjQ4PC90aXRsZT48cGF0aCBkPSJNMTYsOC40NGMwLDQuNTctNS41Myw4LjI1LTYuNzMsOWEuNDMuNDMsMCwwLDEtLjQ2LDBDNy41NywxNi42OSwyLDEzLDIsOC40NFYyLjk0YS40NC40NCwwLDAsMSwuNDMtLjQ0QzYuNzcsMi4zOSw1Ljc4LjUsOSwuNXMyLjIzLDEuODksNi41MywyYS40NC40NCwwLDAsMSwuNDMuNDRaIiBmaWxsPSIjMWI5M2ViIiAvPjxwYXRoIGQ9Ik0xNS4zOCw4LjQ4YzAsNC4yLTUuMDcsNy41Ny02LjE3LDguMjVhLjQuNCwwLDAsMS0uNDIsMGMtMS4xLS42OC02LjE3LTQuMDUtNi4xNy04LjI1di01QS40MS40MSwwLDAsMSwzLDNjMy45NC0uMTEsMy0xLjgzLDYtMS44M1MxMS4wNSwyLjkzLDE1LDNhLjQxLjQxLDAsMCwxLC4zOS40WiIgZmlsbD0idXJsKCNhZmY2MGRkZi1lZWMxLTQwYmYtOGJmNS1mM2UzYjUwZTg4MTgpIiAvPjxwYXRoIGQ9Ik05LDYuNTNBMi44OCwyLjg4LDAsMCwxLDExLjg0LDlhLjQ5LjQ5LDAsMCwwLC40OS40aDEuNGEuNDkuNDksMCwwLDAsLjUtLjUzLDUuMjYsNS4yNiwwLDAsMC0xMC40NiwwLC40OS40OSwwLDAsMCwuNS41M2gxLjRBLjQ5LjQ5LDAsMCwwLDYuMTYsOSwyLjg4LDIuODgsMCwwLDEsOSw2LjUzWiIgZmlsbD0iI2MzZjFmZiIgLz48Y2lyY2xlIGN4PSI5IiBjeT0iOS40IiByPSIxLjkxIiBmaWxsPSIjZmZmIiAvPjwvc3ZnPg==" x="308" y="570" width="20" height="20"/>
             <image href="data:image/svg+xml;base64,PHN2ZyBpZD0iYjM4OGU5NDQtNTUwOS00OWM5LTg0ZDctZjM4YmZmYTk5NWIyIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxOCIgaGVpZ2h0PSIxOCIgdmlld0JveD0iMCAwIDE4IDE4Ij48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImE5OTdlMjAzLTFkN2QtNGNiOS1iMTMxLTVkYzQ0ZTAyOWI0NiIgeDE9IjUuMjMiIHkxPSIxNy40NSIgeDI9IjUuMjMiIHkyPSI4LjA5IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMTk4OGQ5IiAvPjxzdG9wIG9mZnNldD0iMC45IiBzdG9wLWNvbG9yPSIjNTRhZWYwIiAvPjwvbGluZWFyR3JhZGllbnQ+PGxpbmVhckdyYWRpZW50IGlkPSJlMTIyZTlkOC1hZWU1LTRmMWEtYTYwZS1iMWVhZTM1NWRhYTUiIHgxPSIxMS41IiB5MT0iMTIuNDUiIHgyPSIxMS41IiB5Mj0iMC41NSIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzE5OGFiMyIgLz48c3RvcCBvZmZzZXQ9IjAuMDEiIHN0b3AtY29sb3I9IiMxOThiYjQiIC8+PHN0b3Agb2Zmc2V0PSIwLjQ0IiBzdG9wLWNvbG9yPSIjMjdiMmQ3IiAvPjxzdG9wIG9mZnNldD0iMC43OSIgc3RvcC1jb2xvcj0iIzJmY2JlZCIgLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMzMmQ0ZjUiIC8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PHRpdGxlPkljb24tbWFuYWdlLTMwNzwvdGl0bGU+PHBhdGggZD0iTTUuNTksMTMuMTNIOS45MXY0LjMySDUuNTlaTTEuMTUsMTcuNDVINC44N1YxMy4xM0guNTV2My43MkEuNi42LDAsMCwwLDEuMTUsMTcuNDVabS0uNi01SDQuODdWOC4wOUguNTVaIiBmaWxsPSJ1cmwoI2E5OTdlMjAzLTFkN2QtNGNiOS1iMTMxLTVkYzQ0ZTAyOWI0NikiIC8+PHBhdGggZD0iTTExLjUuNTVhNS44OSw1Ljg5LDAsMCwxLDUuOTUsNiw1Ljg5LDUuODksMCwwLDEtNS45NSw1Ljk1SDUuNTVWNi41QTUuODksNS44OSwwLDAsMSwxMS41LjU1WiIgZmlsbC1ydWxlPSJldmVub2RkIiBmaWxsPSJ1cmwoI2UxMjJlOWQ4LWFlZTUtNGYxYS1hNjBlLWIxZWFlMzU1ZGFhNSkiIC8+PHJlY3QgeD0iNy41OSIgeT0iNS42NSIgd2lkdGg9IjEuMzYiIGhlaWdodD0iNC4wOCIgZmlsbD0iI2ZmZiIgLz48cmVjdCB4PSIxMC4zMSIgeT0iNy4wMSIgd2lkdGg9IjEuMzYiIGhlaWdodD0iMi43MiIgZmlsbD0iI2ZmZiIgLz48cmVjdCB4PSIxMy4wMyIgeT0iNC4yOSIgd2lkdGg9IjEuMzYiIGhlaWdodD0iNS40NCIgZmlsbD0iI2ZmZiIgLz48L3N2Zz4=" x="332" y="570" width="20" height="20"/>
-            <text x="420" y="586" text-anchor="middle" fill="#0078d4" font-size="10" font-weight="600">Sentinel + Log Analytics</text>
-            <text x="420" y="600" text-anchor="middle" fill="#605e5c" font-size="9">Full telemetry capture during test</text>
+            <text x="410" y="586" text-anchor="middle" fill="#0078d4" font-size="10" font-weight="600">Planned: Sentinel + Log Analytics</text>
+            <text x="420" y="600" text-anchor="middle" fill="#605e5c" font-size="9">Target: publish telemetry after validation</text>
 
             <!-- ══════════ STEP 5: COMPLIANCE REPORT ══════════ -->
-            <text x="50" y="638" fill="#986f0b" font-size="11" font-weight="700">STEP 5 — GENERATE COMPLIANCE EVIDENCE</text>
+            <text x="50" y="638" fill="#986f0b" font-size="11" font-weight="700">STEP 5 — GENERATE VALIDATION EVIDENCE (TARGET)</text>
 
             <!-- Report box spans lanes -->
             <rect x="40" y="648" width="760" height="70" rx="8" fill="#fff" stroke="#986f0b" stroke-width="1.5"/>
             <circle cx="58" cy="665" r="12" fill="#986f0b"/>
             <text x="58" y="670" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">5</text>
             <image href="data:image/svg+xml;base64,PHN2ZyBpZD0iYTJkYzQ3MTYtZDNkYi00MWIzLWE3OTgtMmM4YjdkMTlmMzY4IiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxOCIgaGVpZ2h0PSIxOCIgdmlld0JveD0iMCAwIDE4IDE4Ij48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImYzZTUxMDg5LWU2YWItNDc2Ny1hYWE4LTdiOThkOTY5MGY3ZCIgeDE9IjguOTc3IiB5MT0iMTEuMTM0IiB4Mj0iOC45NzciIHkyPSI3LjE3OCIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzI5YmFkZSIgLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM1MGU2ZmYiIC8+PC9saW5lYXJHcmFkaWVudD48bGluZWFyR3JhZGllbnQgaWQ9ImI1NjQyNTJiLTA1M2EtNDI5OC05NWIzLWFkZGQ2NTNhMTc2MiIgeDE9IjYuNDQ2IiB5MT0iMTQuNjI2IiB4Mj0iNi40NDYiIHkyPSIzLjM3NCIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPjxzdG9wIG9mZnNldD0iMC4wNDEiIHN0b3AtY29sb3I9IiMzMmJlZGQiIC8+PHN0b3Agb2Zmc2V0PSIwLjQ5NSIgc3RvcC1jb2xvcj0iIzUwZTZmZiIgLz48c3RvcCBvZmZzZXQ9IjAuOTIiIHN0b3AtY29sb3I9IiNjM2YxZmYiIC8+PC9saW5lYXJHcmFkaWVudD48bGluZWFyR3JhZGllbnQgaWQ9ImU1YzJmYzk1LWQzYWYtNDk0Yy1iN2Q5LTQ0ZGE3YjdiNTU5YyIgeDE9IjcuNDY0IiB5MT0iMTAuMDQ3IiB4Mj0iNy40NjQiIHkyPSIwLjI1NCIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPjxzdG9wIG9mZnNldD0iMC4yNDQiIHN0b3AtY29sb3I9IiMwMDc4ZDQiIC8+PHN0b3Agb2Zmc2V0PSIwLjYiIHN0b3AtY29sb3I9IiMyZThjZTEiIC8+PHN0b3Agb2Zmc2V0PSIwLjkzMyIgc3RvcC1jb2xvcj0iIzU4OWVlZCIgLz48L2xpbmVhckdyYWRpZW50PjxsaW5lYXJHcmFkaWVudCBpZD0iYTFmY2VjOWUtMGNiMC00NGI4LTkxNDAtZjVjNDllOGUzZGY0IiB4MT0iMTMuNjI4IiB5MT0iMTQuNjI2IiB4Mj0iMTMuNjI4IiB5Mj0iNC4xOTMiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiMwMDViYTEiIC8+PHN0b3Agb2Zmc2V0PSIwLjM5OSIgc3RvcC1jb2xvcj0iIzAwNzhkNCIgLz48c3RvcCBvZmZzZXQ9IjAuODU3IiBzdG9wLWNvbG9yPSIjNWVhMGVmIiAvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxwYXRoIGQ9Ik0xMC41NzcsOC44YTEuNjIyLDEuNjIyLDAsMCwxLTEuNjIyLTEuNjIsMS45NzksMS45NzksMCwxLDAsMS45NjEsMS41ODNBMS42MzgsMS42MzgsMCwwLDEsMTAuNTc3LDguOFoiIGZpbGw9InVybCgjZjNlNTEwODktZTZhYi00NzY3LWFhYTgtN2I5OGQ5NjkwZjdkKSIgLz48cGF0aCBkPSJNMTIuODYyLDExLjIzMWE1LjA1MSw1LjA1MSwwLDAsMC0uNjU2LTIuMDI0QTMuMjE4LDMuMjE4LDAsMCwxLDksMTIuMjI3Yy0uMDc3LDAtLjE0OS0uMDE3LS4yMjQtLjAyM2E2LjczNSw2LjczNSwwLDAsMS00LjU1OS0xLjg2QTguNzI0LDguNzI0LDAsMCwxLDEuOTM2LDYuNjYxLDIwLjQ0NywyMC40NDcsMCwwLDAsLjI5NCw4LjMzNWEuOTA5LjkwOSwwLDAsMCwwLDEuMzM2QTE2Ljg4NywxNi44ODcsMCwwLDAsNC4xNiwxMy4wNzksOC44LDguOCwwLDAsMCw5LjEzMSwxNC42MmE3LjIsNy4yLDAsMCwwLDMuMzE4LS43ODljLjA2NS0uMDMuMTIxLS4wNy4xODUtLjFBNi45MjYsNi45MjYsMCwwLDAsMTIuODYyLDExLjIzMVoiIGZpbGw9InVybCgjYjU2NDI1MmItMDUzYS00Mjk4LTk1YjMtYWRkZDY1M2ExNzYyKSIgLz48cGF0aCBkPSJNNi4xNTgsMTAuNWEzLjE3NywzLjE3NywwLDAsMSwuNTkxLTMuODA3LDYuNDE0LDYuNDE0LDAsMCwxLDMuMjQ1LTIuMyw3LjkxNSw3LjkxNSwwLDAsMSwyLjE4Mi0uMzQ0LDguMzc3LDguMzc3LDAsMCwwLTEuODU3LS41Niw3Ljk3OCw3Ljk3OCwwLDAsMC01LjEwNy44NDNBMTQuMjc2LDE0LjI3NiwwLDAsMCwyLjc1Miw1Ljk1YTcuODM2LDcuODM2LDAsMCwwLDIuMSwzLjYxNUE1Ljk3Nyw1Ljk3NywwLDAsMCw2LjE1OCwxMC41WiIgZmlsbD0idXJsKCNlNWMyZmM5NS1kM2FmLTQ5NGMtYjdkOS00NGRhN2I3YjU1OWMpIiAvPjxwYXRoIGQ9Ik0xNy43Myw4LjM3OUExNy4yLDE3LjIsMCwwLDAsMTQuMzc0LDUuM2E3LjQzOSw3LjQzOSwwLDAsMC0zLjk5MS4wMkE1LjcyNCw1LjcyNCwwLDAsMCw5LjI1Niw1LjhhMy4yMDksMy4yMDksMCwwLDEsMS41NjIuNTM2LjQ1My40NTMsMCwwLDEsLjExOC4wNTMsNi43MTIsNi43MTIsMCwwLDEsMi44OTEsNC41NDQsNy42MjksNy42MjksMCwwLDEtLjAzMywyLjE2MSwxNi45NTEsMTYuOTUxLDAsMCwwLDMuOTMyLTMuNDU3QS44NjIuODYyLDAsMCwwLDE3LjczLDguMzc5WiIgZmlsbD0idXJsKCNhMWZjZWM5ZS0wY2IwLTQ0YjgtOTE0MC1mNWM0OWU4ZTNkZjQpIiAvPjwvc3ZnPg==" x="76" y="656" width="22" height="22"/>
-            <text x="440" y="672" text-anchor="middle" fill="#986f0b" font-size="12" font-weight="600">Drill report — Auditable Evidence Package</text>
+            <text x="440" y="672" text-anchor="middle" fill="#986f0b" font-size="12" font-weight="600">Drill report — target validation evidence package</text>
 
             <!-- Compliance framework badges -->
             <rect x="80" y="688" width="60" height="22" rx="4" fill="#fff8e1" stroke="#986f0b" stroke-width="1"/>
@@ -218,17 +224,17 @@
             <text x="420" y="703" text-anchor="middle" fill="#986f0b" font-size="9" font-weight="600">Hash</text>
 
             <!-- Report contents -->
-            <text x="500" y="694" fill="#605e5c" font-size="9">RTO/RPO evidence • boot timestamps • test results</text>
-            <text x="500" y="707" fill="#605e5c" font-size="9">threat scan • audit trail • immutable (Azure Blob WORM)</text>
+            <text x="500" y="694" fill="#605e5c" font-size="9">Target: RTO/RPO measurements • boot timestamps • test results</text>
+            <text x="500" y="707" fill="#605e5c" font-size="9">Target: threat scan • audit trail • immutable storage</text>
 
             <!-- Arrow: Report stored in Azure immutable -->
             <line x1="800" y1="683" x2="858" y2="683" stroke="#986f0b" stroke-width="1.5"/>
 
             <rect x="860" y="656" width="190" height="60" rx="8" fill="#fff" stroke="#0078d4" stroke-width="1.5"/>
             <image href="data:image/svg+xml;base64,PHN2ZyBpZD0iZjJmMDQzNDktOGFlZS00NDEzLTg0YzktYTkwNTM2MTFiMzE5IiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxOCIgaGVpZ2h0PSIxOCIgdmlld0JveD0iMCAwIDE4IDE4Ij48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImFkNGM0Zjk2LTA5YWEtNGY5MS1iYTEwLTVjYjhhZDUzMGY3NCIgeDE9IjkiIHkxPSIxNS44MyIgeDI9IjkiIHkyPSI1Ljc5IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjYjNiM2IzIiAvPjxzdG9wIG9mZnNldD0iMC4yNiIgc3RvcC1jb2xvcj0iI2MxYzFjMSIgLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNlNmU2ZTYiIC8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PHRpdGxlPkljb24tc3RvcmFnZS04NjwvdGl0bGU+PHBhdGggZD0iTS41LDUuNzloMTdhMCwwLDAsMCwxLDAsMHY5LjQ4YS41Ny41NywwLDAsMS0uNTcuNTdIMS4wN2EuNTcuNTcsMCwwLDEtLjU3LS41N1Y1Ljc5QTAsMCwwLDAsMSwuNSw1Ljc5WiIgZmlsbD0idXJsKCNhZDRjNGY5Ni0wOWFhLTRmOTEtYmExMC01Y2I4YWQ1MzBmNzQpIiAvPjxwYXRoIGQ9Ik0xLjA3LDIuMTdIMTYuOTNhLjU3LjU3LDAsMCwxLC41Ny41N1Y1Ljc5YTAsMCwwLDAsMSwwLDBILjVhMCwwLDAsMCwxLDAsMFYyLjczQS41Ny41NywwLDAsMSwxLjA3LDIuMTdaIiBmaWxsPSIjMzdjMmIxIiAvPjxwYXRoIGQ9Ik0yLjgxLDYuODlIMTUuMThhLjI3LjI3LDAsMCwxLC4yNi4yN3YxLjRhLjI3LjI3LDAsMCwxLS4yNi4yN0gyLjgxYS4yNy4yNywwLDAsMS0uMjYtLjI3VjcuMTZBLjI3LjI3LDAsMCwxLDIuODEsNi44OVoiIGZpbGw9IiNmZmYiIC8+PHBhdGggZD0iTTIuODIsOS42OEgxNS4xOWEuMjcuMjcsMCwwLDEsLjI2LjI3djEuNDFhLjI3LjI3LDAsMCwxLS4yNi4yN0gyLjgyYS4yNy4yNywwLDAsMS0uMjYtLjI3VjEwQS4yNy4yNywwLDAsMSwyLjgyLDkuNjhaIiBmaWxsPSIjMzdjMmIxIiAvPjxwYXRoIGQ9Ik0yLjgyLDEyLjVIMTUuMTlhLjI3LjI3LDAsMCwxLC4yNi4yN3YxLjQxYS4yNy4yNywwLDAsMS0uMjYuMjdIMi44MmEuMjcuMjcsMCwwLDEtLjI2LS4yN1YxMi43N0EuMjcuMjcsMCwwLDEsMi44MiwxMi41WiIgZmlsbD0iIzI1ODI3NyIgLz48L3N2Zz4=" x="868" y="662" width="20" height="20"/>
-            <text x="960" y="676" text-anchor="middle" fill="#0078d4" font-size="10" font-weight="600">Immutable Storage</text>
-            <text x="960" y="692" text-anchor="middle" fill="#605e5c" font-size="9">Blob + legal hold policy</text>
-            <text x="960" y="706" text-anchor="middle" fill="#605e5c" font-size="9">Preserved after CELL destroy</text>
+            <text x="960" y="676" text-anchor="middle" fill="#0078d4" font-size="10" font-weight="600">Target immutable storage</text>
+            <text x="960" y="692" text-anchor="middle" fill="#605e5c" font-size="9">Planned Blob retention policy</text>
+            <text x="960" y="706" text-anchor="middle" fill="#605e5c" font-size="9">Target retention after verified cleanup</text>
             <polygon points="856,678 866,683 856,688" fill="#986f0b"/>
 
             <!-- Arrow: Drill report → Destroy Cell -->
@@ -236,22 +242,22 @@
             <polygon points="548,747 558,747 553,754" fill="#a4262c"/>
 
             <!-- ══════════ STEP 6: DESTROY ══════════ -->
-            <text x="50" y="742" fill="#a4262c" font-size="11" font-weight="700">STEP 6 — DESTROY CELL</text>
+            <text x="50" y="742" fill="#a4262c" font-size="11" font-weight="700">STEP 6 — VERIFIED CLEANUP (TARGET)</text>
 
             <!-- Destroy box in Azure lane -->
             <rect x="580" y="752" width="300" height="36" rx="8" fill="#fde7ea" stroke="#a4262c" stroke-width="1.5"/>
             <circle cx="598" cy="770" r="12" fill="#a4262c"/>
             <text x="598" y="775" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">6</text>
-            <text x="734" y="774" text-anchor="middle" fill="#a4262c" font-size="11" font-weight="600">DESTROY CELL — teardown / TTL auto</text>
+            <text x="734" y="774" text-anchor="middle" fill="#a4262c" font-size="10" font-weight="600">Operator cleanup today / automation target</text>
 
             <!-- Destroy detail badges -->
             <rect x="40" y="756" width="200" height="28" rx="4" fill="#fde7ea" stroke="#a4262c" stroke-width="1"/>
-            <text x="140" y="774" text-anchor="middle" fill="#a4262c" font-size="9">All compute, network, identity removed</text>
+            <text x="140" y="774" text-anchor="middle" fill="#a4262c" font-size="9">Target: verify compute, network, identity removal</text>
 
             <rect x="300" y="756" width="220" height="28" rx="4" fill="#fde7ea" stroke="#a4262c" stroke-width="1"/>
-            <text x="410" y="774" text-anchor="middle" fill="#a4262c" font-size="9">Isolated identity purged • Audit log retained</text>
+            <text x="410" y="774" text-anchor="middle" fill="#a4262c" font-size="8">Target: purge temporary identity and retain audit evidence</text>
 
             <rect x="900" y="756" width="160" height="28" rx="4" fill="#e6f9e6" stroke="#1a8c1a" stroke-width="1"/>
-            <text x="980" y="774" text-anchor="middle" fill="#1a8c1a" font-size="9" font-weight="600">Cost: $0 after destroy</text>
-
+            <text x="980" y="774" text-anchor="middle" fill="#1a8c1a" font-size="8" font-weight="600">Target: no running cell cost after cleanup</text>
+</g>
         </svg>

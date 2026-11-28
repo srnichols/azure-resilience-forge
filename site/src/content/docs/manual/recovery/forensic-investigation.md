@@ -8,13 +8,13 @@ sidebar:
     variant: caution
 ---
 
-:::caution[Preview]
-This procedure hasn't been validated end to end yet. Commands and parameters may change before the first release.
+:::caution[Public release boundary]
+Forensic templates and Microsoft Sentinel content are implemented in project source and pending public import. The complete investigation workflow is not runnable from the public preview release tree and produces no live forensic evidence there.
 :::
 
-A Forensic Twin is an isolated investigation environment for examining backup snapshots without contaminating production or the recovery environment. It is designed for your incident response team, security operations analysts, and evidence reviewers.
+A Forensic Twin is the target isolated investigation environment for examining backup snapshots without contaminating production or the recovery environment. It is designed for your incident response team, security operations analysts, and evidence reviewers.
 
-The current workflow is **in development**. Templates and Microsoft Sentinel content exist, but the full forensic procedure hasn't been validated for release.
+The project-source workflow is **in development**. Its templates and Sentinel content have not been validated end to end for public release, and their import is pending. Use the public preview as design and sample-state guidance only.
 
 ## When to use a Forensic Twin
 
@@ -26,9 +26,9 @@ Use a Forensic Twin when you need to:
 - Validate whether a restore point is suitable for clean-room recovery.
 - Keep investigation tooling separate from Recovery Twins and Validation Twins.
 
-## Security model
+## Target security model
 
-| Control | Expected behavior |
+| Control | Target behavior |
 | --- | --- |
 | Read-only mounts | Backup data is mounted without write permission |
 | Zero egress | No outbound internet or production network path |
@@ -37,16 +37,22 @@ Use a Forensic Twin when you need to:
 | Audit logging | Analyst actions are logged to `AcfrForensicAudit_CL` |
 | TTL | The forensic environment is ephemeral and expires |
 
-## Investigation workflow
+## Target operator investigation workflow
+
+![PROJECT SOURCE: forensic templates and Sentinel content implemented upstream and pending public import. PUBLIC PREVIEW: no complete runnable investigation. TARGET: operator-run guarded snapshot mounting, threat hunting, approved evidence export, immutable storage, and teardown.](../../../../assets/diagrams/forensic-investigation-workflow-1.svg)
+
+_Figure: The complete forensic evidence path is a target. The public preview cannot run it, and the stop gate requires read-only mounts and zero egress before operator-approved analyst access._
+
+The following sequence is target operator guidance, not a runnable public-preview procedure:
 
 1. Open an investigation record and assign an investigation ID.
 2. Select the backup snapshot or restore point to examine.
-3. Provision the Forensic Twin with read-only data mounts.
+3. Provision the Forensic Twin with read-only data mounts after the source templates are imported.
 4. Confirm zero-egress network rules before analysts start.
 5. Run threat-hunting queries and file-hash correlation.
 6. Export only approved evidence packages.
 7. Seal evidence with a hash and store it in immutable storage.
-8. Destroy the Forensic Twin when the investigation window ends.
+8. Have an operator destroy the Forensic Twin when the investigation window ends.
 
 ## Data to record
 
@@ -65,7 +71,7 @@ Don't include raw secrets, personal data, tenant IDs, or full customer identifie
 
 ## Threat-hunting content
 
-The Sentinel content includes forensic-oriented rules and workbooks for:
+Project source includes forensic-oriented Microsoft Sentinel rules and workbooks below, pending public import. Their presence is not a claim that the public preview runs a complete forensic workflow:
 
 - Indicator correlation against backup hashes.
 - Write attempts against read-only forensic mounts.

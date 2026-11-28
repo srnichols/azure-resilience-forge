@@ -11,6 +11,14 @@ The checked-in installer can deploy the control plane and bootstrap its Entra ap
 
 Use [`deploy/Deploy-ControlPlane.ps1`](https://github.com/srnichols/azure-resilience-forge/blob/main/deploy/Deploy-ControlPlane.ps1) for a clean evaluation install. The script validates Bicep, previews the deployment, creates the resource group only with `-Apply`, builds the image from this clone, pushes it to the registry created by the deployment, and redeploys with that image tag.
 
+:::tip[Choose a profile before you deploy]
+Use `Demo` for an in-memory evaluation with sealed ingress. Use `Private` when you need the Cosmos-backed control plane, Microsoft Entra sign-in, managed-identity federation, and private service access. A profile is a control-plane choice, not a recovery-readiness rating.
+:::
+
+![Deployment profile choice between an in-memory Demo control plane and a private Cosmos-backed control plane, with both paths requiring preview, review, deliberate apply, and health checks](../../../../assets/diagrams/deployment-profiles.svg)
+
+_Figure: Deployment profiles shape the control plane. Neither profile proves a backup restore or workload recovery._
+
 ## 1. Prerequisites
 
 - PowerShell 7.4 or later, Azure CLI with Bicep, Docker, and Git

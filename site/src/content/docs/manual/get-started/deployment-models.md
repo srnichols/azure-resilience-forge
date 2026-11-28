@@ -73,10 +73,16 @@ Prepare these inputs:
 
 ## Choosing a model
 
-1. If the source workload is on-premises, start with on-premises-to-Azure.
-2. If the source workload is in Azure, start with cloud-to-Azure and VNet peering.
-3. If the source workload is in another cloud, start with cloud-to-Azure and an outbound-only integration pattern.
-4. If you only want to learn Forge, start with a dev Validation Twin in a single Azure resource group.
+:::tip[Decision path]
+
+1. **On-premises source:** Start with on-premises-to-Azure and a site-to-site VPN or ExpressRoute.
+2. **Azure source:** Start with cloud-to-Azure and VNet peering when address spaces do not overlap.
+3. **Other cloud source:** Start with cloud-to-Azure and an outbound-only integration pattern.
+4. **Learning only:** Start with a dev Validation Twin in a single Azure resource group.
+
+:::
+
+The connectivity choice changes the source-to-cell path. It doesn't change the control-plane requirements or prove that a workload has been recovered.
 
 ## Related
 

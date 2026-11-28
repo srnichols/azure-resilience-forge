@@ -24,6 +24,10 @@ The badge on **DR Reports** shows which result source the control plane selected
 | **Workspace results** | Demo mode is off and the external Log Analytics reader is configured. Recorded rows can appear alongside stored control-plane operations. |
 | **Not configured** | Demo mode is off but no workspace is configured. This is a configuration state, not a query failure. |
 
+![Recorded-results source state from startup mode selection through demo data, workspace results, or not configured, then a workspace query that can yield rows, no rows, or a fixed failure reason](../../../../assets/diagrams/recorded-results-source-state.svg)
+
+_Figure: Source selection, empty results, and read failures are separate states._
+
 A workspace query can return no rows. That is different from an unavailable workspace: failures carry a fixed reason and are not shown as an empty history.
 
 ## Prerequisites

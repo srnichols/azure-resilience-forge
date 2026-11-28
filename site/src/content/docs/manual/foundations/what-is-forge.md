@@ -5,56 +5,56 @@ sidebar:
   order: 1
 ---
 
-:::caution[In development]
-Forge is a community project that hasn't been released yet. This page describes what it's designed to do. [What works today](/azure-resilience-forge/manual/foundations/what-works-today/) says what has been built and tested, and what is still sample data.
+:::caution[Public release boundary]
+The Forge Cell Bicep and drill pipeline are implemented in project source but are pending public import. This public preview can run the portal and its sample workflows only; it cannot run that full Bicep/drill pipeline. [What works today](/azure-resilience-forge/manual/foundations/what-works-today/) has the release inventory, while this page describes the target design.
 :::
 
-Azure Resilience Forge (Forge for short) is a free tool that helps you find out, before a bad day, whether you can really recover a workload.
+Azure Resilience Forge (Forge for short) is a free tool intended to help you find out, before a bad day, whether you can really recover a workload.
 
-It restores a backup into a temporary, sealed environment in your own Azure subscription. It checks the restored data and that the application works, times the recovery, and keeps the results as evidence. Then the environment is cleaned up. One run of that cycle is called a **drill**.
+The target drill restores a backup into a temporary, sealed environment, checks the restored application, measures recovery time and data age, and publishes retained evidence. In project source, the drill driver uses a mock plug-in for stages 2 to 5 and a separate operator-run cleanup script. Those files are pending public import, so the public preview cannot run that source pipeline or prove a real restore, RTO/RPO, or Sentinel publication. One run of the complete target cycle is called a **drill**.
 
 ## The problem: a backup isn't proof of recovery
 
 A backup tells you that you have a copy. It doesn't tell you that the copy restores, how long the restore takes, or whether the data in it is clean. Until someone rehearses a restore, you're guessing.
 
-![A five-step ladder from "backups exist" to "rehearsals are checked and recorded". Azure Backup, Azure Site Recovery, and Resiliency in Azure help on the lower steps, and Forge is built for the top two.](../../../../assets/diagrams/backup-vs-proof-1.svg)
+![CURRENT evidence at the lower three proof steps: backups, monitoring, and a one-off restore. TARGET at the upper two: a real live restore measured against RTO/RPO, then complete evidence retained as validation proof; mock stages 2-5 cannot supply that proof today.](../../../../assets/diagrams/backup-vs-proof-1.svg)
 
-_Figure: Each step up makes you more sure that you can recover on the day it matters._
+_Figure: The top two steps are targets, not current Forge capability. Mock stages 2-5 do not measure RTO/RPO or produce publishable live validation proof._
 
 Real rehearsals are rare. They're slow to set up by hand, and testing a restore near production is risky. [Why use Forge](/azure-resilience-forge/manual/foundations/why-forge/) goes through the gaps one by one.
 
 ## How a drill works
 
-![A backup is restored into a temporary Forge Cell that has no network path to production. In the cell the restore is scanned and tested, recovery time is measured, and a score is produced. The score and a report go to your own workspace, and a cleanup script removes the cell afterwards.](../../../../assets/diagrams/forge-big-picture-1.svg)
+![PROJECT SOURCE: a mock-backed Bicep and PowerShell drill path, implemented upstream and pending public import. PUBLIC PREVIEW: simulated portal workflows only. TARGET: real restore, complete checks, measured RTO/RPO, Sentinel publication, retained validation proof, and automatic cleanup.](../../../../assets/diagrams/forge-big-picture-1.svg)
 
-_Figure: A drill. Production keeps running. The drill works on a restored copy, in a temporary, sealed environment._
+_Figure: The implemented source path is pending public import and is not runnable in this public preview. Its mock stages are not recovery proof; the complete live flow remains a target._
 
-1. **Create a sealed environment.** Forge deploys a *Forge Cell*. It has its own network, identities, and storage, and no network path to production.
-2. **Restore a backup into it.** The restore comes from your backup, not from a live link to production.
-3. **Check the restore.** Forge checks data integrity and asks Microsoft Defender for Cloud about the restored data. High or critical findings fail the drill.
-4. **Test the application.** Your own smoke tests run against the restored workload. You list them in the [manifest](/azure-resilience-forge/manual/reference/manifest-schema/#minimal-example). Forge records how long recovery took and how old the restored data was.
-5. **Score it, keep the evidence, clean up.** Forge turns the results into a recovery confidence score from 0 to 100 and writes them to your own Log Analytics or Microsoft Sentinel workspace. Every cell records an expiry time, and a cleanup script deletes the cell. You run the script when the drill is done, and after a real drill you should check that the cell is gone. Then you stop paying for it.
+1. **Project source: create a sealed environment.** The source driver deploys a _Forge Cell_ with its own network, identities, and storage, but those Bicep and script files are not imported into this public release tree.
+2. **Target: restore a backup into it.** The intended restore comes from your backup, not a live link to production. The project-source stage 2 uses mock plug-in evidence.
+3. **Target: check the restore.** The intended integrity and security checks evaluate restored data; project-source stages 3 and 4 use mock evidence.
+4. **Target: test the application and measure it.** The manifest names smoke tests, and a live drill should record RTO and restored-data age. Project-source stage 5 is mock, so neither measurement is available from the public preview.
+5. **Target: score, retain evidence, and clean up automatically.** Project-source stage 6 can score mock or unverified results, but that is not validation proof. Sentinel publication remains a target. The source cleanup script is operator-run, separate from the pipeline, and not present in this public release tree.
 
-The [drill pipeline](/azure-resilience-forge/manual/foundations/drill-pipeline/) page shows how these five steps map to the six stages that the scripts run.
+The [drill pipeline](/azure-resilience-forge/manual/foundations/drill-pipeline/) page shows how these five target steps map to six stages in the project-source implementation pending public import.
 
-## What you get
+## What Forge is intended to produce
 
 | You get | In plain English |
 | --- | --- |
-| A recovery confidence score | A number from 0 to 100 that sums up how well the drill went. |
-| Recovery time and data age | How long recovery took in the drill, and how old the restored data was, next to your targets. |
-| Findings | What failed or looked wrong, so you can fix it before it matters. |
-| Evidence | Results kept in your own workspace, so you can show an auditor more than a screenshot. |
+| A recovery confidence score | A number from 0 to 100. It is simulated or unverified until every contributing stage uses live evidence. |
+| Recovery time and data age | Target measurements for RTO and RPO; the mock drill path does not measure them today. |
+| Findings | Results from the checks that ran, with their source and coverage stated. |
+| Evidence | A target publication of complete live results to customer-owned storage or a workspace. Mock results are not recovery proof. |
 
 ## Words you'll see
 
 | Term | In plain English |
 | --- | --- |
 | Forge Cell | A sealed, temporary environment in Azure where a restore is tested. Think of it as a recovery room. |
-| Twin | A Forge Cell doing one job. A *Validation Twin* rehearses a restore. A *Recovery Twin* restores a workload. A *Forensic Twin* investigates suspect backups. An *Analytics Twin* analyzes recovered data. |
+| Twin | A Forge Cell doing one job. A _Validation Twin_ rehearses a restore. A _Recovery Twin_ restores a workload. A _Forensic Twin_ investigates suspect backups. An _Analytics Twin_ analyzes recovered data. |
 | Drill | One rehearsal: restore, check, test, score, clean up. |
-| Recovery time objective (RTO) | How long you can afford to be down. A drill measures how long recovery takes. |
-| Recovery point objective (RPO) | How much recent data you can afford to lose. A drill reports how old the restored data is. |
+| Recovery time objective (RTO) | How long you can afford to be down. A live drill is intended to measure it; the mock stages in the pending project-source path do not. |
+| Recovery point objective (RPO) | How much recent data you can afford to lose. A live drill is intended to report restored-data age; the mock stages in the pending project-source path do not. |
 | Manifest | A short YAML file that says what to protect, your RTO and RPO targets, which smoke tests to run, and how often to drill. See the [manifest schema](/azure-resilience-forge/manual/reference/manifest-schema/). |
 | Customer | An organization or business unit whose workloads Forge protects. One team can manage several. |
 | Plug-in | A small add-on that lets a backup product take part in a drill. It's designed to run in a sandbox with no route to production. |

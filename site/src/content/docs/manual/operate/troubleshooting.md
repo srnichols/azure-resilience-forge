@@ -52,6 +52,10 @@ Use placeholders in commands until you substitute values from your environment.
      --output table
    ```
 
+![Troubleshooting decision tree that starts with CLI context, deployment failures, resource state, and Activity Log, then routes to deployment, connectivity, monitoring, or service-specific checks](../../../../assets/diagrams/troubleshooting-decision-tree.svg)
+
+_Figure: Capture evidence first, then narrow the failing layer before changing configuration._
+
 ## Common failures
 
 | Symptom | Likely cause | First action |

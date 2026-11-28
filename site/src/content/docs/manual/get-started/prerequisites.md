@@ -5,7 +5,15 @@ sidebar:
   order: 2
 ---
 
-Before you run a Forge deployment preview, prepare the Azure permissions, tools, and local environment. The current deployment procedures are preview guidance and have not been validated end to end, so start in a non-production subscription.
+Before you use a Forge Cell from project source, prepare the Azure permissions, tools, and local environment. The full Forge Cell Bicep and drill pipeline are pending public import. The cell deployment path is not runnable from this public preview release tree. Start any target deployment work in a non-production subscription.
+
+:::caution[Preflight boundary]
+A complete preflight gives you permission to build and inspect a Forge Cell after the source templates are imported. It doesn't validate a restore, a drill, or a recovery result, and it doesn't make absent files runnable in this public release tree.
+:::
+
+![PROJECT SOURCE: six Forge Cell modules implemented upstream and pending public import. PUBLIC PREVIEW: portal simulation only. TARGET: four twin jobs, complete live validation, and automatic cleanup.](../../../../assets/diagrams/cell-and-twins-1.svg)
+
+_Figure: These prerequisites support the source deployment path after public import. In that source path, Validation Twin stages 2 to 5 are mock and cleanup is operator-run._
 
 ## Azure access
 

@@ -1,13 +1,22 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 510" role="img" aria-labelledby="t d" font-family="'Segoe UI Variable Text','Segoe UI',system-ui,-apple-system,sans-serif">
-<title id="t">A Forge Cell and the four jobs it can do</title>
-<desc id="d">A Forge Cell is an isolated Azure environment built from six modules: governance, networking, identity, storage, monitoring, and compute. A twin is a Forge Cell doing one job: a Validation Twin rehearses a restore and is deleted, a Recovery Twin restores a workload, a Forensic Twin investigates suspect backups, and an Analytics Twin analyzes recovered data.</desc>
+<svg width="960" height="510" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 510" role="img" aria-labelledby="t d" font-family="'Segoe UI Variable Text','Segoe UI',system-ui,-apple-system,sans-serif">
+<title id="t">A Forge Cell: project-source foundation and target twin jobs</title>
+<desc id="d">The six-part Forge Cell Bicep foundation and a mock-backed Validation Twin path are implemented in project source and pending public import. They are not runnable from this public preview release tree. The public preview can show simulated portal workflows only. Recovery, forensic, analytics, and complete live validation flows are targets, including real restore, measured RTO and RPO, Sentinel publication, retained proof, and automatic cleanup.</desc>
 <defs><marker id="a-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M1 1 9 5 1 9z" fill="#0f6cbd"/></marker><marker id="a-grey" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M1 1 9 5 1 9z" fill="#616161"/></marker><marker id="a-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M1 1 9 5 1 9z" fill="#107c10"/></marker><marker id="a-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M1 1 9 5 1 9z" fill="#b10e1c"/></marker></defs>
 <rect width="960" height="510" rx="10" fill="#ffffff"/>
-<text x="30" y="38" font-size="22" font-weight="700" fill="#242424" text-anchor="start">A Forge Cell and the four jobs it can do</text>
-<text x="30" y="62" font-size="14" font-weight="400" fill="#616161" text-anchor="start">Same building blocks, different job. A "twin" is a Forge Cell doing one of these jobs.</text>
-<rect x="30" y="96" width="450" height="384" rx="14" fill="#ebf3fc" stroke="#0f6cbd" stroke-width="2.5"/>
-<text x="50" y="130" font-size="19" font-weight="700" fill="#0c3b5e" text-anchor="start">Forge Cell</text>
-<text x="50" y="152" font-size="14" font-weight="400" fill="#616161" text-anchor="start">Six building blocks, deployed in order</text>
+<text x="30" y="38" font-size="22" font-weight="700" fill="#242424" text-anchor="start">A Forge Cell: project-source foundation and target twin jobs</text>
+<text x="30" y="62" font-size="14" font-weight="400" fill="#616161" text-anchor="start">Implemented project-source infrastructure is not the same as a runnable public preview.</text>
+<rect x="30" y="76" width="128" height="20" rx="4" fill="#616161"/>
+<text x="94" y="90" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">PROJECT SOURCE</text>
+<text x="170" y="91" font-size="11.5" font-weight="400" fill="#616161" text-anchor="start">Foundation implemented; pending public import.</text>
+<rect x="500" y="76" width="112" height="20" rx="4" fill="#0f6cbd"/>
+<text x="556" y="90" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">PUBLIC PREVIEW</text>
+<text x="622" y="91" font-size="11.5" font-weight="400" fill="#0f6cbd" text-anchor="start">Portal simulation only.</text>
+<rect x="760" y="76" width="62" height="20" rx="4" fill="#835b00"/>
+<text x="791" y="90" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">TARGET</text>
+<text x="832" y="91" font-size="11.5" font-weight="400" fill="#835b00" text-anchor="start">Live twin proof.</text>
+<rect x="30" y="106" width="450" height="374" rx="14" fill="#ebf3fc" stroke="#0f6cbd" stroke-width="2.5"/>
+<text x="50" y="136" font-size="19" font-weight="700" fill="#0c3b5e" text-anchor="start">PROJECT SOURCE / PENDING IMPORT</text>
+<text x="50" y="157" font-size="14" font-weight="400" fill="#616161" text-anchor="start">Implemented upstream; not runnable from this public preview</text>
 <rect x="50" y="172" width="196" height="88" rx="10" fill="#ffffff" stroke="#0f6cbd" stroke-width="1.5"/>
 <text x="64" y="200" font-size="15" font-weight="700" fill="#242424" text-anchor="start">Governance</text>
 <text x="64" y="222" font-size="14" font-weight="400" fill="#616161" text-anchor="start">Rules, tags,</text>
@@ -22,33 +31,37 @@
 <text x="64" y="339" font-size="14" font-weight="400" fill="#616161" text-anchor="start">identities</text>
 <rect x="258" y="272" width="196" height="88" rx="10" fill="#ffffff" stroke="#0f6cbd" stroke-width="1.5"/>
 <text x="272" y="300" font-size="15" font-weight="700" fill="#242424" text-anchor="start">Storage</text>
-<text x="272" y="322" font-size="14" font-weight="400" fill="#616161" text-anchor="start">Immutable storage</text>
+<text x="272" y="322" font-size="14" font-weight="400" fill="#616161" text-anchor="start">Storage options</text>
 <text x="272" y="339" font-size="14" font-weight="400" fill="#616161" text-anchor="start">and Key Vault</text>
 <rect x="50" y="372" width="196" height="88" rx="10" fill="#ffffff" stroke="#0f6cbd" stroke-width="1.5"/>
 <text x="64" y="400" font-size="15" font-weight="700" fill="#242424" text-anchor="start">Monitoring</text>
-<text x="64" y="422" font-size="14" font-weight="400" fill="#616161" text-anchor="start">Logs and security</text>
-<text x="64" y="439" font-size="14" font-weight="400" fill="#616161" text-anchor="start">data</text>
+<text x="64" y="422" font-size="14" font-weight="400" fill="#616161" text-anchor="start">Telemetry resources;</text>
+<text x="64" y="439" font-size="14" font-weight="400" fill="#616161" text-anchor="start">publication is target</text>
 <rect x="258" y="372" width="196" height="88" rx="10" fill="#ffffff" stroke="#0f6cbd" stroke-width="1.5"/>
 <text x="272" y="400" font-size="15" font-weight="700" fill="#242424" text-anchor="start">Compute</text>
-<text x="272" y="422" font-size="14" font-weight="400" fill="#616161" text-anchor="start">Machines for restored</text>
-<text x="272" y="439" font-size="14" font-weight="400" fill="#616161" text-anchor="start">systems and tests</text>
+<text x="272" y="422" font-size="14" font-weight="400" fill="#616161" text-anchor="start">Optional machines</text>
+<text x="272" y="439" font-size="14" font-weight="400" fill="#616161" text-anchor="start">for a twin workload</text>
 <path d="M524 134 H514 V462 H524" fill="none" stroke="#0f6cbd" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
 <line x1="484" y1="298" x2="512" y2="298" stroke="#0f6cbd" stroke-width="3" stroke-linecap="round" marker-end="url(#a-blue)"/>
-<text x="530" y="116" font-size="17" font-weight="700" fill="#242424" text-anchor="start">One cell, four jobs</text>
+<text x="530" y="122" font-size="17" font-weight="700" fill="#835b00" text-anchor="start">TARGET: one cell, four jobs</text>
 <rect x="530" y="134" width="400" height="80" rx="10" fill="#ebf3fc" stroke="#0f6cbd" stroke-width="2"/>
 <rect x="530" y="134" width="10" height="80" rx="5" fill="#0f6cbd" stroke="#0f6cbd" stroke-width="0"/>
-<text x="556" y="166" font-size="16" font-weight="700" fill="#0f6cbd" text-anchor="start">Validation Twin</text>
-<text x="556" y="190" font-size="14" font-weight="400" fill="#242424" text-anchor="start">Rehearse a restore to prove it works, then clean up the cell.</text>
+<text x="556" y="160" font-size="16" font-weight="700" fill="#0f6cbd" text-anchor="start">Validation Twin</text>
+<text x="556" y="183" font-size="13" font-weight="400" fill="#835b00" text-anchor="start">TARGET: restore real data and validate it.</text>
+<text x="556" y="201" font-size="13" font-weight="400" fill="#616161" text-anchor="start">Source mock stages 2-5; pending import; operator cleanup.</text>
 <rect x="530" y="226" width="400" height="80" rx="10" fill="#e8f5e8" stroke="#107c10" stroke-width="2"/>
 <rect x="530" y="226" width="10" height="80" rx="5" fill="#107c10" stroke="#107c10" stroke-width="0"/>
-<text x="556" y="258" font-size="16" font-weight="700" fill="#107c10" text-anchor="start">Recovery Twin</text>
-<text x="556" y="282" font-size="14" font-weight="400" fill="#242424" text-anchor="start">Restore a workload to recover it, or to rehearse recovery.</text>
+<text x="556" y="252" font-size="16" font-weight="700" fill="#107c10" text-anchor="start">Recovery Twin</text>
+<text x="556" y="275" font-size="13" font-weight="400" fill="#835b00" text-anchor="start">TARGET: restore a workload in an incident clean room.</text>
+<text x="556" y="293" font-size="13" font-weight="400" fill="#616161" text-anchor="start">Not production-validated.</text>
 <rect x="530" y="318" width="400" height="80" rx="10" fill="#f3f0ff" stroke="#5c2e91" stroke-width="2"/>
 <rect x="530" y="318" width="10" height="80" rx="5" fill="#5c2e91" stroke="#5c2e91" stroke-width="0"/>
-<text x="556" y="350" font-size="16" font-weight="700" fill="#5c2e91" text-anchor="start">Forensic Twin</text>
-<text x="556" y="374" font-size="14" font-weight="400" fill="#242424" text-anchor="start">Inspect suspect backups without touching production.</text>
+<text x="556" y="344" font-size="16" font-weight="700" fill="#5c2e91" text-anchor="start">Forensic Twin</text>
+<text x="556" y="367" font-size="13" font-weight="400" fill="#835b00" text-anchor="start">TARGET: investigate suspect copies in isolation.</text>
+<text x="556" y="385" font-size="13" font-weight="400" fill="#616161" text-anchor="start">Some workflow paths remain simulated.</text>
 <rect x="530" y="410" width="400" height="80" rx="10" fill="#fff4ce" stroke="#835b00" stroke-width="2"/>
 <rect x="530" y="410" width="10" height="80" rx="5" fill="#835b00" stroke="#835b00" stroke-width="0"/>
-<text x="556" y="442" font-size="16" font-weight="700" fill="#835b00" text-anchor="start">Analytics Twin</text>
-<text x="556" y="466" font-size="14" font-weight="400" fill="#242424" text-anchor="start">Analyze recovered or archived data away from production.</text>
+<text x="556" y="436" font-size="16" font-weight="700" fill="#835b00" text-anchor="start">Analytics Twin</text>
+<text x="556" y="459" font-size="13" font-weight="400" fill="#835b00" text-anchor="start">TARGET: analyze recovered or archived data in isolation.</text>
+<text x="556" y="477" font-size="13" font-weight="400" fill="#616161" text-anchor="start">Conceptual role, not an end-to-end validation.</text>
 </svg>

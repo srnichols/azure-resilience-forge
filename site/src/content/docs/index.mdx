@@ -103,9 +103,9 @@ Microsoft already provides the building blocks: Azure Backup, Azure Site Recover
 
 </Steps>
 
-![A backup is restored into a temporary Forge Cell that has no network path to production. In the cell the restore is scanned and tested, recovery time is measured, and a score is produced. The score and a report go to your own workspace, and a cleanup script removes the cell afterwards.](../../assets/diagrams/forge-big-picture-1.svg)
+![CURRENT: stage 1 deploys an isolated Forge Cell, stages 2-5 use mock evidence, and an operator runs cleanup. TARGET: a real restore, complete checks, measured RTO/RPO, Sentinel publication, retained validation proof, and automatic cleanup.](../../assets/diagrams/forge-big-picture-1.svg)
 
-_Figure: A drill. Production keeps running. The drill works on a restored copy, in a temporary, sealed environment._
+_Figure: CURRENT pipeline scaffolding versus the TARGET recovery workflow. Mock stages 2-5 are not proof that a workload can recover._
 
 ## See it in the operations portal
 

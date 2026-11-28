@@ -1,4 +1,11 @@
-<svg viewBox="0 0 1060 700" fill="none" xmlns="http://www.w3.org/2000/svg" style="font-family:'Segoe UI',sans-serif;">
+<svg width="1060" height="742" viewBox="0 0 1060 742" fill="none" xmlns="http://www.w3.org/2000/svg" style="font-family:'Segoe UI',sans-serif;" role="img" aria-labelledby="shared-foundation-1-title shared-foundation-1-desc">
+<title id="shared-foundation-1-title">Target architecture: shared Forge foundation</title>
+<desc id="shared-foundation-1-desc">Target shared foundation for recovery and validation workflows. It is not live proof: scheduled triggers, Microsoft Sentinel integration, recovery stages, and automatic teardown remain planned or in development.</desc>
+
+<rect x="10" y="8" width="360" height="28" rx="4" fill="#fff4ce" stroke="#835b00" stroke-width="1.5"/>
+<text x="190" y="27" fill="#835b00" font-size="12" font-weight="700" text-anchor="middle">TARGET ARCHITECTURE / NOT LIVE PROOF</text>
+
+<g transform="translate(0 42)">
             <!-- Azure Platform Badge -->
             <rect x="940" y="4" width="110" height="22" rx="4" fill="#0078d4"/>
             <text x="995" y="19" fill="#fff" font-size="10" font-weight="600" text-anchor="middle">Microsoft Azure</text>
@@ -13,20 +20,20 @@
             <rect x="30" y="48" width="480" height="5" rx="2" fill="#0078d4"/>
             <text x="50" y="78" fill="#0078d4" font-size="15" font-weight="700">Recovery Twin workflow</text>
             <text x="50" y="96" fill="#605e5c" font-size="11">“Respond &amp; Recover”</text>
-            <text x="50" y="118" fill="#323130" font-size="10">&#9654; Recovery Twin: isolated recovery validation</text>
-            <text x="50" y="134" fill="#323130" font-size="10">&#9654; Forensic Twin: isolated investigation</text>
-            <text x="50" y="150" fill="#323130" font-size="10">&#9654; Analytics Twin: backup data analysis</text>
-            <text x="50" y="166" fill="#323130" font-size="10">&#9654; All modes: same Forge Cell isolation and teardown</text>
+            <text x="50" y="118" fill="#323130" font-size="10">&#9654; Recovery Twin: target recovery validation</text>
+            <text x="50" y="134" fill="#323130" font-size="10">&#9654; Forensic Twin: target isolated investigation</text>
+            <text x="50" y="150" fill="#323130" font-size="10">&#9654; Analytics Twin: target backup data analysis</text>
+            <text x="50" y="166" fill="#323130" font-size="9">&#9654; Target modes share isolation and verified cleanup</text>
 
             <!-- ══════════ WORKFLOW: VALIDATION TWIN ══════════ -->
             <rect x="550" y="48" width="480" height="130" rx="10" fill="#e6f9e6" stroke="#1a8c1a" stroke-width="2"/>
             <rect x="550" y="48" width="480" height="5" rx="2" fill="#1a8c1a"/>
-            <text x="570" y="78" fill="#1a8c1a" font-size="15" font-weight="700">Validation Twin Workflow</text>
-            <text x="570" y="96" fill="#605e5c" font-size="11">"Prove &amp; Prepare"</text>
-            <text x="570" y="118" fill="#323130" font-size="10">&#9654; Triggered by: schedule / on-demand</text>
-            <text x="570" y="134" fill="#323130" font-size="10">&#9654; Lifecycle: always ephemeral (destroy after)</text>
-            <text x="570" y="150" fill="#323130" font-size="10">&#9654; Operator: customer / automation (self-service)</text>
-            <text x="570" y="166" fill="#323130" font-size="10">&#9654; Cell types: Validation Twin, Analytics Twin</text>
+            <text x="570" y="78" fill="#1a8c1a" font-size="15" font-weight="700">Validation Twin workflow (target)</text>
+            <text x="570" y="96" fill="#605e5c" font-size="11">"Prove &amp; Prepare" — planned</text>
+            <text x="570" y="118" fill="#323130" font-size="9">&#9654; Target triggers: schedule (planned) / on-demand</text>
+            <text x="570" y="134" fill="#323130" font-size="9">&#9654; Target lifecycle: ephemeral with verified cleanup</text>
+            <text x="570" y="150" fill="#323130" font-size="9">&#9654; Target operator: customer / automation</text>
+            <text x="570" y="166" fill="#323130" font-size="9">&#9654; Target cell types: Validation Twin, Analytics Twin</text>
 
             <!-- SAME FOUNDATION badge -->
             <rect x="418" y="185" width="224" height="30" rx="15" fill="#f4ecff" stroke="#7719aa" stroke-width="2"/>
@@ -74,16 +81,16 @@
             <rect x="780" y="320" width="220" height="110" rx="8" fill="#fde7e9" stroke="#a4262c" stroke-width="1.5"/>
             <image href="data:image/svg+xml;base64,PHN2ZyBpZD0iZmU2MmM0ZGEtYWI5OC00YmIzLWExYTUtOWEyMmIyMjk2MTRjIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxOCIgaGVpZ2h0PSIxOCIgdmlld0JveD0iMCAwIDE4IDE4Ij48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImYzNjEzNmU2LWY1NjgtNDEzNC1hYjZmLWMwZmVmYmMwNGY4MyIgeDE9IjkiIHkxPSIxNi43OTUiIHgyPSI5IiB5Mj0iMS4yMDUiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM1ZTk2MjQiIC8+PHN0b3Agb2Zmc2V0PSIwLjMyMSIgc3RvcC1jb2xvcj0iIzYzOWQyNiIgLz48c3RvcCBvZmZzZXQ9IjAuNzk0IiBzdG9wLWNvbG9yPSIjNmZiMTJhIiAvPjxzdG9wIG9mZnNldD0iMC45OTkiIHN0b3AtY29sb3I9IiM3NmJjMmQiIC8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PGc+PHBhdGggZD0iTTE2LjA4Myw4LjQzOGMwLDQuNTcxLTUuNjI2LDguMjUtNi44NSw5YS40NDkuNDQ5LDAsMCwxLS40NjYsMGMtMS4yMjQtLjc0Ny02Ljg1LTQuNDI2LTYuODUtOXYtNS41QS40NC40NCwwLDAsMSwyLjM1MSwyLjVDNi43MjgsMi4zODYsNS43Mi41LDksLjVzMi4yNzIsMS44ODYsNi42NDksMmEuNDQuNDQsMCwwLDEsLjQzNC40MzVaIiBmaWxsPSIjNzZiYzJkIiAvPjxwYXRoIGQ9Ik0xNS41LDguNDg1YzAsNC4xOTEtNS4xNiw3LjU2Ni02LjI4Miw4LjI1YS40MTIuNDEyLDAsMCwxLS40MjgsMEM3LjY2NCwxNi4wNTEsMi41LDEyLjY3NiwyLjUsOC40ODVWMy40NDFhLjQuNCwwLDAsMSwuNC0uNEM2LjkxNiwyLjkzNSw1Ljk5MiwxLjIwNSw5LDEuMjA1czIuMDg0LDEuNzMsNi4xLDEuODM3YS40LjQsMCwwLDEsLjQuNFoiIGZpbGw9InVybCgjZjM2MTM2ZTYtZjU2OC00MTM0LWFiNmYtYzBmZWZiYzA0ZjgzKSIgLz48cGF0aCBkPSJNMTEuODUzLDcuNjZoLS40MDhsMC0xLjQxN2EyLjY1MiwyLjY1MiwwLDAsMC0uNy0xLjgwOSwyLjM1OCwyLjM1OCwwLDAsMC0zLjQ4MywwLDIuNjA2LDIuNjA2LDAsMCwwLS43LDEuODA4VjcuNjZINi4xNDdhLjMyOC4zMjgsMCwwLDAtLjMyNi4zMnYzLjY4MmEuMzI5LjMyOSwwLDAsMCwuMzI2LjMyaDUuNzA2YS4zMjkuMzI5LDAsMCwwLC4zMjYtLjMyVjcuOThBLjMyOC4zMjgsMCwwLDAsMTEuODUzLDcuNjZabS0xLjU0OSwwSDcuN1Y2LjIxOWExLjQzNCwxLjQzNCwwLDAsMSwuNDEtLjk5LDEuMiwxLjIsMCwwLDEsMS43ODgsMCwxLjM5NCwxLjM5NCwwLDAsMSwuMTUzLjJoMGExLjQ0NSwxLjQ0NSwwLDAsMSwuMjU4Ljc5MVoiIGZpbGw9IiNmZmYiIC8+PHBhdGggZD0iTTYuMTQ4LDcuNjU4aDUuNzA1YS4zMjguMzI4LDAsMCwxLC4yMS4wOEw1LjkzOCwxMS45YS4zMTMuMzEzLDAsMCwxLS4xMTYtLjI0MVY3Ljk3OUEuMzI4LjMyOCwwLDAsMSw2LjE0OCw3LjY1OFoiIGZpbGw9IiNiM2IzYjMiIG9wYWNpdHk9IjAuMTUiIC8+PHBhdGggZD0iTTExLjg1Myw3LjY1OEg2LjE0N2EuMzI4LjMyOCwwLDAsMC0uMjA5LjA4TDEyLjA2MiwxMS45YS4zMTQuMzE0LDAsMCwwLC4xMTctLjI0MVY3Ljk3OUEuMzI5LjMyOSwwLDAsMCwxMS44NTMsNy42NThaIiBmaWxsPSIjYTNhM2EzIiBvcGFjaXR5PSIwLjA5IiAvPjwvZz48L3N2Zz4=" x="960" y="326" width="28" height="28"/>
             <text x="890" y="346" text-anchor="middle" fill="#a4262c" font-size="13" font-weight="600">Security &amp; Governance</text>
-            <text x="890" y="366" text-anchor="middle" fill="#323130" font-size="10">Defender for Cloud (CSPM)</text>
-            <text x="890" y="384" text-anchor="middle" fill="#605e5c" font-size="9">Microsoft Sentinel (SIEM)</text>
-            <text x="890" y="400" text-anchor="middle" fill="#605e5c" font-size="9">Azure Policy (guardrails)</text>
-            <text x="890" y="414" text-anchor="middle" fill="#605e5c" font-size="9">Cost Management budgets</text>
+            <text x="890" y="366" text-anchor="middle" fill="#323130" font-size="10">Defender for Cloud (target use)</text>
+            <text x="890" y="384" text-anchor="middle" fill="#605e5c" font-size="9">Microsoft Sentinel (planned integration)</text>
+            <text x="890" y="400" text-anchor="middle" fill="#605e5c" font-size="9">Azure Policy (target guardrails)</text>
+            <text x="890" y="414" text-anchor="middle" fill="#605e5c" font-size="9">Cost Management budgets (target)</text>
 
             <!-- ═══ Plug-in Pipeline ═══ -->
             <rect x="60" y="440" width="940" height="60" rx="8" fill="#f4ecff" stroke="#7719aa" stroke-width="1.5"/>
             <image href="data:image/svg+xml;base64,PHN2ZyBpZD0iZjc4ZWYzN2ItZmRlNC00NjFjLTk0ZTItZGNjZmYzMmRkNWQ3IiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxOCIgaGVpZ2h0PSIxOCIgdmlld0JveD0iMCAwIDE4IDE4Ij48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImJmOGE5NTgzLWFhZTktNDhmZi04N2Q4LWZiOGY0NGU3ZDZiZCIgeDE9IjkiIHkxPSIxNi44MiIgeDI9IjkiIHkyPSIxLjE4IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMTk4YWIzIiAvPjxzdG9wIG9mZnNldD0iMC4wOSIgc3RvcC1jb2xvcj0iIzFmOWRjNCIgLz48c3RvcCBvZmZzZXQ9IjAuMjQiIHN0b3AtY29sb3I9IiMyOGI1ZDkiIC8+PHN0b3Agb2Zmc2V0PSIwLjQiIHN0b3AtY29sb3I9IiMyZGM2ZTkiIC8+PHN0b3Agb2Zmc2V0PSIwLjU3IiBzdG9wLWNvbG9yPSIjMzFkMWYyIiAvPjxzdG9wIG9mZnNldD0iMC43OCIgc3RvcC1jb2xvcj0iIzMyZDRmNSIgLz48L2xpbmVhckdyYWRpZW50PjxsaW5lYXJHcmFkaWVudCBpZD0iZjliMWJiOGMtNzI4ZS00YWJmLWJjZTUtNmMxMWFjMTcwYzViIiB4MT0iOC4zNiIgeTE9IjExLjM1IiB4Mj0iOC4zNiIgeTI9IjE0LjQ2IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjYzY5YWViIiAvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzZmNGJiMiIgLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48dGl0bGU+SWNvbi13ZWItNDI8L3RpdGxlPjxwYXRoIGQ9Ik0xNC4xOCw1Ljg5QTQuODUsNC44NSwwLDAsMCw5LjIzLDEuMTgsNSw1LDAsMCwwLDQuNDgsNC40Nyw0LjYxLDQuNjEsMCwwLDAsLjUsOSw0LjY3LDQuNjcsMCwwLDAsNS4yOSwxMy41YTMsMywwLDAsMCwuNDIsMGgxLjJhMS40NywxLjQ3LDAsMCwxLS4xMS0uNTZ2MEExLjUxLDEuNTEsMCwwLDEsNywxMi4yMUg1LjZsLS4zMSwwQTMuNDEsMy40MSwwLDAsMSwxLjc3LDksMy4zMywzLjMzLDAsMCwxLDQuNjgsNS43M2wuNzYtLjEyLjI1LS43M0EzLjczLDMuNzMsMCwwLDEsOS4yMywyLjQ1LDMuNiwzLjYsMCwwLDEsMTIuOTEsNS45VjdMMTQsNy4xNWEyLjU5LDIuNTksMCwwLDEsMi4yNiwyLjQ5LDIuNjMsMi42MywwLDAsMS0yLjYyLDIuNTRoLS4xNWwtLjA4LDBoLTFBMy45MiwzLjkyLDAsMCwwLDguNTQsOWEuNjQuNjQsMCwxLDAsMCwxLjI3LDIuNjUsMi42NSwwLDAsMSwwLDUuMjkuNjQuNjQsMCwxLDAsMCwxLjI3LDMuOTIsMy45MiwwLDAsMCwzLjg3LTMuMzRoMS4wNWEuNjQuNjQsMCwwLDAsLjIsMEEzLjkxLDMuOTEsMCwwLDAsMTcuNSw5LjY0LDMuODYsMy44NiwwLDAsMCwxNC4xOCw1Ljg5WiIgZmlsbD0idXJsKCNiZjhhOTU4My1hYWU5LTQ4ZmYtODdkOC1mYjhmNDRlN2Q2YmQpIiAvPjxyZWN0IHg9IjYuOCIgeT0iMTEuMzUiIHdpZHRoPSIzLjEyIiBoZWlnaHQ9IjMuMTIiIHJ4PSIxLjU0IiBmaWxsPSJ1cmwoI2Y5YjFiYjhjLTcyOGUtNGFiZi1iY2U1LTZjMTFhYzE3MGM1YikiIC8+PC9zdmc+" x="960" y="446" width="28" height="28"/>
-            <text x="530" y="468" text-anchor="middle" fill="#7719aa" font-size="13" font-weight="600">Backup platform plug-in pipeline</text>
-            <text x="530" y="488" text-anchor="middle" fill="#605e5c" font-size="10">Ingest → Scan → Forensics → Validate → Recover — same pipeline, different configs per workflow</text>
+            <text x="530" y="468" text-anchor="middle" fill="#7719aa" font-size="13" font-weight="600">Target backup platform plug-in pipeline</text>
+            <text x="530" y="488" text-anchor="middle" fill="#605e5c" font-size="9">Planned stations: Ingest → Scan → Forensics → Validate → Recover</text>
 
             <!-- ═══ Architecture Layers ═══ -->
             <rect x="60" y="520" width="940" height="140" rx="8" fill="#fff" stroke="#edebe9" stroke-width="1.5"/>
@@ -123,5 +130,5 @@
 
             <!-- Bottom reference -->
             <text x="530" y="670" text-anchor="middle" fill="#605e5c" font-size="10">Based on the Azure Deployment Stamps pattern for repeatable, isolated recovery environments</text>
-
+</g>
         </svg>

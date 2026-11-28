@@ -76,13 +76,17 @@ Tagging supports Azure Cost Management grouping, budget filters, and Resource Gr
 
 ## Use TTL for ephemeral cells
 
-Ephemeral validation and recovery environments should have an expiry. The Bicep modules expose a time-to-live concept for ephemeral cells, and cleanup automation can query tags or outputs to destroy expired resources.
+Ephemeral validation and recovery environments should have an expiry. The Bicep modules expose a time-to-live concept for ephemeral cells, but expiry alone does not remove resources. Assign an operator to run cleanup when the TTL is due and verify that deletion completed.
 
 Use TTL values that are long enough for the validation window but short enough to stop abandoned resources. For example, use 480 minutes for an eight-hour validation window during preview.
 
 :::caution
-Don't deploy an ephemeral cell without a cleanup plan. If cleanup automation is unavailable, assign an owner and a manual teardown time before you start the drill.
+Don't deploy an ephemeral cell without a cleanup plan. Assign an owner and a manual teardown time before you start the drill; do not rely on the TTL to trigger deletion.
 :::
+
+![Qualitative timeline from cost planning and cell creation through validation, operator-run cleanup at TTL expiry, teardown, and post-cleanup verification](../../../../assets/diagrams/ttl-cost-timeline.svg)
+
+_Figure: TTL is an operator-run cleanup boundary; expiry is not automatic teardown, a recovery objective, or a cost guarantee._
 
 ## Set platform defaults
 

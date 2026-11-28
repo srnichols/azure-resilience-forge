@@ -16,9 +16,9 @@ The validation drill is the flagship Azure Resilience Forge pattern. It creates 
 
 Use this pattern when you need evidence that a protected workload can be restored, not just a backup success message. The goal is a repeatable, low-standing-cost drill that proves recoverability before an incident.
 
-![Validation drill workflow across request, restore, validate, report, and teardown](../../../../assets/diagrams/dr-validation-drill-1.svg)
+![TARGET ARCHITECTURE / NOT LIVE PROOF: planned validation-drill flow from request through restore, checks, evidence, and verified cleanup](../../../../assets/diagrams/dr-validation-drill-1.svg)
 
-_Figure: Validation drill workflow._
+_Figure: Target validation-drill flow. Real restore, measured RTO/RPO, Sentinel publication, retained proof, and automatic cleanup aren't live today._
 
 ![Validation drill timeline and cost profile](../../../../assets/diagrams/dr-validation-drill-2.svg)
 

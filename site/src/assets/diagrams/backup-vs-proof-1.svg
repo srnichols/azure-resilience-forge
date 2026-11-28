@@ -1,12 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 550" role="img" aria-labelledby="t d" font-family="'Segoe UI Variable Text','Segoe UI',system-ui,-apple-system,sans-serif">
+<svg width="960" height="550" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 550" role="img" aria-labelledby="t d" font-family="'Segoe UI Variable Text','Segoe UI',system-ui,-apple-system,sans-serif">
 <title id="t">A backup is not proof of recovery</title>
-<desc id="d">A ladder of five steps that shows how sure you can be that you can recover. Backups existing and being monitored come first. A restore tried once comes next. Restores that are rehearsed and timed, and then scanned, tested and recorded, give the most confidence. Backup and replication services cover the lower steps; Forge is built for the upper steps.</desc>
+<desc id="d">A ladder of five steps that shows how confidence in recovery increases. Steps one to three represent backups, monitoring, and a one-off restore. Steps four and five are Forge targets for live, measured rehearsals and retained validation proof. The current drill path uses mock stages two to five, so measured RTO and RPO and published proof are not live.</desc>
 <defs><marker id="a-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M1 1 9 5 1 9z" fill="#0f6cbd"/></marker><marker id="a-grey" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M1 1 9 5 1 9z" fill="#616161"/></marker><marker id="a-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M1 1 9 5 1 9z" fill="#107c10"/></marker><marker id="a-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M1 1 9 5 1 9z" fill="#b10e1c"/></marker></defs>
 <rect width="960" height="550" rx="10" fill="#ffffff"/>
 <text x="30" y="38" font-size="22" font-weight="700" fill="#242424" text-anchor="start">A backup is not proof of recovery</text>
-<text x="30" y="62" font-size="14" font-weight="400" fill="#616161" text-anchor="start">Each step up makes you more sure that you can recover on the day it matters.</text>
-<text x="930" y="104" font-size="14" font-weight="700" fill="#0f6cbd" text-anchor="end">More confidence</text>
-<line x1="560" y1="114" x2="930" y2="114" stroke="#0f6cbd" stroke-width="2.5" stroke-linecap="round" marker-end="url(#a-blue)"/>
+<text x="30" y="62" font-size="14" font-weight="400" fill="#616161" text-anchor="start">Evidence grows stronger only when a restore is live, complete, measured, and retained.</text>
+<rect x="30" y="82" width="70" height="22" rx="4" fill="#616161"/>
+<text x="65" y="98" font-size="12" font-weight="700" fill="#ffffff" text-anchor="middle">CURRENT</text>
+<text x="110" y="98" font-size="12.5" font-weight="400" fill="#616161" text-anchor="start">Steps 1-3: copies, monitoring, one-off restore.</text>
+<rect x="370" y="82" width="62" height="22" rx="4" fill="#835b00"/>
+<text x="401" y="98" font-size="12" font-weight="700" fill="#ffffff" text-anchor="middle">TARGET</text>
+<text x="442" y="98" font-size="12.5" font-weight="400" fill="#835b00" text-anchor="start">Steps 4-5: live restore, measured RTO/RPO, proof; stages 2-5 are mock.</text>
+<text x="930" y="126" font-size="14" font-weight="700" fill="#0f6cbd" text-anchor="end">More confidence</text>
+<line x1="560" y1="136" x2="930" y2="136" stroke="#0f6cbd" stroke-width="2.5" stroke-linecap="round" marker-end="url(#a-blue)"/>
 <rect x="30" y="264" width="172" height="156" rx="10" fill="#f5f5f5" stroke="#c8c6c4" stroke-width="2"/>
 <circle cx="56" cy="292" r="15" fill="#616161"/>
 <text x="56" y="298" font-size="17" font-weight="700" fill="#ffffff" text-anchor="middle">1</text>
@@ -31,23 +37,27 @@
 <rect x="582" y="180" width="172" height="240" rx="10" fill="#ebf3fc" stroke="#0f6cbd" stroke-width="2"/>
 <circle cx="608" cy="208" r="15" fill="#0f6cbd"/>
 <text x="608" y="214" font-size="17" font-weight="700" fill="#ffffff" text-anchor="middle">4</text>
+<rect x="684" y="198" width="54" height="20" rx="4" fill="#fff4ce" stroke="#835b00"/>
+<text x="711" y="212" font-size="10" font-weight="700" fill="#835b00" text-anchor="middle">TARGET</text>
 <text x="596" y="250" font-size="14.5" font-weight="700" fill="#0c3b5e" text-anchor="start">Restores are</text>
 <text x="596" y="269" font-size="14.5" font-weight="700" fill="#0c3b5e" text-anchor="start">rehearsed and timed</text>
-<text x="596" y="294" font-size="14" font-weight="400" fill="#616161" text-anchor="start">Again and again,</text>
+<text x="596" y="294" font-size="14" font-weight="400" fill="#616161" text-anchor="start">Using real backups,</text>
 <text x="596" y="311" font-size="14" font-weight="400" fill="#616161" text-anchor="start">against your targets.</text>
 <rect x="766" y="152" width="172" height="268" rx="10" fill="#ebf3fc" stroke="#0f6cbd" stroke-width="2"/>
 <circle cx="792" cy="180" r="15" fill="#0f6cbd"/>
 <text x="792" y="186" font-size="17" font-weight="700" fill="#ffffff" text-anchor="middle">5</text>
-<text x="780" y="222" font-size="14.5" font-weight="700" fill="#0c3b5e" text-anchor="start">Rehearsals are</text>
-<text x="780" y="241" font-size="14.5" font-weight="700" fill="#0c3b5e" text-anchor="start">recorded as proof</text>
-<text x="780" y="266" font-size="14" font-weight="400" fill="#616161" text-anchor="start">Scanned, tested, and</text>
-<text x="780" y="283" font-size="14" font-weight="400" fill="#616161" text-anchor="start">kept as evidence.</text>
+<rect x="868" y="170" width="54" height="20" rx="4" fill="#fff4ce" stroke="#835b00"/>
+<text x="895" y="184" font-size="10" font-weight="700" fill="#835b00" text-anchor="middle">TARGET</text>
+<text x="780" y="222" font-size="14.5" font-weight="700" fill="#0c3b5e" text-anchor="start">Validation proof</text>
+<text x="780" y="241" font-size="14.5" font-weight="700" fill="#0c3b5e" text-anchor="start">is retained</text>
+<text x="780" y="266" font-size="14" font-weight="400" fill="#616161" text-anchor="start">Only complete, live</text>
+<text x="780" y="283" font-size="14" font-weight="400" fill="#616161" text-anchor="start">evidence can qualify.</text>
 <path d="M30 434 v10 h540 v-10" fill="none" stroke="#616161" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
 <text x="300.0" y="470" font-size="14" font-weight="700" fill="#616161" text-anchor="middle">Backup and replication services cover these</text>
 <text x="300.0" y="490" font-size="14" font-weight="400" fill="#616161" text-anchor="middle">Azure Backup, Azure Site Recovery,</text>
 <text x="300.0" y="509" font-size="14" font-weight="400" fill="#616161" text-anchor="middle">and Resiliency in Azure</text>
 <path d="M582 434 v10 h356 v-10" fill="none" stroke="#0f6cbd" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="760.0" y="470" font-size="14" font-weight="700" fill="#0f6cbd" text-anchor="middle">Forge is built to automate these steps</text>
-<text x="760.0" y="490" font-size="14" font-weight="400" fill="#616161" text-anchor="middle">Some Azure services run drills of their own.</text>
-<text x="760.0" y="509" font-size="14" font-weight="400" fill="#616161" text-anchor="middle">Forge adds one across them.</text>
+<text x="760.0" y="470" font-size="14" font-weight="700" fill="#0f6cbd" text-anchor="middle">Forge targets repeatable automation here</text>
+<text x="760.0" y="490" font-size="14" font-weight="400" fill="#616161" text-anchor="middle">Mock stages 2-5 do not validate a real restore.</text>
+<text x="760.0" y="509" font-size="14" font-weight="400" fill="#616161" text-anchor="middle">Published proof requires live, complete evidence.</text>
 </svg>

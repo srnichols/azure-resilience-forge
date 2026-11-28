@@ -1,6 +1,6 @@
 ---
 title: First validation drill
-description: Run the preview six-stage validation drill pipeline with placeholders and a mock backup plug-in.
+description: Source procedure for the six-stage mock drill; not runnable until the Bicep and PowerShell files are publicly imported.
 sidebar:
   order: 1
   badge:
@@ -8,23 +8,23 @@ sidebar:
     variant: caution
 ---
 
-:::caution[Preview]
-This procedure hasn't been validated end to end yet. Commands and parameters may change before the first release.
+:::caution[Public release boundary]
+The complete Bicep and PowerShell drill path is implemented in project source and pending public import. This public preview does not contain `src/scripts/dr-pipeline`, so the commands below are not runnable from this release tree. The public-preview portal runs a separate simulated drill workflow.
 :::
 
-A validation drill proves that a workload can be restored into an isolated Validation Twin, scanned, tested, scored, and cleaned up. The current PowerShell pipeline is **in development** and has only been exercised with a mock backup plug-in, not with real backup platform restores.
+A complete validation drill targets restoring a workload into an isolated Validation Twin, scanning it, testing it, scoring it, retaining evidence, and cleaning it up. The project-source PowerShell pipeline has been exercised only with a mock backup plug-in, not with real backup platform restores.
 
-:::note[What has run on real Azure]
-The deploy and cleanup ends of this pipeline have run on real Azure in a test subscription. A drill deployed a Validation Twin, stages 2 to 5 ran on the mock plug-in, the score was graded **Simulated** and marked not quotable, and a cleanup then removed the twin in about five minutes. Because the mock plug-in supplied stages 2 to 5, that score isn't evidence that anything can be recovered.
+:::note[What has run in project source]
+The deploy and cleanup ends of the project-source pipeline have run on real Azure in a test subscription. A source drill deployed a Validation Twin, stages 2 to 5 ran on the mock plug-in, the score was graded **Simulated** and marked not quotable, and an operator then ran cleanup and removed the twin in about five minutes. That is source-test evidence, not a runnable public-preview result or proof that anything can be recovered.
 :::
 
-Use this page for a controlled non-production drill.
+Use this page as a controlled, non-production source procedure after public import.
 
-## What the drill does
+## What the project-source drill does
 
-The driver script runs six stages in order:
+The pending project-source driver runs six stages in order; these files are not present in this public preview:
 
-| Stage | Name | Purpose |
+| Stage | Name | Source-path purpose |
 | --- | --- | --- |
 | 1 | Deploy | Deploy an ephemeral Validation Twin |
 | 2 | Restore | Restore or simulate backup data into the twin |
@@ -33,7 +33,11 @@ The driver script runs six stages in order:
 | 5 | Functional | Run smoke tests |
 | 6 | Score | Compute a recovery confidence score |
 
-The script accepts `-WhatIf` because it uses PowerShell `SupportsShouldProcess`.
+![PROJECT SOURCE: a six-stage mock-backed drill implemented upstream with separate operator-run cleanup. PUBLIC PREVIEW: no runnable pipeline. TARGET: real restore, complete checks, measured RTO/RPO, Sentinel publication, retained validation proof, and automatic cleanup.](../../../../assets/diagrams/drill-steps-and-clock-1.svg)
+
+_Figure: The pending source path uses mock stages 2 to 5, so the RTO/RPO clock is conceptual and operator cleanup is not automatic. No public-preview or simulated score is live recovery proof._
+
+The project-source script accepts `-WhatIf` because it uses PowerShell `SupportsShouldProcess`.
 
 ## Parameters
 
@@ -61,7 +65,9 @@ The script accepts `-WhatIf` because it uses PowerShell `SupportsShouldProcess`.
 
 An orchestrated run (one with `StageProfilePath` or `RestoreMode provider`) accepts only run IDs of the form `dr-yyyyMMdd-xxxxxxxx`, where the last part is eight lowercase hexadecimal digits. In provider mode, a removal that fails at the end of the drill is recorded in `cleanup-result.json`, and a drill that would otherwise succeed exits with code 3. No restore provider exists yet, so provider mode has nothing to restore with.
 
-## Preflight
+## Target preflight after public import
+
+These steps apply to the project-source procedure after the missing scripts and templates are imported. They are not runnable in this public preview tree.
 
 1. Confirm Azure CLI is signed in.
 
@@ -88,7 +94,7 @@ An orchestrated run (one with `StageProfilePath` or `RestoreMode provider`) acce
    Write-Host "Source resource count: $preCount"
    ```
 
-## Run a dry run
+## Target dry run after public import
 
 ```powershell
 $runId = "drill-$(Get-Date -Format 'yyyyMMddHHmm')"
@@ -105,7 +111,7 @@ pwsh -NoProfile -File .\src\scripts\dr-pipeline\Invoke-DrDrill.ps1 `
 
 Review the stage output. Fix parameter, quota, identity, or template issues before running a live drill.
 
-## Run the drill
+## Target drill after public import
 
 ```powershell
 $runId = "drill-$(Get-Date -Format 'yyyyMMddHHmm')"
@@ -123,6 +129,10 @@ The script refuses to run if `TwinRg` equals `SourceCellRg`.
 
 ## Interpret the result
 
+![Score inputs from drill stages, the 30-20-30-20 calculation on simulated and target branches, and the target live-evidence eligibility gate](../../../../assets/diagrams/validation-score-evidence-flow-1.svg)
+
+_Figure: The score is calculated on simulated, unverified, and target branches. Only complete live target evidence makes a score eligible for a live pass; simulated portal or pipeline values are never completed recovery evidence._
+
 The last line of the output says how to read the result.
 
 | Signal | Meaning |
@@ -136,14 +146,16 @@ The last line of the output says how to read the result.
 
 ## Postflight cleanup
 
-1. Run the cleanup script, `Invoke-TtlCleanup.ps1`. At the end of a real run, the driver prints the exact command, because it doesn't remove the twin itself. Then confirm that the twin resource group is gone.
+This section is a target operator procedure after public import. It is not an automatic public-preview cleanup path.
+
+1. Run the project-source cleanup script, `Invoke-TtlCleanup.ps1`. At the end of a source run, the driver prints the exact command because it doesn't remove the twin itself. Automatic cleanup is a target, and this script is not present in the public preview. Then confirm that the twin resource group is gone.
 2. Confirm the source resource count matches the preflight value.
-3. Read the run result in the console output and in the stage 6 result file, `stage-6-result.json`, in the pipeline's artifacts folder. The file holds the score, its grade, and whether it's quotable. Sending results to Microsoft Sentinel is planned, so the pipeline doesn't write them to a Sentinel table yet.
+3. Read the source run result in the console output and in the stage 6 result file, `stage-6-result.json`, in the pipeline's artifacts folder. The file holds the score, its grade, and whether it's quotable. Sending results to Microsoft Sentinel is a target, so the pending project-source pipeline doesn't write them to a Sentinel table.
 4. Save the run ID and findings in your operating notes.
 
 ## Watch a drill in the portal
 
-The control plane has its own drill workflow, `workflow_dr_drill`, which you start from an MCP client. Its steps are select cell, deploy an ephemeral Validation Twin, restore, smoke test, inject faults, compute a score, and destroy the twin.
+The public-preview control plane has its own simulated drill workflow, `workflow_dr_drill`, which you start from an MCP client. Its steps are select cell, deploy an ephemeral Validation Twin, restore, smoke test, inject faults, compute a score, and destroy the twin.
 
 :::note
 In the preview, `workflow_dr_drill` runs against the control plane's data with simulated results. It doesn't call the PowerShell pipeline on this page, and it doesn't create Azure resources. Use it to see how drills appear in the portal. To try it without an Azure deployment, see [Try Forge in 10 minutes](/azure-resilience-forge/manual/get-started/explore-the-portal/).

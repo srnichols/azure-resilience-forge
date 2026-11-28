@@ -14,9 +14,9 @@ Azure Resilience Forge uses the [Deployment Stamps pattern](https://learn.micros
 The Forge Cell infrastructure is in development. The Bicep modules deploy and redeploy idempotently in a test subscription, but the project hasn't shipped its first release.
 :::
 
-![Deployment Stamps foundation showing recovery and validation workflows sharing Forge Cells, identity, networking, and governance](../../../../assets/diagrams/shared-foundation-1.svg)
+![TARGET ARCHITECTURE / NOT LIVE PROOF: planned shared Deployment Stamps foundation for recovery and validation workflows](../../../../assets/diagrams/shared-foundation-1.svg)
 
-_Figure: Shared Deployment Stamps foundation for Forge recovery and validation workflows._
+_Figure: Target shared foundation. Scheduled triggers, Sentinel publication, recovery stages, and automatic cleanup remain unvalidated._
 
 ## Components
 

@@ -14,9 +14,9 @@ The Azure Resilience Forge plug-in pipeline gives third-party backup and securit
 The plug-in contract and sandbox are in development. The five-station contract and Azure Container Apps sandbox exist, but vendor adapters are prototypes or stubs and formal plug-in certification is Planned.
 :::
 
-![Plug-in pipeline showing the sandbox boundary, five stations, Forge Cell access, and Sentinel audit trail](../../../../assets/diagrams/partner-plugin-pipeline-1.svg)
+![TARGET ARCHITECTURE / NOT LIVE PROOF: planned sandbox, five stations, Forge Cell boundary, certification, Sentinel telemetry, and recovery step](../../../../assets/diagrams/partner-plugin-pipeline-1.svg)
 
-_Figure: Plug-in pipeline stations and sandbox boundary._
+_Figure: Target plug-in pipeline. Formal certification, Sentinel publication, and production recovery remain planned or unvalidated._
 
 ## Contract model
 
