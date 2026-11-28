@@ -4,7 +4,7 @@ This guide applies to every page in the website, the Architecture Center, and th
 
 ## Positioning
 
-Azure Resilience Forge is a **free community project** for Azure customers, planned for a public open-source release. It's a harness and dashboard that is designed to prove workloads can be recovered by running isolated recovery drills, measuring actual recovery time and recovery point, asking Microsoft Defender for Cloud about restored data, and keeping evidence. The checked-in source is MIT-licensed, but the repository remains private during preview. Don't describe Forge as publicly released open source while repository access is still by invitation.
+Azure Resilience Forge is a **free, public, MIT-licensed community project** for Azure customers. It's a harness and dashboard designed to prove workloads can be recovered by running isolated recovery drills, measuring actual recovery time and recovery point, asking Microsoft Defender for Cloud about restored data, and keeping evidence. The source is public, but it is not a generally available production-recovery product.
 
 - Forge **complements** Microsoft first-party services: Resiliency in Azure, Azure Backup, Azure Site Recovery, Microsoft Defender for Cloud, and Microsoft Sentinel. It consumes their data and APIs and never claims to replace them.
 - Forge is **partner-neutral**. Third-party backup platforms can integrate through a sandboxed plug-in contract.
