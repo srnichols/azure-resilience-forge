@@ -13,7 +13,7 @@ This glossary defines the public vocabulary used across the Forge Manual and Arc
 : A Forge Cell used to analyze recovered or archived data away from production.
 
 **Azure Resilience Forge**
-: A free community project for Azure customers, planned as open source. Forge is designed to run isolated recovery drills, measure recovery time objective (RTO) and recovery point objective (RPO), check restored data for threats, and store evidence.
+: A public, MIT-licensed community preview for Azure customers. Forge is designed to run isolated recovery drills, measure recovery time objective (RTO) and recovery point objective (RPO), check restored data for threats, and store evidence.
 
 **Clean room**
 : A Forge Cell used in a real incident to restore a copy, check it, and have a person approve it before it goes back to production. It's a hardened Recovery Twin.

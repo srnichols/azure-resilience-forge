@@ -1,15 +1,15 @@
 ---
 title: Operations portal
-description: Tour the in-development Forge operations portal, including the dashboard, Forge Cells, operations, drill results, and platform pages.
+description: Tour the public-preview Forge operations portal, including the dashboard, Forge Cells, operations, drill results, and platform pages.
 sidebar:
   order: 1
   badge:
-    text: In development
-    variant: caution
+    text: Preview
+    variant: tip
 ---
 
 :::caution[Preview]
-The operations portal is in development. Screenshots on this page show the sample data that the portal loads in Development mode. Some sample values, such as owner email addresses and backup vendor names, are replaced with fictional placeholders.
+The operations portal is available to run locally or in demo mode. Screenshots on this page show the sample data that the portal loads in Development mode. Some sample values, such as owner email addresses and backup vendor names, are replaced with fictional placeholders.
 :::
 
 The Forge operations portal is the human-facing view of the Forge control plane. Use it to see the state of your Forge Cells, follow drills and other operations, review drill results, and manage the manifests and plug-ins that drills depend on. The portal is a Blazor app hosted with the rest of the control plane on Azure Container Apps.
