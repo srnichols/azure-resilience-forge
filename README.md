@@ -13,10 +13,10 @@ It's designed to restore a backup into a temporary, sealed environment in your o
 > [!IMPORTANT]
 > **Status: pre-MVP, shared for early feedback.** Interfaces, templates, and documentation can still change. Don't use it for production recovery yet. The control plane, its Azure Container Apps template, Cosmos adapters, role and tenant boundary, 55-tool/12-domain MCP surface, and scan-profile surfaces are implemented and tested. A real dev control-plane deployment completed its 6/6 read-only smoke checks, but no real backup has been restored end to end and the default drill still uses simulated evidence until a restore provider feeds it measured results. [What works today](site/src/content/docs/manual/foundations/what-works-today.md) has the detail.
 >
-> The repository is private during the preview, so access is by invitation. The planned public release is governed by [docs/release-model.md](docs/release-model.md) and the content gate.
+> The public repository contains the preview source and manual; production-recovery claims remain governed by [docs/release-model.md](docs/release-model.md) and the content gate.
 
 > [!NOTE]
-> Azure Resilience Forge is a community project. It is **not an official Microsoft product** and isn't supported under any Microsoft standard support program or service. The Azure services it deploys are governed by their own terms, pricing, and SLAs.
+> Azure Resilience Forge is a public, MIT-licensed community project. It is **not an official Microsoft product** and isn't supported under any Microsoft standard support program or service. The Azure services it deploys are governed by their own terms, pricing, and SLAs.
 
 ## Why
 
