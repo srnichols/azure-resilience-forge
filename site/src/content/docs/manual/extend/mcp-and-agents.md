@@ -1,18 +1,18 @@
 ---
 title: MCP and agents
-description: Connect MCP clients to Forge and understand the preview agent model, confirmation queue, and kill switch.
+description: Connect MCP clients to the public-preview Forge MCP server and understand the agent model, confirmation queue, and kill switch.
 sidebar:
   order: 2
   badge:
-    text: In development
-    variant: caution
+    text: Preview
+    variant: tip
 ---
 
 :::caution[Preview]
 This procedure hasn't been validated end to end yet. Commands and parameters may change before the first release.
 :::
 
-The Forge control plane exposes an MCP server at `/mcp` so GitHub Copilot and other MCP clients can inspect and operate Forge through a governed tool surface. The MCP server is **in development**. The broader agent layer is partly planned and partly in development.
+The Forge control plane exposes an MCP server at `/mcp` so GitHub Copilot and other MCP clients can inspect and operate Forge through a governed tool surface. The MCP server is in **public preview**; live authorization and end-to-end operator workflows remain release gates. The broader agent layer is partly implemented and partly planned.
 
 Forge also exposes GraphQL at `/graphql`, WebSocket events at `/ws/events`, and discovery at `/.well-known/forge.json`.
 

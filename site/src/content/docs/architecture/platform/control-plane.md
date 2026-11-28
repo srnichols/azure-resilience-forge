@@ -1,17 +1,17 @@
 ---
 title: Control plane
-description: How the Forge control plane routes authenticated requests to services, Forge Cells, and event streams.
+description: How the public-preview Forge control plane routes authenticated requests to services, Forge Cells, and event streams.
 sidebar:
   order: 1
   badge:
-    text: In development
-    variant: caution
+    text: Preview
+    variant: tip
 ---
 
 The Azure Resilience Forge control plane is the operator-facing layer that turns portal, agent, and pipeline requests into auditable recovery workflows. It runs as a .NET 10 service on Azure Container Apps and coordinates Forge Cells, manifests, evidence stores, and task events.
 
 :::caution[Preview]
-The control plane is in development. The portal, GraphQL API, MCP server, and WebSocket event hub exist, but some back ends are simulated and the flow hasn't been validated end to end.
+The control plane is available as a public preview. The portal, GraphQL API, MCP server, and WebSocket event hub exist, but some back ends are simulated and live Entra, Cosmos, and end-to-end acceptance remain release gates.
 :::
 
 ![Request flow from clients through Microsoft Entra ID, the control plane, Forge services, Forge Cells, and event streams](../../../../assets/diagrams/forge-request-flow-1.svg)
