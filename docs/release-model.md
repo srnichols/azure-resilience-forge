@@ -34,7 +34,7 @@ The checked-in installer builds the image from the selected release tree and pus
 | `azd up` | Future platform-team path | Run `azd up` again at the new release tag |
 | GitHub Actions with Azure Deployment Stacks | Future production and GitOps path | Bump the pinned version, review `what-if`, and apply. Deployment stacks remove resources that a release drops. |
 
-The deployment installer and portal button cannot reliably create Microsoft Entra app registrations. Identity setup remains an operator-owned step; no public script creates a tenant, application, app role assignment, or secret.
+The deployment installer supports an opt-in Private identity bootstrap: it creates or reconciles one operator-owned, marker-bound single-tenant Entra application, Forge app roles, a managed-identity federated credential, operator role assignment, and the narrow Microsoft Graph read permission in the operator's own tenant. It creates no tenant and no client secret. The image is built and pushed before any Entra mutation; a newly created app rolls back if the remaining install fails, while reused apps are retained for convergence. The future portal button does not perform those identity steps. Successful-environment teardown is explicit through `deploy/Remove-ForgePrivateIdentity.ps1`; resource-group deletion does not remove Entra objects.
 
 ## Cost-safe defaults
 

@@ -37,9 +37,18 @@ public sealed partial class TemplateSettingsTests
     private const string ClientIdSetting = "AzureAd__ClientId";
     private const string TenantIdSetting = "AzureAd__TenantId";
     private const string InstanceSetting = "AzureAd__Instance";
+    private const string ClientCredentialSourceSetting = "AzureAd__ClientCredentials__0__SourceType";
+    private const string ManagedIdentityClientIdSetting = "AzureAd__ClientCredentials__0__ManagedIdentityClientId";
     private const string HostPrefix = "ASPNETCORE_";
 
-    private static readonly string[] EntraSettings = [InstanceSetting, TenantIdSetting, ClientIdSetting];
+    private static readonly string[] EntraSettings =
+    [
+        InstanceSetting,
+        TenantIdSetting,
+        ClientIdSetting,
+        ClientCredentialSourceSetting,
+        ManagedIdentityClientIdSetting,
+    ];
 
     // The readiness checks of a non-demo host. The test stubs them all: the host's Azure clients are never called.
     private static readonly string[] DependencyChecks = ["cosmos", "keyvault", "seal-store"];
@@ -221,7 +230,8 @@ public sealed partial class TemplateSettingsTests
         "Forge__DemoMode" or "Forge__Auth__PlatformSignIn" => "false",
         "Forge__Licensing__ChartsEdition" => nameof(ChartsLicenseEdition.Community),
         InstanceSetting => TestIdentityProvider.Instance,
-        ClientIdSetting or TenantIdSetting or "PARTNER_ACR_SUBSCRIPTION_ID" => ZeroGuid,
+        ClientCredentialSourceSetting => "SignedAssertionFromManagedIdentity",
+        ClientIdSetting or TenantIdSetting or ManagedIdentityClientIdSetting or "PARTNER_ACR_SUBSCRIPTION_ID" => ZeroGuid,
         "KEYVAULT_URI" or "MANIFEST_SEAL_STORAGE_URL" or "COSMOS_ENDPOINT" => PlaceholderUrl,
         "COSMOS_DATABASE" or "MANIFEST_SIGNING_KEY_NAME" or "MANIFEST_SEAL_CONTAINER_NAME" or "PARTNER_ACR_RESOURCE_GROUP" => "placeholder",
         "AzureAd__Domain" or "PARTNER_ACR_REGISTRY_NAME" => string.Empty,
