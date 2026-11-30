@@ -10,7 +10,7 @@ Azure Resilience Forge is a free harness and dashboard that's designed to help A
 The manual is for platform engineers, recovery teams, security operations, and contributors who need to understand what Forge is, deploy it safely, operate it day to day, or extend it through manifests and plug-ins.
 
 <Aside type="caution" title="Preview">
-	Forge is in active development and hasn't shipped its first release. Procedures in this manual are written from the current repository and source specifications, but deployment paths haven't been validated end to end yet.
+	Forge is a public preview and hasn't shipped its first release. The portal, control-plane deployment, GraphQL, MCP, WebSocket, manifest validation, and recorded-results reader are runnable. Recovery, full Forge Cell, plug-in, and Sentinel paths still need source import or end-to-end evidence.
 </Aside>
 
 ## New to Forge?
@@ -74,7 +74,7 @@ You don't need any of this to read the Foundations section or to try Forge in 10
 
 ## Current status
 
-Forge Cell infrastructure, the validation drill pipeline, the control plane, Microsoft Sentinel content, and the plug-in sandbox are in development. Drift detection and the recoverability dashboard are planned. The REST API, `forge` CLI, and SDKs are planned; the repository currently emphasizes Bicep, PowerShell, GraphQL, Model Context Protocol (MCP), and WebSocket interfaces. [What works today](/azure-resilience-forge/manual/foundations/what-works-today/) has the full picture in plain English.
+The public preview includes the operations portal and a deployable control plane with GraphQL, MCP, WebSocket events, manifest and scan-profile validation, and a read-only recorded-results feed. The complete Forge Cell, drill pipeline, restore-provider, plug-in, Microsoft Sentinel, clean-room, multi-region, drift, and recoverability paths are in development in project source and aren't all present in this release tree. Scheduled drills, the REST API, `forge` CLI, and SDKs remain planned. [What works today](/azure-resilience-forge/manual/foundations/what-works-today/) has the evidence boundary and exact release inventory.
 
 ## Related
 

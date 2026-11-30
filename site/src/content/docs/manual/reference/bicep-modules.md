@@ -8,7 +8,13 @@ sidebar:
     variant: caution
 ---
 
-Forge infrastructure is authored in Bicep. The modules are **in development** and should be validated with lint, build, and what-if before any deployment. This page summarizes the foundation and workflow modules documented in the source tree. It excludes demo and internal integration folders.
+Forge infrastructure is authored in Bicep. The modules are **in development** and should be validated with lint, build, and what-if before any deployment.
+
+:::caution[Public release boundary]
+The public repository contains the control-plane Bicep path and `src/bicep/foundation/dev-data-plane/`. The Forge Cell foundation and workflow families below describe project-source modules that are pending public import, so their commands and paths aren't runnable from this release tree.
+:::
+
+This page keeps the project-source inventory next to its release boundary. It excludes demo and internal integration folders.
 
 :::note[What has been tested]
 In a test subscription, 28 Bicep entry points were checked against Azure Resource Manager with `validate` and `what-if`. Of those, 27 passed both checks. The other, the `workflows/analytics/` template, had a defect that is now fixed. It passes `validate`, but `what-if` can't preview it. Nothing was deployed, and some parameter values were placeholders, so a pass doesn't show that a deployment would succeed.

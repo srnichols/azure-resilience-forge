@@ -12,7 +12,11 @@ sidebar:
 This procedure hasn't been validated end to end yet. Commands and parameters may change before the first release.
 :::
 
-Forge monitoring combines Azure Monitor, Log Analytics, Microsoft Sentinel, diagnostic settings, Data Collection Rules (DCRs), custom tables, analytics rules, workbooks, and playbooks. The content is **in development** and should be tested in a non-production subscription before use.
+Forge monitoring combines Azure Monitor, Log Analytics, Microsoft Sentinel, diagnostic settings, Data Collection Rules (DCRs), custom tables, analytics rules, workbooks, and playbooks. The full content is **in development** and should be tested in a non-production subscription before use.
+
+:::note[What is in the public preview]
+The public control plane can read and health-check an existing `BCDRValidationResult_CL` table. The larger DCR, custom-table, Microsoft Sentinel, workbook, playbook, and drill-publication source tree is pending public import, so the deployment steps below need that import before they are runnable end to end.
+:::
 
 Forge complements Microsoft Sentinel and Azure Monitor. It doesn't replace your existing monitoring strategy.
 

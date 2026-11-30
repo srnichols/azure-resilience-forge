@@ -63,7 +63,7 @@ The project-source script accepts `-WhatIf` because it uses PowerShell `Supports
 | `ArtifactsDir` | The folder for the run's artifacts. Keep the default for a real drill: stages 1, 3, and 5 always use the default folder, so another folder makes stage 6 fail closed. | Default folder |
 | `WorkspaceResourceId` | The resource ID of a Log Analytics workspace. It's passed, with the start and end of the drill, to a stage that takes it. | Resource ID of your workspace |
 
-An orchestrated run (one with `StageProfilePath` or `RestoreMode provider`) accepts only run IDs of the form `dr-yyyyMMdd-xxxxxxxx`, where the last part is eight lowercase hexadecimal digits. In provider mode, a removal that fails at the end of the drill is recorded in `cleanup-result.json`, and a drill that would otherwise succeed exits with code 3. No restore provider exists yet, so provider mode has nothing to restore with.
+An orchestrated run (one with `StageProfilePath` or `RestoreMode provider`) accepts only run IDs of the form `dr-yyyyMMdd-xxxxxxxx`, where the last part is eight lowercase hexadecimal digits. In provider mode, a removal that fails at the end of the drill is recorded in `cleanup-result.json`, and a drill that would otherwise succeed exits with code 3. Provider adapters and cleanup handlers exist in project source, but live end-to-end restore acceptance is incomplete and the public release doesn't contain them.
 
 ## Target preflight after public import
 

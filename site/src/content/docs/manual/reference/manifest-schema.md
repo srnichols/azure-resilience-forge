@@ -4,11 +4,11 @@ description: Understand the preview Forge manifest shape, schema files, template
 sidebar:
   order: 2
   badge:
-    text: In development
-    variant: caution
+    text: Preview
+    variant: tip
 ---
 
-The Forge manifest describes the intended shape of a Forge Cell and the policies that drive recovery validation. The schema is **in development**. Treat it as a preview contract until the first release.
+The Forge manifest describes the intended shape of a Forge Cell and the policies that drive recovery validation. The public control plane validates saved manifests and their supported `spec.modules` entries. Treat the schema as a preview contract until the first release.
 
 ## Primary manifest shape
 
@@ -57,7 +57,9 @@ The manifest also accepts optional `spec.restore`, `spec.validation.integrity`, 
 
 The `spec.modules` map switches the modules of a Forge Cell. An entry for a scan module takes `enabled` and, optionally, `mode` (`gate` or `advisory`), `required`, and `options`. `required: true` is valid only with `mode: gate`. Keys that aren't scan modules pass through untouched. What a scan module returns, its findings and its coverage, is a separate contract.
 
-In the current build, scan entries reach a drill only through a JSON scan profile that you give to stage 4 with `-ScanProfilePath`. Nothing reads `spec.modules` of a manifest for the scan stage yet, and the control plane doesn't validate scan entries. See [scan modules](/azure-resilience-forge/manual/foundations/drill-pipeline/#scan-modules).
+The public control plane extracts and validates scan entries wherever it reads a saved manifest. It resolves the Forge Cell type defaults, applies `spec.modules` overrides, and rejects entries that break the scan-module rules. The Manifest Designer, GraphQL, and `scan_profile_resolve` MCP tool all use that same resolution path.
+
+The public release doesn't include the PowerShell drill pipeline. In that upstream path, a resolved profile still has to be passed to Stage 4 with `-ScanProfilePath`; manifest resolution in the control plane doesn't execute a scan. See [scan modules](/azure-resilience-forge/manual/foundations/drill-pipeline/#scan-modules).
 
 ## Schema and template files
 
@@ -150,7 +152,7 @@ For schemas that require a GUID, use placeholder values such as `00000000-0000-0
 The portal has two pages for manifests:
 
 - **Manifest Templates** offers prebuilt starting points: Basic Recovery, Enterprise DR, and Forensic Investigation. Select **Create from template** to start a new manifest for a customer.
-- **Manifest Designer** edits a manifest's YAML. Select **Save** first. **Validate** and **Resolve Modules** become available once the manifest is saved. Resolving modules lists the infrastructure modules the manifest depends on.
+- **Manifest Designer** edits a manifest's YAML. Select **Save** first to enable validation and module resolution. The **Scan modules** panel resolves the current Forge Cell type defaults and saved manifest overrides, shows what will run or be skipped, and can produce a YAML snippet without changing the saved manifest.
 
 ![The Manifest Templates page showing three templates: Basic Recovery, Enterprise DR, and Forensic Investigation](../../../../assets/screenshots/portal-manifest-templates.png)
 

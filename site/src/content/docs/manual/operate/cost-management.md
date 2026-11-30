@@ -12,6 +12,10 @@ Forge cost management starts before deployment. A Forge Cell can create virtual 
 
 Because the project is in preview, use cost controls as guardrails, not as a promise about final operating cost.
 
+:::note[Release boundary]
+The public release can deploy the control plane and show its preview defaults. The complete Forge Cell budget, TTL, and cleanup modules are project source pending public import, so their commands and settings should not be treated as a runnable cell deployment here.
+:::
+
 ## Cost drivers
 
 | Driver | Why it matters |

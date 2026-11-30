@@ -4,8 +4,8 @@ description: Diagnose common Forge deployment and operations failures in preview
 sidebar:
   order: 5
   badge:
-    text: In development
-    variant: caution
+    text: Preview
+    variant: tip
 ---
 
 :::caution[Preview]
