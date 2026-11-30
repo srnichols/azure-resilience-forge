@@ -9,7 +9,7 @@ sidebar:
 ---
 
 :::caution[Preview]
-These integrations are in development unless marked Planned. Several control-plane responses are simulated while the project moves toward its first release.
+The public preview includes the control plane's deployed platform services and external results reader. Several recovery integrations remain project-source-only, and demo responses are simulated. Check the status in each row before treating an integration as usable or as live evidence.
 :::
 
 Azure Resilience Forge composes Microsoft services instead of replacing them. Forge creates an isolated Forge Cell, coordinates a drill, reads signals from the services you already use, records evidence, and removes temporary resources when the drill ends.
@@ -26,7 +26,7 @@ Forge is a harness and dashboard for recovery proof. It doesn't become your back
 - Validation services check that the recovered workload matches expectations.
 - Platform services host the drill runner, data store, and isolated network.
 
-This keeps Forge small and auditable. It also means each integration must be explicit about status. A service marked **In development** has code, modules, content, or orchestration in the repository but hasn't been released or validated end to end. A service marked **Planned** is designed but not built.
+This keeps Forge small and auditable. It also means each integration must be explicit about status. A service marked **Preview** has a usable public path with stated limits. **In development** means the implementation or complete evidence path remains incomplete or pending public import. **Planned** means it is designed but not built.
 
 :::note[Episodic use]
 Forge turns drill-scoped security and validation tooling on for the isolated Forge Cell, then removes it with the cell. You pay for the drill window and retained evidence, not for a long-running duplicate recovery environment. Actual charges depend on your Azure configuration and the services you enable.
@@ -38,7 +38,7 @@ Forge turns drill-scoped security and validation tooling on for the isolated For
 | --- | --- | --- | --- |
 | [Resiliency in Azure](https://learn.microsoft.com/azure/resiliency/resiliency-overview) | Brings infrastructure resiliency (including zone-outage drills), data resiliency (backup and replication at scale), and cyber recovery into one experience for assessing and strengthening your resiliency posture. | Forge is designed to complement Resiliency by turning recovery objectives into repeatable validation drills that restore from backup, and by adding results and evidence on top of your protection data. | Planned |
 | [Azure Backup](https://learn.microsoft.com/azure/backup/backup-overview) | Protects Azure and hybrid workloads with backups, vaults, restore operations, soft delete, and immutability options. | Forge asks a backup implementation to restore or mount a selected recovery point into an isolated Forge Cell, then measures whether the restored workload meets recovery time objective (RTO) and recovery point objective (RPO) targets. The current drill pipeline has been exercised with a mock backup plug-in. | In development |
-| [Azure Site Recovery](https://learn.microsoft.com/azure/site-recovery/site-recovery-overview) | Replicates supported workloads and can run test failovers into an isolated network. | Forge can use test failover patterns as a validation input for workloads protected by replication. Standby cell activation is still planned. | Planned |
+| [Azure Site Recovery](https://learn.microsoft.com/azure/site-recovery/site-recovery-overview) | Replicates supported workloads and can run test failovers into an isolated network. | A project-source provider maps a test failover into the restore stage and cleanup contract. Live end-to-end acceptance and public import remain open. Standby cell activation is still planned. | In development |
 
 ## Security
 
@@ -55,7 +55,7 @@ Forge turns drill-scoped security and validation tooling on for the isolated For
 | --- | --- | --- | --- |
 | [Azure Key Vault](https://learn.microsoft.com/azure/key-vault/general/overview) | Stores keys, secrets, and certificates behind Azure identity and access controls. | Forge uses Key Vault for drill-scoped secrets, signing material, and managed identity based access patterns. Secrets shouldn't be stored in manifests, scripts, or source. | In development |
 | [Azure Confidential Ledger](https://learn.microsoft.com/azure/confidential-ledger/overview) | Provides an append-only ledger for tamper-evident records. | Forge uses ledger modules to record recovery evidence and important drill events in a tamper-evident path. | In development |
-| Microsoft Entra ID | Provides identity, authentication, authorization, and managed identity integration for Azure resources. | Forge uses Microsoft Entra ID and managed identities for control-plane access, drill runner permissions, and least-privilege access to cell resources. | In development |
+| Microsoft Entra ID | Provides identity, authentication, authorization, and managed identity integration for Azure resources. | The public control-plane deployment uses Microsoft Entra ID roles and managed identity. The Private installer can create or reconcile the app, roles, operator assignment, and federated credential; live sign-in acceptance remains a release gate. | Preview |
 
 ## Validation
 
@@ -63,16 +63,16 @@ Forge turns drill-scoped security and validation tooling on for the isolated For
 | --- | --- | --- | --- |
 | [Azure Chaos Studio](https://learn.microsoft.com/azure/chaos-studio/chaos-studio-overview) | Runs controlled fault-injection experiments against supported Azure resources. | Forge can use Chaos Studio experiments to prove the recovered workload survives selected faults after restore. Bicep modules exist, but end-to-end use is still in development. | In development |
 | [Azure Resource Graph](https://learn.microsoft.com/azure/governance/resource-graph/overview) | Queries Azure resource inventory across subscriptions with a KQL-like query language. | Forge uses inventory queries to compare expected cell topology with deployed resources and to support validation evidence. Some infrastructure discovery inputs are simulated. | In development |
-| [Azure Policy](https://learn.microsoft.com/azure/governance/policy/overview) | Evaluates and enforces resource compliance rules. | Forge uses policy checks to keep cell deployments within the expected network, tagging, and security baseline. Configuration drift detection is planned. | In development |
+| [Azure Policy](https://learn.microsoft.com/azure/governance/policy/overview) | Evaluates and enforces resource compliance rules. | The project-source drift engine compares expected and deployed configuration and normalizes policy-backed resource fields. Public import and complete live acceptance remain open. | In development |
 
 ## Platform
 
 | Service | What it does | How Forge uses it | Forge integration status |
 | --- | --- | --- | --- |
-| [Azure Container Apps](https://learn.microsoft.com/azure/container-apps/overview) | Runs containerized applications and jobs without managing Kubernetes clusters. | Forge uses Container Apps patterns for sandboxed plug-in execution and drill jobs with scoped managed identities. | In development |
-| [Azure Cosmos DB](https://learn.microsoft.com/azure/cosmos-db/introduction) | Provides a globally distributed NoSQL database service. | Forge uses Cosmos DB for the partner and capability catalog today. Storing other operational state and drill metadata there is planned. | In development |
+| [Azure Container Apps](https://learn.microsoft.com/azure/container-apps/overview) | Runs containerized applications and jobs without managing Kubernetes clusters. | The public control plane runs on Container Apps with health probes and managed identity. Project-source plug-in and drill jobs use separate sandbox patterns. | Preview |
+| [Azure Cosmos DB](https://learn.microsoft.com/azure/cosmos-db/introduction) | Provides a globally distributed NoSQL database service. | Outside demo mode, the public control plane selects Cosmos-backed operational stores and fails closed when they aren't available. Live restart, scale-out, and first-customer acceptance are still release gates. | Preview |
 | [Azure Firewall](https://learn.microsoft.com/azure/firewall/overview) | Provides managed network firewalling, filtering, and controlled egress. | Forge uses firewall-controlled egress so isolated cells and plug-ins reach only approved endpoints. | In development |
-| [Azure Private Link](https://learn.microsoft.com/azure/private-link/private-link-overview) | Provides private connectivity to supported Azure services over private endpoints. | Forge uses private endpoints to keep cell traffic on private network paths where supported. | In development |
+| [Azure Private Link](https://learn.microsoft.com/azure/private-link/private-link-overview) | Provides private connectivity to supported Azure services over private endpoints. | The public Private control-plane deployment supports private connectivity and fail-closed ingress. Forge Cell private endpoints remain project-source modules pending import. | Preview |
 | [Azure Bastion](https://learn.microsoft.com/azure/bastion/bastion-overview) | Provides browser-based Remote Desktop Protocol (RDP) and Secure Shell (SSH) access to virtual machines without public IP addresses. | Forge can include Bastion for controlled operator access to isolated cells when debugging or recovery procedures require it. | In development |
 
 ## Related

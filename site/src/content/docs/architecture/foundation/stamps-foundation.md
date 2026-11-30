@@ -58,6 +58,6 @@ Forge prefers horizontal scale. If you need more capacity, add cells or stamps i
 | Validation drill use of cells | In development | The PowerShell pipeline has been exercised with a mock backup plug-in. |
 | Dedicated tenancy | In development | The cell model naturally supports one workload per cell. |
 | Shared tenancy | Planned | The architecture supports it, but shared execution needs more validation before release. |
-| Configuration drift detection | Planned | The comparison model is specified, but not implemented. |
+| Configuration drift detection | In development | A project-source engine and result contract have offline coverage. Complete live acceptance and public import remain open. |
 
 For lifecycle details, see [Forge Cell lifecycle](/azure-resilience-forge/architecture/foundation/forge-cell-lifecycle/). For cell network boundaries, see [Network isolation](/azure-resilience-forge/architecture/patterns/network-isolation/).

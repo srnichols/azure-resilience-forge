@@ -88,7 +88,7 @@ Around the provider, the framework supplies:
 - One cleanup executor that removes only the resources that the restore created, each through a handler that proves this run created it. A removal that fails is recorded in `cleanup-result.json`, and a drill that would otherwise succeed exits with code 3.
 
 :::caution[What has run]
-No restore provider exists yet. The framework is tested only against mock providers and a fake of Azure Resource Manager, and nothing has created or deleted a resource in Azure. By default, stage 2 still restores through the plug-in dispatcher.
+The project-source framework has provider adapters, preflight checks, role grants, and cleanup handlers, with offline contract coverage against fakes and recorded API answers. End-to-end restore and cleanup acceptance for live backups isn't complete, and these providers aren't in the public release tree. By default, the source pipeline still uses the plug-in dispatcher.
 :::
 
 ## Plug-in stations
@@ -139,9 +139,9 @@ When stage 4 runs scan modules, `securityHealth` comes from the scan result and 
 The confidence values in the current public preview still come from the control plane's interim formula (RTO 30%, RPO 30%, and application test pass rate 40%) with simulated inputs. The control plane also has an evidence-based score behind an opt-in `Forge:Scoring:Engine` setting, and that path is off by default. It derives recovery health from measured times, findings, and coverage, and an unknown recovery measurement is never counted as met.
 :::
 
-## Planned drift detection
+## Project-source drift detection
 
-Configuration drift detection is planned. The design compares production and recovery configuration with Azure Resource Graph, ignores non-material fields such as IDs and timestamps, and reports a drift score. When built, this should help answer a key question before a drill starts: "Does the recovery environment still resemble the workload it is supposed to recover?"
+Configuration drift detection is implemented in project source and has offline result-contract coverage. The engine compares production and recovery configuration, normalizes resource fields, and reports material drift. It still needs complete live acceptance and public import. The public control plane's `workflow_drift_remediation` is a simulated workflow surface, not the project-source drift detector.
 
 ## Related
 

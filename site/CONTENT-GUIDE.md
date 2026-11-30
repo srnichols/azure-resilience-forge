@@ -16,11 +16,15 @@ Everything we publish must be true today. Label capabilities with exactly one st
 
 | Status | Meaning | Markdown | MDX |
 |---|---|---|---|
-| In development | Code exists in the repository but hasn't been released or validated end to end | Sidebar badge or `(in development)` | `<Badge text="In development" variant="caution" />` |
+| Preview | The public repository contains a runnable path. It may be limited to demo mode, require external evidence, or lack end-to-end validation, but the documented surface is usable now. | Sidebar badge or `(preview)` | `<Badge text="Preview" variant="tip" />` |
+| In development | The implementation exists in project source, but the complete public path, evidence, or end-to-end validation is incomplete. | Sidebar badge or `(in development)` | `<Badge text="In development" variant="caution" />` |
 | Planned | Designed, but not built | Sidebar badge or `(planned)` | `<Badge text="Planned" variant="note" />` |
 | Future | An idea on the roadmap | Sidebar badge or `(future)` | `<Badge text="Future" variant="default" />` |
 
-Nothing is "available" or "generally available" until the first release.
+Use **Preview** only when a reader can run or use the documented path from the public
+release tree. Use **In development** when the complete path exists only in project
+source, is pending public import, or has not been completed and validated end to end.
+Preview is not a general-availability or live-recovery claim.
 
 Put this aside at the top of any procedure that hasn't been validated end to end:
 

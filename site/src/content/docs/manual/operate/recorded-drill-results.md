@@ -4,8 +4,8 @@ description: Connect a private Forge control plane to recorded validation rows i
 sidebar:
   order: 3
   badge:
-    text: In development
-    variant: caution
+    text: Preview
+    variant: tip
 ---
 
 :::caution[Preview]

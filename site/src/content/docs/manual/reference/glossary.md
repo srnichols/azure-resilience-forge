@@ -58,7 +58,7 @@ This glossary defines the public vocabulary used across the Forge Manual and Arc
 : Control-plane API exposed at `/graphql` for portal and integration queries.
 
 **In development**
-: Code exists in the repository but hasn't been released or validated end to end.
+: The implementation exists in project source, but the complete public path, evidence, or end-to-end validation is incomplete.
 
 **Manifest**
 : A short YAML file that describes a Forge Cell and the recovery targets and drill schedule that go with it. See the [manifest schema](/azure-resilience-forge/manual/reference/manifest-schema/).
@@ -84,6 +84,9 @@ This glossary defines the public vocabulary used across the Forge Manual and Arc
 **Planned**
 : Designed, but not built.
 
+**Preview**
+: A constrained path is present and usable from the public repository. It may use demo data or external evidence and it isn't a general-availability or live-recovery claim.
+
 **Plug-in**
 : A small add-on that lets a backup product take part in a drill. It runs in a sandbox, so it can't reach production. In development.
 
@@ -103,7 +106,7 @@ This glossary defines the public vocabulary used across the Forge Manual and Arc
 : A Forge Cell used to restore a workload for recovery or for a recovery rehearsal. It may be persistent or ephemeral.
 
 **Restore provider**
-: The part of Forge that restores a recovery point into the Validation Twin in stage 2. The manifest's `source.backupProvider` picks it: an Azure service first, then an open-source tool, then a third-party adapter, and never a silent fall-through to another kind. No restore provider exists yet. In development.
+: The part of Forge that restores a recovery point into the Validation Twin in stage 2. The manifest's `source.backupProvider` picks a specific provider and never silently falls through to another kind. Adapters and the fail-closed framework exist in project source, but live restore acceptance and the public import are incomplete. In development.
 
 **Sample scenario**
 : A set of sample data that the control plane loads in demo mode, such as **Default — mixed fleet** or **Ransomware — active incident**. Select one with the portal's **Scenario** picker.
@@ -139,7 +142,8 @@ This glossary defines the public vocabulary used across the Forge Manual and Arc
 
 | Label | Meaning |
 | --- | --- |
-| In development | Code exists, but the capability hasn't been released or validated end to end |
+| Preview | A documented path is usable from the public repository, with the stated limits; it is not generally available |
+| In development | The implementation is in project source, but the public path, evidence, or end-to-end validation is incomplete |
 | Planned | Designed, but not built |
 | Future | An idea on the roadmap |
 

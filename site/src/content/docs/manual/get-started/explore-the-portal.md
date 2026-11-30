@@ -4,12 +4,12 @@ description: Run the Forge operations portal on your own machine with built-in s
 sidebar:
   order: 1
   badge:
-    text: In development
-    variant: caution
+    text: Preview
+    variant: tip
 ---
 
 :::note[Sample data]
-Forge is in development, and a real backup restore hasn't been validated end to end. This guide runs the portal and a simulated drill on your own machine.
+Forge is a public preview, and a real backup restore hasn't been validated end to end. This guide runs the portal and a simulated drill on your own machine.
 :::
 
 In about 10 minutes you'll start the Forge operations portal on your own machine, look around, run a simulated drill, and read the result. Then you'll switch to a ransomware scenario and open a clean-room session.
@@ -23,7 +23,7 @@ This guide runs the control plane in demo mode. Demo mode skips sign-in and trea
 ## What you need
 
 - The [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0), version 10.0.400 or later. The repository's `global.json` asks for it.
-- Git, and access to the repository. Forge is in a private preview, so `git clone` works only for people who have been invited. If it's refused, ask whoever shared Forge with you.
+- Git and access to the public repository.
 - PowerShell 7 for step 4. Any MCP client, such as GitHub Copilot, works instead.
 
 ## 1. Start the portal
@@ -174,5 +174,5 @@ Demo mode is for exploring the experience, not for producing evidence:
 
 - [What works today](/azure-resilience-forge/manual/foundations/what-works-today/) says what is real and what is simulated.
 - [Operations portal](/azure-resilience-forge/manual/operate/operations-portal/) is a page-by-page guide.
-- [First validation drill](/azure-resilience-forge/manual/recovery/first-validation-drill/) runs the PowerShell pipeline against a Forge Cell in a non-production subscription.
-- [Quickstart](/azure-resilience-forge/manual/get-started/quickstart/) deploys an empty Forge Cell to Azure.
+- [First validation drill](/azure-resilience-forge/manual/recovery/first-validation-drill/) documents the project-source PowerShell path after public import; it isn't runnable from this release tree yet.
+- [Quickstart](/azure-resilience-forge/manual/get-started/quickstart/) documents the target Forge Cell deployment after public import.

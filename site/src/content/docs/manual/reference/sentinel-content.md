@@ -8,7 +8,11 @@ sidebar:
     variant: caution
 ---
 
-Forge includes Microsoft Sentinel content for recovery validation, plug-in monitoring, clean-room recovery, forensic investigation, and agent audit. The content is **in development**. [What has been tested](#what-has-been-tested) says what has run.
+Project source includes Microsoft Sentinel content for recovery validation, plug-in monitoring, clean-room recovery, forensic investigation, and agent audit. The content is **in development** and pending public import. [What has been tested](#what-has-been-tested) says what has run.
+
+:::caution[Public release boundary]
+This public release doesn't contain the project-source `src/sentinel/` tree. The content below is a reference and status inventory, not a set of deployable files in this repository. The control-plane Log Analytics reader is separate and is available in preview.
+:::
 
 ## Custom tables
 
