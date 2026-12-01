@@ -102,6 +102,12 @@ To see the Pipeline view during a drill, see [Your first validation drill](/azur
 - **DR Reports** shows the recovery confidence trend, results for each drill, attestation records, and a read-only **Scan coverage** action for succeeded drills. The coverage view shows the verdict, security health, module state/fraction, reasons, finding counts, and recommended modules that did not run. A drill with no scan coverage says so explicitly. You can export report results to CSV. The source badge says **Demo data**, **Workspace results**, or **Not configured**. Demo values are simulated; a private deployment can opt in to recorded rows from the `BCDRValidationResult_CL` Log Analytics table without adding a new API or trigger. See [Recorded drill results](/azure-resilience-forge/manual/operate/recorded-drill-results/) and [Monitoring](/azure-resilience-forge/manual/operate/monitoring/#review-drill-results-in-the-portal).
 - **Clean Room** lists clean-room recovery sessions with their status and attestation. See [Clean-room recovery](/azure-resilience-forge/manual/recovery/clean-room-recovery/#follow-a-session-in-the-portal).
 
+### Scenario and recoverability previews
+
+**In development.** The project-source Manifest Designer includes a scenario template picker that previews applicability, module changes, conflicts, prerequisites, and cost meters before it offers a snippet. It doesn't change the manifest. The **Recoverability dashboard** and its detail blade show recorded score, score version, overall result, and measured RTO/RPO from the selected source. The public preview release still shows sample data; the full source is pending import.
+
+The source badge remains part of the view. Workspace mode has no fallback to demo workloads, and a read failure is unavailable rather than an empty success. The optional Grafana dashboard is an importable file. Power BI is a link to a report the customer configures; no report is embedded.
+
 ## Platform pages
 
 ### Infrastructure

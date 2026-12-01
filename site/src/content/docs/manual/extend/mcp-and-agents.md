@@ -4,8 +4,8 @@ description: Connect MCP clients to the public-preview Forge MCP server and unde
 sidebar:
   order: 2
   badge:
-    text: Preview
-    variant: tip
+    text: In development
+    variant: caution
 ---
 
 :::caution[Preview]
@@ -18,13 +18,13 @@ Forge also exposes GraphQL at `/graphql`, WebSocket events at `/ws/events`, and 
 
 ## MCP surface
 
-The MCP server currently registers **55 tools in 12 domains**. The count comes from the source and the live `platform_capabilities` response; it is not inferred from the manual.
+The public preview release runs the 55-tool, 12-domain catalog. The implemented project source pending public import registers **63 tools in 15 domains** through `platform_capabilities` (read 2026-12-01). The table below describes that implemented catalog; the new stage, scenario, protection, and recorded-result tools are therefore marked **In development** until the source import lands.
 
 | Domain | Tools | Example purpose |
 | --- | ---: | --- |
 | `cell` | 8 | Create, inspect, assign, delete, and check Forge Cells |
 | `customer` | 5 | Manage customer records used by the control plane |
-| `dr` | 6 | Trigger validation, inspect confidence, history, and scan coverage |
+| `dr` | 8 | Trigger validation and read confidence, scan coverage, recorded run evidence, and recoverability |
 | `plugin` | 4 | Check plug-in health, restart sandboxed plug-ins, and read audit records |
 | `infra` | 3 | Discover and classify Azure resources |
 | `manifest` | 3 | Get, validate, and compare cell manifests |
@@ -32,10 +32,13 @@ The MCP server currently registers **55 tools in 12 domains**. The count comes f
 | `platform` | 3 | Check platform health, status, and capabilities |
 | `catalog` | 10 | Manage capability publishers and modules |
 | `scan` | 3 | List scan modules, inspect a module, and resolve a scan profile |
+| `stage` | 3 | List stage modules and resolve a stage profile |
+| `scenario` | 2 | List scenario templates and preview `scenario_resolve` |
+| `protection` | 1 | Read recorded protection posture |
 | `forensics` | 1 | Support forensic investigation actions |
 | `workflow` | 6 | Run composite onboarding, drill, incident, health, drift, and plug-in workflows |
 
-The scan additions are `scan_module_list`, `scan_module_get`, `scan_profile_resolve`, and `dr_scan_coverage`. They are read-only: the catalog comes from checked-in descriptors, a profile is resolved in memory, and scan coverage is read from a succeeded drill operation. They do not call Azure or mutate control-plane state.
+The scan additions are `scan_module_list`, `scan_module_get`, `scan_profile_resolve`, and `dr_scan_coverage`. The implemented-source additions are `stage_module_list`, `stage_module_get`, `stage_profile_resolve`, `scenario_list`, `scenario_resolve`, `protection_posture_get`, `dr_run_evidence`, and `dr_recoverability_list`. They are read-only: they use checked-in catalog data or one selected results source, they don't call Azure, and they don't mutate a manifest or control-plane store. A workspace read never falls back to sample data.
 
 Workflow tools include `workflow_full_onboarding`, `workflow_dr_drill`, `workflow_incident_response`, `workflow_health_audit`, `workflow_drift_remediation`, and `workflow_plugin_rollout`.
 

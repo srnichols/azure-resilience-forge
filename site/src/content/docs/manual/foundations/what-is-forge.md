@@ -9,7 +9,7 @@ sidebar:
 The Forge Cell Bicep and drill pipeline are implemented in project source but are pending public import. This public preview can run the portal and its sample workflows only; it cannot run that full Bicep/drill pipeline. [What works today](/azure-resilience-forge/manual/foundations/what-works-today/) has the release inventory, while this page describes the target design.
 :::
 
-Azure Resilience Forge (Forge for short) is a free tool intended to help you find out, before a bad day, whether you can really recover a workload.
+Azure Resilience Forge (Forge for short) is a free, native-first resilience layer intended to help you find out, before a bad day, whether you can really recover a workload. It drives the customer's own Azure Backup and Azure Site Recovery services, and uses open-source tools in defined gaps when those tools write to customer-owned immutable storage.
 
 The target drill restores a backup into a temporary, sealed environment, checks the restored application, measures recovery time and data age, and publishes retained evidence. In project source, the drill driver uses a mock plug-in for stages 2 to 5 and a separate operator-run cleanup script. Those files are pending public import, so the public preview cannot run that source pipeline or prove a real restore, RTO/RPO, or Sentinel publication. One run of the complete target cycle is called a **drill**.
 

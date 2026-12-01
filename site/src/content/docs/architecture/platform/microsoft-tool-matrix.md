@@ -26,6 +26,7 @@ Ingest captures or identifies the protected data that a drill will restore. Forg
 | [Azure Site Recovery](https://learn.microsoft.com/azure/site-recovery/site-recovery-overview) | Supplies replicated workload state and test failover paths for supported workloads. Forge can treat a test failover as a validation source. | Planned |
 | [Azure Resource Graph](https://learn.microsoft.com/azure/governance/resource-graph/overview) | Finds protected resources, vaults, tags, and inventory metadata that help scope the drill. Some discovery inputs are simulated today. | In development |
 | [Azure Policy](https://learn.microsoft.com/azure/governance/policy/overview) | Checks whether source and target resources meet tagging, location, and governance expectations before a drill starts. | In development |
+| [Resiliency in Azure](https://learn.microsoft.com/azure/resiliency/resiliency-overview) | A read-only preview adapter can summarize goal-assignment and goal-resource posture after an owner reviews and commits a sanitized response-shape capture. The feature is off by default. | Planned |
 
 ## Scan
 

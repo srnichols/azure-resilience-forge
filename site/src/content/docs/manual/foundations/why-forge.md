@@ -9,7 +9,7 @@ sidebar:
 This page describes what Forge is designed to do. [What works today](/azure-resilience-forge/manual/foundations/what-works-today/) says what has been built and tested.
 :::
 
-Azure already gives you strong tools to protect workloads and to see how well they're protected. Forge doesn't replace them. It adds an end-to-end rehearsal on top: restore a backup into a sealed environment, check it, test the application, measure the recovery, and keep the evidence.
+Azure already gives you strong tools to protect workloads and to see how well they're protected. Forge doesn't replace them. Forge is a free, native-first resilience layer that adds an end-to-end rehearsal on top: restore a backup into a sealed environment, check it, test the application, measure the recovery, and keep the evidence.
 
 Some of those Azure services include drills of their own. This page says where they overlap with Forge, and where Forge adds something.
 
