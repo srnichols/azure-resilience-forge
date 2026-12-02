@@ -14,7 +14,7 @@ This matrix describes an in-development architecture. It doesn't mean every inte
 
 Forge organizes recovery work into five stations: Ingest, Scan, Forensics, Validate, and Recover. Each station can use different Microsoft services, depending on the workload, the recovery pattern, and which integrations you enable.
 
-The tables below keep the scope factual. They show where a Microsoft tool fits, what Forge does with it, and whether the Forge integration is **In development** or **Planned**. They don't describe service availability, pricing, or licensing.
+The tables below keep the scope factual. They show where a Microsoft tool fits, what Forge does with it, and whether the Forge integration is **In development** or **Planned**. They don't describe service availability or licensing. They mention pricing once, for the drills and recovery plans of Microsoft's resiliency services, because Forge never starts them and Microsoft bills them.
 
 ## Ingest
 
@@ -26,7 +26,7 @@ Ingest captures or identifies the protected data that a drill will restore. Forg
 | [Azure Site Recovery](https://learn.microsoft.com/azure/site-recovery/site-recovery-overview) | Supplies replicated workload state and test failover paths for supported workloads. Forge can treat a test failover as a validation source. | Planned |
 | [Azure Resource Graph](https://learn.microsoft.com/azure/governance/resource-graph/overview) | Finds protected resources, vaults, tags, and inventory metadata that help scope the drill. Some discovery inputs are simulated today. | In development |
 | [Azure Policy](https://learn.microsoft.com/azure/governance/policy/overview) | Checks whether source and target resources meet tagging, location, and governance expectations before a drill starts. | In development |
-| [Resiliency in Azure](https://learn.microsoft.com/azure/resiliency/resiliency-overview) | A read-only preview adapter can summarize goal-assignment and goal-resource posture after an owner reviews and commits a sanitized response-shape capture. The feature is off by default. | Planned |
+| [Resiliency in Azure](https://learn.microsoft.com/azure/resiliency/resiliency-overview) and [Azure Infrastructure Resiliency Manager](https://learn.microsoft.com/azure/resiliency/infrastructure-resiliency-manager-overview) (preview) | An optional, read-only signal. An adapter that reads a preview API can summarize goal-assignment and goal-resource posture once a reviewed, sanitized capture of the response shape is committed. It's off by default, uses GET requests, and never starts a drill, a failover, a reprotect, or a recovery plan. Those are paid usage-plan features that Microsoft bills. | Planned |
 
 ## Scan
 
@@ -90,9 +90,22 @@ Some services aren't tied to a single station. They provide the hosting and netw
 | [Azure Private Link](https://learn.microsoft.com/azure/private-link/private-link-overview) | All stations | Private connectivity to supported Azure services. | In development |
 | [Azure Bastion](https://learn.microsoft.com/azure/bastion/bastion-overview) | Forensics, Validate, Recover | Controlled operator RDP or SSH access without public IP addresses. | In development |
 
+## Evidence after the stations
+
+After a drill is scored, the evidence chain is designed to seal its results. It isn't a station, and it's in development. [Evidence and verification](/azure-resilience-forge/architecture/platform/evidence-and-verification/) has the detail.
+
+| Tool | What it's designed to do in the evidence chain | Forge integration status |
+| --- | --- | --- |
+| [Log Analytics data export](https://learn.microsoft.com/azure/azure-monitor/logs/logs-data-export) | Copy the Forge result table to the evidence storage account. | In development |
+| [Azure Blob Storage](https://learn.microsoft.com/azure/storage/blobs/storage-blobs-introduction) | Keep the exported table and the evidence bundle in a storage account that is separate from the twin, with a time-based retention policy that Forge creates unlocked and never locks. | In development |
+| [Azure Key Vault](https://learn.microsoft.com/azure/key-vault/general/overview) | Sign the bundle hash with an ES256 key. Forge never holds the private key. | In development |
+| [Azure Confidential Ledger](https://learn.microsoft.com/azure/confidential-ledger/overview) | Hold one entry for each drill with the bundle hash, with a receipt that is checked offline. | In development |
+| [Microsoft Defender for Cloud](https://learn.microsoft.com/azure/defender-for-cloud/defender-for-cloud-introduction), [Azure Policy](https://learn.microsoft.com/azure/governance/policy/overview), and [Microsoft Purview](https://learn.microsoft.com/purview/compliance-manager) | Supply the control identifiers that categories of evidence are mapped to. A mapping supports review. It doesn't state that a framework has been attained. | In development |
+
 ## Related
 
 - [Microsoft services](/azure-resilience-forge/architecture/platform/microsoft-services/)
+- [Evidence and verification](/azure-resilience-forge/architecture/platform/evidence-and-verification/)
 - [Plug-in pipeline](/azure-resilience-forge/architecture/platform/plugin-pipeline/)
 - [Validation drill](/azure-resilience-forge/architecture/patterns/validation-drill/)
 - [Clean-room recovery](/azure-resilience-forge/manual/recovery/clean-room-recovery/)

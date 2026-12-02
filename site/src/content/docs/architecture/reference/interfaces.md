@@ -88,8 +88,8 @@ The public release currently exposes 55 tools in 12 domains. The implemented 63-
 | `dr_status` | Get the status of a validation operation. |
 | `dr_confidence` | Return the recovery confidence result for a completed validation operation. |
 | `dr_scan_coverage` | Read the scan verdict, coverage-aware security health, module coverage, and recommended modules for a succeeded drill. |
-| `dr_run_evidence` | Read one recorded run's score, score version, measured RTO/RPO, and stage modules. |
-| `dr_recoverability_list` | Page recoverability rows from the selected demo or workspace source. |
+| `dr_run_evidence` | Read one recorded run's score, score version, measured RTO/RPO, and stage modules. In development. Its evidence-bundle pointer is empty because no evidence index exists yet. |
+| `dr_recoverability_list` | Page recoverability rows from the selected demo or workspace source. In development. |
 | `dr_history` | List previous validation operations and scores. |
 | `dr_schedule` | Create or update a validation schedule. In a non-demo host it is refused until a real scheduler boundary exists. |
 
@@ -114,7 +114,7 @@ All three scan tools are read-only. `scan_profile_resolve` reports `willRun` fro
 | `scenario_resolve` | Preview a scenario diff, plan, conflicts, prerequisites, and cost meters without writing a manifest. | In development |
 | `protection_posture_get` | Read the selected source's protection-posture measurement when one exists. | In development |
 
-These tools are read-only and use the source labels `demo`, `workspace`, and `unconfigured`. They do not call Azure, apply a scenario, or replace a workspace failure with sample data.
+These tools, and `dr_run_evidence` and `dr_recoverability_list`, are read-only and use the source labels `demo`, `workspace`, and `unconfigured`. They never start a drill, apply a scenario, or change Azure. In the `workspace` source they query the Log Analytics workspace that you configured, and they never replace a workspace failure with sample data.
 
 ### Plug-in tools
 
@@ -180,6 +180,8 @@ GraphQL is the typed application interface used by the portal and automation cli
 | Protection posture | `protectionPosture` |
 | Plug-ins | `getPlugins`, `getPluginHealth`, `getPluginAudit` |
 | Recovery | `getRecoveryStatus`, `getRestorePoints` |
+
+The stage, scenario, protection posture, run evidence, and recoverability queries are In development and pending public import, like the MCP tools above.
 
 ### Mutations and subscriptions
 

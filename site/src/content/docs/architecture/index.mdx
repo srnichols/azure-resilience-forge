@@ -13,8 +13,11 @@ _Figure: The architecture view separates current scaffolding from target recover
 
 <Aside type="caution" title="Preview">
 	These pages describe the target architecture of a project in active development. Each page and capability is
-	labeled **In development**, **Planned**, or **Future**. Details may change before the first release.
+	labeled **In development**, **Planned**, or **Future**. Details may change before the first release. No live
+	end-to-end recovery drill has run on real data yet.
 </Aside>
+
+The design follows two launch goals. The recovery proof leads: one workload recovered in a disposable twin, with evidence that a stranger can check. An operated service follows it. [The recovery proof](/azure-resilience-forge/manual/foundations/recovery-proof/) says what each goal needs and where it stands.
 
 ## Foundation
 
@@ -99,6 +102,11 @@ The services that orchestrate drills and connect Forge to Microsoft and third-pa
 		title="Plug-in pipeline"
 		href="/azure-resilience-forge/architecture/platform/plugin-pipeline/"
 		description="The vendor-neutral plug-in contract and the sandbox that isolates plug-in code."
+	/>
+	<LinkCard
+		title="Evidence and verification"
+		href="/azure-resilience-forge/architecture/platform/evidence-and-verification/"
+		description="How a drill's results become a signed, anchored evidence bundle that you can check offline."
 	/>
 </CardGrid>
 
