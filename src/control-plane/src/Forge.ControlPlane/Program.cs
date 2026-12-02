@@ -18,7 +18,7 @@ using Forge.ControlPlane.GraphQL;
 var builder = WebApplication.CreateBuilder(args);
 
 // ---------------------------------------------------------------------------
-// Demo mode (ADR-023) — an explicit setting, not the environment name: it picks
+// Demo mode — an explicit setting, not the environment name: it picks
 // the in-memory backends, demo sign-in and demo scenario seeding below. On in
 // Development via appsettings.Development.json; refused in Production.
 // ---------------------------------------------------------------------------
@@ -90,12 +90,12 @@ builder.Services.AddFluentUIComponents(config =>
 
 // ---------------------------------------------------------------------------
 // Data Services — separated service implementations with business logic.
-// Demo mode is process-local by design; every other host uses the ADR-031 Cosmos adapters.
+// Demo mode is process-local by design; every other host uses the Cosmos adapters.
 // ---------------------------------------------------------------------------
 // One clock for every service, page, tool and timer, so tests can drive time (FakeTimeProvider).
 builder.Services.AddSingleton(TimeProvider.System);
 // The input of ScoreV2 for a simulated operation: the control plane scores demo operations only, and a recorded
-// result is shown as recorded (D-231), so nothing here reads the results of a workspace.
+// result is shown as recorded, so nothing here reads the results of a workspace.
 builder.Services.AddSingleton<IScoreInputSource, SimulatedScoreInputSource>();
 // The scan catalog is read once, here, so a descriptor that can't be read stops the app at startup with its file name
 // instead of failing the first call that needs it.
@@ -367,7 +367,7 @@ builder.Services
 // Stateless (SDK 2.x default): no server sessions, so any replica can serve any
 // request and scale-to-zero cannot strand a client session.
 // Authorization filters apply each tool's [Authorize] roles to tools/list and
-// tools/call (ADR-018: read needs operator, change needs platform.admin).
+// tools/call (read needs operator, change needs platform.admin).
 // ---------------------------------------------------------------------------
 builder.Services.AddMcpServer()
     .WithHttpTransport()
