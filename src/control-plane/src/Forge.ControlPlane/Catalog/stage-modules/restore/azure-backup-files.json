@@ -1,0 +1,231 @@
+{
+  "id": "azure-backup-files",
+  "displayName": "Azure Files restore through Azure Backup (a share into a run-scoped account in the twin)",
+  "tier": "P1",
+  "group": "azure-backup-restore",
+  "status": "in-development",
+  "stage": "restore",
+  "class": "restore-provider",
+  "maturity": "ga",
+  "native": true,
+  "appliesTo": ["files"],
+  "verdictSource": "control-plane",
+  "weight": 0,
+  "prerequisites": [
+    {
+      "id": "backup-provider",
+      "kind": "customer-config",
+      "description": "The manifest names Azure Backup as the backup source (spec.source.backupProvider azure-backup). A source that no descriptor lists is skipped as not-applicable, so a descriptor without this prerequisite is never chosen.",
+      "values": ["azure-backup"]
+    },
+    {
+      "id": "customer-config",
+      "kind": "customer-config",
+      "description": "The options are whole and valid: the id of the source storage account, the name of the share, the items to restore (at most 99, each a path and the type File or Directory), the staging profile, the bounds of the timeout and of the index, the vault when no point is named, and a choice of recovery point that is made of known words. An item must belong to the source account and the share, and an item-level restore needs a snapshot-tier point. A bad option is a refusal that names it."
+    },
+    {
+      "id": "retention",
+      "kind": "customer-config",
+      "description": "The protected item of the share exists in the Recovery Services vault and a recovery point can be restored: a point that the caller names, or the newest point that the choice of tier allows. A vault-only choice and a restore into another subscription read the newest point that has outlived its snapshot."
+    },
+    {
+      "id": "region",
+      "kind": "region",
+      "description": "The twin lies in the region of the vault, which is also the region of the run-scoped target account. The check that needs the vault says vault-unknown while the vault is not known, and a Cross Region Restore is unavailable(region) until a live one exists."
+    },
+    {
+      "id": "target-group",
+      "kind": "customer-config",
+      "description": "The twin group exists, and is neither the source CELL group, a protected group nor the group of the vault."
+    },
+    {
+      "id": "role",
+      "kind": "rbac",
+      "description": "The caller holds the actions of the restore at the vault, on the source account and in the twin group (the one table of the provider). Files assigns no role of its own and never calls the role helper: whether the Backup service needs a role on a new target account is still open until a live run shows it."
+    },
+    {
+      "id": "quota",
+      "kind": "quota",
+      "description": "At most 20 restores of Azure Files in the vault in a day (restores-per-day), read from the restore jobs of the day; a list of jobs that cannot be read is job-list-unreadable."
+    },
+    {
+      "id": "private-endpoint",
+      "kind": "network",
+      "description": "The vault is reachable from the twin: its public network access is enabled, or a private endpoint of the vault is approved (the vault reader reads a Recovery Services vault)."
+    },
+    {
+      "id": "private-dns",
+      "kind": "network",
+      "description": "When the vault is reached through a private endpoint, the twin resolves the private DNS zones of the vault (the vault reader reads a Recovery Services vault)."
+    },
+    {
+      "id": "csr-constraint",
+      "kind": "customer-config",
+      "description": "A restore into another subscription is allowed by Cross Subscription Restore only for a vault-tier point, when the vault state is Enabled and both tenants are the same. A fact that is not given is unknown and refuses. The check is added to the result only when it is unavailable."
+    }
+  ],
+  "defaults": {
+    "byCellType": {
+      "validation-twin": { "enabled": false, "mode": "advisory", "required": false },
+      "recovery-twin-ephemeral": { "enabled": false, "mode": "advisory", "required": false },
+      "recovery-twin-persistent": { "enabled": false, "mode": "advisory", "required": false },
+      "forensic": { "enabled": false, "mode": "advisory", "required": false },
+      "analytics": { "enabled": false, "mode": "advisory", "required": false }
+    }
+  },
+  "options": {
+    "defaults": {
+      "stagingProfile": "closed",
+      "timeoutMinutes": 360
+    },
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "sourceStorageAccountId": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The id of the storage account that holds the protected share (Microsoft.Storage/storageAccounts). Required."
+        },
+        "shareName": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 63,
+          "description": "The name of the protected file share. Required."
+        },
+        "vaultId": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The id of the Recovery Services vault that protects the share. Required only when no recovery point is named: the provider then finds the protected item in the vault and chooses a point. The one option that Files has and the common four do not."
+        },
+        "items": {
+          "type": "array",
+          "maxItems": 99,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "path": { "type": "string", "minLength": 1, "maxLength": 1024, "description": "The path of the file or the folder in the share." },
+              "type": { "type": "string", "enum": ["File", "Directory"], "description": "File or Directory." }
+            }
+          },
+          "description": "The files and folders to restore, at most 99; none restores the whole share. An item-level restore needs a snapshot-tier point (item-level-needs-snapshot-tier)."
+        },
+        "stagingProfile": {
+          "type": "string",
+          "enum": ["closed", "shared-key"],
+          "description": "The run-scoped target account: closed (default) has no shared key; shared-key allows the key access that a restore from the vault tier documents (source-shared-key-off-for-vault-tier)."
+        },
+        "recoveryPoint": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": { "type": "string", "minLength": 1, "description": "The id of the recovery point (its full ARM id). A named point is read as it is and still passes the eligibility." },
+            "selection": { "type": "string", "enum": ["latest", "at"], "description": "latest (default) or at, which needs the member at." },
+            "tierPreference": { "type": "string", "enum": ["snapshot", "vault", "any"], "description": "snapshot and any prefer the snapshot tier and fall back to the vault tier with a finding; vault asks for the vault tier only (the newest point that has outlived its snapshot)." },
+            "at": { "type": "string", "minLength": 1, "description": "An instant with a zone (Z or an offset) for selection at." }
+          },
+          "description": "The choice of the recovery point; a member that is not given here is read from spec.restore.recoveryPoint of the manifest."
+        },
+        "timeoutMinutes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1440,
+          "description": "The time that the provider waits for the restore job, from its start; the deadline of the stage may be earlier. A running job is never cancelled."
+        },
+        "index": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 499,
+          "default": 0,
+          "description": "The place of the share in a batch: the index of the name of the run-scoped target account. 0 is the single flow."
+        }
+      }
+    }
+  },
+  "billing": {
+    "model": "none",
+    "unit": "restore",
+    "notes": "Forge adds no charge. The customer pays for what Azure Backup keeps (the snapshot-tier and vault-tier storage of the recovery points and the protected-instance fee) and for the run-scoped target account and the restored files in the twin group, which live until the twin expires or is swept. unverified: no protected share exists in the dev subscription, so no cost and no duration of a Files restore was measured."
+  },
+  "egress": [],
+  "identityRoles": [
+    {
+      "kind": "builtin",
+      "name": "Backup Operator",
+      "scope": "vault",
+      "reason": "Starts the restore and reads the protected items, the recovery points and the jobs of the Recovery Services vault. A standing assignment that the customer makes once at the vault: Forge only verifies it and never assigns it. Files grants no role to the vault: whether the Backup service needs one on a new target account is still open until a live run shows it."
+    },
+    {
+      "kind": "builtin",
+      "name": "Reader",
+      "scope": "source",
+      "reason": "Reads the source storage account, and the subscription itself when the twin is in another one. A standing assignment of the customer, only verified."
+    },
+    {
+      "kind": "custom",
+      "name": "Forge Backup Files Twin Writer",
+      "scope": "twin-rg",
+      "actions": [
+        "Microsoft.Storage/storageAccounts/delete",
+        "Microsoft.Storage/storageAccounts/fileServices/shares/read",
+        "Microsoft.Storage/storageAccounts/fileServices/shares/write",
+        "Microsoft.Storage/storageAccounts/read",
+        "Microsoft.Storage/storageAccounts/write"
+      ],
+      "reason": "Forge's own writes and removals in the twin group: the run-scoped target account, its file share and the removal that the cleanup handler of the kind storage-account makes (no Microsoft.Authorization action: the delegation of the role helper covers those). The provider assigns it to nobody: the operator, or a restricted principal that the operator names, holds it."
+    }
+  ],
+  "implementation": { "script": "azure-backup-files.ps1" },
+  "reasons": [
+    "source-account-id-invalid",
+    "share-name-invalid",
+    "vault-id-missing",
+    "vault-id-invalid",
+    "index-invalid",
+    "items-invalid",
+    "items-too-many",
+    "staging-profile-invalid",
+    "timeout-minutes-invalid",
+    "recovery-point-invalid",
+    "recovery-point-preference-invalid",
+    "recovery-point-at-invalid",
+    "recovery-point-not-of-vault",
+    "source-account-not-found",
+    "vault-not-found",
+    "item-not-found",
+    "item-not-of-source-account",
+    "item-not-of-share",
+    "item-level-needs-snapshot-tier",
+    "source-shared-key-off-for-vault-tier",
+    "staging-storage",
+    "no-recovery-point",
+    "recovery-point-not-restorable",
+    "tier-not-supported",
+    "protected-item-not-found",
+    "protected-item-list-incomplete",
+    "recovery-point-list-incomplete",
+    "retention-no-usable-copy",
+    "retention-tier-gone",
+    "vault-region-unknown",
+    "region-unknown",
+    "region-mismatch",
+    "vault-unknown",
+    "target-group-unknown",
+    "restores-per-day",
+    "job-list-unreadable",
+    "subscription-unknown",
+    "cross-tenant",
+    "csr-snapshot-tier",
+    "csr-tier-unknown",
+    "csr-vault-disabled",
+    "csr-vault-permanently-disabled",
+    "csr-vault-state-unknown",
+    "csr-ade",
+    "csr-cmk",
+    "csr-unmanaged-disk",
+    "csr-fact-unknown"
+  ],
+  "docs": ["S04", "S05"],
+  "retires": []
+}

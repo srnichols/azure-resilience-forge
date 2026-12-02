@@ -1,0 +1,82 @@
+{
+  "id": "mars-restore",
+  "displayName": "Restore of Azure Backup agent (MARS) files into the twin",
+  "tier": "P2",
+  "group": "hybrid-connect",
+  "status": "in-development",
+  "stage": "restore",
+  "class": "restore-provider",
+  "maturity": "ga",
+  "native": true,
+  "appliesTo": ["files"],
+  "verdictSource": "control-plane",
+  "weight": 0,
+  "prerequisites": [
+    { "id": "backup-provider", "kind": "customer-config", "description": "The backup source that this provider restores from: files that the Azure Backup agent (MARS) protects", "values": ["mars"] },
+    { "id": "role", "kind": "rbac", "description": "The identity of the call can write the staging container and assign the temporary roles at its scope" },
+    { "id": "region", "kind": "region", "description": "The twin is in the region of the source vault" },
+    { "id": "target-group", "kind": "customer-config", "description": "The staging account is in the twin resource group, never in the source group or a protected group" },
+    { "id": "key-access", "kind": "rbac", "description": "The restore host can read the passphrase secret (a Key Vault Secrets User assignment is held for the length of the call)" },
+    { "id": "private-endpoint", "kind": "network", "description": "A vault that denies public access has an approved private endpoint" },
+    { "id": "private-dns", "kind": "network", "description": "The twin network is linked to the private DNS zones of the vault, the blob service and the queue service" },
+    { "id": "restore-host", "kind": "customer-config", "description": "A restore host that the customer provides: Windows, running, not Server Core, with the MARS agent installed (an Azure VM, or a machine an operator runs the host script on)" },
+    { "id": "credential-unavailable", "kind": "customer-config", "description": "Alternate-machine recovery needs a recovery credential on the host: an owner-supplied vault credential file that is not older than 10 days, or an interactive session where the owner types it" },
+    { "id": "mars-registration", "kind": "customer-config", "description": "The restore host is a registered machine of the source vault" },
+    { "id": "passphrase", "kind": "customer-config", "description": "The Key Vault secret that holds the passphrase exists, is enabled and has not expired (read through the versions listing, so no value is returned)" },
+    { "id": "cmk-vault", "kind": "customer-config", "description": "The vault does not use a customer-managed key, which this provider cannot restore from" },
+    { "id": "retention", "kind": "customer-config", "description": "The vault holds a recovery point that is not after the requested time" },
+    { "id": "customer-config", "kind": "customer-config", "description": "The options name a source vault, a restore host, absolute item paths and the storage account of the twin" }
+  ],
+  "defaults": {
+    "byCellType": {
+      "validation-twin": { "enabled": false, "mode": "advisory", "required": false },
+      "recovery-twin-ephemeral": { "enabled": false, "mode": "advisory", "required": false },
+      "recovery-twin-persistent": { "enabled": false, "mode": "advisory", "required": false },
+      "forensic": { "enabled": false, "mode": "advisory", "required": false },
+      "analytics": { "enabled": false, "mode": "advisory", "required": false }
+    }
+  },
+  "options": {
+    "defaults": {},
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "sourceVaultId": { "type": "string", "minLength": 1 },
+        "sourceMachine": { "type": "string", "minLength": 1 },
+        "restoreHost": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "resourceId", "principalId"],
+          "properties": {
+            "kind": { "enum": ["azure-vm", "operator"] },
+            "resourceId": { "type": "string", "minLength": 1 },
+            "principalId": { "type": "string", "minLength": 1 }
+          }
+        },
+        "recoveryPoint": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": { "at": { "type": "string", "minLength": 1 } }
+        },
+        "items": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+        "targetStorageAccountId": { "type": "string", "minLength": 1 },
+        "passphraseSecretUri": { "type": "string", "minLength": 1 },
+        "vaultCredentialPath": { "type": "string", "minLength": 1 },
+        "hostResultPath": { "type": "string", "minLength": 1 },
+        "timeoutMinutes": { "type": "integer", "minimum": 1, "maximum": 1440 }
+      }
+    }
+  },
+  "billing": { "model": "episodic", "unit": "restore", "notes": "The Standard tier restore from a vault has no egress or transaction charge; the storage and the transactions of the staging container are billed to the account of the twin" },
+  "egress": [],
+  "identityRoles": [
+    { "kind": "builtin", "name": "Storage Blob Data Contributor", "scope": "storage", "reason": "The restore host uploads the restored files into the staging container of the twin" },
+    { "kind": "builtin", "name": "Key Vault Secrets User", "scope": "key", "reason": "The restore host reads the passphrase secret with its own identity" },
+    { "kind": "builtin", "name": "Backup Reader", "scope": "vault", "reason": "The provider reads the protected items and the recovery points of the source vault" }
+  ],
+  "reasons": ["engine-error"],
+  "implementation": { "script": "mars-restore.ps1" },
+  "docs": ["S04", "S05", "S07", "S13"],
+  "retires": []
+}

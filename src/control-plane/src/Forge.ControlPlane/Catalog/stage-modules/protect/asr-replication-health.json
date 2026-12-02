@@ -1,0 +1,72 @@
+{
+  "id": "asr-replication-health",
+  "displayName": "Site Recovery replication health",
+  "tier": "P1",
+  "group": "replication-restore",
+  "status": "in-development",
+  "stage": "protect",
+  "class": "protection-posture",
+  "maturity": "ga",
+  "native": true,
+  "appliesTo": ["vm-disk"],
+  "verdictSource": "cloud-side",
+  "weight": 0,
+  "prerequisites": [
+    {
+      "id": "customer-config",
+      "kind": "customer-config",
+      "description": "options.vaultId names the Recovery Services vault whose replicated items are read; without it the module answers unavailable(customer-config) before any call."
+    }
+  ],
+  "defaults": {
+    "byCellType": {
+      "validation-twin": { "enabled": true, "mode": "advisory", "required": false },
+      "recovery-twin-ephemeral": { "enabled": true, "mode": "advisory", "required": false },
+      "recovery-twin-persistent": { "enabled": true, "mode": "advisory", "required": false },
+      "forensic": { "enabled": false, "mode": "advisory", "required": false },
+      "analytics": { "enabled": false, "mode": "advisory", "required": false }
+    }
+  },
+  "options": {
+    "defaults": { "maxItems": 100 },
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "vaultId": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The resource id of the Recovery Services vault that holds the replicated items. The shape of the id is judged by the client library, before any call."
+        },
+        "maxItems": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 500,
+          "default": 100,
+          "description": "The most replicated items that the module evaluates. The items beyond it are counted in scope.skipped and the coverage is partial(item-limit)."
+        },
+        "rpoThresholdSeconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 31622400,
+          "description": "A replicated item whose RPO is above this many seconds is a finding. There is no default: without it the RPO is evidence only."
+        }
+      }
+    }
+  },
+  "billing": { "model": "none", "unit": "none", "notes": "reads only" },
+  "egress": [],
+  "identityRoles": [
+    {
+      "kind": "custom",
+      "name": "Forge Site Recovery Health Reader",
+      "scope": "vault",
+      "reason": "provisional until a live run confirms the role design: the one read of the module is the vault-level list of replicated items, which no built-in role holds, so a custom role holds that action and nothing else",
+      "actions": ["Microsoft.RecoveryServices/vaults/replicationProtectedItems/read"]
+    }
+  ],
+  "implementation": { "script": "asr-replication-health.ps1" },
+  "reasons": ["item-limit", "no-replicated-items", "rbac", "rpo-unavailable"],
+  "docs": ["S05", "S12"],
+  "retires": []
+}

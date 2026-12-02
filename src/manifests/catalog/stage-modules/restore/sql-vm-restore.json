@@ -1,0 +1,133 @@
+{
+  "id": "sql-vm-restore",
+  "displayName": "SQL Server on Azure VMs restore through Azure Backup",
+  "tier": "P2",
+  "group": "data-service-restore",
+  "status": "in-development",
+  "stage": "restore",
+  "class": "restore-provider",
+  "maturity": "ga",
+  "native": true,
+  "appliesTo": ["database"],
+  "verdictSource": "control-plane",
+  "weight": 0,
+  "prerequisites": [
+    {
+      "id": "role",
+      "kind": "rbac",
+      "description": "The roles of the identity that runs the drill: Backup Operator on the vault, and the Contributor role that Azure Backup asks for on the source VM and on the target VM. They are granted by the operator and verified; Forge never grants it (the role helper refuses Contributor, and a restore of this kind changes no role at run time). The two Contributor roles are the standing roles of the customer; Backup Operator at the vault is the standing assignment that the operator makes once at the vault. The check reads the rights at each of the three scopes, for the actions of the calls that the provider sends there, and answers unavailable(role) naming the role that is missing."
+    },
+    {
+      "id": "region",
+      "kind": "region",
+      "description": "The source VM, the target VM and the twin are in one region: Azure Backup restores a SQL Server database only to a VM of the region of the source (the rule is unknown in the committed manifest and is read as same-region)."
+    },
+    {
+      "id": "target-group",
+      "kind": "customer-config",
+      "description": "The restore target is a VM of this run's twin group: the twin group exists and is neither the source CELL group, nor the production group, nor the group of the vault."
+    },
+    {
+      "id": "target-registration",
+      "kind": "customer-config",
+      "description": "The target VM is a customer-supplied SQL Server VM of the twin group (options.targetVmId) that the customer registered beforehand with the source vault. Forge never registers or unregisters a host and never changes a vault; a VM outside the twin group, or none, is refused before any write."
+    },
+    {
+      "id": "private-endpoint",
+      "kind": "network",
+      "description": "The vault is reachable from the twin: its public network access is enabled, or a private endpoint of the vault is approved."
+    },
+    {
+      "id": "private-dns",
+      "kind": "network",
+      "description": "The twin resolves the private DNS zones of the vault (the backup, blob and queue zones are linked to the twin network) when the vault is reached through a private endpoint."
+    },
+    {
+      "id": "csr-constraint",
+      "kind": "customer-config",
+      "description": "A twin in another subscription than the source vault needs cross-subscription restore on the vault (restoreSettings.crossSubscriptionRestoreSettings.crossSubscriptionRestoreState is Enabled); Forge never changes that property."
+    },
+    {
+      "id": "key-access",
+      "kind": "customer-config",
+      "description": "A database that is protected by transparent data encryption restores as a database only when options.tdeCertificateAvailable is true, that is, when its certificate is at hand on the target VM; otherwise it restores as files."
+    },
+    {
+      "id": "os",
+      "kind": "customer-config",
+      "description": "The source VM and the target VM run Windows: Azure Backup for SQL Server in Azure VMs supports Windows only."
+    },
+    {
+      "id": "retention",
+      "kind": "customer-config",
+      "description": "The requested time lies inside the restore window that the vault returns for the protected database: its full and differential recovery points and, for a database in full or bulk-logged recovery, its log ranges."
+    }
+  ],
+  "defaults": {
+    "byCellType": {
+      "validation-twin": { "enabled": true, "mode": "gate", "required": false },
+      "recovery-twin-ephemeral": { "enabled": true, "mode": "gate", "required": false },
+      "recovery-twin-persistent": { "enabled": false, "mode": "advisory", "required": false },
+      "forensic": { "enabled": true, "mode": "gate", "required": false },
+      "analytics": { "enabled": false, "mode": "advisory", "required": false }
+    }
+  },
+  "options": {
+    "defaults": { "timeoutMinutes": 360 },
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "sourceResourceId": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The id of the protected item of the SQL database in the Recovery Services vault (.../backupFabrics/Azure/protectionContainers/<container>/protectedItems/SQLDataBase;<instance>;<database>). Without it the provider answers unavailable(customer-config)."
+        },
+        "targetVmId": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The id of the customer-supplied SQL Server VM of the twin group, registered with the source vault beforehand. Without it, or with a VM outside the twin group, the provider answers unavailable(target-registration)."
+        },
+        "restoreAs": {
+          "type": "string",
+          "enum": ["database", "files"],
+          "description": "database restores to the alternate location of the target VM under <source>_forge_<run hash>; files restores as files to options.filesPath. By default a database restores as a database, except master, a CDC database and a TDE database whose certificate is not at hand, which restore as files."
+        },
+        "filesPath": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 256,
+          "description": "The absolute Windows path on the target VM that receives the files of a restore as files."
+        },
+        "tdeCertificateAvailable": {
+          "type": "boolean",
+          "description": "True when the certificate of a TDE-protected database is at hand on the target VM, so that the database may restore as a database."
+        },
+        "timeoutMinutes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1440,
+          "description": "The time that the provider waits for the restore job, from its start; the deadline of the stage may be earlier."
+        }
+      }
+    }
+  },
+  "billing": {
+    "model": "episodic",
+    "unit": "restore",
+    "notes": "A restored database or its files add no charge of their own: they live on the twin VM, which goes away with the twin by its TTL or the sweeper."
+  },
+  "egress": [],
+  "identityRoles": [
+    {
+      "kind": "builtin",
+      "name": "Backup Operator",
+      "scope": "vault",
+      "reason": "Starts a restore and reads the protected item, its recovery points and its jobs in the vault of the source. A standing assignment at the vault: the operator makes it once at the vault, the role pre-flight verifies it, and the provider never assigns it during a restore."
+    }
+  ],
+  "implementation": { "script": "sql-vm-restore.ps1" },
+  "reasons": ["customer-config", "timeout", "engine-error"],
+  "docs": ["S01", "S05", "S06", "S12"],
+  "retires": []
+}

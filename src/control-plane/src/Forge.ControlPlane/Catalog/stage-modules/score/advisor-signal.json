@@ -1,0 +1,45 @@
+{
+  "id": "advisor-signal",
+  "displayName": "Advisor signal: the reliability recommendations of the subscription (corroboration only)",
+  "tier": "P3",
+  "group": "recovery-score",
+  "status": "in-development",
+  "stage": "score",
+  "class": "metrics-collector",
+  "maturity": "ga",
+  "native": true,
+  "appliesTo": ["environment"],
+  "verdictSource": "cloud-side",
+  "weight": 0,
+  "prerequisites": [
+    { "id": "customer-config", "kind": "customer-config", "description": "The options can be used: timeoutMinutes is a whole number from 1 to 240" }
+  ],
+  "defaults": {
+    "byCellType": {
+      "validation-twin": { "enabled": false, "mode": "advisory", "required": false },
+      "recovery-twin-ephemeral": { "enabled": false, "mode": "advisory", "required": false },
+      "recovery-twin-persistent": { "enabled": false, "mode": "advisory", "required": false },
+      "forensic": { "enabled": false, "mode": "advisory", "required": false },
+      "analytics": { "enabled": false, "mode": "advisory", "required": false }
+    }
+  },
+  "options": {
+    "defaults": { "timeoutMinutes": 15 },
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "timeoutMinutes": { "type": "integer", "minimum": 1, "maximum": 240 }
+      }
+    }
+  },
+  "billing": { "model": "none", "unit": "none", "notes": "Read calls on the Advisor recommendations of the subscription only: the module creates no resource and meters nothing of its own" },
+  "egress": [],
+  "identityRoles": [
+    { "kind": "builtin", "name": "Reader", "scope": "subscription", "reason": "Lets the module read the Azure Advisor recommendations of the subscription (GET only); that Reader suffices is not verified until the first enabled run" }
+  ],
+  "implementation": { "script": "advisor-signal.ps1" },
+  "reasons": ["input-format", "item-limit"],
+  "docs": ["S05"],
+  "retires": []
+}

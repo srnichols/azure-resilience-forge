@@ -1,0 +1,41 @@
+{
+  "id": "evidence-bundle",
+  "displayName": "Evidence bundle: the auditable record of the drill, written as one bundle.json with the artifacts it lists",
+  "tier": "P1",
+  "group": "evidence",
+  "status": "in-development",
+  "stage": "score",
+  "class": "evidence-exporter",
+  "maturity": "ga",
+  "native": true,
+  "appliesTo": ["environment"],
+  "verdictSource": "control-plane",
+  "weight": 0,
+  "prerequisites": [
+    { "id": "customer-config", "kind": "customer-config", "description": "The context names an artifacts folder that exists and that holds the folder evidence/work with the hand-off files of the earlier modules (the stage records, the export state, the mappings and the artifacts); without the folder, or with an option (the module takes none), or with no result in the Run, the module reports unavailable(customer-config)" }
+  ],
+  "defaults": {
+    "byCellType": {
+      "validation-twin": { "enabled": false, "mode": "advisory", "required": false },
+      "recovery-twin-ephemeral": { "enabled": false, "mode": "advisory", "required": false },
+      "recovery-twin-persistent": { "enabled": false, "mode": "advisory", "required": false },
+      "forensic": { "enabled": false, "mode": "advisory", "required": false },
+      "analytics": { "enabled": false, "mode": "advisory", "required": false }
+    }
+  },
+  "options": {
+    "defaults": {},
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {}
+    }
+  },
+  "billing": { "model": "none", "unit": "none", "notes": "Writes local files under evidence/bundle of the artifacts folder only: the module calls no Azure service, creates no resource and meters nothing of its own" },
+  "egress": [],
+  "identityRoles": [],
+  "implementation": { "script": "evidence-bundle.ps1" },
+  "reasons": ["whatif"],
+  "docs": ["S05", "S06", "S07"],
+  "retires": []
+}

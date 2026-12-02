@@ -1,0 +1,50 @@
+{
+  "id": "drill-notify",
+  "displayName": "Drill notifications",
+  "tier": "P1",
+  "group": "drill-lifecycle",
+  "status": "in-development",
+  "stage": "score",
+  "class": "lifecycle-job",
+  "maturity": "ga",
+  "native": true,
+  "appliesTo": ["environment"],
+  "verdictSource": "control-plane",
+  "weight": 0,
+  "prerequisites": [
+    { "id": "customer-config", "kind": "customer-config", "description": "The stage context names the subscription that holds the Forge action group and the five Forge alert rules (notifications.bicep deployed there)" },
+    { "id": "role", "kind": "rbac", "description": "The identity that runs the module can list the action groups and the scheduled query rules of the subscription (the Reader role at subscription scope)" }
+  ],
+  "defaults": {
+    "byCellType": {
+      "validation-twin": { "enabled": false, "mode": "advisory", "required": false },
+      "recovery-twin-ephemeral": { "enabled": false, "mode": "advisory", "required": false },
+      "recovery-twin-persistent": { "enabled": false, "mode": "advisory", "required": false },
+      "forensic": { "enabled": false, "mode": "advisory", "required": false },
+      "analytics": { "enabled": false, "mode": "advisory", "required": false }
+    }
+  },
+  "options": {
+    "defaults": { "timeoutMinutes": 15 },
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "timeoutMinutes": { "type": "integer", "minimum": 1, "maximum": 1440, "description": "Read by the orchestrator, which sets the deadline of the module from it; the module has no option of its own." }
+      }
+    }
+  },
+  "billing": {
+    "model": "standing",
+    "unit": "alert rule",
+    "notes": "The standing cost is the five log search alert rules and the one action group that notifications.bicep creates in the customer's subscription; the module itself only reads two lists and costs nothing. The amount depends on the evaluation frequency of the rules and on the notifications sent, and it was not measured."
+  },
+  "egress": [],
+  "identityRoles": [
+    { "kind": "builtin", "name": "Reader", "scope": "subscription", "reason": "List the action groups and the scheduled query rules of the subscription to check that the notification path is wired (read only)" }
+  ],
+  "reasons": ["customer-config", "role", "engine-error", "timeout"],
+  "implementation": { "script": "drill-notify.ps1" },
+  "docs": ["S04", "S06", "S12"],
+  "retires": []
+}

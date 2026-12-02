@@ -1,0 +1,99 @@
+{
+  "id": "air-gap-pattern",
+  "displayName": "Air-gap pattern: isolation of the vault from the workload, the Resource Guard and the drill, and immutable drill evidence",
+  "tier": "P2",
+  "group": "protection-posture",
+  "status": "in-development",
+  "stage": "protect",
+  "class": "protection-posture",
+  "maturity": "ga",
+  "native": true,
+  "parity": ["NATIVE"],
+  "appliesTo": ["environment"],
+  "verdictSource": "control-plane",
+  "weight": 0,
+  "prerequisites": [
+    {
+      "id": "no-vaults-found",
+      "kind": "rbac",
+      "description": "A Recovery Services or Backup vault that the caller can read is in scope (Reader on the subscription, Backup Reader on the vault)"
+    }
+  ],
+  "defaults": {
+    "byCellType": {
+      "validation-twin": { "enabled": false, "mode": "advisory", "required": false },
+      "recovery-twin-ephemeral": { "enabled": true, "mode": "advisory", "required": false },
+      "recovery-twin-persistent": { "enabled": true, "mode": "advisory", "required": false },
+      "forensic": { "enabled": true, "mode": "advisory", "required": false },
+      "analytics": { "enabled": false, "mode": "advisory", "required": false }
+    }
+  },
+  "options": {
+    "defaults": {
+      "intents": [],
+      "maxItems": 50,
+      "useTwinContext": true,
+      "overrides": []
+    },
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "evidenceStorageAccountId": {
+          "type": "string",
+          "pattern": "^/subscriptions/[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}/resourceGroups/[A-Za-z0-9_.-]{1,90}/providers/Microsoft\\.Storage/storageAccounts/[A-Za-z0-9]{3,24}(?![\\s\\S])",
+          "description": "The ARM id of the storage account that holds the evidence of the drills; its containers are listed to see whether one has an immutability policy, version-level immutability or a legal hold. Without it the evidence-immutability check is not applicable."
+        },
+        "intents": {
+          "type": "array",
+          "maxItems": 3,
+          "uniqueItems": true,
+          "description": "Accepted for uniformity with restore-readiness and without effect: no check of this module has an intent.",
+          "items": { "enum": ["cross-region", "cross-subscription", "zonal"] }
+        },
+        "maxItems": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 500,
+          "description": "The most protected items that are judged for vault-isolation in one run, all vaults together."
+        },
+        "useTwinContext": {
+          "type": "boolean",
+          "description": "False takes nothing from the twin context: drill-isolation is not applicable."
+        },
+        "overrides": {
+          "type": "array",
+          "maxItems": 50,
+          "description": "Time-boxed, approved overrides of a finding: Resolve-PostureOverride reads the members and rejects a missing, blank or invalid one.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "checkId": { "type": "string" },
+              "vaultId": { "type": "string" },
+              "reason": { "type": "string" },
+              "approvedBy": { "type": "string" },
+              "approvedAtUtc": { "type": "string" },
+              "expiresUtc": { "type": "string" }
+            }
+          }
+        }
+      }
+    }
+  },
+  "billing": {
+    "model": "none",
+    "unit": "none",
+    "notes": "Reads vault facts, Resource Graph rows and a container list; nothing is created, changed or restored"
+  },
+  "egress": [],
+  "identityRoles": [
+    { "kind": "builtin", "name": "Backup Reader", "scope": "vault", "reason": "Read the vault settings and the Resource Guard association (through the vault facts)" },
+    { "kind": "builtin", "name": "Reader", "scope": "subscription", "reason": "Read the protected items of a vault through Resource Graph" },
+    { "kind": "builtin", "name": "Reader", "scope": "storage", "reason": "List the containers of the evidence storage account" }
+  ],
+  "implementation": { "script": "air-gap-pattern.ps1" },
+  "reasons": ["provider-not-azure-backup", "vault-limit", "baseline-invalid", "rbac"],
+  "docs": ["S05", "S07", "S12"],
+  "retires": []
+}

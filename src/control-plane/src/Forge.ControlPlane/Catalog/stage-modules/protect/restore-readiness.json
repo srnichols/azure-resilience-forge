@@ -1,0 +1,93 @@
+{
+  "id": "restore-readiness",
+  "displayName": "Restore readiness: cross-region, cross-subscription, zonal and vault-tier restores",
+  "tier": "P2",
+  "group": "protection-posture",
+  "status": "in-development",
+  "stage": "protect",
+  "class": "protection-posture",
+  "maturity": "ga",
+  "native": true,
+  "parity": ["NATIVE"],
+  "appliesTo": ["environment"],
+  "verdictSource": "control-plane",
+  "weight": 0,
+  "prerequisites": [
+    {
+      "id": "no-vaults-found",
+      "kind": "rbac",
+      "description": "A Recovery Services or Backup vault that the caller can read is in scope (Reader on the subscription, Backup Reader on the vault)"
+    }
+  ],
+  "defaults": {
+    "byCellType": {
+      "validation-twin": { "enabled": true, "mode": "advisory", "required": false },
+      "recovery-twin-ephemeral": { "enabled": true, "mode": "advisory", "required": false },
+      "recovery-twin-persistent": { "enabled": true, "mode": "advisory", "required": false },
+      "forensic": { "enabled": true, "mode": "advisory", "required": false },
+      "analytics": { "enabled": true, "mode": "advisory", "required": false }
+    }
+  },
+  "options": {
+    "defaults": {
+      "intents": [],
+      "maxItems": 50,
+      "useTwinContext": true,
+      "overrides": []
+    },
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "intents": {
+          "type": "array",
+          "maxItems": 3,
+          "uniqueItems": true,
+          "description": "Restore intents to check beyond the ones that the twin context gives: a region, a subscription or a zone that differs from the one of the vault or of the protected VM.",
+          "items": { "enum": ["cross-region", "cross-subscription", "zonal"] }
+        },
+        "maxItems": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 500,
+          "description": "The most protected VM items whose recovery points are read in one run, all vaults together."
+        },
+        "useTwinContext": {
+          "type": "boolean",
+          "description": "False takes no intent from the twin context (its Region and subscription): only Options.intents states the intents."
+        },
+        "overrides": {
+          "type": "array",
+          "maxItems": 50,
+          "description": "Time-boxed, approved overrides of a finding: Resolve-PostureOverride reads the members and rejects a missing, blank or invalid one.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "checkId": { "type": "string" },
+              "vaultId": { "type": "string" },
+              "reason": { "type": "string" },
+              "approvedBy": { "type": "string" },
+              "approvedAtUtc": { "type": "string" },
+              "expiresUtc": { "type": "string" }
+            }
+          }
+        }
+      }
+    }
+  },
+  "billing": {
+    "model": "none",
+    "unit": "none",
+    "notes": "Reads vault settings, Resource Graph rows and recovery point lists; nothing is created, changed or restored"
+  },
+  "egress": [],
+  "identityRoles": [
+    { "kind": "builtin", "name": "Backup Reader", "scope": "vault", "reason": "Read the recovery points of the protected VM items (GET of the recovery point list)" },
+    { "kind": "builtin", "name": "Reader", "scope": "subscription", "reason": "Read the protected items of a vault through Resource Graph" }
+  ],
+  "implementation": { "script": "restore-readiness.ps1" },
+  "reasons": ["provider-not-azure-backup", "vault-limit", "baseline-invalid", "rbac"],
+  "docs": ["S05", "S07", "S12"],
+  "retires": []
+}

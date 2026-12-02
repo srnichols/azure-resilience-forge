@@ -1,0 +1,84 @@
+{
+  "id": "asr-hybrid-prereqs",
+  "displayName": "Site Recovery hybrid prerequisites",
+  "tier": "P1",
+  "group": "replication-restore",
+  "status": "in-development",
+  "stage": "protect",
+  "class": "protection-posture",
+  "maturity": "ga",
+  "native": true,
+  "appliesTo": ["vm-disk"],
+  "verdictSource": "cloud-side",
+  "weight": 0,
+  "prerequisites": [
+    {
+      "id": "customer-config",
+      "kind": "customer-config",
+      "description": "options.vaultId names the Recovery Services vault whose hybrid sources are read; without it the module answers unavailable(customer-config) before any call."
+    }
+  ],
+  "defaults": {
+    "byCellType": {
+      "validation-twin": { "enabled": true, "mode": "advisory", "required": false },
+      "recovery-twin-ephemeral": { "enabled": true, "mode": "advisory", "required": false },
+      "recovery-twin-persistent": { "enabled": true, "mode": "advisory", "required": false },
+      "forensic": { "enabled": false, "mode": "advisory", "required": false },
+      "analytics": { "enabled": false, "mode": "advisory", "required": false }
+    }
+  },
+  "options": {
+    "defaults": { "heartbeatStaleMinutes": 30, "versionExpiryWarnDays": 30, "maxItems": 100 },
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "vaultId": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The resource id of the Recovery Services vault whose hybrid sources are read. The shape of the id is judged by the client library, before any call."
+        },
+        "heartbeatStaleMinutes": {
+          "type": "integer",
+          "minimum": 5,
+          "maximum": 1440,
+          "default": 30,
+          "description": "A component or provider whose last heartbeat is older than this many minutes, or that reports none, is a finding. A Forge default, not a Microsoft figure."
+        },
+        "versionExpiryWarnDays": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 365,
+          "default": 30,
+          "description": "A provider whose version expires within this many days is a finding, and one that has expired is a higher one. A Forge default, not a Microsoft figure."
+        },
+        "maxItems": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 500,
+          "default": 100,
+          "description": "The most sources (appliances and providers) that the module evaluates. The sources beyond it are counted in scope.skipped and the coverage is partial(item-limit)."
+        }
+      }
+    }
+  },
+  "billing": { "model": "none", "unit": "none", "notes": "reads only" },
+  "egress": [],
+  "identityRoles": [
+    {
+      "kind": "custom",
+      "name": "Forge Site Recovery Hybrid Reader",
+      "scope": "vault",
+      "reason": "provisional until a live run confirms the role design: the vault-level lists of replicated items and of providers and the list of fabrics are held by no built-in role, so a custom role holds those three reads and nothing else; the read of the appliances is in no committed role and in no operation of the manifest, so it is a named gap and the role cannot hold it",
+      "actions": [
+        "Microsoft.RecoveryServices/vaults/replicationFabrics/read",
+        "Microsoft.RecoveryServices/vaults/replicationProtectedItems/read",
+        "Microsoft.RecoveryServices/vaults/replicationRecoveryServicesProviders/read"
+      ]
+    }
+  ],
+  "implementation": { "script": "asr-hybrid-prereqs.ps1" },
+  "reasons": ["item-limit", "no-hybrid-source", "provider-type-unconfirmed", "rbac"],
+  "docs": ["S04"],
+  "retires": []
+}

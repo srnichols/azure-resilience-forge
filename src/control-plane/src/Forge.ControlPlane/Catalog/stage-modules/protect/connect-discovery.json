@@ -1,0 +1,49 @@
+{
+  "id": "connect-discovery",
+  "displayName": "Forge Connect discovery",
+  "tier": "P2",
+  "group": "hybrid-connect",
+  "status": "in-development",
+  "stage": "protect",
+  "class": "operator-tool",
+  "maturity": "ga",
+  "native": true,
+  "appliesTo": ["environment"],
+  "verdictSource": "source-side",
+  "weight": 0,
+  "prerequisites": [
+    { "id": "customer-config", "kind": "customer-config", "description": "options.machineResourceId names an Arc-enabled server, or options.hostReportPath names a host report that Get-ForgeHostDiscovery.ps1 wrote; with neither the module is unavailable" },
+    { "id": "role", "kind": "rbac", "description": "The identity of the run holds Reader on the subscription of the machine, and on the vault that protects it, so that the read-only Azure half can answer" },
+    { "id": "engine-error", "kind": "tool", "description": "The discovery engine could not read a probe or build the report" }
+  ],
+  "defaults": {
+    "byCellType": {
+      "validation-twin": { "enabled": false, "mode": "advisory", "required": false },
+      "recovery-twin-ephemeral": { "enabled": false, "mode": "advisory", "required": false },
+      "recovery-twin-persistent": { "enabled": false, "mode": "advisory", "required": false },
+      "forensic": { "enabled": false, "mode": "advisory", "required": false },
+      "analytics": { "enabled": false, "mode": "advisory", "required": false }
+    }
+  },
+  "options": {
+    "defaults": { "machineResourceId": "", "hostReportPath": "" },
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "machineResourceId": { "type": "string", "maxLength": 600, "description": "The Azure Resource Manager id of the Arc-enabled server that the report describes; empty reads no Azure half." },
+        "hostReportPath": { "type": "string", "maxLength": 520, "description": "A host report (.json, at most 256 KiB, scope host) that Get-ForgeHostDiscovery.ps1 wrote; empty reads no host half." }
+      }
+    }
+  },
+  "billing": { "model": "none", "unit": "none", "notes": "Discovery reads Azure Resource Manager and Azure Resource Graph and a host report that a person supplies; nothing in it is metered or billed" },
+  "egress": [],
+  "identityRoles": [
+    { "kind": "builtin", "name": "Reader", "scope": "subscription", "reason": "Reads the Arc machine and its extensions, the registration of the resource providers, the Defender for Servers plan, the circuits and connections and the platforms (Azure Local, SCVMM, Arc SQL) of the subscription of the machine, through GET requests and Resource Graph queries" },
+    { "kind": "builtin", "name": "Reader", "scope": "vault", "reason": "Reads the protected items of the Recovery Services vault that may protect the machine, through a Resource Graph query" }
+  ],
+  "implementation": { "script": "connect-discovery.ps1" },
+  "reasons": ["timeout", "truncated"],
+  "docs": ["S01", "S05", "S06"],
+  "retires": []
+}

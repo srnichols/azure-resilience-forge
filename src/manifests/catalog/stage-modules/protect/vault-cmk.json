@@ -1,0 +1,74 @@
+{
+  "id": "vault-cmk",
+  "displayName": "Vault customer-managed key posture",
+  "tier": "P2",
+  "group": "protection-posture",
+  "status": "in-development",
+  "stage": "protect",
+  "class": "protection-posture",
+  "maturity": "ga",
+  "native": true,
+  "parity": ["NATIVE"],
+  "appliesTo": ["environment"],
+  "verdictSource": "control-plane",
+  "weight": 0,
+  "prerequisites": [
+    {
+      "id": "no-vaults-found",
+      "kind": "rbac",
+      "description": "A Recovery Services or Backup vault is in scope and the caller can read it: Reader on the subscription lets Resource Graph discover the vaults and Backup Reader on the vault lets the module read its encryption settings. Resource Graph returns only what the caller may read, so with no role the result is the same as with no vault"
+    }
+  ],
+  "defaults": {
+    "byCellType": {
+      "validation-twin": { "enabled": true, "mode": "advisory", "required": false },
+      "recovery-twin-ephemeral": { "enabled": true, "mode": "advisory", "required": false },
+      "recovery-twin-persistent": { "enabled": true, "mode": "advisory", "required": false },
+      "forensic": { "enabled": true, "mode": "advisory", "required": false },
+      "analytics": { "enabled": true, "mode": "advisory", "required": false }
+    }
+  },
+  "options": {
+    "defaults": { "maxVaults": 25, "maxFindings": 50 },
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "vaultIds": { "type": "array", "maxItems": 100, "items": { "type": "string", "minLength": 1 } },
+        "maxVaults": { "type": "integer", "minimum": 1, "maximum": 100 },
+        "maxFindings": { "type": "integer", "minimum": 1, "maximum": 1000 },
+        "overrides": {
+          "type": "array",
+          "maxItems": 50,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "checkId": { "type": "string" },
+              "vaultId": { "type": "string" },
+              "reason": { "type": "string" },
+              "approvedBy": { "type": "string" },
+              "approvedAtUtc": { "type": "string" },
+              "expiresUtc": { "type": "string" }
+            }
+          }
+        }
+      }
+    }
+  },
+  "billing": {
+    "model": "none",
+    "unit": "none",
+    "notes": "No cost for Forge. The module only reads: Azure Resource Graph and Azure Resource Manager GET calls, once for each run of a drill, through the vault facts library, and, for each vault that uses a customer-managed key, one more GET of the vault and one Resource Graph query for the soft-delete and purge-protection flags of its key vault. It never changes a key and never changes a key vault"
+  },
+  "egress": [],
+  "identityRoles": [
+    { "kind": "builtin", "name": "Backup Reader", "scope": "vault", "reason": "Read the encryption settings of the vault" },
+    { "kind": "builtin", "name": "Reader", "scope": "subscription", "reason": "Discover the Recovery Services and Backup vaults of the subscription with Azure Resource Graph" },
+    { "kind": "builtin", "name": "Reader", "scope": "key", "reason": "Read the soft-delete and purge-protection flags of the key vault that holds the key of a vault" }
+  ],
+  "implementation": { "script": "vault-cmk.ps1" },
+  "reasons": ["provider-not-azure-backup", "baseline-invalid", "vault-limit", "rbac", "customer-config", "timeout", "engine-error"],
+  "docs": ["S05", "S06", "S12"],
+  "retires": []
+}

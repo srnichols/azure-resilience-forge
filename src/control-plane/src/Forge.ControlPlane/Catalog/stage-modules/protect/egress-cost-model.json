@@ -1,0 +1,57 @@
+{
+  "id": "egress-cost-model",
+  "displayName": "Egress cost model",
+  "tier": "P2",
+  "group": "hybrid-connect",
+  "status": "in-development",
+  "stage": "protect",
+  "class": "cost-reporter",
+  "maturity": "ga",
+  "native": true,
+  "appliesTo": ["environment"],
+  "verdictSource": "control-plane",
+  "weight": 0,
+  "prerequisites": [
+    { "id": "customer-config", "kind": "customer-config", "description": "The options are usable: dataGb is the volume in GB, sourceCloud and direction are words that the estimate knows, and tier is standard or archive" },
+    { "id": "rate-missing", "kind": "customer-config", "description": "A rate is held for the source cloud, direction and region: the dated rates file for Azure, or customerRates (rateUsdPerGb, asOf, source) for another cloud or an internet provider; the Archive retrieval fee is not in the file" }
+  ],
+  "defaults": {
+    "byCellType": {
+      "validation-twin": { "enabled": false, "mode": "advisory", "required": false },
+      "recovery-twin-ephemeral": { "enabled": false, "mode": "advisory", "required": false },
+      "recovery-twin-persistent": { "enabled": false, "mode": "advisory", "required": false },
+      "forensic": { "enabled": false, "mode": "advisory", "required": false },
+      "analytics": { "enabled": false, "mode": "advisory", "required": false }
+    }
+  },
+  "options": {
+    "defaults": { "dataGb": null, "sourceCloud": "azure", "direction": "out", "tier": "standard", "customerRates": null, "timeoutMinutes": 15 },
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "dataGb": { "type": ["number", "null"], "minimum": 0, "maximum": 1000000000000 },
+        "sourceCloud": { "enum": ["azure", "aws", "gcp", "internet"] },
+        "direction": { "enum": ["in", "out", "inter-region", "inter-az"] },
+        "tier": { "enum": ["standard", "archive"] },
+        "customerRates": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "required": ["rateUsdPerGb", "asOf", "source"],
+          "properties": {
+            "rateUsdPerGb": { "type": "number", "minimum": 0, "maximum": 1000 },
+            "asOf": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(?![\\s\\S])" },
+            "source": { "type": "string", "minLength": 1, "maxLength": 200 }
+          }
+        },
+        "timeoutMinutes": { "type": "integer", "minimum": 1, "maximum": 240 }
+      }
+    }
+  },
+  "billing": { "model": "none", "unit": "none", "notes": "The module reads one rates file and calls no Azure API; its estimate is a figure for the customer, not a charge" },
+  "egress": [],
+  "identityRoles": [],
+  "implementation": { "script": "egress-cost-model.ps1" },
+  "docs": ["S05", "S12"],
+  "retires": []
+}

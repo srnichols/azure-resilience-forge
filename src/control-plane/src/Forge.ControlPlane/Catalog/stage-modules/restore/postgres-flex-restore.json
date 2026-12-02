@@ -1,0 +1,105 @@
+{
+  "id": "postgres-flex-restore",
+  "displayName": "PostgreSQL flexible server restore (point in time only)",
+  "tier": "P2",
+  "group": "data-service-restore",
+  "status": "in-development",
+  "stage": "restore",
+  "class": "restore-provider",
+  "maturity": "ga",
+  "native": true,
+  "appliesTo": ["database"],
+  "verdictSource": "control-plane",
+  "weight": 0,
+  "prerequisites": [
+    {
+      "id": "role",
+      "kind": "rbac",
+      "description": "The identity of the run can restore into the twin group and read the source server: the actions of the table of calls of the provider (write, read and delete of the server and its administrator, the join of the delegated subnet, the private DNS zone and its link, the tags, and the read of the twin network) at the twin group, and the read of the source server on the source. The custom role of identityRoles is created by an operator and the Reader role on the source is granted by the customer; the role pre-flight verifies both through the permissions API and Forge never grants a role to the operator."
+    },
+    {
+      "id": "region",
+      "kind": "region",
+      "description": "The twin lies in the region of the source server: a point-in-time restore of an Azure Database for PostgreSQL flexible server creates the new server in the region of the source (same-region)."
+    },
+    {
+      "id": "target-group",
+      "kind": "customer-config",
+      "description": "The twin group exists and is neither the source CELL group nor the production group: nothing is written outside the twin group."
+    },
+    {
+      "id": "target-vnet",
+      "kind": "network",
+      "description": "The source server is VNet-integrated into a delegated subnet, and the twin network holds exactly one subnet delegated to Microsoft.DBforPostgreSQL/flexibleServers of at least a /28, or options.delegatedSubnetId names one (the twin add-on, the lab or the customer provides it): Azure restores a public-access PostgreSQL server only as a public-access server, so Forge accepts a restored server only when it is VNet-integrated into a delegated subnet of the twin."
+    },
+    {
+      "id": "retention",
+      "kind": "customer-config",
+      "description": "The requested time lies inside the restore window of the source server, from its earliest restore point to now (a retention of 7 to 35 days). Restore points come from the server's own point-in-time backups; the Azure Backup vaulted solutions for PostgreSQL are not used."
+    }
+  ],
+  "defaults": {
+    "byCellType": {
+      "validation-twin": { "enabled": true, "mode": "gate", "required": false },
+      "recovery-twin-ephemeral": { "enabled": true, "mode": "gate", "required": false },
+      "recovery-twin-persistent": { "enabled": false, "mode": "advisory", "required": false },
+      "forensic": { "enabled": true, "mode": "gate", "required": false },
+      "analytics": { "enabled": false, "mode": "advisory", "required": false }
+    }
+  },
+  "options": {
+    "defaults": { "pollSeconds": 30, "timeoutMinutes": 360 },
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "sourceResourceId": { "type": "string", "minLength": 1, "description": "The ARM id of the source PostgreSQL flexible server; without it the one server of the production group is used." },
+        "zone": { "type": "string", "enum": ["1", "2", "3"], "description": "The availability zone of the restored server; without it the service chooses." },
+        "adminObjectId": { "type": "string", "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$", "description": "The object id of the Microsoft Entra administrator of the restored server; without it the signed-in principal is used." },
+        "delegatedSubnetId": { "type": "string", "minLength": 1, "description": "The ARM id of the delegated subnet of the twin network to place the server in, when the twin network holds several." },
+        "pollSeconds": { "type": "number", "minimum": 1, "maximum": 3600, "description": "The pause between two reads of the restored server, in seconds." },
+        "timeoutMinutes": { "type": "number", "exclusiveMinimum": 0, "maximum": 1440, "description": "How long the restore may run, in minutes, unless the deadline of the drill comes first." }
+      }
+    }
+  },
+  "billing": {
+    "model": "episodic",
+    "unit": "restore",
+    "notes": "The restored server keeps the compute and the storage of the source server and is billed until it is removed; the private DNS zone and its link add a small standing cost. Forge reports no cost of its own."
+  },
+  "egress": [],
+  "identityRoles": [
+    {
+      "kind": "custom",
+      "name": "Forge PostgreSQL Restore Operator",
+      "scope": "twin-rg",
+      "actions": [
+        "Microsoft.DBforPostgreSQL/flexibleServers/administrators/read",
+        "Microsoft.DBforPostgreSQL/flexibleServers/administrators/write",
+        "Microsoft.DBforPostgreSQL/flexibleServers/delete",
+        "Microsoft.DBforPostgreSQL/flexibleServers/read",
+        "Microsoft.DBforPostgreSQL/flexibleServers/write",
+        "Microsoft.Network/privateDnsZones/delete",
+        "Microsoft.Network/privateDnsZones/read",
+        "Microsoft.Network/privateDnsZones/virtualNetworkLinks/delete",
+        "Microsoft.Network/privateDnsZones/virtualNetworkLinks/read",
+        "Microsoft.Network/privateDnsZones/virtualNetworkLinks/write",
+        "Microsoft.Network/privateDnsZones/write",
+        "Microsoft.Network/virtualNetworks/read",
+        "Microsoft.Network/virtualNetworks/subnets/join/action",
+        "Microsoft.Resources/tags/read"
+      ],
+      "reason": "Restores the source server into the twin group, switches its authentication, joins the delegated subnet, writes the private DNS zone and its link, and removes what the restore created. Of these actions the committed manifest names five (the read, write and delete of the server, the join of the subnet and the write of the zone); the others are unverified: until a live run."
+    },
+    {
+      "kind": "builtin",
+      "name": "Reader",
+      "scope": "source",
+      "reason": "Reads the source server and its restore window. The customer grants it on the source server and the role pre-flight only verifies it."
+    }
+  ],
+  "implementation": { "script": "postgres-flex-restore.ps1" },
+  "reasons": ["customer-config", "engine-error", "private-dns", "timeout"],
+  "docs": ["S01", "S05", "S06", "S12"],
+  "retires": []
+}

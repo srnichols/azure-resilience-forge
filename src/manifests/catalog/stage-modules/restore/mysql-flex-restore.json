@@ -1,0 +1,129 @@
+{
+  "id": "mysql-flex-restore",
+  "displayName": "MySQL flexible server restore (point in time only)",
+  "tier": "P3",
+  "group": "data-service-restore",
+  "status": "in-development",
+  "stage": "restore",
+  "class": "restore-provider",
+  "maturity": "ga",
+  "native": true,
+  "appliesTo": ["database"],
+  "verdictSource": "control-plane",
+  "weight": 0,
+  "prerequisites": [
+    {
+      "id": "role",
+      "kind": "rbac",
+      "description": "The operator can read the source server (Microsoft.DBforMySQL/flexibleServers/read at the source server) and, at the twin resource group, can write and remove a flexible server, join the delegated subnet and write a private DNS zone and its link. The right on the source is the customer's: it is granted by the customer and only verified, and Forge never grants it."
+    },
+    {
+      "id": "region",
+      "kind": "region",
+      "description": "A point-in-time restore creates the new server in the region of the source server, so the twin must lie in that region."
+    },
+    {
+      "id": "target-group",
+      "kind": "customer-config",
+      "description": "The twin resource group exists, is not the source CELL group and is not a protected group."
+    },
+    {
+      "id": "target-vnet",
+      "kind": "network",
+      "description": "The twin network has exactly one subnet delegated to Microsoft.DBforMySQL/flexibleServers in its own region (options.delegatedSubnetId names a customer-supplied one when there are several): the twin add-on, the lab or the customer supplies it, and no code of Forge creates a subnet. A restored server is accepted only when it is VNet-integrated into that subnet."
+    },
+    {
+      "id": "retention",
+      "kind": "customer-config",
+      "description": "The requested time lies between the earliest restore point of the source server and now; the retention of a MySQL flexible server is 1 to 35 days."
+    },
+    {
+      "id": "customer-config",
+      "kind": "customer-config",
+      "description": "Azure Backup long-term retention for MySQL is a preview that is currently paused; only native point-in-time restore is used"
+    }
+  ],
+  "defaults": {
+    "byCellType": {
+      "validation-twin": { "enabled": false, "mode": "advisory", "required": false },
+      "recovery-twin-ephemeral": { "enabled": false, "mode": "advisory", "required": false },
+      "recovery-twin-persistent": { "enabled": false, "mode": "advisory", "required": false },
+      "forensic": { "enabled": false, "mode": "advisory", "required": false },
+      "analytics": { "enabled": false, "mode": "advisory", "required": false }
+    }
+  },
+  "options": {
+    "defaults": {
+      "pollSeconds": 30,
+      "timeoutMinutes": 360
+    },
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "sourceResourceId": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The id of the source MySQL flexible server; required in practice when the production group of the manifest holds none or several."
+        },
+        "zone": {
+          "type": "string",
+          "enum": ["1", "2", "3"],
+          "description": "The availability zone of the restored server; the service chooses one when it is absent."
+        },
+        "delegatedSubnetId": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The id of a customer-supplied subnet of the twin network that is delegated to Microsoft.DBforMySQL/flexibleServers; needed when the twin network has several."
+        },
+        "pollSeconds": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 3600,
+          "description": "The seconds between two reads of the restored server."
+        },
+        "timeoutMinutes": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1440,
+          "description": "The minutes that the provider waits for the restored server, never beyond the deadline of the run."
+        }
+      }
+    }
+  },
+  "billing": {
+    "model": "episodic",
+    "unit": "restore",
+    "notes": "The restored server keeps the compute and storage of the source server and is billed until the cleanup removes it at the end of the drill."
+  },
+  "egress": [],
+  "identityRoles": [
+    {
+      "kind": "custom",
+      "name": "Forge MySQL Flexible Server Restore Twin",
+      "scope": "twin-rg",
+      "actions": [
+        "Microsoft.DBforMySQL/flexibleServers/read",
+        "Microsoft.DBforMySQL/flexibleServers/write",
+        "Microsoft.DBforMySQL/flexibleServers/delete",
+        "Microsoft.Network/virtualNetworks/subnets/join/action",
+        "Microsoft.Network/privateDnsZones/write",
+        "Microsoft.Network/privateDnsZones/virtualNetworkLinks/write"
+      ],
+      "reason": "Restore the source server into a new flexible server of the twin group, join the delegated subnet, write the private DNS zone and its link, and remove what the run created."
+    },
+    {
+      "kind": "custom",
+      "name": "Forge MySQL Flexible Server Restore Source Read",
+      "scope": "source",
+      "actions": [
+        "Microsoft.DBforMySQL/flexibleServers/read"
+      ],
+      "reason": "Read the source server and its restore window; the customer grants it and the role pre-flight only verifies it."
+    }
+  ],
+  "implementation": { "script": "mysql-flex-restore.ps1" },
+  "reasons": ["timeout", "engine-error", "private-dns"],
+  "docs": ["S01", "S05", "S06", "S12"],
+  "retires": []
+}

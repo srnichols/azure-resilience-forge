@@ -1,0 +1,49 @@
+{
+  "id": "connect-install",
+  "displayName": "Forge Connect Tier A: install and verify",
+  "tier": "P2",
+  "group": "hybrid-connect",
+  "status": "in-development",
+  "stage": "protect",
+  "class": "operator-tool",
+  "maturity": "ga",
+  "native": true,
+  "appliesTo": ["environment"],
+  "verdictSource": "source-side",
+  "weight": 0,
+  "prerequisites": [
+    { "id": "customer-config", "kind": "customer-config", "description": "The install plan carries the options that its steps need (the subscription, the tenant, the resource group, the location, the gateway, the machine, the Key Vault and its two secret names, the installer path and its signer) and the Azure CLI of the machine that runs a step is signed in." },
+    { "id": "role", "kind": "rbac", "description": "The identity that runs the control side of the plan may read and create the Arc gateway, read the connected machine and update its gateway setting, and read the Defender for Servers plan of the subscription." },
+    { "id": "key-access", "kind": "rbac", "description": "The identity of the host may read the versions of the passphrase secret, write that secret, and read the vault credential secret and the passphrase secret of the Key Vault that the plan names." },
+    { "id": "manual-steps", "kind": "customer-config", "description": "A step that only the owner can finish is still pending: the Security PIN of the MARS encryption setup, the backup policy, the MABS protection group, the Defender review or the resource provider registrations." },
+    { "id": "engine-error", "kind": "tool", "description": "A command or a call that a step or a check relies on failed or answered nothing that can be read: azcmagent, the Azure CLI, the Azure REST API, the MARS agent or its PowerShell module." }
+  ],
+  "defaults": {
+    "byCellType": {
+      "validation-twin": { "enabled": false, "mode": "advisory", "required": false },
+      "recovery-twin-ephemeral": { "enabled": false, "mode": "advisory", "required": false },
+      "recovery-twin-persistent": { "enabled": false, "mode": "advisory", "required": false },
+      "forensic": { "enabled": false, "mode": "advisory", "required": false },
+      "analytics": { "enabled": false, "mode": "advisory", "required": false }
+    }
+  },
+  "options": {
+    "defaults": {},
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {}
+    }
+  },
+  "billing": { "model": "none", "unit": "none", "notes": "An operator tool that bills nothing itself. The resources that its steps create or enable, an Arc gateway, a MARS registration and a Key Vault secret, are priced by their own services and belong to the owner. It never enables Defender for Servers." },
+  "egress": [],
+  "identityRoles": [
+    { "kind": "builtin", "name": "Reader", "scope": "subscription", "reason": "Reads the Arc machine, the Arc gateway and the Defender for Servers plan, and the one list of virtual networks that building the stage context performs." },
+    { "kind": "custom", "name": "Forge Connect gateway operator", "scope": "subscription", "actions": ["Microsoft.HybridCompute/gateways/read", "Microsoft.HybridCompute/gateways/write", "Microsoft.HybridCompute/machines/read", "Microsoft.HybridCompute/machines/settings/write"], "reason": "unverified: creates the Arc gateway and attaches a connected machine to it. The action names follow the namespace of the provider and are settled by the live run." },
+    { "kind": "builtin", "name": "Key Vault Secrets Officer", "scope": "key", "reason": "The host stores the generated MARS passphrase as a secret, and reads the vault credential secret and the passphrase secret. It never reads a key or a certificate." }
+  ],
+  "implementation": { "script": "Install-ForgeConnect.ps1" },
+  "reasons": ["not-in-plan", "not-connected", "endpoint-unreachable", "gateway-missing", "gateway-failed", "gateway-not-ready", "provisioning-failed", "timeout", "not-installed", "not-registered", "unsupported-host", "passphrase"],
+  "docs": ["S01", "S04", "S05"],
+  "retires": []
+}

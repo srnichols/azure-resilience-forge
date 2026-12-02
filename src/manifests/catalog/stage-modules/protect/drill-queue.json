@@ -1,0 +1,52 @@
+{
+  "id": "drill-queue",
+  "displayName": "Drill queue",
+  "tier": "P1",
+  "group": "drill-lifecycle",
+  "status": "in-development",
+  "stage": "protect",
+  "class": "lifecycle-job",
+  "maturity": "ga",
+  "native": true,
+  "appliesTo": [ "environment" ],
+  "verdictSource": "control-plane",
+  "weight": 0,
+  "prerequisites": [],
+  "defaults": {
+    "byCellType": {
+      "validation-twin": { "enabled": false, "mode": "advisory", "required": false },
+      "recovery-twin-ephemeral": { "enabled": false, "mode": "advisory", "required": false },
+      "recovery-twin-persistent": { "enabled": false, "mode": "advisory", "required": false },
+      "forensic": { "enabled": false, "mode": "advisory", "required": false },
+      "analytics": { "enabled": false, "mode": "advisory", "required": false }
+    }
+  },
+  "options": {
+    "defaults": {},
+    "schema": { "type": "object", "additionalProperties": false, "properties": {} }
+  },
+  "billing": {
+    "model": "episodic",
+    "unit": "job execution",
+    "notes": "The queue runs inside the dispatcher job, which is billed for the time of each execution. With a limit configured each tick adds one Resource Graph query and one list of the executions of the runner job, and one compute-usage read for each region of a waiting window when a vCPU requirement is set. The module itself calls no Azure API. The amount was not measured."
+  },
+  "egress": [],
+  "identityRoles": [
+    {
+      "kind": "builtin",
+      "name": "Reader",
+      "scope": "subscription",
+      "reason": "The dispatcher reads what is running for the queue: the marker groups of the drills (Azure Resource Graph), the executions of the runner job and, when a vCPU requirement is set, the compute usages of the region of a waiting window (read only)."
+    },
+    {
+      "kind": "builtin",
+      "name": "Log Analytics Reader",
+      "scope": "workspace",
+      "reason": "The held and skipped windows that the queue writes are lifecycle events, and the alert rules and the reports read them in the workspace (read only)."
+    }
+  ],
+  "implementation": { "script": "drill-queue.ps1" },
+  "reasons": [ "manual-trigger" ],
+  "docs": [ "S04", "S05", "S06" ],
+  "retires": []
+}

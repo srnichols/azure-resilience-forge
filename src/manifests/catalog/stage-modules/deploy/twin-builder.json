@@ -1,0 +1,164 @@
+{
+  "id": "twin-builder",
+  "displayName": "Twin builder",
+  "tier": "P2",
+  "group": "twin-fidelity",
+  "status": "in-development",
+  "stage": "deploy",
+  "class": "twin-builder",
+  "maturity": "ga",
+  "native": true,
+  "appliesTo": ["environment"],
+  "verdictSource": "control-plane",
+  "weight": 1,
+  "prerequisites": [
+    { "id": "customer-config", "kind": "customer-config", "description": "The options are valid (the twelve ForgeTags in tags, an approved size, the images, at most one Windows credential pair), the source topology artifact stage-modules/deploy/topology-reader.topology.json exists and validates, the run id and the lifetime of the run are valid, and an SSH public key is in FORGE_CELL_SSH_PUBKEY when a Linux shell is planned" },
+    { "id": "region", "kind": "region", "description": "The region of the run is a valid Azure region name (3 to 30 lower-case letters and digits); whether the images and the size exist in it is not checked here" },
+    { "id": "key-access", "kind": "rbac", "description": "A Windows shell is planned only with the pair adminCredentialVaultId and adminCredentialName, the reference of the administrator credential in an existing Key Vault; the identity that deploys the stack needs the vault deploy action on that vault" }
+  ],
+  "reasons": ["topology-unsupported", "twin-group-conflict", "max-items"],
+  "defaults": {
+    "byCellType": {
+      "validation-twin": { "enabled": false, "mode": "advisory", "required": false },
+      "recovery-twin-ephemeral": { "enabled": false, "mode": "advisory", "required": false },
+      "recovery-twin-persistent": { "enabled": false, "mode": "advisory", "required": false },
+      "forensic": { "enabled": false, "mode": "advisory", "required": false },
+      "analytics": { "enabled": false, "mode": "advisory", "required": false }
+    }
+  },
+  "options": {
+    "defaults": {
+      "shellSize": "Standard_D4s_v5",
+      "shellsPerOsFamily": 1,
+      "osFamilies": [],
+      "securityType": "trustedLaunch",
+      "images": {
+        "linux": { "publisher": "Canonical", "offer": "0001-com-ubuntu-server-jammy", "sku": "22_04-lts-gen2", "version": "latest", "hyperVGeneration": "V2" },
+        "windows": { "publisher": "MicrosoftWindowsServer", "offer": "WindowsServer", "sku": "2022-datacenter-azure-edition", "version": "latest", "hyperVGeneration": "V2" }
+      },
+      "addOns": []
+    },
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "shellSize": {
+          "type": "string",
+          "enum": ["Standard_D4s_v5", "Standard_D8s_v5", "Standard_D16s_v5"],
+          "description": "The size of every compute shell. Only the three approved sizes; the first is the default."
+        },
+        "shellsPerOsFamily": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3,
+          "description": "The shells that are built for each OS family: 1 to 3."
+        },
+        "osFamilies": {
+          "type": "array",
+          "maxItems": 2,
+          "uniqueItems": true,
+          "items": { "enum": ["linux", "windows"] },
+          "description": "The OS families to build shells for. Empty (the default) builds one set of shells for each family that the machines of the source topology have, so a topology without machines has no shell; a Windows leg names windows here."
+        },
+        "securityType": {
+          "type": "string",
+          "enum": ["trustedLaunch", "standard"],
+          "description": "trustedLaunch gives a shell the Trusted Launch security type when its image is Generation 2 and Standard with the reason gen1-image otherwise; standard gives Standard."
+        },
+        "adminCredentialVaultId": {
+          "type": "string",
+          "pattern": "^(?:/[Ss]ubscriptions/[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}/[Rr]esource[Gg]roups/[A-Za-z0-9_().-]{1,90}/[Pp]roviders/[Mm]icrosoft\\.[Kk]ey[Vv]ault/[Vv]aults/[A-Za-z0-9-]{3,24})?(?![\\s\\S])",
+          "description": "The resource id of the existing Key Vault that holds the administrator credential of the Windows shells; empty means not set. Set it together with adminCredentialName."
+        },
+        "adminCredentialName": {
+          "type": "string",
+          "pattern": "^(?:[A-Za-z0-9-]{1,127})?(?![\\s\\S])",
+          "description": "The name of the secret in that vault: 1 to 127 letters, digits and hyphens, never the value; empty means not set."
+        },
+        "images": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["linux", "windows"],
+          "properties": {
+            "linux": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["publisher", "offer", "sku", "version", "hyperVGeneration"],
+              "properties": {
+                "publisher": { "type": "string", "pattern": "^[A-Za-z0-9._-]{1,128}(?![\\s\\S])" },
+                "offer": { "type": "string", "pattern": "^[A-Za-z0-9._-]{1,128}(?![\\s\\S])" },
+                "sku": { "type": "string", "pattern": "^[A-Za-z0-9._-]{1,128}(?![\\s\\S])" },
+                "version": { "type": "string", "pattern": "^(?:latest|[0-9]+\\.[0-9]+\\.[0-9]+)(?![\\s\\S])" },
+                "hyperVGeneration": { "enum": ["V1", "V2"] }
+              }
+            },
+            "windows": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["publisher", "offer", "sku", "version", "hyperVGeneration"],
+              "properties": {
+                "publisher": { "type": "string", "pattern": "^[A-Za-z0-9._-]{1,128}(?![\\s\\S])" },
+                "offer": { "type": "string", "pattern": "^[A-Za-z0-9._-]{1,128}(?![\\s\\S])" },
+                "sku": { "type": "string", "pattern": "^[A-Za-z0-9._-]{1,128}(?![\\s\\S])" },
+                "version": { "type": "string", "pattern": "^(?:latest|[0-9]+\\.[0-9]+\\.[0-9]+)(?![\\s\\S])" },
+                "hyperVGeneration": { "enum": ["V1", "V2"] }
+              }
+            }
+          },
+          "description": "The image of the shells of each OS family; hyperVGeneration says whether the image is Generation 2 (that unlocks the Trusted Launch security type). That the two images exist in the region is not checked here."
+        },
+        "lab": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{1,40}(?![\\s\\S])",
+          "description": "The lab name that the builder passes to the run tags of the twin group, and to nothing else."
+        },
+        "addOns": {
+          "type": "array",
+          "maxItems": 0,
+          "description": "The seam of the twin add-ons: it allows no item yet, and an add-on that is named here makes the module unavailable."
+        },
+        "tags": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "forge-environment", "forge-owner", "forge-cost-center", "forge-customer-id", "forge-cell-type", "forge-cell-id",
+            "forge-data-residency", "forge-classification-level", "forge-immutability-policy", "forge-deployment-model", "forge-partner-name", "forge-created-date"
+          ],
+          "properties": {
+            "forge-environment": { "type": "string", "minLength": 1, "maxLength": 256 },
+            "forge-owner": { "type": "string", "minLength": 1, "maxLength": 256 },
+            "forge-cost-center": { "type": "string", "minLength": 1, "maxLength": 256 },
+            "forge-customer-id": { "type": "string", "minLength": 1, "maxLength": 256 },
+            "forge-cell-type": { "type": "string", "minLength": 1, "maxLength": 256 },
+            "forge-cell-id": { "type": "string", "minLength": 1, "maxLength": 256 },
+            "forge-data-residency": { "type": "string", "minLength": 1, "maxLength": 256 },
+            "forge-classification-level": { "type": "string", "minLength": 1, "maxLength": 256 },
+            "forge-immutability-policy": { "type": "string", "minLength": 1, "maxLength": 256 },
+            "forge-deployment-model": { "type": "string", "minLength": 1, "maxLength": 256 },
+            "forge-partner-name": { "type": "string", "minLength": 1, "maxLength": 256 },
+            "forge-created-date": { "type": "string", "minLength": 1, "maxLength": 256 }
+          },
+          "description": "The twelve ForgeTags (the keys of the type ForgeTags of cell-core/types.bicep), each a non-empty text of at most 256 characters. There is no default: a manifest that does not set them makes the module unavailable(customer-config)."
+        }
+      }
+    }
+  },
+  "billing": {
+    "model": "none",
+    "unit": "run",
+    "notes": "The module reads one file and writes two; the group read, when it happens, is one Resource Manager call. The cost of the twin is that of the stack that deploys the plan (twin-stack)."
+  },
+  "egress": [],
+  "identityRoles": [
+    {
+      "kind": "custom",
+      "name": "Forge Twin Vault Deployer",
+      "scope": "key",
+      "actions": ["Microsoft.KeyVault/vaults/deploy/action"],
+      "reason": "Only when a Windows shell is built: ARM resolves the Key Vault reference of the administrator credential at deploy time, and the identity that deploys the stack needs this action on the vault. Data only: this group grants no role."
+    }
+  ],
+  "implementation": { "script": "twin-builder.ps1" },
+  "docs": ["S01", "S05", "S06"],
+  "retires": []
+}

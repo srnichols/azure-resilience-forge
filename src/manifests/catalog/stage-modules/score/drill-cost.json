@@ -1,0 +1,72 @@
+{
+  "id": "drill-cost",
+  "displayName": "Per-drill cost",
+  "tier": "P1",
+  "group": "drill-lifecycle",
+  "status": "in-development",
+  "stage": "score",
+  "class": "cost-reporter",
+  "maturity": "ga",
+  "native": true,
+  "appliesTo": ["environment"],
+  "verdictSource": "control-plane",
+  "weight": 0,
+  "prerequisites": [
+    {
+      "id": "customer-config",
+      "kind": "customer-config",
+      "description": "The context holds the run id, the twin resource group and the drill window (a start and an end), and the options are of the right kind."
+    }
+  ],
+  "defaults": {
+    "byCellType": {
+      "validation-twin": { "enabled": false, "mode": "advisory", "required": false },
+      "recovery-twin-ephemeral": { "enabled": false, "mode": "advisory", "required": false },
+      "recovery-twin-persistent": { "enabled": false, "mode": "advisory", "required": false },
+      "forensic": { "enabled": false, "mode": "advisory", "required": false },
+      "analytics": { "enabled": false, "mode": "advisory", "required": false }
+    }
+  },
+  "options": {
+    "defaults": {},
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "lagHours": { "type": "integer", "minimum": 1, "maximum": 720 },
+        "bandwidthMeterCategory": { "type": "string", "minLength": 1 },
+        "writeEvent": { "type": "boolean" }
+      }
+    }
+  },
+  "billing": {
+    "model": "none",
+    "unit": "query",
+    "notes": "The module reads the cost of the drill from Microsoft Cost Management and counts the tagged resources of the drill group. It creates no billable resource."
+  },
+  "egress": [],
+  "identityRoles": [
+    {
+      "kind": "builtin",
+      "name": "Reader",
+      "scope": "subscription",
+      "reason": "Resource Graph counts the resources of the drill group with and without the run-id tag."
+    },
+    {
+      "kind": "builtin",
+      "name": "Cost Management Reader",
+      "scope": "subscription",
+      "reason": "The Microsoft Cost Management query that reads the cost of the drill group (a POST that changes nothing)."
+    },
+    {
+      "kind": "builtin",
+      "name": "Log Analytics Reader",
+      "scope": "workspace",
+      "reason": "The daily reconcile job reads the drill.completed and drill.cost events from the workspace; the module itself reads none."
+    }
+  ],
+  "implementation": { "script": "drill-cost.ps1" },
+  "reasons": ["cost-pending", "no-usage-found", "cost-throttled", "currency-not-usd", "tag-missing", "engine-error"],
+  "docs": ["S01", "S04", "S06", "S12", "S13"],
+  "retires": []
+}

@@ -1,0 +1,66 @@
+{
+  "id": "resiliency-posture",
+  "displayName": "Resiliency in Azure posture (preview)",
+  "tier": "P1",
+  "group": "recoverability-surfaces",
+  "status": "in-development",
+  "stage": "protect",
+  "class": "protection-posture",
+  "maturity": "planned",
+  "native": true,
+  "parity": ["NATIVE"],
+  "appliesTo": ["environment"],
+  "verdictSource": "cloud-side",
+  "weight": 0,
+  "prerequisites": [
+    {
+      "id": "shape-unconfirmed",
+      "kind": "customer-config",
+      "description": "A reviewed, sanitized Resiliency in Azure capture is committed and lists every property the read-only adapter consumes; without it the module makes no Azure read and reports unavailable(shape-unconfirmed)"
+    }
+  ],
+  "defaults": {
+    "byCellType": {
+      "validation-twin": { "enabled": false, "mode": "advisory", "required": false },
+      "recovery-twin-ephemeral": { "enabled": false, "mode": "advisory", "required": false },
+      "recovery-twin-persistent": { "enabled": false, "mode": "advisory", "required": false },
+      "forensic": { "enabled": false, "mode": "advisory", "required": false },
+      "analytics": { "enabled": false, "mode": "advisory", "required": false }
+    }
+  },
+  "options": {
+    "defaults": { "maxAssignments": 5, "maxResources": 100 },
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "capturePath": { "type": "string", "minLength": 1, "maxLength": 1024 },
+        "maxAssignments": { "type": "integer", "minimum": 1, "maximum": 20 },
+        "maxResources": { "type": "integer", "minimum": 1, "maximum": 500 }
+      }
+    }
+  },
+  "billing": {
+    "model": "none",
+    "unit": "none",
+    "notes": "Reads only after a reviewed capture confirms the provider shape; the module creates no resource and meters nothing of its own"
+  },
+  "egress": [],
+  "identityRoles": [
+    {
+      "kind": "builtin",
+      "name": "Reader",
+      "scope": "subscription",
+      "reason": "Reads the Resiliency provider resources in the customer's subscription"
+    },
+    {
+      "kind": "builtin",
+      "name": "Service Group Reader",
+      "scope": "source",
+      "reason": "Reads the assigned service-group posture; the customer grants this role and Forge only verifies that the read succeeds"
+    }
+  ],
+  "reasons": ["shape-unconfirmed", "customer-config", "role", "timeout", "engine-error"],
+  "docs": ["S01", "S07", "S12"],
+  "retires": []
+}

@@ -1,0 +1,43 @@
+{
+  "id": "confidential-workload-recovery",
+  "title": "Confidential workload recovery",
+  "purpose": "Recover a regulated workload into an isolated confidential twin while checking vault posture and measured recovery targets.",
+  "appliesTo": ["recovery-twin-ephemeral", "recovery-twin-persistent", "forensic"],
+  "stages": {
+    "protect": {
+      "modules": {
+        "vault-cmk": { "enabled": true, "mode": "advisory" },
+        "vault-network": { "enabled": true, "mode": "advisory" },
+        "vault-immutability": { "enabled": true, "mode": "advisory" }
+      }
+    },
+    "deploy": {
+      "modules": {
+        "confidential-twin": { "enabled": true, "mode": "advisory" },
+        "twin-guardrails": { "enabled": true, "mode": "advisory" },
+        "isolated-reip": { "enabled": true, "mode": "advisory" }
+      }
+    },
+    "integrity": {
+      "modules": {
+        "recovery-consistency": { "enabled": true, "mode": "advisory" }
+      }
+    },
+    "scan": {
+      "modules": {
+        "defender-posture": { "enabled": true, "mode": "advisory" }
+      }
+    },
+    "score": {
+      "modules": {
+        "rto-collector": { "enabled": true, "mode": "advisory" },
+        "rpo-collector": { "enabled": true, "mode": "advisory" },
+        "target-comparison": { "enabled": true, "mode": "advisory" }
+      }
+    }
+  },
+  "defaults": {
+    "restore": { "recoveryPoint": { "tierPreference": "vault" } }
+  },
+  "docs": ["https://learn.microsoft.com/azure/confidential-computing/confidential-computing-enclaves"]
+}

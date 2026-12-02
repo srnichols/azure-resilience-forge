@@ -1,0 +1,39 @@
+{
+  "id": "score-v2",
+  "displayName": "Score v2: the score of the drill, derived from the measurements, findings and coverage of every stage",
+  "tier": "P1",
+  "group": "recovery-score",
+  "status": "in-development",
+  "stage": "score",
+  "class": "score-engine",
+  "maturity": "ga",
+  "native": true,
+  "appliesTo": ["environment"],
+  "verdictSource": "cloud-side",
+  "weight": 0,
+  "prerequisites": [],
+  "defaults": {
+    "byCellType": {
+      "validation-twin": { "enabled": false, "mode": "advisory", "required": false },
+      "recovery-twin-ephemeral": { "enabled": false, "mode": "advisory", "required": false },
+      "recovery-twin-persistent": { "enabled": false, "mode": "advisory", "required": false },
+      "forensic": { "enabled": false, "mode": "advisory", "required": false },
+      "analytics": { "enabled": false, "mode": "advisory", "required": false }
+    }
+  },
+  "options": {
+    "defaults": {},
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {}
+    }
+  },
+  "billing": { "model": "none", "unit": "none", "notes": "Computes the score from what Stage 6 hands over and writes one file in the artifacts folder: the module creates no resource and meters nothing of its own" },
+  "egress": [],
+  "identityRoles": [],
+  "implementation": { "script": "score-v2.ps1" },
+  "reasons": ["input-format"],
+  "docs": ["S05"],
+  "retires": []
+}

@@ -1,0 +1,46 @@
+{
+  "id": "connect-recommend",
+  "displayName": "Connect recommend",
+  "tier": "P2",
+  "group": "hybrid-connect",
+  "status": "in-development",
+  "stage": "protect",
+  "class": "operator-tool",
+  "maturity": "ga",
+  "native": true,
+  "appliesTo": ["environment"],
+  "verdictSource": "source-side",
+  "weight": 0,
+  "prerequisites": [
+    { "id": "customer-config", "kind": "customer-config", "description": "The full path of a discovery report (options.reportPath): a JSON file of at most 1 MiB with no secret in it, and options that are booleans" },
+    { "id": "engine-error", "kind": "tool", "description": "The recommendation engine ran without an error of its own" }
+  ],
+  "defaults": {
+    "byCellType": {
+      "validation-twin": { "enabled": false, "mode": "advisory", "required": false },
+      "recovery-twin-ephemeral": { "enabled": false, "mode": "advisory", "required": false },
+      "recovery-twin-persistent": { "enabled": false, "mode": "advisory", "required": false },
+      "forensic": { "enabled": false, "mode": "advisory", "required": false },
+      "analytics": { "enabled": false, "mode": "advisory", "required": false }
+    }
+  },
+  "options": {
+    "defaults": { "allowPreviewSources": false, "preferGateway": false },
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "reportPath": { "type": "string", "minLength": 1, "maxLength": 1024 },
+        "allowPreviewSources": { "type": "boolean" },
+        "preferGateway": { "type": "boolean" }
+      }
+    }
+  },
+  "billing": { "model": "none", "unit": "none", "notes": "An operator tool that reads one local file and calls nothing: it costs nothing" },
+  "egress": [],
+  "identityRoles": [],
+  "implementation": { "script": "connect-recommend.ps1" },
+  "reasons": ["customer-config", "engine-error"],
+  "docs": ["S05", "S06"],
+  "retires": []
+}

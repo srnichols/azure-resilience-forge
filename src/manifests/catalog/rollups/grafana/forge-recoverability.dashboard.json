@@ -1,0 +1,131 @@
+{
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": { "type": "grafana", "uid": "-- Grafana --" },
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      }
+    ]
+  },
+  "editable": false,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [],
+  "liveNow": false,
+  "panels": [
+    {
+      "datasource": { "type": "grafana-azure-monitor-datasource", "uid": "${DS_AZURE_MONITOR}" },
+      "description": "Recorded recoverability state counts from the Forge validation table.",
+      "fieldConfig": { "defaults": {}, "overrides": [] },
+      "gridPos": { "h": 8, "w": 8, "x": 0, "y": 0 },
+      "id": 1,
+      "options": { "displayMode": "gradient", "orientation": "horizontal", "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "showUnfilled": true },
+      "targets": [
+        {
+          "azureLogAnalytics": {
+            "query": "// recoverability state counts\nBCDRValidationResult_CL\n| where TimeGenerated >= $__timeFrom() and TimeGenerated <= $__timeTo()\n| extend CellId = tostring(column_ifexists('CellId', 'unknown'))\n| summarize arg_max(TimeGenerated, *) by CellId\n| extend Overall = tostring(column_ifexists('OverallResult', 'unknown')), Rto = tostring(column_ifexists('MeasuredRto', dynamic(null)).verdict), Rpo = tostring(column_ifexists('MeasuredRpo', dynamic(null)).verdict)\n| extend Result = case(Overall in ('fail', 'error') or Rto == 'missed' or Rpo == 'missed', 'failing', Overall == 'pass' and Rto == 'met' and Rpo == 'met', 'proven', 'partial')\n| summarize Runs = count() by Result\n| order by Runs desc",
+            "workspace": "${FORGE_WORKSPACE_RESOURCE_ID}"
+          },
+          "queryType": "Azure Log Analytics",
+          "refId": "A"
+        }
+      ],
+      "title": "Recoverability state counts",
+      "type": "bargauge"
+    },
+    {
+      "datasource": { "type": "grafana-azure-monitor-datasource", "uid": "${DS_AZURE_MONITOR}" },
+      "description": "Recorded measured RTO against the target carried by each validation row.",
+      "fieldConfig": { "defaults": {}, "overrides": [] },
+      "gridPos": { "h": 8, "w": 8, "x": 8, "y": 0 },
+      "id": 2,
+      "options": { "showHeader": true },
+      "targets": [
+        {
+          "azureLogAnalytics": {
+            "query": "// measured RTO against target\nBCDRValidationResult_CL\n| where TimeGenerated >= $__timeFrom() and TimeGenerated <= $__timeTo()\n| extend Metric = column_ifexists('MeasuredRto', dynamic(null))\n| where isnotnull(Metric)\n| extend ValueSeconds = todouble(Metric.valueSeconds), TargetSeconds = todouble(Metric.targetSeconds), Verdict = tostring(Metric.verdict)\n| where ValueSeconds >= 0 and TargetSeconds >= 0\n| summarize AverageSeconds = avg(ValueSeconds), TargetSeconds = max(TargetSeconds) by Verdict",
+            "workspace": "${FORGE_WORKSPACE_RESOURCE_ID}"
+          },
+          "queryType": "Azure Log Analytics",
+          "refId": "A"
+        }
+      ],
+      "title": "Measured RTO against target",
+      "type": "table"
+    },
+    {
+      "datasource": { "type": "grafana-azure-monitor-datasource", "uid": "${DS_AZURE_MONITOR}" },
+      "description": "Recorded measured RPO against the target carried by each validation row.",
+      "fieldConfig": { "defaults": {}, "overrides": [] },
+      "gridPos": { "h": 8, "w": 8, "x": 16, "y": 0 },
+      "id": 3,
+      "options": { "showHeader": true },
+      "targets": [
+        {
+          "azureLogAnalytics": {
+            "query": "// measured RPO against target\nBCDRValidationResult_CL\n| where TimeGenerated >= $__timeFrom() and TimeGenerated <= $__timeTo()\n| extend Metric = column_ifexists('MeasuredRpo', dynamic(null))\n| where isnotnull(Metric)\n| extend ValueSeconds = todouble(Metric.valueSeconds), TargetSeconds = todouble(Metric.targetSeconds), Verdict = tostring(Metric.verdict)\n| where ValueSeconds >= 0 and TargetSeconds >= 0\n| summarize AverageSeconds = avg(ValueSeconds), TargetSeconds = max(TargetSeconds) by Verdict",
+            "workspace": "${FORGE_WORKSPACE_RESOURCE_ID}"
+          },
+          "queryType": "Azure Log Analytics",
+          "refId": "A"
+        }
+      ],
+      "title": "Measured RPO against target",
+      "type": "table"
+    },
+    {
+      "datasource": { "type": "grafana-azure-monitor-datasource", "uid": "${DS_AZURE_MONITOR}" },
+      "description": "Recorded drill results over time, grouped by the result stored in the validation table.",
+      "fieldConfig": { "defaults": {}, "overrides": [] },
+      "gridPos": { "h": 10, "w": 24, "x": 0, "y": 8 },
+      "id": 4,
+      "options": { "legend": { "displayMode": "list", "placement": "bottom", "showLegend": true }, "tooltip": { "mode": "multi", "sort": "desc" } },
+      "targets": [
+        {
+          "azureLogAnalytics": {
+            "query": "// drill results over time\nBCDRValidationResult_CL\n| where TimeGenerated >= $__timeFrom() and TimeGenerated <= $__timeTo()\n| extend Result = tostring(column_ifexists('OverallResult', 'unknown')), RunId = tostring(column_ifexists('ValidationId', 'unknown'))\n| summarize Runs = dcount(RunId) by bin(TimeGenerated, 1h), Result\n| order by TimeGenerated asc",
+            "workspace": "${FORGE_WORKSPACE_RESOURCE_ID}"
+          },
+          "queryType": "Azure Log Analytics",
+          "refId": "A"
+        }
+      ],
+      "title": "Drill results over time",
+      "type": "timeseries"
+    }
+  ],
+  "refresh": "5m",
+  "schemaVersion": 39,
+  "tags": ["forge", "recoverability"],
+  "templating": {
+    "list": [
+      {
+        "current": { "selected": false, "text": "Azure Monitor", "value": "Azure Monitor" },
+        "hide": 0,
+        "includeAll": false,
+        "label": "Azure Monitor data source",
+        "multi": false,
+        "name": "DS_AZURE_MONITOR",
+        "options": [],
+        "query": "grafana-azure-monitor-datasource",
+        "refresh": 1,
+        "regex": "",
+        "skipUrlSync": false,
+        "type": "datasource"
+      }
+    ]
+  },
+  "time": { "from": "now-30d", "to": "now" },
+  "timepicker": {},
+  "timezone": "browser",
+  "title": "Forge Recoverability",
+  "uid": "forge-recoverability",
+  "version": 1,
+  "weekStart": ""
+}
