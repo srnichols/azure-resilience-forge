@@ -40,7 +40,10 @@ This glossary defines the public vocabulary used across the Forge Manual and Arc
 : A repeatable Azure architecture pattern where a workload is deployed as independent stamps. Forge uses the idea for isolated recovery environments.
 
 **Evidence**
-: The record a drill leaves behind: results, scores, timings, and findings, kept in your own Log Analytics or Microsoft Sentinel workspace with a signed record. In development.
+: The record a drill leaves behind: results, scores, timings, and findings, kept in your own Log Analytics or Microsoft Sentinel workspace. The evidence chain is designed to seal a drill's results into an evidence bundle that you can check offline. In development.
+
+**Evidence bundle**
+: The files and hashes that record one drill. The evidence chain is designed to sign the bundle's hash with an Azure Key Vault key, anchor it in Azure Confidential Ledger, and keep the bundle in storage with a time-based retention policy, so that you can check it offline. Its live validation hasn't run. See [Evidence and verification](/azure-resilience-forge/architecture/platform/evidence-and-verification/). In development.
 
 **Forensic Twin**
 : An isolated investigation environment with read-only mounts, zero egress, audit logging, and evidence packaging.
@@ -98,6 +101,9 @@ This glossary defines the public vocabulary used across the Forge Manual and Arc
 
 **Recovery point objective (RPO)**
 : How much recent data you can afford to lose, measured as a length of time. A drill is designed to report how old the restored data is.
+
+**Recovery proof**
+: A drill result that a stranger can check: a real restore, measured recovery time and recovery point, checks inside the recovered virtual machine, a signed and anchored evidence bundle, and no simulated stage. No live end-to-end recovery drill has run on real data yet. See [The recovery proof](/azure-resilience-forge/manual/foundations/recovery-proof/). In development.
 
 **Recovery time objective (RTO)**
 : How long you can afford to be down. A drill is designed to measure how long recovery takes.
