@@ -8,7 +8,7 @@ sidebar:
     variant: caution
 ---
 
-The validation drill pipeline is the target repeatable workflow that turns a backup into evidence. It creates or uses an isolated Validation Twin, restores data, checks that data and the environment, then produces a recovery confidence score.
+The validation drill pipeline is the target repeatable workflow that turns a backup into evidence. It creates or uses an isolated Validation Twin, restores data, checks that data and the environment, then produces a recovery confidence score. The goal is the [recovery proof](/azure-resilience-forge/manual/foundations/recovery-proof/): one real recovery, with no simulated stage in the chain.
 
 :::caution[Public release boundary]
 The six-stage Bicep/PowerShell implementation described here exists in project source and is pending public import. It is not runnable from this public preview release tree. The public-preview portal has a separate simulated workflow.
@@ -41,7 +41,7 @@ The project-source PowerShell driver runs six stages in order. The public previe
 | --- | --- | --- |
 | 1. Deploy | `stage-1-deploy.ps1` | Run `what-if`, then deploy an ephemeral Validation Twin when approved. |
 | 2. Restore | `stage-2-restore.ps1` | By default, the plug-in dispatcher restores or mounts the backup data. With `-RestoreMode provider`, a [restore provider](#stage-modules-and-restore-providers) restores it instead. |
-| 3. Integrity | `stage-3-integrity.ps1` | Check restored data for integrity failures. |
+| 3. Integrity | `stage-3-integrity.ps1` | Check restored data for integrity failures. In project source this stage still calls the plug-in. [Checks inside the recovered environment](#integrity-checks-inside-the-recovered-environment) are in development. |
 | 4. Security scan | `stage-4-security-scan.ps1` | By default, one call to the plug-in dispatcher that fails closed on a high or critical finding. With `-ScanProfilePath` or `-CellType`, it runs [scan modules](#scan-modules) instead. |
 | 5. Functional | `stage-5-functional.ps1` | Run functional checks such as service health and network isolation checks. |
 | 6. Score | `stage-6-score.ps1` | Aggregate results into a recovery confidence score. |
@@ -75,7 +75,7 @@ The scan modules are tested on recorded answers. They have run against Azure onc
 
 ## Stage modules and restore providers
 
-Scan modules are one kind of **stage module**: a switchable module that runs inside one stage and returns measurements, findings, and coverage. The same contract works at every stage, and a stage profile (`-StageProfilePath`) switches the modules on. Only scan modules exist today. Stage modules are in development.
+Scan modules are one kind of **stage module**: a switchable module that runs inside one stage and returns measurements, findings, and coverage. The same contract works at every stage, and a stage profile (`-StageProfilePath`) switches the modules on. In project source, the deploy, restore, scan, and score stages accept a stage profile. Modules exist for protection posture, the twin build, restore providers, and scoring. The integrity and functional stages still call the plug-in until their modules are built. Stage modules are in development.
 
 Stage 2 has a second mode for **restore providers**. With `-RestoreMode provider`, the driver asks a restore provider to restore the recovery point. The manifest's `source.backupProvider` picks it: an Azure service first, then an open-source tool, then a third-party adapter. If the manifest names a provider that can't be used, Forge doesn't try another kind, and stage 2 fails instead.
 
@@ -90,6 +90,28 @@ Around the provider, the framework supplies:
 :::caution[What has run]
 The project-source framework has provider adapters, preflight checks, role grants, and cleanup handlers, with offline contract coverage against fakes and recorded API answers. End-to-end restore and cleanup acceptance for live backups isn't complete, and these providers aren't in the public release tree. By default, the source pipeline still uses the plug-in dispatcher.
 :::
+
+## Integrity checks inside the recovered environment
+
+Stage 3 is meant to prove that the restored environment works from the inside. The twin is sealed and has no internet access, so the checks run inside it. Integrity checks are in development: the design and a live lab exist in project source, and the runner and the modules that send checks aren't built yet.
+
+:::caution[What has run]
+Live lab runs, in a disposable environment, measured how [Run Command](https://learn.microsoft.com/azure/virtual-machines/run-command-overview) behaves on Windows and Linux virtual machines in a sealed network, and the lab resources were removed afterwards. No integrity check has run against a real restored workload. Stage 3 in project source still calls the plug-in, which is a mock plug-in in the drill, so its result is graded Simulated.
+:::
+
+| Part | What it does | Where it stands |
+| --- | --- | --- |
+| Guest checks through Run Command | Runs a bounded script inside a restored Windows or Linux virtual machine and returns a bounded, redacted tail of its output. The lab showed that Run Command works in a sealed network on both operating systems. | In development. The lab measurements are recorded. The runner isn't built. |
+| Integrity modules | Designed modules check boot and agent health, recovery consistency, whether the twin can still report to monitoring, database consistency on a virtual machine, object hashes, and file system and configuration state. A check that can't run reports `unavailable` with a reason and never counts as a pass. The design never repairs or installs anything on a restored resource. | Planned |
+| In-guest application probe | An HTTP or TCP probe that runs inside the restored virtual machine against its own address, so the application recovery time doesn't wait for a sealed result channel. The report says that the clock was read from inside the VM. | Planned |
+| Checks from a job inside the twin network | Network probes and checks against a platform database. A job in the twin network reached a private endpoint in the lab, but there is no sealed way to return its result. These checks report `unavailable(no-vnet-job)` until a sealed result channel is designed. | Future |
+
+### What isn't covered
+
+- Network probes and checks against a platform database, such as Azure SQL Database, report `unavailable(no-vnet-job)`. They never count as a pass.
+- The twin has no internet access, so a check that needs to download something can't run.
+- A check that can't run, because the guest agent isn't ready or a needed shell is missing, reports why. It lowers coverage and never counts as a pass.
+- Output is bounded and redacted, and a check that needs a larger script or output than Run Command allows reports `unavailable`.
 
 ## Plug-in stations
 
@@ -138,6 +160,10 @@ When stage 4 runs scan modules, `securityHealth` comes from the scan result and 
 :::note[Portal scores]
 The confidence values in the current public preview still come from the control plane's interim formula (RTO 30%, RPO 30%, and application test pass rate 40%) with simulated inputs. The control plane also has an evidence-based score behind an opt-in `Forge:Scoring:Engine` setting, and that path is off by default. It derives recovery health from measured times, findings, and coverage, and an unknown recovery measurement is never counted as met.
 :::
+
+## Evidence after the score
+
+After stage 6, an operator can run the evidence pack. It seals the drill's results in a bundle, keeps them in storage with a time-based retention policy, signs the bundle's hash with an Azure Key Vault key, and anchors it in Azure Confidential Ledger. It's in development, it doesn't run automatically after a drill, and its live validation hasn't run. [Evidence and verification](/azure-resilience-forge/architecture/platform/evidence-and-verification/) has the detail.
 
 ## Project-source drift detection
 
