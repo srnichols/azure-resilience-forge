@@ -1,0 +1,51 @@
+{
+  "id": "storage-mover-ingest",
+  "displayName": "Storage Mover ingest health",
+  "tier": "P2",
+  "group": "hybrid-connect",
+  "status": "in-development",
+  "stage": "protect",
+  "class": "protection-posture",
+  "maturity": "ga",
+  "native": true,
+  "appliesTo": ["files"],
+  "verdictSource": "source-side",
+  "weight": 0,
+  "prerequisites": [
+    { "id": "customer-config", "kind": "customer-config", "description": "The options are usable: rpoTarget is empty or a whole number with m, h or d, and storageMoverId is empty or the resource id of one Storage Mover" },
+    { "id": "role", "kind": "rbac", "description": "The identity that runs the module can read the Storage Mover resources of the source subscription (a Reader role that the customer grants)" },
+    { "id": "no-ingest-run", "kind": "customer-config", "description": "At least one job definition has a successful job run with a usable end time, so that an ingest lag can be measured" },
+    { "id": "agent-offline", "kind": "customer-config", "description": "When the Storage Mover has agents, at least one reports (Online or Executing); a Storage Mover with no agent (cloud to cloud) has nothing to report" },
+    { "id": "engine-error", "kind": "tool", "description": "The Azure read of Storage Mover answered without a server error and within the time limit" }
+  ],
+  "defaults": {
+    "byCellType": {
+      "validation-twin": { "enabled": false, "mode": "advisory", "required": false },
+      "recovery-twin-ephemeral": { "enabled": false, "mode": "advisory", "required": false },
+      "recovery-twin-persistent": { "enabled": false, "mode": "advisory", "required": false },
+      "forensic": { "enabled": false, "mode": "advisory", "required": false },
+      "analytics": { "enabled": false, "mode": "advisory", "required": false }
+    }
+  },
+  "options": {
+    "defaults": { "storageMoverId": "", "rpoTarget": "", "timeoutMinutes": 15 },
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "storageMoverId": { "type": "string", "pattern": "^(/subscriptions/[0-9A-Fa-f-]{36}/resourceGroups/[A-Za-z0-9_.()-]{1,90}/providers/Microsoft\\.StorageMover/storageMovers/[A-Za-z0-9_-]{1,64})?(?![\\s\\S])" },
+        "rpoTarget": { "type": "string", "pattern": "^([1-9][0-9]{0,4}[mhd])?(?![\\s\\S])" },
+        "timeoutMinutes": { "type": "integer", "minimum": 1, "maximum": 240 }
+      }
+    }
+  },
+  "billing": { "model": "none", "unit": "none", "notes": "The module only reads Storage Mover resources through the Azure Resource Manager, which has no charge" },
+  "egress": [],
+  "identityRoles": [
+    { "kind": "builtin", "name": "Reader", "scope": "source", "reason": "Reads the Storage Mover resources, agents, projects, job definitions and job runs of the source subscription with GET only; the customer grants it" }
+  ],
+  "reasons": ["timeout"],
+  "implementation": { "script": "storage-mover-ingest.ps1" },
+  "docs": ["S05", "S12"],
+  "retires": []
+}

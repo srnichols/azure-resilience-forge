@@ -6,6 +6,7 @@ using System.Globalization;
 using System.Numerics;
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using Forge.ControlPlane.Models;
 using YamlDotNet.Core;
 using YamlDotNet.Core.Events;
 using YamlDotNet.RepresentationModel;
@@ -20,6 +21,19 @@ internal sealed record ScanModulesSection
 
     /// <summary>The <c>spec.modules</c> mapping as JSON, by module key in ordinal order; <see langword="null"/> when there is none or it was refused.</summary>
     public IReadOnlyDictionary<string, JsonElement>? Modules { get; init; }
+
+    /// <summary>The fixed message when the manifest was refused; <see langword="null"/> otherwise. It never echoes the YAML.</summary>
+    public string? Error { get; init; }
+}
+
+/// <summary>What <see cref="ScanModuleYaml.ExtractStageEntries(string?)"/> found in a manifest.</summary>
+internal sealed record StageEntriesSection
+{
+    /// <summary>The manifest has no module entry in any of the three places: nothing is read and nothing is judged.</summary>
+    public static StageEntriesSection None { get; } = new();
+
+    /// <summary>The entries of <c>spec.modules</c>, <c>spec.validation.integrity</c> and <c>spec.validation.functional</c>; <see langword="null"/> when there is none or the manifest was refused.</summary>
+    public StageEntries? Entries { get; init; }
 
     /// <summary>The fixed message when the manifest was refused; <see langword="null"/> otherwise. It never echoes the YAML.</summary>
     public string? Error { get; init; }
@@ -74,6 +88,7 @@ internal static partial class ScanModuleYaml
     private const string SpecKey = "spec";
     private const string ModulesKey = "modules";
     private const string MergeKey = "<<";
+    private const string ValidationKey = "validation";
 
     private static readonly FrozenSet<string> NullWords = new[] { "~", "null", "Null", "NULL" }.ToFrozenSet(StringComparer.Ordinal);
     private static readonly FrozenSet<string> TrueWords = new[] { "true", "True", "TRUE" }.ToFrozenSet(StringComparer.Ordinal);
@@ -171,6 +186,147 @@ internal static partial class ScanModuleYaml
     private static ScanExtraction Decided(ScanModulesSection section) => new(section, Deterministic: true);
 
     private static ScanModulesSection Refused(string message) => new() { Error = message };
+
+    /// <summary>
+    /// Reads the module entries of a manifest in the three places that hold them: <c>spec.modules</c>, <c>spec.validation.integrity</c> and
+    /// <c>spec.validation.functional</c>, or says why it was refused. It reads the YAML the way <see cref="Extract(string?)"/> does, in
+    /// the same two steps and with the same refusals (an anchor, an alias, a merge key or a tag; a syntax error; a document nested deeper than
+    /// <see cref="MaxDepth"/>), and the gate is the same, with the keys <c>integrity</c> and <c>functional</c> beside <c>modules</c>. Anchors and tags are
+    /// refused only when the manifest has an entry section, and it is not remembered, because a profile resolves it once.
+    /// </summary>
+    /// <param name="yaml">The manifest's YAML; <see langword="null"/> or blank has no entry.</param>
+    public static StageEntriesSection ExtractStageEntries(string? yaml) => ExtractStageEntries(yaml, ParseBudget);
+
+    /// <summary>Reads the module entries of a manifest, or says why it was refused; the first pass over the YAML may take <paramref name="budget"/> at most.</summary>
+    /// <param name="yaml">The manifest's YAML; <see langword="null"/> or blank has no entry.</param>
+    /// <param name="budget">The most time the first pass may take; past it the document is refused as unparsable.</param>
+    internal static StageEntriesSection ExtractStageEntries(string? yaml, TimeSpan budget)
+    {
+        if (string.IsNullOrWhiteSpace(yaml) || !HasStageKey(yaml))
+        {
+            return StageEntriesSection.None;
+        }
+
+        if (yaml.Length > ManifestService.MaxYamlContentLength)
+        {
+            return StageRefused(ManifestService.ContentTooLong(yaml.Length));
+        }
+
+        Survey survey;
+        try
+        {
+            survey = Survey.Of(yaml, budget);
+        }
+        catch (UnreadableYamlException)
+        {
+            return StageRefused(Unparsable);
+        }
+
+        if (survey.ExceededDepth)
+        {
+            return StageRefused(TooDeep);
+        }
+
+        if (!survey.HasModules && !survey.HasStageSection)
+        {
+            return StageEntriesSection.None;
+        }
+
+        if (survey.Unsafe)
+        {
+            return StageRefused(AnchorsRefused);
+        }
+
+        try
+        {
+            return ReadStage(yaml);
+        }
+        catch (UnreadableYamlException)
+        {
+            return StageRefused(Unparsable);
+        }
+    }
+
+    private static StageEntriesSection StageRefused(string message) => new() { Error = message };
+
+    // The gate of Extract for each of the three keys that can hold an entry section.
+    private static bool HasStageKey(string yaml) =>
+        HasKey(yaml, ModulesKey) || HasKey(yaml, ScoreStages.Integrity) || HasKey(yaml, ScoreStages.Functional);
+
+    private static bool HasKey(string yaml, string key)
+    {
+        for (var at = yaml.IndexOf(key, StringComparison.Ordinal); at >= 0; at = yaml.IndexOf(key, at + key.Length, StringComparison.Ordinal))
+        {
+            if (IsKeyAt(yaml, at, key.Length))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    // IsKeyAt for a key of any length: the same judgement by the neighbours of the word, so the cost stays linear in the text.
+    private static bool IsKeyAt(string yaml, int at, int length)
+    {
+        var end = at + length;
+        var before = at > 0 ? yaml[at - 1] : '\n';
+        var after = end < yaml.Length ? yaml[end] : '\n';
+        var quoted = before is '"' or '\'' && after == before;
+        var keyStart = quoted ? at - 1 : at;
+        var keyEnd = quoted ? end + 1 : end;
+        var startsAKey = quoted || IsBlankOrBreak(before) || before is '{' or ',';
+        return IsComplexKey(yaml, keyStart) || (startsAKey && IsFollowedByColon(yaml, keyEnd));
+    }
+
+    private static StageEntriesSection ReadStage(string yaml)
+    {
+        var stream = new YamlStream();
+        try
+        {
+            stream.Load(new StringReader(yaml));
+        }
+        catch (Exception exception) when (exception is not OutOfMemoryException)
+        {
+            // The reader is third-party code fed untrusted text, and it does not keep to YamlException (see Survey.Advance).
+            throw new UnreadableYamlException(exception);
+        }
+
+        if (stream.Documents.Count == 0
+            || stream.Documents[0].RootNode is not YamlMappingNode root
+            || Child(root, SpecKey) is not YamlMappingNode spec)
+        {
+            return StageEntriesSection.None;
+        }
+
+        var validation = Child(spec, ValidationKey) as YamlMappingNode;
+        var entries = new StageEntries(
+            EntriesOf(Child(spec, ModulesKey)),
+            EntriesOf(validation is null ? null : Child(validation, ScoreStages.Integrity)),
+            EntriesOf(validation is null ? null : Child(validation, ScoreStages.Functional)),
+            []);
+        return entries.Modules.Count + entries.Integrity.Count + entries.Functional.Count == 0
+            ? StageEntriesSection.None
+            : new StageEntriesSection { Entries = entries };
+    }
+
+    // A section that is a mapping, as JSON by key in ordinal order; one that is missing or is not a mapping holds no entry.
+    private static ImmutableSortedDictionary<string, JsonElement> EntriesOf(YamlNode? node)
+    {
+        if (node is not YamlMappingNode mapping)
+        {
+            return ImmutableSortedDictionary.Create<string, JsonElement>(StringComparer.Ordinal);
+        }
+
+        var buffer = new ArrayBufferWriter<byte>();
+        using (var writer = new Utf8JsonWriter(buffer))
+        {
+            WriteNode(writer, mapping);
+        }
+
+        using var document = JsonDocument.Parse(buffer.WrittenMemory);
+        return document.RootElement.EnumerateObject().ToImmutableSortedDictionary(entry => entry.Name, entry => entry.Value.Clone(), StringComparer.Ordinal);
+    }
 
     // An ordinal scan of the text, with no parse: is the key "modules" written in a spelling that needs no decoding? Each occurrence of the word
     // is judged by its neighbours only, so the cost is linear in the text. A match in a comment or a string passes too: the parse decides.
@@ -373,6 +529,8 @@ internal static partial class ScanModuleYaml
         Root,
         Spec,
         Modules,
+        Validation,
+        Section,
     }
 
     private sealed class Frame(bool isMapping, Role role)
@@ -394,6 +552,9 @@ internal static partial class ScanModuleYaml
         private int depth;
 
         public bool HasModules { get; private set; }
+
+        /// <summary>The document has a mapping at <c>spec.validation.integrity</c> or <c>spec.validation.functional</c>.</summary>
+        public bool HasStageSection { get; private set; }
 
         public bool Unsafe { get; private set; }
 
@@ -506,6 +667,16 @@ internal static partial class ScanModuleYaml
                     {
                         role = Role.Modules;
                         HasModules = true;
+                    }
+                    else if (parent.Role == Role.Spec && string.Equals(parent.Key, ValidationKey, StringComparison.Ordinal))
+                    {
+                        role = Role.Validation;
+                    }
+                    else if (parent.Role == Role.Validation
+                        && (string.Equals(parent.Key, ScoreStages.Integrity, StringComparison.Ordinal) || string.Equals(parent.Key, ScoreStages.Functional, StringComparison.Ordinal)))
+                    {
+                        role = Role.Section;
+                        HasStageSection = true;
                     }
                 }
             }

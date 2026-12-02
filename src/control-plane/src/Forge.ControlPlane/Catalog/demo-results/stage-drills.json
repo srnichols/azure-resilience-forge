@@ -1,0 +1,128 @@
+{
+  "description": "Sample drills for the demo source only: invented values that no workspace recorded. The control plane serves them only when it runs as a demo, labels each one as demo data, and never reads them to answer for a workspace.",
+  "drills": [
+    {
+      "operationId": "op-001",
+      "cellId": "cell-con-eus-01",
+      "customerId": "cust-contoso",
+      "completedDaysAgo": 7,
+      "overallResult": "pass",
+      "score": 92,
+      "scoreVersion": "2.0",
+      "rto": { "basis": "rto-app", "valueSeconds": 2400, "targetSeconds": 3600, "verdict": "met", "source": "platform", "confidence": "high", "bound": "exact" },
+      "rpo": { "basis": "rpo", "valueSeconds": 600, "targetSeconds": 900, "verdict": "met", "source": "platform", "confidence": "high", "bound": "exact" },
+      "modules": [
+        {
+          "stage": "protect", "id": "recoverability-inventory", "version": "1.0.0", "mode": "advisory", "required": false, "state": "complete", "fraction": 1,
+          "findingCounts": { "critical": 0, "high": 0, "medium": 1, "low": 0, "info": 0 },
+          "measurements": [
+            { "name": "posture.items.protected", "value": 3 },
+            { "name": "posture.items.neverdrilled", "value": 1 }
+          ]
+        },
+        {
+          "stage": "restore", "id": "azure-backup-vm", "version": "1.0.0", "mode": "advisory", "required": false, "state": "complete", "fraction": 1,
+          "findingCounts": { "critical": 0, "high": 0, "medium": 0, "low": 0, "info": 1 }
+        },
+        {
+          "stage": "scan", "id": "defender-posture", "version": "1.0.0", "mode": "advisory", "required": false, "state": "complete", "fraction": 1,
+          "findingCounts": { "critical": 0, "high": 0, "medium": 0, "low": 1, "info": 1 }
+        },
+        {
+          "stage": "scan", "id": "defender-storage-scan", "version": "1.0.0", "mode": "gate", "required": true, "state": "complete", "fraction": 1,
+          "findingCounts": { "critical": 0, "high": 0, "medium": 0, "low": 0, "info": 0 }
+        },
+        {
+          "stage": "scan", "id": "defender-ti", "version": "1.0.0", "mode": "advisory", "required": false, "state": "complete", "fraction": 1,
+          "findingCounts": { "critical": 0, "high": 0, "medium": 0, "low": 0, "info": 0 }
+        },
+        {
+          "stage": "score", "id": "rto-collector", "version": "1.0.0", "mode": "advisory", "required": false, "state": "complete", "fraction": 1,
+          "findingCounts": { "critical": 0, "high": 0, "medium": 0, "low": 0, "info": 0 }
+        }
+      ]
+    },
+    {
+      "operationId": "op-003",
+      "cellId": "cell-con-wus-01",
+      "customerId": "cust-contoso",
+      "completedDaysAgo": 5,
+      "overallResult": "partial",
+      "score": 88,
+      "scoreVersion": "2.0",
+      "rto": { "basis": "rto-app", "valueSeconds": 2900, "targetSeconds": 3600, "verdict": "unknown", "reason": "lower-bound", "source": "forge-timer", "confidence": "medium", "bound": "lower-bound" },
+      "rpo": { "basis": "rpo", "valueSeconds": null, "targetSeconds": 900, "verdict": "unknown", "reason": "not-measured", "source": "none", "confidence": "none", "bound": "none" },
+      "modules": [
+        {
+          "stage": "protect", "id": "recoverability-inventory", "version": "1.0.0", "mode": "advisory", "required": false, "state": "complete", "fraction": 1,
+          "findingCounts": { "critical": 0, "high": 0, "medium": 2, "low": 1, "info": 0 },
+          "measurements": [
+            { "name": "posture.items.protected", "value": 3 },
+            { "name": "posture.items.neverdrilled", "value": 2 }
+          ]
+        },
+        {
+          "stage": "restore", "id": "azure-backup-vm", "version": "1.0.0", "mode": "advisory", "required": false, "state": "partial", "fraction": 0.5, "reason": "timeout",
+          "findingCounts": { "critical": 0, "high": 0, "medium": 1, "low": 0, "info": 0 }
+        },
+        {
+          "stage": "scan", "id": "defender-posture", "version": "1.0.0", "mode": "advisory", "required": false, "state": "complete", "fraction": 1,
+          "findingCounts": { "critical": 0, "high": 0, "medium": 1, "low": 2, "info": 0 }
+        },
+        {
+          "stage": "scan", "id": "defender-storage-scan", "version": "1.0.0", "mode": "gate", "required": true, "state": "complete", "fraction": 1,
+          "findingCounts": { "critical": 0, "high": 0, "medium": 0, "low": 0, "info": 0 }
+        },
+        {
+          "stage": "scan", "id": "defender-ti", "version": "1.0.0", "mode": "advisory", "required": false, "state": "skipped", "fraction": 0, "reason": "disabled",
+          "findingCounts": { "critical": 0, "high": 0, "medium": 0, "low": 0, "info": 0 }
+        },
+        {
+          "stage": "score", "id": "rto-collector", "version": "1.0.0", "mode": "advisory", "required": false, "state": "complete", "fraction": 1,
+          "findingCounts": { "critical": 0, "high": 0, "medium": 0, "low": 0, "info": 0 }
+        }
+      ]
+    },
+    {
+      "operationId": "op-004",
+      "cellId": "cell-fab-weu-01",
+      "customerId": "cust-fabrikam",
+      "completedDaysAgo": 10,
+      "overallResult": "fail",
+      "score": 86,
+      "scoreVersion": "2.0",
+      "rto": { "basis": "rto-data", "valueSeconds": 4300, "targetSeconds": 3600, "verdict": "missed", "source": "platform", "confidence": "high", "bound": "exact" },
+      "rpo": { "basis": "rpo", "valueSeconds": 700, "targetSeconds": 900, "verdict": "met", "source": "platform", "confidence": "high", "bound": "exact" },
+      "modules": [
+        {
+          "stage": "protect", "id": "recoverability-inventory", "version": "1.0.0", "mode": "advisory", "required": false, "state": "complete", "fraction": 1,
+          "findingCounts": { "critical": 0, "high": 0, "medium": 0, "low": 1, "info": 0 },
+          "measurements": [
+            { "name": "posture.items.protected", "value": 2 },
+            { "name": "posture.items.neverdrilled", "value": 0 }
+          ]
+        },
+        {
+          "stage": "restore", "id": "azure-backup-vm", "version": "1.0.0", "mode": "advisory", "required": false, "state": "complete", "fraction": 1,
+          "findingCounts": { "critical": 0, "high": 0, "medium": 0, "low": 0, "info": 0 }
+        },
+        {
+          "stage": "scan", "id": "defender-posture", "version": "1.0.0", "mode": "advisory", "required": false, "state": "complete", "fraction": 1,
+          "findingCounts": { "critical": 0, "high": 0, "medium": 2, "low": 1, "info": 0 }
+        },
+        {
+          "stage": "scan", "id": "defender-storage-scan", "version": "1.0.0", "mode": "gate", "required": false, "state": "complete", "fraction": 1,
+          "findingCounts": { "critical": 0, "high": 1, "medium": 1, "low": 0, "info": 0 }
+        },
+        {
+          "stage": "scan", "id": "defender-ti", "version": "1.0.0", "mode": "advisory", "required": false, "state": "complete", "fraction": 1,
+          "findingCounts": { "critical": 0, "high": 0, "medium": 0, "low": 0, "info": 0 }
+        },
+        {
+          "stage": "score", "id": "rto-collector", "version": "1.0.0", "mode": "advisory", "required": false, "state": "complete", "fraction": 1,
+          "findingCounts": { "critical": 0, "high": 0, "medium": 0, "low": 0, "info": 0 }
+        }
+      ]
+    }
+  ]
+}

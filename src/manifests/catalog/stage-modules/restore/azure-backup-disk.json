@@ -1,0 +1,233 @@
+{
+  "id": "azure-backup-disk",
+  "displayName": "Managed disk restore through Azure Backup (a Backup vault instance into the twin)",
+  "tier": "P1",
+  "group": "azure-backup-restore",
+  "status": "in-development",
+  "stage": "restore",
+  "class": "restore-provider",
+  "maturity": "ga",
+  "native": true,
+  "appliesTo": ["vm-disk"],
+  "verdictSource": "control-plane",
+  "weight": 0,
+  "prerequisites": [
+    {
+      "id": "backup-provider",
+      "kind": "customer-config",
+      "description": "The manifest names Azure Backup as the backup source (spec.source.backupProvider azure-backup). A source that no descriptor lists is skipped as not-applicable, so a descriptor without this prerequisite is never chosen.",
+      "values": ["azure-backup"]
+    },
+    {
+      "id": "customer-config",
+      "kind": "customer-config",
+      "description": "The options are whole and valid: the id of the Backup vault, the id of the source disk, a name for the target disk when one is given, the bounds of the timeout, of the role budget and of the index, and a choice of recovery point that is made of known words. A bad option is a refusal that names it, before anything is read from Azure."
+    },
+    {
+      "id": "retention",
+      "kind": "customer-config",
+      "description": "The Backup instance of the source disk exists in the vault, and a recovery point can be restored: a point that the caller names, or the newest point that the choice of tier allows. A disk restores from the snapshot tier (the operational store); a point of another tier is tier-not-supported. A vault-only choice and a restore into another subscription read the newest point that has outlived its snapshot."
+    },
+    {
+      "id": "vault-identity",
+      "kind": "customer-config",
+      "description": "The vault has a system-assigned identity, which is the principal of the role grant. Forge never enables an identity on a vault."
+    },
+    {
+      "id": "region",
+      "kind": "region",
+      "description": "The twin lies in the region of the source disk. A Cross Region Restore needs facts that nobody has observed yet, so a request in another region is unavailable(region) until a live one exists."
+    },
+    {
+      "id": "target-group",
+      "kind": "customer-config",
+      "description": "The twin group exists, and is neither the source CELL group, a protected group nor the group of the vault."
+    },
+    {
+      "id": "key-access",
+      "kind": "customer-config",
+      "description": "A source disk that is encrypted with a customer-managed key has the proof of access to the key that a restore needs; the source disk itself must be readable (source-disk-not-found)."
+    },
+    {
+      "id": "role",
+      "kind": "rbac",
+      "description": "The caller holds the actions of the restore at the vault, on the source disk and in the twin group (the one table of the provider), and the custom role Forge Backup Disk Restore Target exists, is defined once and is acceptable: custom-role-missing, custom-role-ambiguous, role-definition-privileged and role-definition-invalid answer a role that is not. The built-in Disk Restore Operator is never used and a role that the role helper refuses is never granted."
+    },
+    {
+      "id": "private-endpoint",
+      "kind": "network",
+      "description": "The Backup vault is reachable from the twin: its public network access is Enabled, or names no setting (a documented Backup vault has none: unverified), or a private endpoint is approved. A word that is not exactly Enabled or Disabled is vault-network-unreadable. The rule is the one reader of AzureBackupRest, until the vault reader reads a Backup vault."
+    },
+    {
+      "id": "private-dns",
+      "kind": "network",
+      "description": "When the vault is reached through a private endpoint, the twin resolves its private DNS zones. The vault answer does not hold the zone, so the check says private-dns-not-evaluated for a vault with an approved endpoint and passes for a vault that is reached publicly."
+    },
+    {
+      "id": "csr-constraint",
+      "kind": "customer-config",
+      "description": "A restore into another subscription is allowed by Cross Subscription Restore only for a vault-tier point of a source that is not encrypted with a customer-managed key, when the vault state is Enabled and both tenants are the same. A fact that is not given is unknown and refuses. The check is added to the result only when it is unavailable."
+    }
+  ],
+  "defaults": {
+    "byCellType": {
+      "validation-twin": { "enabled": false, "mode": "advisory", "required": false },
+      "recovery-twin-ephemeral": { "enabled": false, "mode": "advisory", "required": false },
+      "recovery-twin-persistent": { "enabled": false, "mode": "advisory", "required": false },
+      "forensic": { "enabled": false, "mode": "advisory", "required": false },
+      "analytics": { "enabled": false, "mode": "advisory", "required": false }
+    }
+  },
+  "options": {
+    "defaults": {
+      "timeoutMinutes": 360,
+      "propagationBudgetSeconds": 900
+    },
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "vaultId": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The id of the Backup vault (Microsoft.DataProtection/backupVaults) that protects the disk. Required."
+        },
+        "sourceDiskId": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The id of the protected managed disk (Microsoft.Compute/disks). Required."
+        },
+        "targetDiskName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "The name of the restored disk in the twin group. Without it the provider names it from the run id and the index (rst-<index>-<run>)."
+        },
+        "recoveryPoint": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": { "type": "string", "minLength": 1, "description": "The id of the recovery point (its full ARM id). A named point is read as it is and still passes the eligibility." },
+            "selection": { "type": "string", "enum": ["latest", "at"], "description": "latest (default) or at, which needs the member at." },
+            "tierPreference": { "type": "string", "enum": ["snapshot", "vault", "any"], "description": "snapshot and any prefer the snapshot tier and fall back to the vault tier with a finding; vault asks for the vault tier only (the newest point that has outlived its snapshot)." },
+            "at": { "type": "string", "minLength": 1, "description": "An instant with a zone (Z or an offset) for selection at." }
+          },
+          "description": "The choice of the recovery point; a member that is not given here is read from spec.restore.recoveryPoint of the manifest."
+        },
+        "timeoutMinutes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1440,
+          "description": "The time that the provider waits for the restore job, from its start; the deadline of the stage may be earlier. A running job is never cancelled."
+        },
+        "propagationBudgetSeconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3600,
+          "description": "The time that the provider waits for the role of the vault identity to take effect."
+        },
+        "index": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 499,
+          "default": 0,
+          "description": "The place of the disk in a batch: the index of the default name of the target disk. 0 is the single flow."
+        }
+      }
+    }
+  },
+  "billing": {
+    "model": "none",
+    "unit": "restore",
+    "notes": "Forge adds no charge. The customer pays for what Azure Backup keeps (the snapshot-tier and vault-tier storage of the recovery points and the protected-instance fee) and for the restored disk in the twin group, which lives until the twin expires or is swept. unverified: no Backup vault exists in the dev subscription, so no cost and no duration of a disk restore was measured."
+  },
+  "egress": [],
+  "identityRoles": [
+    {
+      "kind": "builtin",
+      "name": "Backup Operator",
+      "scope": "vault",
+      "reason": "Starts the restore and reads the Backup instance, its recovery points and the validate-restore of the Backup vault. A standing assignment that the customer makes once at the vault: Forge only verifies it and never assigns it. The read of the jobs of a Backup vault is held by no observed built-in role: a live run has to show it."
+    },
+    {
+      "kind": "builtin",
+      "name": "Reader",
+      "scope": "source",
+      "reason": "Reads the source disk, and the subscription itself when the twin is in another one. A standing assignment of the customer, only verified."
+    },
+    {
+      "kind": "custom",
+      "name": "Forge Backup Disk Restore Target",
+      "scope": "twin-rg",
+      "actions": [
+        "Microsoft.Compute/disks/beginGetAccess/action",
+        "Microsoft.Compute/disks/endGetAccess/action",
+        "Microsoft.Compute/disks/read",
+        "Microsoft.Compute/disks/write",
+        "Microsoft.Resources/subscriptions/resourceGroups/read"
+      ],
+      "reason": "The role of the system identity of the vault for the length of one restore, granted by the role helper and read by its name: the Backup service writes the restored disk into the twin group. Every action is the service's own use: documented only, no call of Forge needs one."
+    },
+    {
+      "kind": "custom",
+      "name": "Forge Backup Disk Twin Writer",
+      "scope": "twin-rg",
+      "actions": [
+        "Microsoft.Compute/disks/delete",
+        "Microsoft.Compute/disks/read",
+        "Microsoft.Compute/disks/write"
+      ],
+      "reason": "Forge's own writes and removals in the twin group: the tags of the restored disk and the removal that the cleanup handler of the kind disk makes (no Microsoft.Authorization action: the delegation of the role helper covers those). The provider assigns it to nobody: the operator, or a restricted principal that the operator names, holds it."
+    }
+  ],
+  "implementation": { "script": "azure-backup-disk.ps1" },
+  "reasons": [
+    "vault-id-missing",
+    "vault-id-invalid",
+    "source-disk-id-invalid",
+    "index-invalid",
+    "target-disk-name-invalid",
+    "timeout-minutes-invalid",
+    "propagation-budget-invalid",
+    "recovery-point-preference-invalid",
+    "recovery-point-at-invalid",
+    "recovery-point-not-of-vault",
+    "instance-not-found",
+    "instance-not-of-source-disk",
+    "no-recovery-point",
+    "recovery-point-not-restorable",
+    "tier-not-supported",
+    "protected-item-not-found",
+    "protected-item-list-incomplete",
+    "recovery-point-list-incomplete",
+    "retention-no-usable-copy",
+    "retention-tier-gone",
+    "no-system-identity",
+    "source-disk-not-found",
+    "region-unknown",
+    "region-mismatch",
+    "target-group-unknown",
+    "custom-role-missing",
+    "custom-role-ambiguous",
+    "role-definition-privileged",
+    "role-definition-invalid",
+    "vault-network-unreadable",
+    "no-private-endpoint",
+    "private-endpoint-not-approved",
+    "private-dns-not-evaluated",
+    "vault-not-found",
+    "subscription-unknown",
+    "cross-tenant",
+    "csr-snapshot-tier",
+    "csr-tier-unknown",
+    "csr-vault-disabled",
+    "csr-vault-permanently-disabled",
+    "csr-vault-state-unknown",
+    "csr-ade",
+    "csr-cmk",
+    "csr-unmanaged-disk",
+    "csr-fact-unknown"
+  ],
+  "docs": ["S04", "S05"],
+  "retires": []
+}

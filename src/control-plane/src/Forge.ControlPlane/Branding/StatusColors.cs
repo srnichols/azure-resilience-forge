@@ -103,6 +103,23 @@ public static class StatusColors
         _ => Neutral,
     };
 
+    /// <summary>The colour of a recoverability state.</summary>
+    public static string ForRecoverability(string? state) => state switch
+    {
+        RecoverabilityStates.Proven => Success,
+        RecoverabilityStates.Partial or RecoverabilityStates.NeverProven => Warning,
+        RecoverabilityStates.Failing => Error,
+        _ => Neutral,
+    };
+
+    /// <summary>The colour of a recorded score-comparison verdict.</summary>
+    public static string ForScoreVerdict(string? verdict) => verdict switch
+    {
+        ScoreVerdicts.Met => Success,
+        ScoreVerdicts.Missed => Error,
+        _ => Neutral,
+    };
+
     /// <summary>The colour of a CELL's status.</summary>
     public static string ForCell(CellStatus status) => status switch
     {

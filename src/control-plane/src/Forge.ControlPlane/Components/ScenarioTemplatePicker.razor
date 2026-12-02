@@ -1,0 +1,245 @@
+@implements IDisposable
+@inject IScenarioService Scenarios
+@inject IBladeService BladeService
+@inject IServiceProvider RuntimeServices
+@inject ILogger<ScenarioTemplatePicker> Log
+@using Microsoft.Extensions.DependencyInjection
+@using YamlDotNet.RepresentationModel
+
+<FluentCard Style="padding: 16px; margin-top: 16px;">
+    <FluentStack Orientation="Orientation.Vertical" VerticalGap="12">
+        <FluentText As="TextTag.H6" Size="TextSize.Size300" Weight="TextWeight.Medium" Block="true">Scenario templates</FluentText>
+        <FluentText As="TextTag.Paragraph" Size="TextSize.Size300" Block="true">
+            Preview a scenario against this manifest or draft. Nothing here changes the manifest; a copied snippet is for the operator to review and paste by hand.
+        </FluentText>
+
+        @if (_loading)
+        {
+            <FluentSpinner />
+        }
+        else if (_loadError is not null)
+        {
+            <FluentMessageBar Title="Error loading scenario templates" Intent="@MessageBarIntent.Error" AllowDismiss="false">@_loadError</FluentMessageBar>
+        }
+        else if (_scenarios.Count == 0)
+        {
+            <EmptyState Compact="true"
+                        Title="No scenario templates"
+                        Description="@ScenarioMessages.NoScenarios" />
+        }
+        else
+        {
+            <FluentStack Orientation="Orientation.Vertical" VerticalGap="8">
+                <FluentSelect TOption="string" TValue="string"
+                              OptionValue="@(id => id)"
+                              OptionText="@ScenarioOptionText"
+                              Items="@ScenarioIds"
+                              @bind-Value="_scenarioId"
+                              Label="Scenario template"
+                              Style="width: 100%;" />
+
+                @if (SelectedScenario is { } scenario)
+                {
+                    <div class="forge-detail-grid">
+                        <DetailRow Label="Purpose" Value="@scenario.Purpose" />
+                        <DetailRow Label="Applies to" Value="@(string.Join(", ", scenario.AppliesTo))" />
+                        <DetailRow Label="Stages" Value="@(string.Join(", ", scenario.Stages))" />
+                        <DetailRow Label="Module entries" Value="@(scenario.ModuleCount.ToString(System.Globalization.CultureInfo.InvariantCulture))" />
+                    </div>
+                }
+
+                @if (DraftCellType is { } draftCellType)
+                {
+                    <FluentText As="TextTag.Paragraph" Size="TextSize.Size300" Block="true">Draft CELL type: @draftCellType</FluentText>
+                }
+                else
+                {
+                    <FluentSelect TOption="string" TValue="string"
+                                  OptionValue="@(cellType => cellType)"
+                                  Items="@ScanCellTypes.All"
+                                  @bind-Value="_cellType"
+                                  Label="CELL type"
+                                  Style="min-width: 260px;" />
+                }
+            </FluentStack>
+
+            @if (_previewError is not null)
+            {
+                <FluentMessageBar Intent="@MessageBarIntent.Error" AllowDismiss="false">@_previewError</FluentMessageBar>
+            }
+
+            <CommandBar>
+                <Primary>
+                    <FluentButton Appearance="ButtonAppearance.Primary"
+                                  OnClick="@PreviewAsync"
+                                  Disabled="@(_previewing || string.IsNullOrWhiteSpace(_scenarioId) || string.IsNullOrWhiteSpace(EffectiveCellType))">
+                        Preview scenario
+                    </FluentButton>
+                </Primary>
+            </CommandBar>
+        }
+    </FluentStack>
+</FluentCard>
+
+@code {
+    private readonly CancellationTokenSource _cancel = new();
+    private readonly List<ScenarioSummary> _scenarios = [];
+    private bool _loading = true;
+    private bool _catalogLoaded;
+    private bool _previewing;
+    private string _scenarioId = string.Empty;
+    private string _cellType = ScanCellTypes.ValidationTwin;
+    private string? _previewError;
+    private string? _loadError;
+
+    /// <summary>The stored manifest whose explicit entries win in the preview, or null for an unsaved draft.</summary>
+    [Parameter] public string? ManifestId { get; set; }
+
+    /// <summary>The current draft YAML, used to name its CELL type and to resolve an unsaved draft without writing it.</summary>
+    [Parameter] public string? DraftYaml { get; set; }
+
+    private IReadOnlyList<string> ScenarioIds => [.. _scenarios.Select(scenario => scenario.Id)];
+
+    private ScenarioSummary? SelectedScenario => _scenarios.FirstOrDefault(scenario => string.Equals(scenario.Id, _scenarioId, StringComparison.Ordinal));
+
+    private string? DraftCellType => ReadDraftCellType(DraftYaml);
+
+    private string EffectiveCellType => DraftCellType ?? _cellType;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (_catalogLoaded)
+        {
+            return;
+        }
+
+        try
+        {
+            var scenarios = await Scenarios.ListAsync(_cancel.Token);
+            _scenarios.AddRange(scenarios.OrderBy(scenario => scenario.Id, StringComparer.Ordinal));
+            _scenarioId = _scenarios.FirstOrDefault()?.Id ?? string.Empty;
+            _catalogLoaded = true;
+        }
+        catch (OperationCanceledException) when (_cancel.IsCancellationRequested)
+        {
+            return;
+        }
+        catch (Exception ex)
+        {
+            _loadError = PortalErrors.LoadFailed(Log, "scenario templates", ex);
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    private string ScenarioOptionText(string id)
+    {
+        var scenario = _scenarios.First(candidate => string.Equals(candidate.Id, id, StringComparison.Ordinal));
+        return $"{scenario.Title} - {scenario.Purpose}";
+    }
+
+    private async Task PreviewAsync()
+    {
+        if (_previewing || string.IsNullOrWhiteSpace(_scenarioId) || string.IsNullOrWhiteSpace(EffectiveCellType))
+        {
+            return;
+        }
+
+        _previewing = true;
+        _previewError = null;
+        try
+        {
+            var resolution = await ResolveAsync();
+            await BladeService.PushAsync<ScenarioPlanBlade>(new { Resolution = resolution });
+        }
+        catch (OperationCanceledException) when (_cancel.IsCancellationRequested)
+        {
+            return;
+        }
+        catch (Exception ex)
+        {
+            _previewError = PortalErrors.ActionFailed(Log, "preview the scenario", ex);
+        }
+        finally
+        {
+            _previewing = false;
+        }
+    }
+
+    private async Task<ScenarioResolution> ResolveAsync()
+    {
+        var manifestId = string.IsNullOrWhiteSpace(ManifestId) ? null : ManifestId;
+        if (manifestId is not null)
+        {
+            return await Scenarios.ResolveAsync(_scenarioId, EffectiveCellType, manifestId, _cancel.Token);
+        }
+
+        var resolver = RuntimeServices.GetService<ScenarioResolver>();
+        if (resolver is null)
+        {
+            return await Scenarios.ResolveAsync(_scenarioId, EffectiveCellType, ct: _cancel.Token);
+        }
+
+        var entries = ScanModuleYaml.ExtractStageEntries(DraftYaml);
+        if (entries.Error is { } refusal)
+        {
+            throw new ArgumentException(refusal, nameof(DraftYaml));
+        }
+
+        var template = await Scenarios.GetAsync(_scenarioId, _cancel.Token);
+        return resolver.Resolve(template, EffectiveCellType, entries.Entries);
+    }
+
+    private static string? ReadDraftCellType(string? yaml)
+    {
+        if (string.IsNullOrWhiteSpace(yaml) || yaml.Length > ManifestService.MaxYamlContentLength)
+        {
+            return null;
+        }
+
+        try
+        {
+            var stream = new YamlStream();
+            stream.Load(new StringReader(yaml));
+            if (stream.Documents.Count == 0 || stream.Documents[0].RootNode is not YamlMappingNode root)
+            {
+                return null;
+            }
+
+            var spec = Child(root, "spec") as YamlMappingNode;
+            var candidates = new[]
+            {
+                ScalarChild(root, "cellType"),
+                ScalarChild(spec, "cellType"),
+                ScalarChild(Child(spec, "cell") as YamlMappingNode, "type"),
+                ScalarChild(Child(spec, "twin") as YamlMappingNode, "cellType"),
+            };
+            var value = candidates.FirstOrDefault(candidate => candidate is not null);
+            return ScanCellTypes.All.FirstOrDefault(cellType => string.Equals(cellType, value?.Trim(), StringComparison.OrdinalIgnoreCase));
+        }
+        catch (Exception exception) when (exception is not OutOfMemoryException)
+        {
+            return null;
+        }
+    }
+
+    private static YamlNode? Child(YamlMappingNode? mapping, string key)
+    {
+        if (mapping is null)
+        {
+            return null;
+        }
+
+        return mapping.Children.FirstOrDefault(entry => entry.Key is YamlScalarNode scalar && string.Equals(scalar.Value, key, StringComparison.Ordinal)).Value;
+    }
+
+    private static string? ScalarChild(YamlMappingNode? mapping, string key) => (Child(mapping, key) as YamlScalarNode)?.Value;
+
+    public void Dispose()
+    {
+        _cancel.Cancel();
+        _cancel.Dispose();
+    }
+}

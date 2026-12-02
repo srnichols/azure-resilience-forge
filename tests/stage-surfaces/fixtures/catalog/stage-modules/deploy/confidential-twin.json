@@ -1,0 +1,30 @@
+{
+  "id": "confidential-twin",
+  "displayName": "Confidential recovery twin",
+  "tier": "P2",
+  "group": "twin-fidelity",
+  "status": "available",
+  "stage": "deploy",
+  "class": "twin-builder",
+  "maturity": "oss",
+  "native": false,
+  "appliesTo": ["vm-disk"],
+  "verdictSource": "source-side",
+  "weight": 1,
+  "prerequisites": [{ "id": "confidential-license", "kind": "license", "description": "The customer allows confidential-compute tooling" }],
+  "defaults": { "byCellType": {
+    "validation-twin": { "enabled": false, "mode": "advisory", "required": false },
+    "recovery-twin-ephemeral": { "enabled": false, "mode": "advisory", "required": false },
+    "recovery-twin-persistent": { "enabled": false, "mode": "advisory", "required": false },
+    "forensic": { "enabled": false, "mode": "advisory", "required": false },
+    "analytics": { "enabled": false, "mode": "advisory", "required": false }
+  } },
+  "options": { "defaults": {}, "schema": { "type": "object", "additionalProperties": false } },
+  "billing": { "model": "episodic", "unit": "twin", "notes": "Confidential VM while the twin exists" },
+  "egress": [],
+  "identityRoles": [{ "kind": "builtin", "name": "Contributor", "scope": "twin-rg", "reason": "Build the confidential twin" }],
+  "licence": { "spdx": "Apache-2.0", "class": "bundle", "invocation": "container" },
+  "tool": { "name": "confidential-twin-builder" },
+  "docs": ["S05"],
+  "retires": []
+}

@@ -1,0 +1,107 @@
+{
+  "id": "azure-sql-restore",
+  "displayName": "Azure SQL Database and Managed Instance restore",
+  "tier": "P2",
+  "group": "data-service-restore",
+  "status": "in-development",
+  "stage": "restore",
+  "class": "restore-provider",
+  "maturity": "ga",
+  "native": true,
+  "appliesTo": ["database"],
+  "verdictSource": "control-plane",
+  "weight": 0,
+  "prerequisites": [
+    { "id": "role", "kind": "rbac", "description": "The operator holds the rights that the restore needs: to create and remove the new server, the database and the private endpoint in the twin group, and to read the source database, its backup policies, its recoverable databases and its long-term retention backups (a right on the source, or on a managed instance, is granted by the customer and only verified here)" },
+    { "id": "region", "kind": "region", "description": "The source database is in the same region as the twin, even for a geo-restore (Microsoft Learn may allow another region, but the rule is not settled, so it is read as the same region), because the restored database is created in the region of the twin; a managed instance that is named as the target is in that region too" },
+    { "id": "target-group", "kind": "customer-config", "description": "The twin resource group exists and is neither the source CELL group nor the production group; a managed instance that options.targetManagedInstanceId names exists, is ready and lies in the subscription of the twin" },
+    { "id": "target-vnet", "kind": "network", "description": "The twin virtual network has exactly one subnet whose name ends -pe, where the private endpoint of the restored server is placed (a restore onto a managed instance needs no endpoint)" },
+    { "id": "retention", "kind": "customer-config", "description": "A restore point exists for the request: the recoverable database of a geo-redundant source for a latest request, otherwise the newest long-term retention backup at or before the requested time (the first long-term retention backup can take up to seven days after a policy is configured)" },
+    { "id": "customer-config", "kind": "customer-config", "description": "The source database is named (options.sourceResourceId, or the one database of the production group) and keeps geo-redundant or geo-zone-redundant backup storage or a long-term retention policy, which the customer enables and Forge never changes; the options are valid, and a source that Basic or S0 cannot hold needs options.sku; the administrator (options.adminObjectId, or the signed-in principal) is a principal that the service accepts for the new server, which only the request that creates the server proves (a status 400 there ends the restore as unavailable(customer-config) naming options.adminObjectId)" },
+    { "id": "csr-constraint", "kind": "customer-config", "description": "The twin is in the same subscription as the source database, because a long-term retention restore and a geo-restore stay in the subscription of the source" },
+    { "id": "pitr-same-server", "kind": "customer-config", "description": "Azure SQL Database restores a point in time only onto the source server, which Forge never writes to: a point in time that only the short-term retention window holds is unavailable, and a latest request or a point that a long-term retention backup covers is restored instead" }
+  ],
+  "defaults": {
+    "byCellType": {
+      "validation-twin": { "enabled": true, "mode": "gate", "required": false },
+      "recovery-twin-ephemeral": { "enabled": true, "mode": "gate", "required": false },
+      "recovery-twin-persistent": { "enabled": false, "mode": "advisory", "required": false },
+      "forensic": { "enabled": true, "mode": "gate", "required": false },
+      "analytics": { "enabled": false, "mode": "advisory", "required": false }
+    }
+  },
+  "options": {
+    "defaults": { "pollSeconds": 30, "timeoutMinutes": 360 },
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "sourceResourceId": { "type": "string", "minLength": 1, "description": "The resource id of the source database; without it the one database of the production group is used" },
+        "sku": { "type": "string", "minLength": 1, "description": "The service objective of the restored database, for a source that Basic or S0 cannot hold and for a Hyperscale source" },
+        "adminObjectId": { "type": "string", "minLength": 1, "description": "The object id of the Microsoft Entra administrator of the new server; without it the signed-in principal is used" },
+        "targetKind": { "type": "string", "enum": ["sql-server", "managed-instance"], "description": "sql-server creates a new server in the twin group; managed-instance restores onto an existing instance" },
+        "targetManagedInstanceId": { "type": "string", "minLength": 1, "description": "The resource id of the existing managed instance, in the subscription of the twin and in its region, when targetKind is managed-instance" },
+        "pollSeconds": { "type": "integer", "minimum": 1, "maximum": 3600, "description": "Seconds between two reads while a restore runs" },
+        "timeoutMinutes": { "type": "integer", "minimum": 1, "maximum": 1440, "description": "Minutes that the restore may take before it ends as unavailable(timeout)" }
+      }
+    }
+  },
+  "billing": {
+    "model": "episodic",
+    "unit": "restore",
+    "notes": "A restored database is billed from completion at normal rates, with the new server and its private endpoint, until the cleanup at the end of the drill removes them"
+  },
+  "egress": [],
+  "identityRoles": [
+    {
+      "kind": "custom",
+      "name": "Forge SQL Restore Twin",
+      "scope": "twin-rg",
+      "actions": [
+        "Microsoft.Network/privateDnsZones/delete",
+        "Microsoft.Network/privateDnsZones/read",
+        "Microsoft.Network/privateDnsZones/virtualNetworkLinks/delete",
+        "Microsoft.Network/privateDnsZones/virtualNetworkLinks/read",
+        "Microsoft.Network/privateDnsZones/virtualNetworkLinks/write",
+        "Microsoft.Network/privateDnsZones/write",
+        "Microsoft.Network/privateEndpoints/delete",
+        "Microsoft.Network/privateEndpoints/privateDnsZoneGroups/read",
+        "Microsoft.Network/privateEndpoints/privateDnsZoneGroups/write",
+        "Microsoft.Network/privateEndpoints/read",
+        "Microsoft.Network/privateEndpoints/write",
+        "Microsoft.Network/virtualNetworks/read",
+        "Microsoft.Resources/tags/read",
+        "Microsoft.Sql/servers/databases/delete",
+        "Microsoft.Sql/servers/databases/operations/read",
+        "Microsoft.Sql/servers/databases/read",
+        "Microsoft.Sql/servers/databases/write",
+        "Microsoft.Sql/servers/delete",
+        "Microsoft.Sql/servers/firewallRules/read",
+        "Microsoft.Sql/servers/read",
+        "Microsoft.Sql/servers/virtualNetworkRules/read",
+        "Microsoft.Sql/servers/write"
+      ],
+      "reason": "Create the new server, the restored database, the private DNS zone with its link, and the private endpoint with its zone group in the twin group, read them back for the private verdict and the tag proof, and remove them at the end of the drill"
+    },
+    {
+      "kind": "custom",
+      "name": "Forge SQL Restore Source",
+      "scope": "source",
+      "actions": [
+        "Microsoft.Authorization/permissions/read",
+        "Microsoft.ResourceGraph/resources/read",
+        "Microsoft.Sql/locations/capabilities/read",
+        "Microsoft.Sql/locations/longTermRetentionServers/longTermRetentionDatabases/longTermRetentionBackups/read",
+        "Microsoft.Sql/servers/databases/backupLongTermRetentionPolicies/read",
+        "Microsoft.Sql/servers/databases/backupShortTermRetentionPolicies/read",
+        "Microsoft.Sql/servers/databases/read",
+        "Microsoft.Sql/servers/recoverableDatabases/read"
+      ],
+      "reason": "Read the source database, its backup policies, its recoverable databases and its long-term retention backups, and the service objectives of the location; the customer grants this and the role pre-flight only verifies it"
+    }
+  ],
+  "implementation": { "script": "azure-sql-restore.ps1" },
+  "reasons": ["timeout", "engine-error", "private-endpoint", "private-dns"],
+  "docs": ["S01", "S05", "S06", "S12"],
+  "retires": []
+}

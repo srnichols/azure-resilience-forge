@@ -1,0 +1,54 @@
+{
+  "id": "grafana-rollup",
+  "displayName": "Grafana recoverability roll-up",
+  "tier": "P1",
+  "group": "recoverability-surfaces",
+  "status": "available",
+  "stage": "score",
+  "class": "evidence-exporter",
+  "maturity": "ga",
+  "native": true,
+  "parity": ["NATIVE"],
+  "appliesTo": ["environment"],
+  "verdictSource": "control-plane",
+  "weight": 0,
+  "prerequisites": [
+    {
+      "id": "customer-config",
+      "kind": "customer-config",
+      "description": "The customer provides a Standard-tier Azure Managed Grafana workspace (Essential retires 2027-03-31) or a customer-run Grafana plus an Azure Monitor Log Analytics workspace resource id and an output folder"
+    }
+  ],
+  "defaults": {
+    "byCellType": {
+      "validation-twin": { "enabled": false, "mode": "advisory", "required": false },
+      "recovery-twin-ephemeral": { "enabled": false, "mode": "advisory", "required": false },
+      "recovery-twin-persistent": { "enabled": false, "mode": "advisory", "required": false },
+      "forensic": { "enabled": false, "mode": "advisory", "required": false },
+      "analytics": { "enabled": false, "mode": "advisory", "required": false }
+    }
+  },
+  "options": {
+    "defaults": {},
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "outputFolder": { "type": "string", "minLength": 1, "maxLength": 1024 },
+        "workspaceResourceId": { "type": "string", "minLength": 1, "maxLength": 2048 }
+      },
+      "required": ["outputFolder", "workspaceResourceId"]
+    }
+  },
+  "billing": {
+    "model": "none",
+    "unit": "none",
+    "notes": "Renders one local dashboard JSON file only; Forge does not provision, host or invoke Grafana and adds no service meter"
+  },
+  "egress": [],
+  "identityRoles": [],
+  "implementation": { "script": "grafana-rollup.ps1" },
+  "reasons": ["customer-config", "engine-error", "whatif"],
+  "docs": ["S01", "S07", "S12"],
+  "retires": []
+}

@@ -1,0 +1,118 @@
+{
+  "id": "twin-stack",
+  "displayName": "Twin Deployment Stack",
+  "tier": "P2",
+  "group": "twin-fidelity",
+  "status": "in-development",
+  "stage": "deploy",
+  "class": "twin-builder",
+  "maturity": "ga",
+  "native": true,
+  "appliesTo": ["environment"],
+  "verdictSource": "control-plane",
+  "weight": 1,
+  "implementation": { "script": "twin-stack.ps1" },
+  "prerequisites": [
+    {
+      "id": "quota",
+      "kind": "quota",
+      "description": "The subscription holds fewer than 90 percent of the 800 deployment stacks that one scope allows."
+    },
+    {
+      "id": "twin-group-conflict",
+      "kind": "customer-config",
+      "description": "The twin group is absent (mode create: the exact name rg-forge-dt-16c-<RunId>) or carries this run's drillId tag with an allowed prefix (mode adopt); the group of another run, a group without the tag and the source group are refused as twin-group-conflict."
+    }
+  ],
+  "reasons": ["deploy-failed", "cleanup-failed", "review-required", "whatif"],
+  "defaults": {
+    "byCellType": {
+      "validation-twin": { "enabled": false, "mode": "advisory", "required": false },
+      "recovery-twin-ephemeral": { "enabled": false, "mode": "advisory", "required": false },
+      "recovery-twin-persistent": { "enabled": false, "mode": "advisory", "required": false },
+      "forensic": { "enabled": false, "mode": "advisory", "required": false },
+      "analytics": { "enabled": false, "mode": "advisory", "required": false }
+    }
+  },
+  "options": {
+    "defaults": {
+      "denyMode": "none",
+      "excludedPrincipals": [],
+      "excludedActions": [],
+      "timeoutMinutes": 60
+    },
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "denyMode": {
+          "type": "string",
+          "enum": ["none", "denyDelete", "denyWriteAndDelete"],
+          "description": "The deny settings of the stack. none is the default and the unattended mode (it needs no deny-setting permission); denyDelete is for an attended run; denyWriteAndDelete needs one to five explicit excluded principals."
+        },
+        "excludedPrincipals": {
+          "type": "array",
+          "maxItems": 5,
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}(?![\\s\\S])" },
+          "description": "The object ids of the principals that the deny settings exclude; at most five, and never inferred."
+        },
+        "excludedActions": {
+          "type": "array",
+          "maxItems": 200,
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^[A-Za-z0-9./*_-]{1,256}(?![\\s\\S])" },
+          "description": "The actions that the deny settings exclude; at most 200."
+        },
+        "stackApproval": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["principalId", "scope", "denyMode", "excludedPrincipals"],
+          "anyOf": [{ "required": ["roles"] }, { "required": ["actions"] }],
+          "properties": {
+            "principalId": { "type": "string", "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}(?![\\s\\S])" },
+            "scope": { "type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(?![\\s\\S])" },
+            "roles": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+            "actions": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+            "denyMode": { "type": "string", "enum": ["none", "denyDelete", "denyWriteAndDelete"] },
+            "excludedPrincipals": {
+              "type": "array",
+              "maxItems": 5,
+              "items": { "type": "string", "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}(?![\\s\\S])" }
+            },
+            "excludedActions": { "type": "array", "maxItems": 200, "items": { "type": "string", "minLength": 1 } }
+          },
+          "description": "The approval record of the permission gate: the identity, the lower-case subscription id that it holds the permission at, the roles or the actions that it holds, and the deny settings that were approved. There is no default: without a complete record the module is unavailable(role) before any read of the plan."
+        },
+        "ttlMinutes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20160,
+          "description": "The lifetime in minutes that Stage 1 v2 passes to Get-ForgeRunTag when it builds the tags of the plan. This module takes the four run tags from the plan and does not read the option."
+        },
+        "timeoutMinutes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1440,
+          "description": "The deadline of the module in minutes (the deadlineMinutes of the plan): the poll of the stack and of its removal ends there."
+        }
+      }
+    }
+  },
+  "billing": {
+    "model": "episodic",
+    "unit": "run",
+    "notes": "The cost is that of the resources that the stack manages, from its creation until its TTL, the sweeper or the teardown script removes it. This module reads no price."
+  },
+  "egress": [],
+  "identityRoles": [
+    {
+      "kind": "builtin",
+      "name": "Contributor",
+      "scope": "subscription",
+      "reason": "The stack creates the twin group and its resources, and Contributor carries the deploymentStacks write and delete actions at the subscription of the run. An identity without Contributor needs a custom role that holds the stack write and delete actions and the actions of the stack's own deployment. Data only: this group grants no role."
+    }
+  ],
+  "docs": ["S01", "S04", "S06"],
+  "retires": []
+}

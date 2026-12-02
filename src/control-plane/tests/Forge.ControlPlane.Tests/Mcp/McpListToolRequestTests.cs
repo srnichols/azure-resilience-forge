@@ -82,6 +82,51 @@ public sealed class McpListToolRequestTests
     }
 
     [Fact]
+    public async Task StageModuleList_IsOrderedById_WhateverOrderTheServiceUses_ByOrdinalComparison()
+    {
+        var catalog = new Mock<IStageModuleCatalogService>();
+        catalog.Setup(c => c.ListAsync(null, null, null, null, It.IsAny<CancellationToken>())).ReturnsAsync([NewStageModule("stage-b"), NewStageModule("stage-B"), NewStageModule("stage-c"), NewStageModule("stage-a")]);
+
+        var page = await StageTools.ListStageModules(catalog.Object, null, null, null, null, 25, null, Ct);
+
+        Assert.Equal(["stage-B", "stage-a", "stage-b", "stage-c"], page.Items.Select(m => m.Id));
+    }
+
+    [Fact]
+    public async Task StageProfileResolve_IsOrderedById_WhateverOrderTheServiceUses()
+    {
+        var scenarios = new Mock<IScenarioService>();
+        scenarios.Setup(s => s.ResolveStageProfileAsync("validation-twin", "scan", null, It.IsAny<CancellationToken>())).ReturnsAsync([NewProfileRow("row-c"), NewProfileRow("row-a"), NewProfileRow("row-b")]);
+
+        var page = await StageTools.ResolveStageProfile(scenarios.Object, "validation-twin", "scan", null, 25, null, Ct);
+
+        Assert.Equal(["row-a", "row-b", "row-c"], page.Items.Select(r => r.Id));
+    }
+
+    [Fact]
+    public async Task DrRecoverabilityList_IsOrderedById_WhateverOrderTheServiceUses()
+    {
+        var results = new Mock<IStageResultsService>();
+        results.Setup(r => r.ListRecoverabilityAsync(null, null, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new StageResultsPage<RecoverabilityRow>([NewRecoverabilityRow("cell-b"), NewRecoverabilityRow("cell-c"), NewRecoverabilityRow("cell-a")], false, null, ScanResultsSources.Demo));
+
+        var page = await DrTools.ListDrRecoverability(results.Object, null, null, 25, null, Ct);
+
+        Assert.Equal(["cell-a", "cell-b", "cell-c"], page.Items.Select(r => r.Id));
+    }
+
+    [Fact]
+    public async Task ScenarioList_IsOrderedById_WhateverOrderTheServiceUses()
+    {
+        var scenarios = new Mock<IScenarioService>();
+        scenarios.Setup(s => s.ListAsync(It.IsAny<CancellationToken>())).ReturnsAsync([NewScenario("scn-b"), NewScenario("scn-c"), NewScenario("scn-a")]);
+
+        var page = await ScenarioTools.ListScenarios(scenarios.Object, 25, null, Ct);
+
+        Assert.Equal(["scn-a", "scn-b", "scn-c"], page.Items.Select(s => s.Id));
+    }
+
+    [Fact]
     public async Task DrHistory_IsNewestFirst_AndDrillsStartedTogetherComeInIdOrder()
     {
         var dr = new Mock<IDrValidationService>();
@@ -175,6 +220,34 @@ public sealed class McpListToolRequestTests
         return AssertRefusedBeforeReading((limit, cursor) => ScanTools.ListScanModules(catalog.Object, "P1", null, null, limit, cursor, Ct));
     }
 
+    [Fact]
+    public Task StageModuleList_RefusesABadRequest_BeforeReadingTheCatalog()
+    {
+        var catalog = new Mock<IStageModuleCatalogService>(MockBehavior.Strict);
+        return AssertRefusedBeforeReading((limit, cursor) => StageTools.ListStageModules(catalog.Object, "protect", null, null, null, limit, cursor, Ct));
+    }
+
+    [Fact]
+    public Task StageProfileResolve_RefusesABadRequest_BeforeReadingTheProfile()
+    {
+        var scenarios = new Mock<IScenarioService>(MockBehavior.Strict);
+        return AssertRefusedBeforeReading((limit, cursor) => StageTools.ResolveStageProfile(scenarios.Object, "validation-twin", "scan", null, limit, cursor, Ct));
+    }
+
+    [Fact]
+    public Task DrRecoverabilityList_RefusesABadRequest_BeforeReadingTheResults()
+    {
+        var results = new Mock<IStageResultsService>(MockBehavior.Strict);
+        return AssertRefusedBeforeReading((limit, cursor) => DrTools.ListDrRecoverability(results.Object, null, null, limit, cursor, Ct));
+    }
+
+    [Fact]
+    public Task ScenarioList_RefusesABadRequest_BeforeReadingTheCatalog()
+    {
+        var scenarios = new Mock<IScenarioService>(MockBehavior.Strict);
+        return AssertRefusedBeforeReading((limit, cursor) => ScenarioTools.ListScenarios(scenarios.Object, limit, cursor, Ct));
+    }
+
     private static async Task AssertRefusedBeforeReading(Func<int, string?, Task> callTool)
     {
         await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() => callTool(0, null));
@@ -252,5 +325,55 @@ public sealed class McpListToolRequestTests
         Defaults = new Dictionary<string, ScanCellDefault>(),
         BillingModel = "none",
         PrerequisiteKinds = [],
+    };
+
+    private static StageModuleSummary NewStageModule(string id) => new()
+    {
+        Id = id,
+        DisplayName = id,
+        Stage = StageNames.All[0],
+        Class = "check",
+        Maturity = StageMaturities.Ga,
+        Tier = ScanPriorities.P1,
+        Group = "recoverability-surfaces",
+        Status = ScanModuleStatuses.Available,
+        Native = true,
+        AppliesTo = [],
+        Defaults = new Dictionary<string, ScanCellDefault>(),
+        BillingModel = "none",
+        PrerequisiteKinds = [],
+    };
+
+    private static StageProfileRow NewProfileRow(string id) => new()
+    {
+        Id = id,
+        Stage = StageNames.All[4],
+        Enabled = false,
+        Mode = ScanModes.Advisory,
+        Required = false,
+        Options = new Dictionary<string, System.Text.Json.JsonElement>(),
+        Source = StageProfileSources.Default,
+        Class = "check",
+        Recommended = false,
+        Weight = 1,
+    };
+
+    private static RecoverabilityRow NewRecoverabilityRow(string id) => new()
+    {
+        Id = id,
+        Kind = RecoverabilityKinds.Cell,
+        Name = id,
+        State = RecoverabilityStates.Proven,
+        DataSource = ScanResultsSources.Demo,
+    };
+
+    private static ScenarioSummary NewScenario(string id) => new()
+    {
+        Id = id,
+        Title = id,
+        Purpose = "A scenario a test made.",
+        AppliesTo = [ScanCellTypes.Forensic],
+        Stages = [],
+        ModuleCount = 0,
     };
 }

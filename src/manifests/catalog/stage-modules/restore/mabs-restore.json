@@ -1,0 +1,59 @@
+{
+  "id": "mabs-restore",
+  "displayName": "Restore of Azure Backup Server (MABS v4) backups into the twin (optional: pre-flight only, the restore is manual)",
+  "tier": "P2",
+  "group": "hybrid-connect",
+  "status": "in-development",
+  "stage": "restore",
+  "class": "restore-provider",
+  "maturity": "ga",
+  "native": true,
+  "appliesTo": ["files"],
+  "verdictSource": "control-plane",
+  "weight": 0,
+  "prerequisites": [
+    { "id": "backup-provider", "kind": "customer-config", "description": "The backup source that this provider restores from: Azure Backup Server (MABS) backups", "values": ["mabs"] },
+    { "id": "mabs-version", "kind": "tool", "description": "The MABS server runs version 4 or later" },
+    { "id": "restore-host", "kind": "customer-config", "description": "The MABS server is a dedicated Windows Server 2022 or 2019 machine (an Azure VM, or a machine that an operator vouches for)" },
+    { "id": "os", "kind": "customer-config", "description": "The protected source is inside the MABS protection matrix; Linux guests are restored whole-VM only, so a files restore of one is outside it" },
+    { "id": "customer-config", "kind": "customer-config", "description": "The options name the MABS version, the restore host and the operating system of the source; no scriptable MABS restore is documented, so a restore ends here with the manual steps in a finding" }
+  ],
+  "defaults": {
+    "byCellType": {
+      "validation-twin": { "enabled": false, "mode": "advisory", "required": false },
+      "recovery-twin-ephemeral": { "enabled": false, "mode": "advisory", "required": false },
+      "recovery-twin-persistent": { "enabled": false, "mode": "advisory", "required": false },
+      "forensic": { "enabled": false, "mode": "advisory", "required": false },
+      "analytics": { "enabled": false, "mode": "advisory", "required": false }
+    }
+  },
+  "options": {
+    "defaults": {},
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "mabsVersion": { "type": "string", "minLength": 1 },
+        "restoreHost": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "resourceId"],
+          "properties": {
+            "kind": { "enum": ["azure-vm", "operator"] },
+            "resourceId": { "type": "string", "minLength": 1 }
+          }
+        },
+        "sourceOs": { "enum": ["windows", "linux"] }
+      }
+    }
+  },
+  "billing": { "model": "none", "unit": "restore", "notes": "The provider creates nothing today (no scriptable MABS restore is documented): there is nothing to bill" },
+  "egress": [],
+  "identityRoles": [
+    { "kind": "builtin", "name": "Reader", "scope": "source", "reason": "The provider reads the virtual machine that hosts MABS to check its operating system and power state" }
+  ],
+  "reasons": ["engine-error"],
+  "implementation": { "script": "mabs-restore.ps1" },
+  "docs": ["S04", "S05", "S07", "S13"],
+  "retires": []
+}

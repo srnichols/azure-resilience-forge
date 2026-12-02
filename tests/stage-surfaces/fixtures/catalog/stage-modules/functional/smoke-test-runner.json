@@ -1,0 +1,28 @@
+{
+  "id": "smoke-test-runner",
+  "displayName": "Application smoke test runner",
+  "tier": "P1",
+  "group": "functional-checks",
+  "status": "available",
+  "stage": "functional",
+  "class": "functional-test",
+  "maturity": "ga",
+  "native": true,
+  "appliesTo": ["environment"],
+  "verdictSource": "in-guest",
+  "weight": 1,
+  "prerequisites": [{ "id": "smoke-tests", "kind": "customer-config", "description": "Smoke-test endpoints are configured" }],
+  "defaults": { "byCellType": {
+    "validation-twin": { "enabled": false, "mode": "advisory", "required": false },
+    "recovery-twin-ephemeral": { "enabled": false, "mode": "advisory", "required": false },
+    "recovery-twin-persistent": { "enabled": false, "mode": "advisory", "required": false },
+    "forensic": { "enabled": false, "mode": "advisory", "required": false },
+    "analytics": { "enabled": false, "mode": "advisory", "required": false }
+  } },
+  "options": { "defaults": {}, "schema": { "type": "object", "additionalProperties": false } },
+  "billing": { "model": "episodic", "unit": "test", "notes": "Test execution compute" },
+  "egress": [],
+  "identityRoles": [{ "kind": "builtin", "name": "Reader", "scope": "twin-rg", "reason": "Read application endpoints" }],
+  "docs": ["S05"],
+  "retires": []
+}

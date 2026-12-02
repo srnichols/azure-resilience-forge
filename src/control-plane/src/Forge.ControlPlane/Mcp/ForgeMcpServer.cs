@@ -51,6 +51,9 @@ public static class ForgeMcpServer
             .WithTools<Tools.CatalogTools>()
             .WithTools<Tools.ForensicsTools>()
             .WithTools<Tools.ScanTools>()
+            .WithTools<Tools.StageTools>()
+            .WithTools<Tools.ProtectionTools>()
+            .WithTools<Tools.ScenarioTools>()
             // Composite agent workflows
             .WithTools<Workflows.FullOnboardingWorkflow>()
             .WithTools<Workflows.DrValidationDrillWorkflow>()

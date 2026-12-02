@@ -1,0 +1,304 @@
+{
+  "id": "azure-backup-vm",
+  "displayName": "Azure VM restore through Azure Backup (RestoreDisks into the twin, one VM or a batch)",
+  "tier": "P1",
+  "group": "azure-backup-restore",
+  "status": "in-development",
+  "stage": "restore",
+  "class": "restore-provider",
+  "maturity": "ga",
+  "native": true,
+  "appliesTo": ["vm-disk"],
+  "verdictSource": "control-plane",
+  "weight": 0,
+  "prerequisites": [
+    {
+      "id": "backup-provider",
+      "kind": "customer-config",
+      "description": "The manifest names Azure Backup as the backup source (spec.source.backupProvider azure-backup). A source that no descriptor lists is skipped as not-applicable, so a descriptor without this prerequisite is never chosen.",
+      "values": ["azure-backup"]
+    },
+    {
+      "id": "retention",
+      "kind": "customer-config",
+      "description": "A recovery point exists for the protected VM and can be restored: a point that the caller names, or the newest point that the choice of tier allows (the snapshot tier first, the vault tier when the snapshot has expired, never an archive-only point). A vault-only choice and a restore into another subscription read the newest point that has outlived its snapshot."
+    },
+    {
+      "id": "role",
+      "kind": "rbac",
+      "description": "The caller holds the actions of the restore at the vault, on the source VM and in the twin group (the one table of the provider), and for an identity-based restore the custom role Forge Backup VM Restore Target exists, is defined once and is acceptable: custom-role-missing, custom-role-ambiguous, role-definition-privileged and role-definition-invalid answer a role that is not. A role that the role helper refuses is never granted."
+    },
+    {
+      "id": "quota",
+      "kind": "quota",
+      "description": "The twin subscription has the cores for the size of the VM in the twin region, and the size is not restricted there (vm-size-unknown, sku-unknown and sku-restricted answer what cannot be read)."
+    },
+    {
+      "id": "region",
+      "kind": "region",
+      "description": "The twin lies in the region of the vault and of the protected VM. A Cross Region Restore needs facts that nobody has observed yet, so a request in another region is unavailable(region) until a live one exists."
+    },
+    {
+      "id": "target-group",
+      "kind": "customer-config",
+      "description": "The twin group exists, and is neither the source CELL group, a protected group nor the group of the vault."
+    },
+    {
+      "id": "target-vnet",
+      "kind": "network",
+      "description": "The twin network is readable and lies in the twin group, and its compute subnet is the one subnet whose name ends in -compute, or the option subnetId names a subnet of that network."
+    },
+    {
+      "id": "key-access",
+      "kind": "customer-config",
+      "description": "An encrypted source (Azure Disk Encryption or a customer-managed key) has the proof of access to its key that a restore needs; without the proof the restore is unavailable and nothing is created."
+    },
+    {
+      "id": "vault-identity",
+      "kind": "customer-config",
+      "description": "The vault has a system-assigned identity when the restore runs as the vault (the closed staging profile, or restoreIdentity vault-system-identity). Forge never enables an identity on a vault."
+    },
+    {
+      "id": "staging-storage",
+      "kind": "customer-config",
+      "description": "The run-scoped staging storage account can be made in the twin region. The closed profile (no shared key) needs the identity of the vault (closed-needs-vault-identity). The reason is not in the canonical registry, so a result that carries it has exactly one warning."
+    },
+    {
+      "id": "csr-constraint",
+      "kind": "customer-config",
+      "description": "A restore into another subscription is allowed by Cross Subscription Restore only for a vault-tier point of a source that is not encrypted with Azure Disk Encryption or a customer-managed key and has no unmanaged disk, when the vault state is Enabled and both tenants are the same. A fact that is not given is unknown and refuses. The check is added to the result only when it is unavailable."
+    },
+    {
+      "id": "shell-incompatible",
+      "kind": "customer-config",
+      "description": "options.warmShell.mode require: a pre-staged warm shell VM that the restored OS disk fits (same size, zone and OS type, stopped or stoppable). None ends the call with failure shell-incompatible after the restore, and the call removes what it made. Mode prefer falls back to the attach path with the finding warm-shell-skipped."
+    }
+  ],
+  "defaults": {
+    "byCellType": {
+      "validation-twin": { "enabled": true, "mode": "advisory", "required": false },
+      "recovery-twin-ephemeral": { "enabled": true, "mode": "gate", "required": true },
+      "recovery-twin-persistent": { "enabled": true, "mode": "gate", "required": true },
+      "forensic": { "enabled": true, "mode": "gate", "required": true },
+      "analytics": { "enabled": false, "mode": "advisory", "required": false }
+    }
+  },
+  "options": {
+    "defaults": {
+      "vmCreation": "attach",
+      "stagingProfile": "closed",
+      "restoreIdentity": "auto",
+      "timeoutMinutes": 360,
+      "propagationBudgetSeconds": 900,
+      "scheduler": "Threads"
+    },
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "sourceVmId": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The id of the protected VM (/subscriptions/<id>/resourceGroups/<group>/providers/Microsoft.Compute/virtualMachines/<name>). Required for one VM; not given together with sourceVmIds."
+        },
+        "sourceVmIds": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 100,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 },
+          "description": "The ids of 1 to 100 protected VMs, none twice (letter case ignored). One id is the single flow; two or more are a batch: each VM restores in a wave of its own context, the batch shares one staging account and one role grant, each VM chooses its own point by selection, tierPreference and at, and the one result carries the oldest point and the batch RTO. A batch takes no index, no warmShell and no named point."
+        },
+        "vaultId": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The id of the Recovery Services vault that protects the VM. Required."
+        },
+        "vmCreation": {
+          "type": "string",
+          "enum": ["attach", "backup-service"],
+          "description": "attach makes the NIC and the VM in the twin group from the restored disks (default). backup-service lets the Backup service make the VM and is never an automatic fallback."
+        },
+        "stagingProfile": {
+          "type": "string",
+          "enum": ["closed", "shared-key"],
+          "description": "The run-scoped staging storage account: closed (default) has no shared key and needs the identity of the vault; shared-key allows the key access that the restore of a VM documents."
+        },
+        "restoreIdentity": {
+          "type": "string",
+          "enum": ["auto", "caller", "vault-system-identity"],
+          "description": "Who restores: auto takes the identity of the vault when it has a suitable one, caller assigns nothing and relies on the role pre-flight (the rights of the operator), vault-system-identity grants the custom role Forge Backup VM Restore Target to the system identity of the vault for the length of the restore."
+        },
+        "diskEncryptionSetId": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The id of a disk encryption set that the restored disks use."
+        },
+        "subnetId": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The id of a subnet of the virtual network of the twin; without it the provider takes the one subnet whose name ends in -compute."
+        },
+        "recoveryPoint": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": { "type": "string", "minLength": 1, "description": "The id of the recovery point (its full ARM id). A named point is read as it is and still passes the eligibility." },
+            "selection": { "type": "string", "enum": ["latest", "at"], "description": "latest (default) or at, which needs the member at." },
+            "tierPreference": { "type": "string", "enum": ["snapshot", "vault", "any"], "description": "snapshot and any prefer the snapshot tier and fall back to the vault tier with a finding; vault asks for the vault tier only (the newest point that has outlived its snapshot)." },
+            "at": { "type": "string", "minLength": 1, "description": "An instant with a zone (Z or an offset) for selection at." }
+          },
+          "description": "The choice of the recovery point; a member that is not given here is read from spec.restore.recoveryPoint of the manifest."
+        },
+        "timeoutMinutes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1440,
+          "description": "The time that the provider waits for the restore job, from its start; the deadline of the stage may be earlier. A running job is never cancelled."
+        },
+        "propagationBudgetSeconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3600,
+          "description": "The time that the provider waits for the role of the vault identity to take effect."
+        },
+        "index": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 499,
+          "default": 0,
+          "description": "The place of the VM in a batch, which makes the names of the VM, its NIC and the staging account. 0 is the single flow. Not given for a batch: the index of a VM of a batch is its place in sourceVmIds."
+        },
+        "warmShell": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "mode": { "type": "string", "enum": ["off", "prefer", "require"], "description": "off (default) never uses a warm shell. prefer swaps the restored OS disk into a compatible pre-staged shell and otherwise attaches as usual. require ends the call with failure shell-incompatible when none is compatible." },
+            "vmId": { "type": "string", "minLength": 1, "description": "The id of the shell VM to use; without it the provider looks in the twin group." },
+            "stopBeforeSwap": { "type": "boolean", "default": true, "description": "Stop the shell before the swap (default true)." }
+          },
+          "description": "The warm shell with a disk swap. Not for a batch and not with vmCreation backup-service. A swap consumes the shell: the restored disks stay attached to it until someone detaches them. unverified: no swap was run against a service."
+        },
+        "scheduler": {
+          "type": "string",
+          "enum": ["Threads", "InProcess"],
+          "description": "How the waves of a batch run: Threads (default) runs the restores in parallel in runspaces; the fallback InProcess runs the items one after the other, so a batch then takes the sum of the restore times. unverified: the real block under Threads was never run against a service."
+        },
+        "sharedScope": {
+          "type": "boolean",
+          "default": false,
+          "description": "PRIVATE: the signal of a batch to its items (the staging account and the role belong to the batch). Never set by a caller or an example; an item that finds no staging account of its run fails with staging-storage."
+        }
+      }
+    }
+  },
+  "billing": {
+    "model": "none",
+    "unit": "restore",
+    "notes": "Forge adds no charge. The customer pays for what Azure Backup keeps (the snapshot-tier and vault-tier storage of the recovery points and the protected-instance fee), and for the restored disks, the NIC, the VM and the run-scoped staging storage account in the twin group, which live until the twin expires or is swept. A batch shares one staging account and reports the oldest recovery point and the batch RTO. unverified: the measured cost and duration come from a live run."
+  },
+  "egress": [],
+  "identityRoles": [
+    {
+      "kind": "builtin",
+      "name": "Backup Operator",
+      "scope": "vault",
+      "reason": "Starts the restore and reads the protected item, its recovery points and its jobs in the Recovery Services vault. A standing assignment that the customer makes once at the vault: Forge only verifies it and never assigns it."
+    },
+    {
+      "kind": "builtin",
+      "name": "Reader",
+      "scope": "source",
+      "reason": "Reads the protected VM, the compute SKUs and the usages of the subscription, and the subscription itself when the twin is in another one. A standing assignment of the customer, only verified."
+    },
+    {
+      "kind": "custom",
+      "name": "Forge Backup VM Restore Target",
+      "scope": "twin-rg",
+      "actions": [
+        "Microsoft.Compute/disks/beginGetAccess/action",
+        "Microsoft.Compute/disks/endGetAccess/action",
+        "Microsoft.Compute/disks/read",
+        "Microsoft.Compute/disks/write",
+        "Microsoft.Resources/subscriptions/resourceGroups/read",
+        "Microsoft.Storage/storageAccounts/blobServices/containers/read",
+        "Microsoft.Storage/storageAccounts/blobServices/containers/write",
+        "Microsoft.Storage/storageAccounts/blobServices/read",
+        "Microsoft.Storage/storageAccounts/read"
+      ],
+      "reason": "The role of the system identity of the vault for the length of one restore, granted by the role helper and read by its name: the Backup service writes the restored disks into the twin group and the staging storage account. Every action is the service's own use: documented only, no call of Forge needs one."
+    },
+    {
+      "kind": "custom",
+      "name": "Forge Backup VM Twin Writer",
+      "scope": "twin-rg",
+      "actions": [
+        "Microsoft.Compute/disks/delete",
+        "Microsoft.Compute/disks/read",
+        "Microsoft.Compute/disks/write",
+        "Microsoft.Compute/virtualMachines/deallocate/action",
+        "Microsoft.Compute/virtualMachines/delete",
+        "Microsoft.Compute/virtualMachines/read",
+        "Microsoft.Compute/virtualMachines/start/action",
+        "Microsoft.Compute/virtualMachines/write",
+        "Microsoft.Network/networkInterfaces/delete",
+        "Microsoft.Network/networkInterfaces/read",
+        "Microsoft.Network/networkInterfaces/write",
+        "Microsoft.Network/virtualNetworks/read",
+        "Microsoft.Network/virtualNetworks/subnets/join/action",
+        "Microsoft.Resources/subscriptions/resourceGroups/read",
+        "Microsoft.Resources/tags/read",
+        "Microsoft.Storage/storageAccounts/delete",
+        "Microsoft.Storage/storageAccounts/read",
+        "Microsoft.Storage/storageAccounts/write"
+      ],
+      "reason": "Forge's own writes and removals in the twin group: the tags of the restored disks, the NIC, the VM, the staging account and what the cleanup handlers remove (no Microsoft.Authorization action: the delegation of the role helper covers those). The provider assigns it to nobody: the operator, or a restricted principal that the operator names, holds it. deallocate and start are the warm shell only. The role includes two actions that no recorded call needs: Microsoft.Network/virtualNetworks/subnets/join/action (the check that a network interface in a subnet makes) and Microsoft.Resources/subscriptions/resourceGroups/read (asked by the role pre-flight of the provider at the twin group): documented only, and the observed built-in roles Virtual Machine Contributor and Reader hold them."
+    }
+  ],
+  "implementation": { "script": "azure-backup-vm.ps1" },
+  "reasons": [
+    "vault-id-missing",
+    "recovery-point-missing",
+    "recovery-point-invalid",
+    "recovery-point-not-of-vault",
+    "recovery-point-of-another-vm",
+    "recovery-point-not-found",
+    "recovery-point-unusable",
+    "no-recovery-point",
+    "protected-item-not-found",
+    "recovery-point-list-incomplete",
+    "recovery-point-preference-invalid",
+    "recovery-point-at-invalid",
+    "retention-no-usable-copy",
+    "retention-tier-gone",
+    "custom-role-missing",
+    "custom-role-ambiguous",
+    "role-definition-privileged",
+    "role-definition-invalid",
+    "vm-size-unknown",
+    "sku-unknown",
+    "sku-restricted",
+    "region-unknown",
+    "region-mismatch",
+    "target-group-unknown",
+    "subnet-unresolved",
+    "subnet-ambiguous",
+    "target-vnet-unknown",
+    "no-system-identity",
+    "closed-needs-vault-identity",
+    "twin-region-unknown",
+    "subscription-unknown",
+    "cross-tenant",
+    "csr-snapshot-tier",
+    "csr-tier-unknown",
+    "csr-vault-disabled",
+    "csr-vault-permanently-disabled",
+    "csr-vault-state-unknown",
+    "csr-ade",
+    "csr-cmk",
+    "csr-unmanaged-disk",
+    "csr-fact-unknown"
+  ],
+  "docs": ["S04", "S05"],
+  "retires": []
+}

@@ -1,0 +1,9 @@
+{
+  "spec": {
+    "validation": {
+      "integrity": {
+        "filesystem-check": { "enabled": false }
+      }
+    }
+  }
+}

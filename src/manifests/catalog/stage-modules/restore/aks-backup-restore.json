@@ -1,0 +1,171 @@
+{
+  "id": "aks-backup-restore",
+  "displayName": "AKS restore (Azure Files: same subscription and region)",
+  "tier": "P3",
+  "group": "data-service-restore",
+  "status": "in-development",
+  "stage": "restore",
+  "class": "restore-provider",
+  "maturity": "ga",
+  "native": true,
+  "appliesTo": ["container"],
+  "verdictSource": "control-plane",
+  "weight": 0,
+  "prerequisites": [
+    {
+      "id": "customer-config",
+      "kind": "customer-config",
+      "description": "options.sourceResourceId names the Azure Backup instance (Microsoft.DataProtection/backupVaults/backupInstances) of the source cluster, which no discovery finds, and the other options are valid. The restore leaves resources in the staging resource group that no ref of the run names (stagingResidue: residue), so a vault-tier recovery point is unavailable as shipped; operational-tier recovery points are not affected."
+    },
+    {
+      "id": "retention",
+      "kind": "customer-config",
+      "description": "The requested time lies between the oldest recovery point of the backup instance and now; without a time the newest recovery point is restored, and with one the nearest recovery point at or before it."
+    },
+    {
+      "id": "region",
+      "kind": "region",
+      "description": "The twin lies in the region of the backups: the operational tier restores only into the region of the backups, and the paired region is never accepted (cross-region restore is another restore action that this provider does not call)."
+    },
+    {
+      "id": "target-group",
+      "kind": "customer-config",
+      "description": "The twin resource group exists and carries the tags of this run."
+    },
+    {
+      "id": "target-vnet",
+      "kind": "network",
+      "description": "options.nodeSubnetId names a subnet of the twin network that can hold the node of the new cluster and is not the private-endpoint subnet. The twin builds no compute subnet today, so without the option the call is unavailable and nothing is created."
+    },
+    {
+      "id": "quota",
+      "kind": "quota",
+      "description": "The regional vCPU quota covers the one node of the new cluster: options.nodeVmSize, or by default the smallest virtual machine size of the region with at least two cores and 4096 MB of memory."
+    },
+    {
+      "id": "private-endpoint",
+      "kind": "network",
+      "description": "A Backup vault that denies public network access has an approved private endpoint connection; without one the call is unavailable(private-endpoint) with the reason no-private-endpoint or private-endpoint-not-approved. A vault that has no publicNetworkAccess member, or says Enabled, passes; any other value, or one that is not a text, is unavailable with the reason vault-network-unreadable. Both members are unverified for a Backup vault."
+    },
+    {
+      "id": "private-dns",
+      "kind": "network",
+      "description": "The private DNS zone of a Backup vault that denies public network access can be resolved. The shared pre-flight reads Recovery Services vaults only, so this provider does not evaluate the zone of a Backup vault: a vault that denies public network access behind an approved private endpoint is unavailable(private-dns) with the reason private-dns-not-evaluated, and as built a Backup vault that denies public network access is never usable. A publicNetworkAccess value that is neither Enabled nor Disabled is unavailable with the reason vault-network-unreadable."
+    },
+    {
+      "id": "csr-constraint",
+      "kind": "customer-config",
+      "description": "Azure Files volumes restore only within the same subscription and region. SMB shares only, publicly reachable shares only, at most 25,000 files. With options.includeAzureFiles true (the default), a twin in another subscription or region than the source cluster is unavailable; with false the disk volumes and the cluster resources are restored and the exclusion is a finding of category recovery and severity medium."
+    },
+    {
+      "id": "role",
+      "kind": "rbac",
+      "description": "The operator holds the actions of the restore at the Backup vault and the writes of the call in the twin group, and the Backup vault has a system-assigned identity. Two Contributor roles are granted by the operator and verified; Forge never grants it: the Contributor role of the identity of the new cluster on the snapshot resource group (the twin group) and, for a vault-tier recovery point, the Contributor role of the identity of the Backup vault on the staging resource group (the twin group). A system-assigned identity is created by the run and cannot hold the first one beforehand, so the call ends unavailable(role) until options.clusterIdentityId names a user-assigned identity that holds it."
+    }
+  ],
+  "defaults": {
+    "byCellType": {
+      "validation-twin": { "enabled": false, "mode": "advisory", "required": false },
+      "recovery-twin-ephemeral": { "enabled": false, "mode": "advisory", "required": false },
+      "recovery-twin-persistent": { "enabled": false, "mode": "advisory", "required": false },
+      "forensic": { "enabled": false, "mode": "advisory", "required": false },
+      "analytics": { "enabled": false, "mode": "advisory", "required": false }
+    }
+  },
+  "options": {
+    "defaults": {
+      "includeAzureFiles": true,
+      "pollSeconds": 30,
+      "timeoutMinutes": 360
+    },
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "sourceResourceId": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The ARM id of the Azure Backup instance (Microsoft.DataProtection/backupVaults/backupInstances) of the source cluster. Required in practice: Resource Graph keeps backup instances in a table of its own, so no discovery finds one."
+        },
+        "backupVaultId": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The ARM id of the Backup vault of that instance, when it is given; it must be the vault that the instance id begins with."
+        },
+        "nodeVmSize": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The virtual machine size of the one node of the new cluster; the default is the smallest size of the region with at least two cores and 4096 MB of memory."
+        },
+        "nodeSubnetId": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The exact ARM id of a subnet of the twin network that holds the node of the new cluster; the twin builds no compute subnet, so a lab or the customer names one."
+        },
+        "clusterIdentityId": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The ARM id of a user-assigned managed identity that an operator prepared with the standing Contributor role on the snapshot resource group; without it the new cluster has a system-assigned identity and the call ends unavailable(role)."
+        },
+        "includeAzureFiles": {
+          "type": "boolean",
+          "description": "True (the default) restores the Azure Files volumes too, which works only within the same subscription and region; false restores the disk volumes and the cluster resources and records the exclusion as a finding."
+        },
+        "pollSeconds": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 3600,
+          "description": "Seconds between two reads while the provider waits."
+        },
+        "timeoutMinutes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1440,
+          "description": "Minutes after which the call ends unavailable(timeout) with the refs it created; a running restore job is never cancelled."
+        }
+      }
+    }
+  },
+  "billing": {
+    "model": "episodic",
+    "unit": "restore",
+    "notes": "A new AKS cluster bills its node VM until the end-of-drill cleanup removes it, and the storage account of the Backup Extension (and, for a vault-tier restore, a temporary staging account) bills its storage until it is removed; the Azure Backup restore itself is billed by Azure Backup."
+  },
+  "egress": [],
+  "identityRoles": [
+    {
+      "kind": "builtin",
+      "name": "Backup Operator",
+      "scope": "vault",
+      "reason": "The operator triggers the restore and reads the recovery points and the jobs of the Backup vault: a standing role that the customer grants and the role pre-flight verifies; Forge never grants it."
+    },
+    {
+      "kind": "builtin",
+      "name": "Reader",
+      "scope": "twin-rg",
+      "reason": "The identity of the Backup vault reads the new cluster and the snapshot resource group (the twin group) for an operational-tier restore; given through the role helper for the length of the restore and revoked in the finally block."
+    },
+    {
+      "kind": "builtin",
+      "name": "Storage Account Contributor",
+      "scope": "storage",
+      "reason": "The identity of the Backup vault manages the staging storage account of a vault-tier restore; given through the role helper for the length of the restore and revoked in the finally block."
+    },
+    {
+      "kind": "builtin",
+      "name": "Storage Blob Data Owner",
+      "scope": "storage",
+      "reason": "The identity of the Backup vault reads and writes the blobs of the staging storage account of a vault-tier restore; given through the role helper for the length of the restore and revoked in the finally block."
+    },
+    {
+      "kind": "builtin",
+      "name": "Storage Blob Data Contributor",
+      "scope": "storage",
+      "reason": "The identity of the Backup Extension writes the blobs of its own storage account and, for a vault-tier restore, of the staging account; given through the role helper for the length of the restore and revoked in the finally block."
+    }
+  ],
+  "implementation": { "script": "aks-backup-restore.ps1" },
+  "reasons": ["timeout", "engine-error"],
+  "docs": ["S01", "S05", "S06", "S12"],
+  "retires": []
+}

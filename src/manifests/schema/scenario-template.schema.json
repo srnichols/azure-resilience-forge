@@ -1,0 +1,127 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/srnichols/azure-resilience-forge/main/src/manifests/schema/scenario-template.schema.json",
+  "title": "Scenario template",
+  "description": "A bounded module overlay for a named recovery or validation scenario. The scenario validator also enforces the total 60-module limit across all stages.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "title", "purpose", "appliesTo", "stages", "defaults", "docs"],
+  "properties": {
+    "id": { "$ref": "#/$defs/scenarioId" },
+    "title": { "$ref": "#/$defs/text" },
+    "purpose": { "$ref": "#/$defs/text", "maxLength": 1024 },
+    "appliesTo": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 5,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/cellType" }
+    },
+    "stages": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "maxProperties": 8,
+      "properties": {
+        "protect": { "$ref": "#/$defs/stage" },
+        "deploy": { "$ref": "#/$defs/stage" },
+        "restore": { "$ref": "#/$defs/stage" },
+        "integrity": { "$ref": "#/$defs/stage" },
+        "scan": { "$ref": "#/$defs/stage" },
+        "functional": { "$ref": "#/$defs/stage" },
+        "score": { "$ref": "#/$defs/stage" },
+        "respond": { "$ref": "#/$defs/stage" }
+      }
+    },
+    "defaults": { "$ref": "#/$defs/defaults" },
+    "docs": {
+      "type": "array",
+      "maxItems": 20,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/httpsUri" }
+    }
+  },
+  "$defs": {
+    "scenarioId": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{1,62}(?![\\s\\S])"
+    },
+    "moduleId": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{0,63}(?![\\s\\S])"
+    },
+    "cellType": {
+      "enum": ["validation-twin", "recovery-twin-ephemeral", "recovery-twin-persistent", "forensic", "analytics"]
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "pattern": "^[^\\p{C}\\p{Z}](?:[^\\p{C}]*[^\\p{C}\\p{Z}])?(?![\\s\\S])"
+    },
+    "httpsUri": {
+      "type": "string",
+      "minLength": 13,
+      "maxLength": 500,
+      "pattern": "^https://[^\\s]+(?![\\s\\S])"
+    },
+    "stage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["modules"],
+      "properties": {
+        "modules": {
+          "type": "object",
+          "maxProperties": 30,
+          "propertyNames": { "$ref": "#/$defs/moduleId" },
+          "additionalProperties": { "$ref": "#/$defs/entry" }
+        }
+      }
+    },
+    "entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["enabled"],
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "mode": { "enum": ["gate", "advisory"] },
+        "required": { "type": "boolean" },
+        "options": { "type": "object", "maxProperties": 32 }
+      },
+      "if": {
+        "properties": { "required": { "const": true } },
+        "required": ["required"]
+      },
+      "then": {
+        "required": ["mode"],
+        "properties": { "mode": { "const": "gate" } }
+      }
+    },
+    "defaults": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schedule": { "$ref": "#/$defs/scheduleDefault" },
+        "restore": { "$ref": "#/$defs/restoreDefault" }
+      }
+    },
+    "scheduleDefault": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["frequency"],
+      "properties": { "frequency": { "enum": ["weekly", "monthly", "quarterly"] } }
+    },
+    "restoreDefault": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["recoveryPoint"],
+      "properties": { "recoveryPoint": { "$ref": "#/$defs/recoveryPointDefault" } }
+    },
+    "recoveryPointDefault": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tierPreference"],
+      "properties": { "tierPreference": { "enum": ["snapshot", "vault", "any"] } }
+    }
+  }
+}

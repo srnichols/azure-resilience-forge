@@ -75,6 +75,15 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- The stage-module descriptors (StageModuleCatalogService) and the scenario templates that scripts/Sync-StageCatalog.ps1
+         copies for the same reason as the scan engine descriptors above, and the sample results of the demo (DemoStageSamples), which the
+         control plane owns and no script writes. StageCatalogParityTests proves the copies equal their sources and that the build delivers them. -->
+    <Content Update="Catalog\stage-modules\**\*.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Update="Catalog\scenarios\*.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Update="Catalog\demo-results\*.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
     <!-- The tests reach the services' internal concurrency helpers (ConcurrentStore, KeyedLock) and the demo
          scenario hooks (Seed*, ClearSeed) to recreate a change that lands between a read and a write. -->
     <InternalsVisibleTo Include="Forge.ControlPlane.Tests" />

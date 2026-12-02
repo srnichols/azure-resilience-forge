@@ -24,8 +24,11 @@ public class PlatformTools
         ["manifest"] = "BCDR manifest operations",
         ["platform"] = "Platform health and capability discovery",
         ["plugin"] = "Partner plugin health and lifecycle",
+        ["protection"] = "Protection posture of a CELL: vaults, protected items and findings",
         ["recovery"] = "Clean room activation and attestation",
         ["scan"] = "Scan engine modules, profiles and coverage",
+        ["scenario"] = "Scenario templates and what applying one to a manifest would do",
+        ["stage"] = "Stage modules of a drill and the profile of one stage",
         ["workflow"] = "Composite multi-step operations",
     }.ToFrozenDictionary(StringComparer.Ordinal);
 

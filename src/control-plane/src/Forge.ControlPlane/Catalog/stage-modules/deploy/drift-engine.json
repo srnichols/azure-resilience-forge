@@ -1,0 +1,145 @@
+{
+  "id": "drift-engine",
+  "displayName": "Twin drift engine",
+  "tier": "P2",
+  "group": "twin-fidelity",
+  "status": "in-development",
+  "stage": "deploy",
+  "class": "twin-builder",
+  "maturity": "ga",
+  "native": true,
+  "appliesTo": ["environment"],
+  "verdictSource": "control-plane",
+  "weight": 1,
+  "prerequisites": [
+    { "id": "customer-config", "kind": "customer-config", "description": "The options, the source resource group (spec.source.production of the manifest, else the source resource group of the run) and the twin resource group are valid, the twin plan of the twin builder exists and names the twin resource group, and with sourceFrom topology the topology document of the topology reader exists" },
+    { "id": "role", "kind": "rbac", "description": "The identity of the run can read the source resource group and the twin resource group (the Reader role on each), so that Azure Resource Graph answers for both" }
+  ],
+  "reasons": ["drift-side-unreadable", "twin-not-provisioned", "max-items"],
+  "defaults": {
+    "byCellType": {
+      "validation-twin": { "enabled": false, "mode": "advisory", "required": false },
+      "recovery-twin-ephemeral": { "enabled": false, "mode": "advisory", "required": false },
+      "recovery-twin-persistent": { "enabled": false, "mode": "advisory", "required": false },
+      "forensic": { "enabled": false, "mode": "advisory", "required": false },
+      "analytics": { "enabled": false, "mode": "advisory", "required": false }
+    }
+  },
+  "options": {
+    "defaults": {
+      "profile": "isolated-twin",
+      "warnPercent": 20,
+      "criticalPercent": 50,
+      "thresholdBasis": "ratio",
+      "weights": { "networking": 20, "sku-size": 15, "encryption": 20, "tags": 10, "rbac": 25, "policies": 10 },
+      "categories": ["networking", "sku-size", "encryption", "tags", "rbac", "policies"],
+      "ignoredFields": ["id", "etag", "createdTime", "changedTime", "location", "provisioningState", "resourceGuid"],
+      "ignoredTagValues": ["forge-cell-id", "forge-cell-type", "forge-created-date"],
+      "sourceFrom": "live",
+      "convergeSeconds": 120,
+      "maxItems": 500
+    },
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "profile": {
+          "enum": ["isolated-twin", "full"],
+          "description": "isolated-twin marks rbac and policies not-applicable by design; full also compares the role assignments and the non-compliant policy states of the two groups."
+        },
+        "warnPercent": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100,
+          "description": "A drift above this percentage is warn. It must be below criticalPercent (the engine checks that; a schema cannot compare two members)."
+        },
+        "criticalPercent": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100,
+          "description": "A drift above this percentage is critical."
+        },
+        "thresholdBasis": {
+          "enum": ["ratio", "weighted"],
+          "description": "The score that the thresholds judge: the changed controls over the compared controls (ratio), or the weighted score."
+        },
+        "weights": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["networking", "sku-size", "encryption", "tags", "rbac", "policies"],
+          "properties": {
+            "networking": { "type": "number", "minimum": 0 },
+            "sku-size": { "type": "number", "minimum": 0 },
+            "encryption": { "type": "number", "minimum": 0 },
+            "tags": { "type": "number", "minimum": 0 },
+            "rbac": { "type": "number", "minimum": 0 },
+            "policies": { "type": "number", "minimum": 0 }
+          },
+          "anyOf": [
+            { "properties": { "networking": { "exclusiveMinimum": 0 } } },
+            { "properties": { "sku-size": { "exclusiveMinimum": 0 } } },
+            { "properties": { "encryption": { "exclusiveMinimum": 0 } } },
+            { "properties": { "tags": { "exclusiveMinimum": 0 } } },
+            { "properties": { "rbac": { "exclusiveMinimum": 0 } } },
+            { "properties": { "policies": { "exclusiveMinimum": 0 } } }
+          ],
+          "description": "One weight for each of the six categories, each a number that is not negative, with a sum above 0."
+        },
+        "categories": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 6,
+          "uniqueItems": true,
+          "items": { "enum": ["networking", "sku-size", "encryption", "tags", "rbac", "policies"] },
+          "description": "The categories to compare. A category that is left out is not-applicable (not-selected) and is not scored."
+        },
+        "ignoredFields": {
+          "type": "array",
+          "maxItems": 256,
+          "items": { "type": "string", "minLength": 1, "maxLength": 512 },
+          "allOf": [
+            { "contains": { "const": "id" } },
+            { "contains": { "const": "etag" } },
+            { "contains": { "const": "createdTime" } },
+            { "contains": { "const": "changedTime" } },
+            { "contains": { "const": "location" } },
+            { "contains": { "const": "provisioningState" } },
+            { "contains": { "const": "resourceGuid" } }
+          ],
+          "description": "The member names that are never compared, at any depth. The seven fields of the default list must stay in it; add fields after them."
+        },
+        "ignoredTagValues": {
+          "type": "array",
+          "maxItems": 256,
+          "items": { "type": "string", "minLength": 1, "maxLength": 512 },
+          "description": "The tags whose value is not compared (their presence still is): the tags that differ by design, such as the id of the cell."
+        },
+        "sourceFrom": {
+          "enum": ["live", "topology"],
+          "description": "live reads the source group now; topology takes the source from the document of the topology reader, and then the categories that the document cannot describe (encryption, tags, and in the full profile rbac and policies) are unknown and the result is partial."
+        },
+        "convergeSeconds": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 600,
+          "description": "How long to wait for the twin to show the resources that the twin plan builds (Resource Graph lags the deployment by seconds). 0 reads once."
+        },
+        "maxItems": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2000,
+          "description": "The most rows that each query keeps. A query with more rows is cut, the category that it feeds is unknown (max-items) and the result is partial."
+        }
+      }
+    }
+  },
+  "billing": { "model": "none", "unit": "query", "notes": "Read-only Azure Resource Graph queries (two to eight per run, more when a query is tried again after an HTTP 429, and a few more while the twin converges); Resource Graph is not billed" },
+  "egress": [],
+  "identityRoles": [
+    { "kind": "builtin", "name": "Reader", "scope": "source", "reason": "Azure Resource Graph returns the resources, role assignments and policy states of the source resource group that the identity can read" },
+    { "kind": "builtin", "name": "Reader", "scope": "twin-rg", "reason": "Azure Resource Graph returns the resources, role assignments and policy states of the twin resource group that the identity can read" }
+  ],
+  "implementation": { "script": "drift-engine.ps1" },
+  "docs": ["S01", "S05", "S06"],
+  "retires": []
+}

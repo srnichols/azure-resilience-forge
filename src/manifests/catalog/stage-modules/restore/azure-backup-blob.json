@@ -1,0 +1,267 @@
+{
+  "id": "azure-backup-blob",
+  "displayName": "Azure Blob restore through Azure Backup (vaulted backup containers into a run-scoped account in the twin)",
+  "tier": "P1",
+  "group": "azure-backup-restore",
+  "status": "in-development",
+  "stage": "restore",
+  "class": "restore-provider",
+  "maturity": "ga",
+  "native": true,
+  "appliesTo": ["files"],
+  "verdictSource": "control-plane",
+  "weight": 0,
+  "prerequisites": [
+    {
+      "id": "backup-provider",
+      "kind": "customer-config",
+      "description": "The manifest names Azure Backup as the backup source (spec.source.backupProvider azure-backup). A source that no descriptor lists is skipped as not-applicable, so a descriptor without this prerequisite is never chosen.",
+      "values": ["azure-backup"]
+    },
+    {
+      "id": "customer-config",
+      "kind": "customer-config",
+      "description": "The options are whole and valid: the id of the Backup vault and of the source storage account, the containers (at most 100, required for a vaulted backup: containers-required), the prefixes (at most 5), the staging profile, the bounds of the timeout, of the role budget and of the index, and a choice of recovery point that is made of known words. The Backup instance of the source account must be found in the vault, once, and the target is never the source (target-is-source). A bad option is a refusal that names it."
+    },
+    {
+      "id": "in-place-only",
+      "kind": "customer-config",
+      "description": "An operational backup of Blob restores only in place, which would write to the source, and a drill never writes to the source: it is unavailable(in-place-only), the restorable ranges are read, and the real run says so with the finding blob-operational-range. Only a vaulted backup restores into the twin."
+    },
+    {
+      "id": "retention",
+      "kind": "customer-config",
+      "description": "A vaulted recovery point exists in the vault for the Backup instance of the source account (the vault tier is the only tier that a Blob drill restores), or the point that the caller names belongs to the vault."
+    },
+    {
+      "id": "vault-identity",
+      "kind": "customer-config",
+      "description": "The Backup vault has a system-assigned identity, which is the principal of the role grant at the target account (system-identity-missing). Forge never enables an identity on a vault."
+    },
+    {
+      "id": "role",
+      "kind": "rbac",
+      "description": "The caller holds the actions of the restore at the Backup vault and in the twin group (the one table of the provider), and the custom role Forge Backup Blob Restore Target exists, is defined once and is acceptable: custom-role-missing, custom-role-ambiguous, role-definition-privileged and role-definition-invalid answer a role that is not. A role that the role helper refuses, the built-in Storage Account Backup Contributor among them, is never granted."
+    },
+    {
+      "id": "private-endpoint",
+      "kind": "network",
+      "description": "The Backup vault is reachable from the twin: its public network access is Enabled, or names no setting (a documented Backup vault has none: unverified), or a private endpoint is approved. A word that is not exactly Enabled or Disabled is vault-network-unreadable. The rule is the one reader of AzureBackupRest, which the provider uses when the vault reader answers vault-id-invalid for a Backup vault."
+    },
+    {
+      "id": "private-dns",
+      "kind": "network",
+      "description": "When the vault is reached through a private endpoint, the twin resolves its private DNS zones. The vault answer does not hold the zone, so the check says private-dns-not-evaluated for a vault with an approved endpoint and passes for a vault that is reached publicly."
+    },
+    {
+      "id": "region",
+      "kind": "region",
+      "description": "The twin lies in the region of the vault, which is also the region of the run-scoped target account. A Cross Region Restore is unavailable(region) until a live one exists. Added to the result only when it is unavailable."
+    },
+    {
+      "id": "target-group",
+      "kind": "customer-config",
+      "description": "The twin group exists, and is neither the source CELL group, a protected group nor the group of the vault. Added to the result only when it is unavailable."
+    },
+    {
+      "id": "csr-constraint",
+      "kind": "customer-config",
+      "description": "A restore into another subscription is allowed by Cross Subscription Restore only for a vault-tier point, when the vault state is Enabled and both tenants are the same. A fact that is not given is unknown and refuses. The check is added to the result only when it is unavailable."
+    },
+    {
+      "id": "timeout",
+      "kind": "customer-config",
+      "description": "The deadline of the call has not passed when the pre-flight starts: a pre-flight that is past it is unavailable(timeout) and reads nothing else."
+    }
+  ],
+  "defaults": {
+    "byCellType": {
+      "validation-twin": { "enabled": false, "mode": "advisory", "required": false },
+      "recovery-twin-ephemeral": { "enabled": false, "mode": "advisory", "required": false },
+      "recovery-twin-persistent": { "enabled": false, "mode": "advisory", "required": false },
+      "forensic": { "enabled": false, "mode": "advisory", "required": false },
+      "analytics": { "enabled": false, "mode": "advisory", "required": false }
+    }
+  },
+  "options": {
+    "defaults": {
+      "stagingProfile": "closed",
+      "timeoutMinutes": 360,
+      "propagationBudgetSeconds": 900
+    },
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "vaultId": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The id of the Backup vault (Microsoft.DataProtection/backupVaults) that protects the account. Required."
+        },
+        "sourceStorageAccountId": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The id of the protected storage account (Microsoft.Storage/storageAccounts). Required."
+        },
+        "containers": {
+          "type": "array",
+          "maxItems": 100,
+          "items": { "type": "string", "minLength": 3, "maxLength": 63 },
+          "description": "The containers to restore, at most 100, by their names. Required for a vaulted backup: a restore with no container is refused (containers-required)."
+        },
+        "prefixes": {
+          "type": "array",
+          "maxItems": 5,
+          "items": { "type": "string", "minLength": 1, "maxLength": 1024 },
+          "description": "Blob name prefixes to restore, at most 5; none restores whole containers."
+        },
+        "stagingProfile": {
+          "type": "string",
+          "enum": ["closed", "shared-key"],
+          "description": "The run-scoped target account: closed (default) has no shared key; shared-key allows the key access that the restore documents."
+        },
+        "recoveryPoint": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": { "type": "string", "minLength": 1, "description": "The id of the recovery point (its full ARM id). It must belong to the vault (recovery-point-not-in-vault)." },
+            "selection": { "type": "string", "enum": ["latest", "at"], "description": "latest (default) or at, which needs the member at." },
+            "tierPreference": { "type": "string", "enum": ["snapshot", "vault", "any"], "description": "Read and checked, but a Blob drill always asks for the vault tier: the provider restores from the vault copy only." },
+            "at": { "type": "string", "minLength": 1, "description": "An instant with a zone (Z or an offset) for selection at." }
+          },
+          "description": "The choice of the recovery point; a member that is not given here is read from spec.restore.recoveryPoint of the manifest."
+        },
+        "timeoutMinutes": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 10080,
+          "description": "The time that the provider waits for the restore job, from its start, up to a week (a vaulted Blob restore can be long); the deadline of the stage may be earlier. A running job is never cancelled."
+        },
+        "propagationBudgetSeconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3600,
+          "description": "The time that the provider waits for the role of the vault identity at the target account to take effect."
+        },
+        "index": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 499,
+          "default": 0,
+          "description": "The place of the backup in a batch: the index of the name of the run-scoped target account. 0 is the single flow."
+        }
+      }
+    }
+  },
+  "billing": {
+    "model": "none",
+    "unit": "restore",
+    "notes": "Forge adds no charge. The customer pays for what Azure Backup keeps (the vault-tier storage of the recovery points and the protected-instance fee) and for the run-scoped target account and the restored containers in the twin group, which live until the twin expires or is swept. unverified: no Backup vault exists in the dev subscription, so no cost and no duration of a Blob restore was measured."
+  },
+  "egress": [],
+  "identityRoles": [
+    {
+      "kind": "builtin",
+      "name": "Backup Operator",
+      "scope": "vault",
+      "reason": "Starts the restore and reads the Backup instance, its recovery points and the restorable ranges, and validates the restore, in the Backup vault. A standing assignment that the customer makes once at the vault: Forge only verifies it and never assigns it. The read of the jobs of a Backup vault is held by no observed built-in role: a live run has to show it."
+    },
+    {
+      "kind": "builtin",
+      "name": "Reader",
+      "scope": "source",
+      "reason": "Reads the source storage account when the twin is in another subscription, and the subscription itself. A standing assignment of the customer, only verified."
+    },
+    {
+      "kind": "custom",
+      "name": "Forge Backup Blob Restore Target",
+      "scope": "twin-rg",
+      "actions": [
+        "Microsoft.Authorization/locks/read",
+        "Microsoft.Features/features/read",
+        "Microsoft.Features/providers/features/read",
+        "Microsoft.Resources/subscriptions/resourceGroups/read",
+        "Microsoft.Storage/operations/read",
+        "Microsoft.Storage/storageAccounts/blobServices/containers/read",
+        "Microsoft.Storage/storageAccounts/blobServices/containers/write",
+        "Microsoft.Storage/storageAccounts/blobServices/read",
+        "Microsoft.Storage/storageAccounts/blobServices/write",
+        "Microsoft.Storage/storageAccounts/objectReplicationPolicies/delete",
+        "Microsoft.Storage/storageAccounts/objectReplicationPolicies/read",
+        "Microsoft.Storage/storageAccounts/objectReplicationPolicies/restorePointMarkers/write",
+        "Microsoft.Storage/storageAccounts/objectReplicationPolicies/write",
+        "Microsoft.Storage/storageAccounts/read",
+        "Microsoft.Storage/storageAccounts/restoreBlobRanges/action"
+      ],
+      "reason": "The role of the system identity of the vault at the run-scoped target account for the length of one restore, granted by the role helper and read by its name: the 18 actions of the built-in Storage Account Backup Contributor as observed, without its star read and its lock writes, which the role helper refuses. Every action is the service's own use: documented only, no call of Forge needs one. unverified: whether the Backup service needs the lock writes; a live run has to show it, and widening the helper is a decision for the maintainers."
+    },
+    {
+      "kind": "custom",
+      "name": "Forge Backup Blob Twin Writer",
+      "scope": "twin-rg",
+      "actions": [
+        "Microsoft.Storage/storageAccounts/delete",
+        "Microsoft.Storage/storageAccounts/read",
+        "Microsoft.Storage/storageAccounts/write"
+      ],
+      "reason": "Forge's own writes and removals in the twin group: the run-scoped target account and the removal that the cleanup handler of the kind storage-account makes (no Microsoft.Authorization action: the delegation of the role helper covers those). The provider assigns it to nobody: the operator, or a restricted principal that the operator names, holds it."
+    }
+  ],
+  "implementation": { "script": "azure-backup-blob.ps1" },
+  "reasons": [
+    "vault-id-missing",
+    "vault-id-invalid",
+    "source-account-id-missing",
+    "source-account-id-invalid",
+    "index-invalid",
+    "containers-invalid",
+    "container-name-invalid",
+    "containers-limit",
+    "prefixes-invalid",
+    "prefix-invalid",
+    "prefixes-limit",
+    "staging-profile-invalid",
+    "timeout-invalid",
+    "budget-invalid",
+    "recovery-point-preference-invalid",
+    "recovery-point-at-invalid",
+    "recovery-point-list-incomplete",
+    "recovery-point-not-in-vault",
+    "recovery-point-not-of-vault",
+    "backup-instance-source-mismatch",
+    "backup-instance-not-found",
+    "backup-instance-ambiguous",
+    "backup-instance-list-incomplete",
+    "containers-required",
+    "target-is-source",
+    "system-identity-missing",
+    "check-missing",
+    "unspecified",
+    "custom-role-missing",
+    "custom-role-ambiguous",
+    "role-definition-privileged",
+    "role-definition-invalid",
+    "vault-network-unreadable",
+    "no-private-endpoint",
+    "private-endpoint-not-approved",
+    "private-dns-not-evaluated",
+    "vault-not-found",
+    "no-recovery-point",
+    "region-unknown",
+    "region-mismatch",
+    "target-group-unknown",
+    "subscription-unknown",
+    "cross-tenant",
+    "csr-snapshot-tier",
+    "csr-tier-unknown",
+    "csr-vault-disabled",
+    "csr-vault-permanently-disabled",
+    "csr-vault-state-unknown",
+    "csr-ade",
+    "csr-cmk",
+    "csr-unmanaged-disk",
+    "csr-fact-unknown"
+  ],
+  "docs": ["S04", "S05"],
+  "retires": []
+}

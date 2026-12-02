@@ -1,0 +1,28 @@
+{
+  "id": "drill-cost",
+  "displayName": "Drill cost",
+  "tier": "P2",
+  "group": "drill-lifecycle",
+  "status": "available",
+  "stage": "score",
+  "class": "cost-reporter",
+  "maturity": "ga",
+  "native": true,
+  "appliesTo": ["environment"],
+  "verdictSource": "control-plane",
+  "weight": 0,
+  "prerequisites": [],
+  "defaults": { "byCellType": {
+    "validation-twin": { "enabled": false, "mode": "advisory", "required": false },
+    "recovery-twin-ephemeral": { "enabled": false, "mode": "advisory", "required": false },
+    "recovery-twin-persistent": { "enabled": false, "mode": "advisory", "required": false },
+    "forensic": { "enabled": false, "mode": "advisory", "required": false },
+    "analytics": { "enabled": false, "mode": "advisory", "required": false }
+  } },
+  "options": { "defaults": {}, "schema": { "type": "object", "additionalProperties": false } },
+  "billing": { "model": "none", "unit": "none", "notes": "Cost data is reported, not priced in the scenario" },
+  "egress": [],
+  "identityRoles": [{ "kind": "builtin", "name": "Cost Management Reader", "scope": "subscription", "reason": "Read drill cost" }],
+  "docs": ["S05"],
+  "retires": []
+}

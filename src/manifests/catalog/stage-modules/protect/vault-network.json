@@ -1,0 +1,73 @@
+{
+  "id": "vault-network",
+  "displayName": "Vault network posture",
+  "tier": "P1",
+  "group": "protection-posture",
+  "status": "in-development",
+  "stage": "protect",
+  "class": "protection-posture",
+  "maturity": "ga",
+  "native": true,
+  "parity": ["NATIVE"],
+  "appliesTo": ["environment"],
+  "verdictSource": "control-plane",
+  "weight": 0,
+  "prerequisites": [
+    {
+      "id": "no-vaults-found",
+      "kind": "rbac",
+      "description": "A Recovery Services or Backup vault is in scope and the caller can read it: Reader on the subscription lets Resource Graph discover the vaults and count their protected items, and Backup Reader on the vault lets the module read its network settings. Resource Graph returns only what the caller may read, so with no role the result is the same as with no vault"
+    }
+  ],
+  "defaults": {
+    "byCellType": {
+      "validation-twin": { "enabled": true, "mode": "advisory", "required": false },
+      "recovery-twin-ephemeral": { "enabled": true, "mode": "advisory", "required": false },
+      "recovery-twin-persistent": { "enabled": true, "mode": "advisory", "required": false },
+      "forensic": { "enabled": true, "mode": "advisory", "required": false },
+      "analytics": { "enabled": true, "mode": "advisory", "required": false }
+    }
+  },
+  "options": {
+    "defaults": { "maxVaults": 25, "maxFindings": 50 },
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "vaultIds": { "type": "array", "maxItems": 100, "items": { "type": "string", "minLength": 1 } },
+        "maxVaults": { "type": "integer", "minimum": 1, "maximum": 100 },
+        "maxFindings": { "type": "integer", "minimum": 1, "maximum": 1000 },
+        "overrides": {
+          "type": "array",
+          "maxItems": 50,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "checkId": { "type": "string" },
+              "vaultId": { "type": "string" },
+              "reason": { "type": "string" },
+              "approvedBy": { "type": "string" },
+              "approvedAtUtc": { "type": "string" },
+              "expiresUtc": { "type": "string" }
+            }
+          }
+        }
+      }
+    }
+  },
+  "billing": {
+    "model": "none",
+    "unit": "none",
+    "notes": "No cost for Forge. The module only reads: Azure Resource Graph and Azure Resource Manager GET calls, once for each run of a drill, through the vault facts library, and one more Resource Graph query for each vault whose public access is disabled and that has no approved private endpoint (it returns two counts of protected items and never a name). It never changes public access and never approves or creates a private endpoint"
+  },
+  "egress": [],
+  "identityRoles": [
+    { "kind": "builtin", "name": "Backup Reader", "scope": "vault", "reason": "Read the public network access and the private endpoint connections of the vault" },
+    { "kind": "builtin", "name": "Reader", "scope": "subscription", "reason": "Discover the Recovery Services and Backup vaults of the subscription with Azure Resource Graph, and count the protected items of a vault whose public access is disabled" }
+  ],
+  "implementation": { "script": "vault-network.ps1" },
+  "reasons": ["provider-not-azure-backup", "baseline-invalid", "vault-limit", "rbac", "customer-config", "timeout", "engine-error"],
+  "docs": ["S05", "S06", "S12"],
+  "retires": []
+}

@@ -1,0 +1,25 @@
+{
+  "id": "defender-storage-scan",
+  "displayName": "Defender for Storage malware scan",
+  "priority": "P1",
+  "group": "core-security",
+  "status": "available",
+  "class": "malware",
+  "appliesTo": ["files"],
+  "verdictSource": "cloud-side",
+  "weight": 2,
+  "prerequisites": [{ "id": "storage-defender-plan", "kind": "defender-plan", "description": "Defender for Storage is enabled" }],
+  "defaults": { "byCellType": {
+    "validation-twin": { "enabled": true, "mode": "advisory", "required": false },
+    "recovery-twin-ephemeral": { "enabled": true, "mode": "advisory", "required": false },
+    "recovery-twin-persistent": { "enabled": true, "mode": "advisory", "required": false },
+    "forensic": { "enabled": true, "mode": "gate", "required": true },
+    "analytics": { "enabled": false, "mode": "advisory", "required": false }
+  } },
+  "options": { "defaults": { "timeoutMinutes": 30 }, "schema": { "type": "object", "additionalProperties": false, "properties": { "timeoutMinutes": { "type": "integer", "minimum": 1, "maximum": 480 } } } },
+  "billing": { "model": "episodic", "unit": "GB scanned", "notes": "Defender for Storage metered scan" },
+  "egress": [],
+  "identityRoles": [{ "kind": "builtin", "name": "Security Reader", "scope": "twin-resource-group", "reason": "Read Defender results" }],
+  "docs": ["S05"],
+  "retires": []
+}

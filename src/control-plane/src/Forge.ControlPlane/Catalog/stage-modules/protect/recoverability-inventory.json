@@ -1,0 +1,68 @@
+{
+  "id": "recoverability-inventory",
+  "displayName": "Recoverability inventory",
+  "tier": "P1",
+  "group": "protection-posture",
+  "status": "in-development",
+  "stage": "protect",
+  "class": "protection-posture",
+  "maturity": "ga",
+  "native": true,
+  "parity": ["NATIVE"],
+  "appliesTo": ["environment"],
+  "verdictSource": "control-plane",
+  "weight": 0,
+  "prerequisites": [
+    { "id": "baseline-invalid", "kind": "customer-config", "description": "The protection baseline that the module ships with is read and valid; the check is local and makes no Azure call" }
+  ],
+  "defaults": {
+    "byCellType": {
+      "validation-twin": { "enabled": true, "mode": "advisory", "required": false },
+      "recovery-twin-ephemeral": { "enabled": true, "mode": "advisory", "required": false },
+      "recovery-twin-persistent": { "enabled": true, "mode": "advisory", "required": false },
+      "forensic": { "enabled": true, "mode": "advisory", "required": false },
+      "analytics": { "enabled": true, "mode": "advisory", "required": false }
+    }
+  },
+  "options": {
+    "defaults": { "maxDrillAgeDays": 92, "allowNameMatch": false, "maxFindings": 50 },
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "drillHistoryPath": { "type": "string", "minLength": 1, "maxLength": 1024 },
+        "maxDrillAgeDays": { "type": "integer", "minimum": 1, "maximum": 3650 },
+        "allowNameMatch": { "type": "boolean" },
+        "maxFindings": { "type": "integer", "minimum": 1, "maximum": 1000 },
+        "overrides": {
+          "type": "array",
+          "maxItems": 50,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["checkId", "vaultId", "reason", "approvedBy", "approvedAtUtc", "expiresUtc"],
+            "properties": {
+              "checkId": { "type": "string", "minLength": 1, "maxLength": 128 },
+              "vaultId": { "type": "string", "minLength": 1, "maxLength": 1024 },
+              "reason": { "type": "string", "minLength": 1, "maxLength": 1024 },
+              "approvedBy": { "type": "string", "minLength": 1, "maxLength": 256 },
+              "approvedAtUtc": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$" },
+              "expiresUtc": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$" }
+            }
+          }
+        }
+      }
+    }
+  },
+  "billing": { "model": "none", "unit": "none", "notes": "Reads only: one Azure Resource Graph query and, without a history file, one Log Analytics query per run; nothing is created and nothing is metered" },
+  "egress": [],
+  "identityRoles": [
+    { "kind": "builtin", "name": "Backup Reader", "scope": "vault", "reason": "Reads the protected items and the backup jobs of the vaults in scope" },
+    { "kind": "builtin", "name": "Reader", "scope": "subscription", "reason": "Reads the vaults and runs the Azure Resource Graph query of the subscription" },
+    { "kind": "builtin", "name": "Log Analytics Reader", "scope": "workspace", "reason": "Reads the drill history in BCDRValidationResult_CL when no history file is given" }
+  ],
+  "implementation": { "script": "recoverability-inventory.ps1" },
+  "reasons": ["no-vaults-found", "provider-not-azure-backup", "vault-limit", "drill-history-unattributed", "rbac", "customer-config", "timeout", "engine-error"],
+  "docs": ["S05", "S06"],
+  "retires": []
+}

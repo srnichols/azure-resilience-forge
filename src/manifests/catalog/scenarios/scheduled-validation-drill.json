@@ -1,0 +1,49 @@
+{
+  "id": "scheduled-validation-drill",
+  "title": "Scheduled validation drill",
+  "purpose": "Run a scheduled, repeatable validation drill with integrity, application, timing, lifecycle, and cost checks.",
+  "appliesTo": ["validation-twin"],
+  "stages": {
+    "protect": {
+      "modules": {
+        "restore-readiness": { "enabled": true, "mode": "advisory" },
+        "drill-scheduler": { "enabled": true, "mode": "advisory" },
+        "drill-queue": { "enabled": true, "mode": "advisory" }
+      }
+    },
+    "integrity": {
+      "modules": {
+        "vm-boot-health": { "enabled": true, "mode": "advisory" },
+        "recovery-consistency": { "enabled": true, "mode": "advisory" }
+      }
+    },
+    "functional": {
+      "modules": {
+        "smoke-test-runner": { "enabled": true, "mode": "advisory" },
+        "app-rto-clock": { "enabled": true, "mode": "advisory" },
+        "chaos-probe": { "enabled": true, "mode": "advisory" }
+      }
+    },
+    "scan": {
+      "modules": {
+        "defender-storage-scan": { "enabled": true, "mode": "advisory" }
+      }
+    },
+    "score": {
+      "modules": {
+        "rto-collector": { "enabled": true, "mode": "advisory" },
+        "rpo-collector": { "enabled": true, "mode": "advisory" },
+        "target-comparison": { "enabled": true, "mode": "advisory" },
+        "score-trend": { "enabled": true, "mode": "advisory" },
+        "ttl-sweeper": { "enabled": true, "mode": "advisory" },
+        "drill-cost": { "enabled": true, "mode": "advisory" },
+        "drill-notify": { "enabled": true, "mode": "advisory" }
+      }
+    }
+  },
+  "defaults": {
+    "schedule": { "frequency": "weekly" },
+    "restore": { "recoveryPoint": { "tierPreference": "snapshot" } }
+  },
+  "docs": ["https://learn.microsoft.com/azure/site-recovery/site-recovery-test-failover-to-azure"]
+}

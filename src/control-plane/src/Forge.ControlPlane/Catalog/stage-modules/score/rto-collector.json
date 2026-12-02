@@ -1,0 +1,49 @@
+{
+  "id": "rto-collector",
+  "displayName": "RTO collector: the platform times of a restore job",
+  "tier": "P1",
+  "group": "recovery-score",
+  "status": "in-development",
+  "stage": "score",
+  "class": "metrics-collector",
+  "maturity": "ga",
+  "native": true,
+  "appliesTo": ["environment"],
+  "verdictSource": "cloud-side",
+  "weight": 0,
+  "prerequisites": [
+    { "id": "customer-config", "kind": "customer-config", "description": "The options can be used: jobResourceId is a text of at most 512 characters, lookbackMinutes is a whole number from 1 to 1440 and timeoutMinutes is a whole number from 1 to 240" }
+  ],
+  "defaults": {
+    "byCellType": {
+      "validation-twin": { "enabled": true, "mode": "advisory", "required": false },
+      "recovery-twin-ephemeral": { "enabled": true, "mode": "advisory", "required": false },
+      "recovery-twin-persistent": { "enabled": true, "mode": "advisory", "required": false },
+      "forensic": { "enabled": true, "mode": "advisory", "required": false },
+      "analytics": { "enabled": true, "mode": "advisory", "required": false }
+    }
+  },
+  "options": {
+    "defaults": { "lookbackMinutes": 480, "timeoutMinutes": 15 },
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "jobResourceId": { "type": "string", "maxLength": 512 },
+        "lookbackMinutes": { "type": "integer", "minimum": 1, "maximum": 1440 },
+        "timeoutMinutes": { "type": "integer", "minimum": 1, "maximum": 240 }
+      }
+    }
+  },
+  "billing": { "model": "none", "unit": "none", "notes": "Read calls on the vault only: the module creates no resource and meters nothing of its own" },
+  "egress": [],
+  "identityRoles": [
+    { "kind": "builtin", "name": "Backup Reader", "scope": "vault", "reason": "Lets the module read the backup jobs of a Recovery Services vault to find the restore job of the drill (GET only)" },
+    { "kind": "builtin", "name": "Reader", "scope": "vault", "reason": "Lets the module read the backup jobs of a Backup vault (Microsoft.DataProtection) to find the restore job of the drill (GET only)" },
+    { "kind": "builtin", "name": "Site Recovery Reader", "scope": "vault", "reason": "Lets the module read the replication jobs of a Recovery Services vault that runs Azure Site Recovery (GET only)" }
+  ],
+  "implementation": { "script": "rto-collector.ps1" },
+  "reasons": ["platform-field-absent", "job-not-found", "input-format", "no-platform-job"],
+  "docs": ["S05"],
+  "retires": []
+}

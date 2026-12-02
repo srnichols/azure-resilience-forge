@@ -1,0 +1,136 @@
+{
+  "id": "azure-local-asr",
+  "displayName": "Azure Site Recovery test failover for Azure Local (optional, preview)",
+  "tier": "P3",
+  "group": "replication-restore",
+  "status": "in-development",
+  "stage": "restore",
+  "class": "restore-provider",
+  "maturity": "preview",
+  "native": true,
+  "appliesTo": ["vm-disk"],
+  "verdictSource": "cloud-side",
+  "weight": 0,
+  "prerequisites": [
+    {
+      "id": "replication-state",
+      "kind": "customer-config",
+      "description": "The replicated item is an Azure Local item that is protected and whose replication health is not Critical. While the provider type of an Azure Local item is unconfirmed, no item has the kind azure-local and the provider answers unavailable(provider-type-unconfirmed)."
+    },
+    {
+      "id": "recovery-point",
+      "kind": "customer-config",
+      "description": "A recovery point exists for the recovery point option that the manifest chooses."
+    },
+    {
+      "id": "stale-test-failover",
+      "kind": "customer-config",
+      "description": "No test failover that this run did not start is pending on the item: the provider never adopts or cleans up one that it did not start."
+    },
+    {
+      "id": "network-isolation",
+      "kind": "network",
+      "description": "The network of the test machine is the isolated network of the twin, in the resource group of the twin, is not the recovery network of the item and lies in the recovery region of the item."
+    },
+    {
+      "id": "backup-provider",
+      "kind": "customer-config",
+      "description": "The source declares azure-site-recovery as its backup provider, which is how the plan applies this provider to a source when an operator enables and names it.",
+      "values": ["azure-site-recovery"]
+    }
+  ],
+  "defaults": {
+    "byCellType": {
+      "validation-twin": { "enabled": false, "mode": "advisory", "required": false },
+      "recovery-twin-ephemeral": { "enabled": false, "mode": "advisory", "required": false },
+      "recovery-twin-persistent": { "enabled": false, "mode": "advisory", "required": false },
+      "forensic": { "enabled": false, "mode": "advisory", "required": false },
+      "analytics": { "enabled": false, "mode": "advisory", "required": false }
+    }
+  },
+  "options": {
+    "defaults": {
+      "recoveryPointOption": "latest-processed",
+      "sourceCloud": "on-premises",
+      "timeoutMinutes": 60,
+      "pollSeconds": 30,
+      "holdMinutes": 120,
+      "maxItems": 5
+    },
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["vaultId"],
+      "properties": {
+        "vaultId": {
+          "type": "string",
+          "pattern": "^(?i:/subscriptions/)[^/\\s]+(?i:/resourceGroups/)[^/\\s]+(?i:/providers/Microsoft\\.RecoveryServices/vaults/)[^/\\s]+(?![\\s\\S])",
+          "description": "The resource id of the Recovery Services vault that holds the replicated items."
+        },
+        "itemNames": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1, "maxLength": 260 },
+          "description": "The names of the replicated items to test; absent means every Azure Local item of the vault."
+        },
+        "networkId": {
+          "type": "string",
+          "pattern": "^(?i:/subscriptions/)[^/\\s]+(?i:/resourceGroups/)[^/\\s]+(?i:/providers/Microsoft\\.Network/virtualNetworks/)[^/\\s]+(?![\\s\\S])",
+          "description": "The isolated network of the twin that the test machine attaches to; the default is the network of the twin of the CELL."
+        },
+        "recoveryPointOption": {
+          "enum": ["latest-processed", "latest", "latest-app-consistent", "custom"],
+          "description": "Which recovery point the test failover starts from."
+        },
+        "recoveryPointAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The instant that the option custom counts back from; required for custom, with a zone."
+        },
+        "sourceCloud": {
+          "enum": ["azure", "on-premises", "aws", "gcp"],
+          "description": "Where the source runs; aws and gcp are unavailable(dr-unsupported) and make no Azure call."
+        },
+        "timeoutMinutes": { "type": "integer", "minimum": 1, "maximum": 240, "description": "How long to wait for the test failover job to reach the hand-over." },
+        "pollSeconds": { "type": "integer", "minimum": 5, "maximum": 300, "description": "The time between two reads of the job." },
+        "holdMinutes": { "type": "integer", "minimum": 1, "maximum": 480, "description": "How long the test machine is held before it expires; it sets the expiry tag." },
+        "maxItems": { "type": "integer", "minimum": 1, "maximum": 6, "description": "The most items one call tests; more matching items is unavailable(item-limit) with no write." }
+      },
+      "if": { "properties": { "recoveryPointOption": { "const": "custom" } }, "required": ["recoveryPointOption"] },
+      "then": { "required": ["recoveryPointAt"] }
+    }
+  },
+  "billing": {
+    "model": "episodic",
+    "unit": "vm-hour",
+    "notes": "A test failover creates one test machine in the recovery resource group for each item; it runs until the end-of-drill cleanup removes it, so the cost is the machines held for holdMinutes."
+  },
+  "egress": [],
+  "identityRoles": [
+    {
+      "kind": "custom",
+      "name": "Forge Site Recovery Test Failover",
+      "scope": "vault",
+      "reason": "provisional until a live run confirms the role design: the Site Recovery calls of the module at the vault (the vault list and the read of the item, its recovery points and the jobs, the test failover and its cleanup) are the calls of asr-test-failover, whose custom role this module shares. No built-in role holds the vault-level reads, and the built-in Site Recovery Operator also holds failover, reprotect and switch protection, which Forge must never be given.",
+      "actions": [
+        "Microsoft.RecoveryServices/vaults/replicationProtectedItems/read",
+        "Microsoft.RecoveryServices/vaults/replicationFabrics/replicationProtectionContainers/replicationProtectedItems/read",
+        "Microsoft.RecoveryServices/vaults/replicationFabrics/replicationProtectionContainers/replicationProtectedItems/recoveryPoints/read",
+        "Microsoft.RecoveryServices/vaults/replicationJobs/read",
+        "Microsoft.RecoveryServices/vaults/replicationFabrics/replicationProtectionContainers/replicationProtectedItems/testFailover/action",
+        "Microsoft.RecoveryServices/vaults/replicationFabrics/replicationProtectionContainers/replicationProtectedItems/testFailoverCleanup/action"
+      ]
+    },
+    {
+      "kind": "builtin",
+      "name": "Reader",
+      "scope": "source",
+      "reason": "provisional until a live run confirms the role design: the Resource Graph reads of the pre-flight (the recovery group of the item, its region and the network of the twin) run as the caller, and their action Microsoft.ResourceGraph/resources/read is held by the built-in Reader and, unverified:, by no narrower built-in role, so Reader stays and is recorded as a broad built-in role. It does not cover the tag merge on the test machine (Microsoft.Resources/tags/write: without a source role that grants it the provider returns the finding tag-failed). The customer grants it at the recovery group and Forge only verifies it."
+    }
+  ],
+  "implementation": { "script": "azure-local-asr.ps1" },
+  "reasons": ["options", "artifacts-dir", "rbac", "item-limit", "provider-type-unconfirmed", "start-failed", "start-unconfirmed", "job-failed"],
+  "docs": ["S04", "S05"],
+  "retires": []
+}

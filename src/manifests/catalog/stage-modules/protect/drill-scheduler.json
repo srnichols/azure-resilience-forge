@@ -1,0 +1,58 @@
+{
+  "id": "drill-scheduler",
+  "displayName": "Drill scheduler",
+  "tier": "P1",
+  "group": "drill-lifecycle",
+  "status": "in-development",
+  "stage": "protect",
+  "class": "scheduler",
+  "maturity": "ga",
+  "native": true,
+  "appliesTo": [ "environment" ],
+  "verdictSource": "control-plane",
+  "weight": 0,
+  "prerequisites": [],
+  "defaults": {
+    "byCellType": {
+      "validation-twin": { "enabled": false, "mode": "advisory", "required": false },
+      "recovery-twin-ephemeral": { "enabled": false, "mode": "advisory", "required": false },
+      "recovery-twin-persistent": { "enabled": false, "mode": "advisory", "required": false },
+      "forensic": { "enabled": false, "mode": "advisory", "required": false },
+      "analytics": { "enabled": false, "mode": "advisory", "required": false }
+    }
+  },
+  "options": {
+    "defaults": {},
+    "schema": { "type": "object", "additionalProperties": false, "properties": {} }
+  },
+  "billing": {
+    "model": "episodic",
+    "unit": "job execution",
+    "notes": "The dispatcher job runs every few minutes and the runner job once for each drill window; each execution of a Container Apps job is billed for the time it runs. The module itself calls no Azure API."
+  },
+  "egress": [],
+  "identityRoles": [
+    {
+      "kind": "builtin",
+      "name": "Reader",
+      "scope": "subscription",
+      "reason": "The dispatcher reads the marker group of a window (is it already started?) and the runner reads the group it claims."
+    },
+    {
+      "kind": "custom",
+      "name": "Forge Drill Group Writer",
+      "scope": "subscription",
+      "actions": [
+        "Microsoft.Resources/subscriptions/resourceGroups/read",
+        "Microsoft.Resources/subscriptions/resourceGroups/write",
+        "Microsoft.Resources/tags/read",
+        "Microsoft.Resources/tags/write"
+      ],
+      "reason": "The runner claims a window by creating its marker group and renews and ends the claim by writing the tags of that group."
+    }
+  ],
+  "implementation": { "script": "drill-scheduler.ps1" },
+  "reasons": [ "manual-trigger" ],
+  "docs": [ "S01", "S05", "S06", "S12" ],
+  "retires": []
+}

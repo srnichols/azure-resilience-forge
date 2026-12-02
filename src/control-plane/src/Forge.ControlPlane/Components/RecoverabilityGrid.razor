@@ -1,0 +1,150 @@
+@inject TimeProvider Time
+@using System.Globalization
+
+<CommandBar>
+    <Secondary>
+        <CsvExportButton TItem="RecoverabilityRow"
+                         Rows="@Rows"
+                         Columns="@CsvColumns"
+                         Noun="recoverability rows"
+                         FileName="recoverability" />
+    </Secondary>
+</CommandBar>
+
+<ResourceGrid TItem="RecoverabilityRow" Items="@_items">
+    <FluentDataGrid Items="@_items"
+                    Pagination="@_pagination"
+                    Class="forge-grid"
+                    GridTemplateColumns="1.2fr 0.7fr 0.8fr 0.8fr 1fr 1.5fr 1.5fr 0.8fr 0.7fr"
+                    aria-label="Recoverability by CELL and protected workload">
+        <TemplateColumn Title="Item">
+            <FluentText Weight="TextWeight.Semibold">@context.Name</FluentText>
+            <FluentText As="TextTag.Paragraph" Size="TextSize.Size200" Block="true" Style="opacity: 0.7;">@context.Kind | @context.Id</FluentText>
+        </TemplateColumn>
+        <PropertyColumn Property="@(row => row.CustomerId)" Title="Customer" Sortable="true" />
+        <TemplateColumn Title="State" Sortable="true" SortBy="@(GridSort<RecoverabilityRow>.ByAscending(row => row.State))">
+            <FluentBadge Appearance="BadgeAppearance.Filled"
+                         BackgroundColor="@StatusColors.ForRecoverability(context.State)">
+                @context.State
+            </FluentBadge>
+        </TemplateColumn>
+        <TemplateColumn Title="Score" Sortable="true" SortBy="@(GridSort<RecoverabilityRow>.ByDescending(row => row.Score ?? -1))">
+            @ScoreText(context)
+        </TemplateColumn>
+        <TemplateColumn Title="RTO">
+            @if (context.Rto is null)
+            {
+                @MeasuredVerdictBadge(ScoreVerdicts.Unknown)
+                <FluentText As="TextTag.Paragraph" Size="TextSize.Size200" Block="true">No target was recorded.</FluentText>
+            }
+            else
+            {
+                <FluentText Block="true">@MetricText(context.Rto)</FluentText>
+                @MeasuredVerdictBadge(context.Rto.Verdict)
+                <FluentText As="TextTag.Paragraph" Size="TextSize.Size200" Block="true" Style="opacity: 0.7;">@context.Rto.Source | @context.Rto.Confidence</FluentText>
+            }
+        </TemplateColumn>
+        <TemplateColumn Title="RPO">
+            @if (context.Rpo is null)
+            {
+                @MeasuredVerdictBadge(ScoreVerdicts.Unknown)
+                <FluentText As="TextTag.Paragraph" Size="TextSize.Size200" Block="true">No target was recorded.</FluentText>
+            }
+            else
+            {
+                <FluentText Block="true">@MetricText(context.Rpo)</FluentText>
+                @MeasuredVerdictBadge(context.Rpo.Verdict)
+                <FluentText As="TextTag.Paragraph" Size="TextSize.Size200" Block="true" Style="opacity: 0.7;">@context.Rpo.Source | @context.Rpo.Confidence</FluentText>
+            }
+        </TemplateColumn>
+        <TemplateColumn Title="Last proven">
+            @if (context.LastProvenAt is { } lastProven)
+            {
+                @RelativeTime.Age(lastProven, Time.GetUtcNow()) <span> ago</span>
+            }
+            else
+            {
+                <span>Never</span>
+            }
+        </TemplateColumn>
+        <PropertyColumn Property="@(row => row.DataSource)" Title="Source" />
+        <TemplateColumn Title="Details">
+            <FluentButton Appearance="ButtonAppearance.Transparent"
+                          Title="View details"
+                          aria-label="@($"View recoverability details for {context.Name}")"
+                          OnClick="@(() => RowSelected.InvokeAsync(context))">
+                View details
+            </FluentButton>
+        </TemplateColumn>
+    </FluentDataGrid>
+    <FluentPaginator State="@_pagination" />
+</ResourceGrid>
+
+@code {
+    private readonly PaginationState _pagination = new() { ItemsPerPage = 25 };
+    private IQueryable<RecoverabilityRow> _items = Enumerable.Empty<RecoverabilityRow>().AsQueryable();
+
+    /// <summary>The bounded list of rows to render and export.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<RecoverabilityRow> Rows { get; set; } = [];
+
+    /// <summary>The row whose read-only details should be opened.</summary>
+    [Parameter] public EventCallback<RecoverabilityRow> RowSelected { get; set; }
+
+    /// <summary>The complete grid as spreadsheet-safe text.</summary>
+    public static readonly IReadOnlyList<CsvColumn<RecoverabilityRow>> CsvColumns =
+    [
+        new("ID", row => row.Id),
+        new("Kind", row => row.Kind),
+        new("Name", row => row.Name),
+        new("CELL ID", row => row.CellId),
+        new("Customer ID", row => row.CustomerId),
+        new("State", row => row.State),
+        new("Score", row => Number(row.Score)),
+        new("Score version", row => row.ScoreVersion),
+        new("Overall result", row => row.OverallResult),
+        new("Last proven (UTC)", row => row.LastProvenAt?.UtcDateTime.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture)),
+        new("Last drill", row => row.LastDrillId),
+        new("RTO (s)", row => Number(row.Rto?.ValueSeconds)),
+        new("RTO target (s)", row => Number(row.Rto?.TargetSeconds)),
+        new("RTO verdict", row => row.Rto is null ? ScoreVerdicts.Unknown : row.Rto.Verdict),
+        new("RTO source", row => row.Rto?.Source),
+        new("RTO confidence", row => row.Rto?.Confidence),
+        new("RPO (s)", row => Number(row.Rpo?.ValueSeconds)),
+        new("RPO target (s)", row => Number(row.Rpo?.TargetSeconds)),
+        new("RPO verdict", row => row.Rpo is null ? ScoreVerdicts.Unknown : row.Rpo.Verdict),
+        new("RPO source", row => row.Rpo?.Source),
+        new("RPO confidence", row => row.Rpo?.Confidence),
+        new("Protected but never proven", row => Number(row.NeverProven)),
+        new("Data source", row => row.DataSource),
+    ];
+
+    protected override void OnParametersSet() => _items = Rows.AsQueryable();
+
+    private static string ScoreText(RecoverabilityRow row) => row.Score is null
+        ? "Not scored"
+        : row.ScoreVersion is null
+            ? row.Score.Value.ToString(CultureInfo.InvariantCulture)
+            : $"{row.Score.Value.ToString(CultureInfo.InvariantCulture)} (v{row.ScoreVersion})";
+
+    private static string MetricText(MeasuredRecoveryView metric) =>
+        $"{DurationText(metric.ValueSeconds)} / {DurationText(metric.TargetSeconds)} target";
+
+    private static string DurationText(int? seconds) => seconds switch
+    {
+        null => "Not measured",
+        >= 3600 when seconds.Value % 3600 == 0 => $"{(seconds.Value / 3600).ToString(CultureInfo.InvariantCulture)} hr",
+        >= 60 when seconds.Value % 60 == 0 => $"{(seconds.Value / 60).ToString(CultureInfo.InvariantCulture)} min",
+        _ => $"{seconds.Value.ToString(CultureInfo.InvariantCulture)} sec",
+    };
+
+    private static string? Number(int? value) => value?.ToString(CultureInfo.InvariantCulture);
+
+    private RenderFragment MeasuredVerdictBadge(string Verdict) =>
+        @<FluentBadge Appearance="BadgeAppearance.Filled"
+                      BackgroundColor="@StatusColors.ForScoreVerdict(Verdict)">
+            @VerdictLabel(Verdict)
+        </FluentBadge>;
+
+    private static string VerdictLabel(string verdict) =>
+        string.Equals(verdict, ScoreVerdicts.Unknown, StringComparison.Ordinal) ? "Not measured" : verdict;
+}

@@ -1,0 +1,30 @@
+{
+  "id": "forensic-preservation",
+  "displayName": "Forensic preservation",
+  "tier": "P2",
+  "group": "incident-response",
+  "status": "available",
+  "stage": "respond",
+  "class": "respond-step",
+  "maturity": "oss",
+  "native": false,
+  "appliesTo": ["files"],
+  "verdictSource": "source-side",
+  "weight": 0,
+  "prerequisites": [{ "id": "preservation-path", "kind": "customer-config", "description": "A preservation destination is configured" }],
+  "defaults": { "byCellType": {
+    "validation-twin": { "enabled": false, "mode": "advisory", "required": false },
+    "recovery-twin-ephemeral": { "enabled": false, "mode": "advisory", "required": false },
+    "recovery-twin-persistent": { "enabled": false, "mode": "advisory", "required": false },
+    "forensic": { "enabled": false, "mode": "advisory", "required": false },
+    "analytics": { "enabled": false, "mode": "advisory", "required": false }
+  } },
+  "options": { "defaults": {}, "schema": { "type": "object", "additionalProperties": false } },
+  "billing": { "model": "episodic", "unit": "archive", "notes": "Customer-owned preservation storage" },
+  "egress": [],
+  "identityRoles": [{ "kind": "builtin", "name": "Storage Blob Data Reader", "scope": "storage", "reason": "Read evidence for preservation" }],
+  "licence": { "spdx": "Apache-2.0", "class": "bundle", "invocation": "container" },
+  "tool": { "name": "forensic-preserver" },
+  "docs": ["S05"],
+  "retires": []
+}

@@ -1,0 +1,62 @@
+{
+  "id": "ttl-sweeper",
+  "displayName": "TTL sweeper",
+  "tier": "P1",
+  "group": "drill-lifecycle",
+  "status": "in-development",
+  "stage": "score",
+  "class": "lifecycle-job",
+  "maturity": "ga",
+  "native": true,
+  "appliesTo": ["environment"],
+  "verdictSource": "control-plane",
+  "weight": 0,
+  "prerequisites": [
+    {
+      "id": "role",
+      "kind": "rbac",
+      "description": "Reader on the drill subscription, so that the module can read the resources of the twin resource group. The sweeper job itself reports by default and deletes nothing; the roles that it needs to apply a sweep (the custom Forge Drill Sweeper role and the conditioned Role Based Access Control Administrator role) exist only when enableSweeperApply is on in lifecycle-role-assignments.bicep, so this descriptor does not promise them."
+    }
+  ],
+  "defaults": {
+    "byCellType": {
+      "validation-twin": { "enabled": false, "mode": "advisory", "required": false },
+      "recovery-twin-ephemeral": { "enabled": false, "mode": "advisory", "required": false },
+      "recovery-twin-persistent": { "enabled": false, "mode": "advisory", "required": false },
+      "forensic": { "enabled": false, "mode": "advisory", "required": false },
+      "analytics": { "enabled": false, "mode": "advisory", "required": false }
+    }
+  },
+  "options": {
+    "defaults": {},
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {}
+    }
+  },
+  "billing": {
+    "model": "episodic",
+    "unit": "per job execution",
+    "notes": "The sweeper runs as a Container Apps job and bills for the seconds of each execution. This module only reads the resources of one twin group and adds no standing cost."
+  },
+  "egress": [],
+  "identityRoles": [
+    {
+      "kind": "builtin",
+      "name": "Reader",
+      "scope": "subscription",
+      "reason": "Reads the tags of the resources, resource groups and deployment stacks of the drill subscription, and the role assignments that carry a drillId description."
+    },
+    {
+      "kind": "builtin",
+      "name": "Log Analytics Reader",
+      "scope": "workspace",
+      "reason": "Reads the drill.started record of a run from ContainerAppConsoleLogs_CL, the run context that the cleanup of a shared group is rebuilt from."
+    }
+  ],
+  "implementation": { "script": "ttl-sweeper.ps1" },
+  "reasons": ["tag-missing", "engine-error", "timeout"],
+  "docs": ["S01", "S04", "S05", "S06", "S12"],
+  "retires": []
+}

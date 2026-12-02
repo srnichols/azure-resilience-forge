@@ -28,6 +28,7 @@ public sealed partial class WorkspaceScanResultsReader : IScanResultsReader, IDi
     private const int MaxCacheEntries = 1024;
     private static readonly TimeSpan ProbeInterval = TimeSpan.FromMinutes(1);
     private readonly Dictionary<ScanResultsQueryPlan, CacheEntry> cache = [];
+    private readonly Dictionary<ScanResultsQueryPlan, StageCacheEntry> stageCache = [];
     private ScanResultsStatus status = new(ScanResultsSources.Workspace, ScanResultsState.NotRead);
     private ScanResultsStatus? probeStatus;
     private DateTimeOffset? lastProbe;
@@ -63,6 +64,30 @@ public sealed partial class WorkspaceScanResultsReader : IScanResultsReader, IDi
     {
         if (!ScanResultsQueryBuilder.IsValidId(validationId)) return null;
         var drills = await ReadAsync(builder.Detail(validationId), ct);
+        return drills.Count == 0 ? null : drills[0];
+    }
+
+    /// <summary>
+    /// The latest drills with their stage columns: read through the same cache, concurrency limit, status, log lines and failure
+    /// message as <see cref="ListValidationsAsync"/>, never a partial list, and no query at all for a CELL id that fails the allow-list.
+    /// </summary>
+    /// <param name="query">An optional CELL and a limit.</param>
+    /// <param name="ct">Cancels the request, also while it waits for a query slot.</param>
+    public Task<IReadOnlyList<RecordedStageDrill>> ListStageDrillsAsync(ScanResultsQuery query, CancellationToken ct = default)
+    {
+        ArgumentNullException.ThrowIfNull(query);
+        if (query.CellId is not null && !ScanResultsQueryBuilder.IsValidId(query.CellId))
+            return Task.FromResult<IReadOnlyList<RecordedStageDrill>>([]);
+        return ReadStageAsync(builder.StageList(query), ct);
+    }
+
+    /// <summary>One drill with its stage columns, or <see langword="null"/> when none is recorded; an id that fails the allow-list is never queried.</summary>
+    /// <param name="validationId">The validation id.</param>
+    /// <param name="ct">Cancels the request, also while it waits for a query slot.</param>
+    public async Task<RecordedStageDrill?> GetStageDrillAsync(string validationId, CancellationToken ct = default)
+    {
+        if (!ScanResultsQueryBuilder.IsValidId(validationId)) return null;
+        var drills = await ReadStageAsync(builder.StageDetail(validationId), ct);
         return drills.Count == 0 ? null : drills[0];
     }
 
@@ -130,7 +155,7 @@ public sealed partial class WorkspaceScanResultsReader : IScanResultsReader, IDi
             var reason = LogsQueryScanResultsRunner.ReasonOf(error);
             lock (stateLock) status = new(Source, ScanResultsState.Unavailable, clock.GetUtcNow(), reason);
             LogFailure(logger, Source, LogsQueryScanResultsRunner.ReasonName(reason));
-            throw;
+            throw WithoutPrivateCause(error);
         }
         finally
         {
@@ -138,10 +163,62 @@ public sealed partial class WorkspaceScanResultsReader : IScanResultsReader, IDi
         }
     }
 
+    private static DependencyUnavailableException WithoutPrivateCause(DependencyUnavailableException error) =>
+        new(error.Message);
+
     public void Dispose()
     {
         querySlots.Dispose();
         probeLock.Dispose();
+    }
+
+    // The read of ReadAsync for the stage plans: the same rules in the same order (cache, query slot, status, log lines, failure), with its own
+    // cache because a stage plan holds different drills. ReadAsync is not shared because the members of the scan listing are left as they were.
+    private async Task<IReadOnlyList<RecordedStageDrill>> ReadStageAsync(ScanResultsQueryPlan plan, CancellationToken ct)
+    {
+        ct.ThrowIfCancellationRequested();
+        lock (stateLock)
+        {
+            if (options.CacheSeconds > 0 && stageCache.TryGetValue(plan, out var entry) && entry.ExpiresAt > clock.GetUtcNow())
+            {
+                status = new(Source, ScanResultsState.Ok, clock.GetUtcNow());
+                return entry.Drills;
+            }
+        }
+
+        await querySlots.WaitAsync(ct);
+        try
+        {
+            var table = await runner.RunAsync(plan, ct);
+            var parsed = parser.ParseStageDrills(table);
+            IReadOnlyList<RecordedStageDrill> drills = parsed.Drills.ToImmutableArray();
+            var now = clock.GetUtcNow();
+            lock (stateLock)
+            {
+                status = new(Source, ScanResultsState.Ok, now);
+                if (options.CacheSeconds > 0)
+                {
+                    foreach (var expired in stageCache.Where(pair => pair.Value.ExpiresAt <= now).Select(pair => pair.Key).ToArray())
+                        stageCache.Remove(expired);
+                    if (stageCache.Count >= MaxCacheEntries && !stageCache.ContainsKey(plan))
+                        stageCache.Remove(stageCache.MinBy(pair => pair.Value.ExpiresAt).Key);
+                    stageCache[plan] = new StageCacheEntry(drills, now.AddSeconds(options.CacheSeconds));
+                }
+            }
+            LogRead(logger, Source, table.Rows.Count, parsed.RejectedCount);
+            return drills;
+        }
+        catch (DependencyUnavailableException error)
+        {
+            var reason = LogsQueryScanResultsRunner.ReasonOf(error);
+            lock (stateLock) status = new(Source, ScanResultsState.Unavailable, clock.GetUtcNow(), reason);
+            LogFailure(logger, Source, LogsQueryScanResultsRunner.ReasonName(reason));
+            throw WithoutPrivateCause(error);
+        }
+        finally
+        {
+            querySlots.Release();
+        }
     }
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Scan results read from {Source}: {RowCount} rows, {RejectedCount} rejected.")]
@@ -151,4 +228,6 @@ public sealed partial class WorkspaceScanResultsReader : IScanResultsReader, IDi
     private static partial void LogFailure(ILogger logger, string source, string reason);
 
     private sealed record CacheEntry(IReadOnlyList<RecordedDrill> Drills, DateTimeOffset ExpiresAt);
+
+    private sealed record StageCacheEntry(IReadOnlyList<RecordedStageDrill> Drills, DateTimeOffset ExpiresAt);
 }

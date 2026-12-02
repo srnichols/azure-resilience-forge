@@ -1,0 +1,13 @@
+{
+  "description": "Sample protected items for the demo source only: invented workloads that no inventory recorded, so the demo can show a list of what was never proven restorable. A workspace has no such list, and the control plane serves these only when it runs as a demo.",
+  "items": [
+    { "id": "wl-con-sql-01", "name": "Orders database (sample)", "cellId": "cell-con-eus-01", "customerId": "cust-contoso", "state": "proven", "lastProvenDaysAgo": 7, "lastDrillId": "op-001" },
+    { "id": "wl-con-web-01", "name": "Storefront web tier (sample)", "cellId": "cell-con-eus-01", "customerId": "cust-contoso", "state": "proven", "lastProvenDaysAgo": 7, "lastDrillId": "op-001" },
+    { "id": "wl-con-file-01", "name": "Shared file server (sample)", "cellId": "cell-con-eus-01", "customerId": "cust-contoso", "state": "never-proven" },
+    { "id": "wl-con-sql-02", "name": "Reporting replica (sample)", "cellId": "cell-con-wus-01", "customerId": "cust-contoso", "state": "partial", "lastDrillId": "op-003" },
+    { "id": "wl-con-app-01", "name": "Billing service (sample)", "cellId": "cell-con-wus-01", "customerId": "cust-contoso", "state": "never-proven" },
+    { "id": "wl-con-app-02", "name": "Notification service (sample)", "cellId": "cell-con-wus-01", "customerId": "cust-contoso", "state": "never-proven" },
+    { "id": "wl-fab-erp-01", "name": "Planning database (sample)", "cellId": "cell-fab-weu-01", "customerId": "cust-fabrikam", "state": "failing", "lastDrillId": "op-004" },
+    { "id": "wl-fab-file-01", "name": "Archive share (sample)", "cellId": "cell-fab-weu-01", "customerId": "cust-fabrikam", "state": "proven", "lastProvenDaysAgo": 40 }
+  ]
+}

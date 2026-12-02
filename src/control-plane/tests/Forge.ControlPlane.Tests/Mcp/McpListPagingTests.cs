@@ -28,10 +28,10 @@ public sealed class McpListPagingTests(McpErrorContractTests.DemoHost demo) : IC
 
     // The lists whose items carry an id, which is also the order they come in.
     public static TheoryData<string> ListsOrderedById =>
-        ["cell_list", "customer_list", "plugin_list", "catalog_list_partners", "catalog_list_modules", "scan_module_list"];
+        ["cell_list", "customer_list", "plugin_list", "catalog_list_partners", "catalog_list_modules", "scan_module_list", "stage_module_list", "dr_recoverability_list", "scenario_list"];
 
     private static readonly string[] ListToolNames =
-        ["cell_list", "customer_list", "plugin_list", "plugin_audit", "catalog_list_partners", "catalog_list_modules", "dr_history", "scan_module_list"];
+        ["cell_list", "customer_list", "plugin_list", "plugin_audit", "catalog_list_partners", "catalog_list_modules", "dr_history", "scan_module_list", "stage_module_list", "stage_profile_resolve", "dr_recoverability_list", "scenario_list"];
 
     public static TheoryData<string> EveryListTool => [.. ListToolNames];
 
@@ -266,6 +266,8 @@ public sealed class McpListPagingTests(McpErrorContractTests.DemoHost demo) : IC
     {
         "plugin_audit" => new() { ["pluginId"] = Ids(await WalkAsync("plugin_list", [], McpPaging.MaxLimit))[0] },
         "dr_history" => new() { ["cellId"] = DemoCell },
+        // Stage scan always holds at least two modules, so a page of one has a cursor.
+        "stage_profile_resolve" => new() { ["cellType"] = "validation-twin", ["stage"] = "scan" },
         _ => [],
     };
 

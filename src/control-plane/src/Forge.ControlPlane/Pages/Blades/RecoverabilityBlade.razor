@@ -1,0 +1,268 @@
+@implements IDisposable
+@inject IStageResultsService Results
+@inject IStageModuleCatalogService Catalog
+@inject ILogger<RecoverabilityBlade> Log
+@using System.Globalization
+
+<Blade Title="Recoverability details"
+       Subtitle="@Subtitle"
+       Size="BladeSize.XLarge">
+    <Commands>
+        <CommandBar>
+            <Primary>
+                <FluentButton Appearance="ButtonAppearance.Subtle"
+                              Title="Refresh"
+                              Disabled="@_loading"
+                              OnClick="@LoadAsync">
+                    Refresh
+                </FluentButton>
+            </Primary>
+        </CommandBar>
+    </Commands>
+    <ChildContent>
+        @if (_loading)
+        {
+            <FluentSpinner aria-label="Loading recoverability details" />
+        }
+        else if (_error is not null)
+        {
+            <FluentMessageBar Intent="@MessageBarIntent.Error" AllowDismiss="false">@_error</FluentMessageBar>
+        }
+        else
+        {
+            <div class="forge-detail-grid" style="margin-bottom: 16px;">
+                <DetailRow Label="State">
+                    <FluentBadge Appearance="BadgeAppearance.Filled"
+                                 BackgroundColor="@StatusColors.ForRecoverability(Row.State)">@Row.State</FluentBadge>
+                </DetailRow>
+                <DetailRow Label="Data source" Value="@Row.DataSource" />
+                <DetailRow Label="Score" Value="@ScoreText(Row)" />
+                <DetailRow Label="Last proven" Value="@Timestamp(Row.LastProvenAt)" />
+                <DetailRow Label="Last drill" Value="@Row.LastDrillId" />
+            </div>
+
+            @if (_posture is not null)
+            {
+                <PostureSignals Result="@_posture" />
+            }
+
+            <FluentText As="TextTag.H5" Size="TextSize.Size400" Weight="TextWeight.Medium" Block="true" Style="margin-top: 20px;">Last drill modules</FluentText>
+            @if (Row.LastDrillId is null)
+            {
+                <FluentMessageBar Intent="@MessageBarIntent.Info" AllowDismiss="false">@StageResultsMessages.NoDrillForCell</FluentMessageBar>
+            }
+            else if (_evidence is null)
+            {
+                <FluentMessageBar Intent="@MessageBarIntent.Info" AllowDismiss="false">The recorded drill is not available in this results source.</FluentMessageBar>
+            }
+            else if (_moduleRows.Count == 0)
+            {
+                <EmptyState Compact="true"
+                            Title="No stage modules"
+                            Description="The recorded run has no stage-module results." />
+            }
+            else
+            {
+                <ResourceGrid TItem="ModuleRow" Items="@_moduleItems">
+                    <FluentDataGrid Items="@_moduleItems"
+                                    Pagination="@_pagination"
+                                    Class="forge-grid"
+                                    GridTemplateColumns="1.5fr 0.7fr 0.7fr 0.8fr 1fr 1.5fr 1.5fr"
+                                    aria-label="Recorded stage modules of the last drill">
+                        <TemplateColumn Title="Module">
+                            <FluentText Weight="TextWeight.Semibold">@context.DisplayName</FluentText>
+                            <FluentText As="TextTag.Paragraph" Size="TextSize.Size200" Block="true" Style="opacity: 0.7;">@context.Id</FluentText>
+                        </TemplateColumn>
+                        <TemplateColumn Title="Maturity">
+                            <FluentBadge Appearance="BadgeAppearance.Filled" BackgroundColor="@StatusColors.Neutral">@context.Maturity</FluentBadge>
+                        </TemplateColumn>
+                        <PropertyColumn Property="@(module => module.Stage)" Title="Stage" />
+                        <PropertyColumn Property="@(module => module.Mode)" Title="Mode" />
+                        <TemplateColumn Title="Coverage">
+                            <FluentBadge Appearance="BadgeAppearance.Filled" BackgroundColor="@StatusColors.Neutral">@context.State</FluentBadge>
+                        </TemplateColumn>
+                        <PropertyColumn Property="@(module => module.FindingText)" Title="Findings" />
+                        <TemplateColumn Title="Recorded reason and prerequisites">
+                            <FluentText Block="true">@context.ReasonText</FluentText>
+                            @if (context.PrerequisiteText is { } prerequisites)
+                            {
+                                <FluentText As="TextTag.Paragraph" Size="TextSize.Size200" Block="true" Style="opacity: 0.7;">Prerequisites: @prerequisites</FluentText>
+                            }
+                        </TemplateColumn>
+                    </FluentDataGrid>
+                    <FluentPaginator State="@_pagination" />
+                </ResourceGrid>
+            }
+
+            @if (Row.LastDrillId is { } operationId)
+            {
+                <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="8" Style="margin-top: 16px;">
+                    <FluentAnchorButton Href="@($"/dr-reports?drill={Uri.EscapeDataString(operationId)}")"
+                                        Appearance="ButtonAppearance.Subtle"
+                                        Title="Open the drill in DR Reports">
+                        Open DR Reports for @operationId
+                    </FluentAnchorButton>
+                </FluentStack>
+            }
+        }
+    </ChildContent>
+</Blade>
+
+@code {
+    private const string NoReasonText = "The recorded result carries no reason.";
+    private const string UnknownModuleText = "Not in catalog";
+    private readonly CancellationTokenSource _cancel = new();
+    private readonly PaginationState _pagination = new() { ItemsPerPage = 25 };
+    private ProtectionPostureResult? _posture;
+    private RunEvidence? _evidence;
+    private IReadOnlyList<ModuleRow> _moduleRows = [];
+    private IQueryable<ModuleRow> _moduleItems = Enumerable.Empty<ModuleRow>().AsQueryable();
+    private string? _error;
+    private bool _loading = true;
+    private string? _loadedFor;
+    private int _version;
+
+    /// <summary>The row the blade describes; it was already loaded by the recoverability page.</summary>
+    [Parameter, EditorRequired] public RecoverabilityRow Row { get; set; } = default!;
+
+    private string Subtitle => $"{Row.Name} - {Row.DataSource}";
+
+    protected override async Task OnParametersSetAsync()
+    {
+        var rowKey = $"{Row.Id}|{Row.CellId}|{Row.LastDrillId}";
+        if (string.Equals(_loadedFor, rowKey, StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        _loadedFor = rowKey;
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        var version = ++_version;
+        var row = Row;
+        _loading = true;
+        _error = null;
+        _posture = null;
+        _evidence = null;
+        _moduleRows = [];
+        _moduleItems = Enumerable.Empty<ModuleRow>().AsQueryable();
+        try
+        {
+            if (string.IsNullOrWhiteSpace(row.CellId))
+            {
+                throw new ArgumentException("The recoverability row has no CELL id.", nameof(Row));
+            }
+
+            var posture = await Results.GetProtectionPostureAsync(row.CellId, _cancel.Token);
+            RunEvidence? evidence = null;
+            if (row.LastDrillId is { } operationId)
+            {
+                evidence = await Results.GetRunEvidenceAsync(operationId, _cancel.Token);
+            }
+
+            if (version != _version)
+            {
+                return;
+            }
+
+            _posture = posture;
+            _evidence = evidence;
+            _moduleRows = evidence is null ? [] : ModuleRows(evidence.Modules);
+            _moduleItems = _moduleRows.AsQueryable();
+        }
+        catch (OperationCanceledException) when (_cancel.IsCancellationRequested)
+        {
+            return;
+        }
+        catch (Exception ex)
+        {
+            if (version == _version)
+            {
+                _error = PortalErrors.ActionFailed(Log, "load the recoverability details", ex);
+            }
+        }
+        finally
+        {
+            if (version == _version)
+            {
+                _loading = false;
+            }
+        }
+    }
+
+    private IReadOnlyList<ModuleRow> ModuleRows(IReadOnlyList<StageModuleResultView> modules)
+    {
+        var catalog = Catalog.Modules.ToDictionary(module => module.Id, StringComparer.Ordinal);
+        return [.. modules
+            .OrderBy(module => StageNames.OrderOf(module.Stage))
+            .ThenBy(module => module.Id, StringComparer.Ordinal)
+            .Select(module => ModuleRow.Of(module, catalog.GetValueOrDefault(module.Id)))];
+    }
+
+    private static string ScoreText(RecoverabilityRow row) => row.Score is null
+        ? "Not scored"
+        : row.ScoreVersion is null
+            ? row.Score.Value.ToString(CultureInfo.InvariantCulture)
+            : $"{row.Score.Value.ToString(CultureInfo.InvariantCulture)} (v{row.ScoreVersion})";
+
+    private static string? Timestamp(DateTimeOffset? value) =>
+        value?.UtcDateTime.ToString("yyyy-MM-dd HH:mm:ss 'UTC'", CultureInfo.InvariantCulture);
+
+    public void Dispose()
+    {
+        _cancel.Cancel();
+        _cancel.Dispose();
+    }
+
+    private sealed record ModuleRow(
+        string Id,
+        string DisplayName,
+        string Maturity,
+        string Stage,
+        string Mode,
+        string State,
+        string ReasonText,
+        string FindingText,
+        string? PrerequisiteText)
+    {
+        public static ModuleRow Of(StageModuleResultView module, StageModuleDetail? descriptor)
+        {
+            var incomplete = !string.Equals(module.State, ScanCoverageStates.Complete, StringComparison.Ordinal);
+            var prerequisites = incomplete
+                ? descriptor?.Prerequisites.Select(prerequisite => $"{prerequisite.Id}: {prerequisite.Description}").ToArray()
+                : null;
+            var reason = string.IsNullOrWhiteSpace(module.Reason) && incomplete
+                ? NoReasonText
+                : string.IsNullOrWhiteSpace(module.Reason) ? "Complete" : module.Reason;
+            return new ModuleRow(
+                module.Id,
+                descriptor?.DisplayName ?? UnknownModuleText,
+                descriptor?.Maturity ?? UnknownModuleText,
+                module.Stage,
+                module.Mode,
+                module.State,
+                reason,
+                Findings(module.FindingCounts),
+                prerequisites is { Length: > 0 } ? string.Join("; ", prerequisites) : null);
+        }
+
+        private static string Findings(ScanFindingCounts counts)
+        {
+            var values = new[]
+            {
+                Count(counts.Critical, ScanFindingSeverities.Critical),
+                Count(counts.High, ScanFindingSeverities.High),
+                Count(counts.Medium, ScanFindingSeverities.Medium),
+                Count(counts.Low, ScanFindingSeverities.Low),
+                Count(counts.Info, ScanFindingSeverities.Info),
+            }.Where(text => text is not null).ToArray();
+            return values.Length == 0 ? "None reported" : string.Join(", ", values);
+        }
+
+        private static string? Count(int count, string severity) =>
+            count == 0 ? null : $"{count.ToString(CultureInfo.InvariantCulture)} {severity}";
+    }
+}

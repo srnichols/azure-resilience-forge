@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/srnichols/azure-resilience-forge/main/src/manifests/schema/stage-module-entry.schema.json",
+  "title": "Stage module entry",
+  "description": "One stage module's entry in spec.modules or in a stage profile; the shape is that of the scan module entry. enabled:false ignores mode, required and options. required:true is valid only with mode gate; when mode is left out the resolver judges it against the descriptor default. options are validated by the descriptor's options.schema.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["enabled"],
+  "properties": {
+    "enabled": { "type": "boolean" },
+    "mode": { "enum": ["gate", "advisory"] },
+    "required": { "type": "boolean" },
+    "options": { "type": "object" }
+  },
+  "if": {
+    "properties": { "enabled": { "const": true }, "required": { "const": true } },
+    "required": ["enabled", "required"]
+  },
+  "then": { "properties": { "mode": { "const": "gate" } } }
+}

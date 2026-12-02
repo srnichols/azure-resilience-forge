@@ -1,0 +1,28 @@
+{
+  "id": "recoverability-inventory",
+  "displayName": "Recoverability inventory",
+  "tier": "P1",
+  "group": "protection-posture",
+  "status": "available",
+  "stage": "protect",
+  "class": "protection-posture",
+  "maturity": "ga",
+  "native": true,
+  "appliesTo": ["environment"],
+  "verdictSource": "control-plane",
+  "weight": 1,
+  "prerequisites": [{ "id": "inventory-reader", "kind": "rbac", "description": "Read protected items" }],
+  "defaults": { "byCellType": {
+    "validation-twin": { "enabled": false, "mode": "advisory", "required": false },
+    "recovery-twin-ephemeral": { "enabled": false, "mode": "advisory", "required": false },
+    "recovery-twin-persistent": { "enabled": false, "mode": "advisory", "required": false },
+    "forensic": { "enabled": false, "mode": "advisory", "required": false },
+    "analytics": { "enabled": false, "mode": "advisory", "required": false }
+  } },
+  "options": { "defaults": {}, "schema": { "type": "object", "additionalProperties": false } },
+  "billing": { "model": "none", "unit": "none", "notes": "Read-only posture check" },
+  "egress": [],
+  "identityRoles": [{ "kind": "builtin", "name": "Backup Reader", "scope": "subscription", "reason": "Read protected-item inventory" }],
+  "docs": ["S05"],
+  "retires": []
+}

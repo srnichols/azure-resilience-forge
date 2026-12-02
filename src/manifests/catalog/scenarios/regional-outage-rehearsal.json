@@ -1,0 +1,40 @@
+{
+  "id": "regional-outage-rehearsal",
+  "title": "Regional outage rehearsal",
+  "purpose": "Exercise Site Recovery test failover, topology and connectivity checks, and measured recovery targets for a regional outage.",
+  "appliesTo": ["recovery-twin-ephemeral", "recovery-twin-persistent"],
+  "stages": {
+    "protect": {
+      "modules": {
+        "asr-replication-health": { "enabled": true, "mode": "advisory" },
+        "restore-readiness": { "enabled": true, "mode": "advisory" }
+      }
+    },
+    "restore": {
+      "modules": {
+        "asr-test-failover": { "enabled": true, "mode": "advisory" }
+      }
+    },
+    "functional": {
+      "modules": {
+        "smoke-test-runner": { "enabled": true, "mode": "advisory" },
+        "app-rto-clock": { "enabled": true, "mode": "advisory" },
+        "connection-monitor": { "enabled": true, "mode": "advisory" },
+        "topology-check": { "enabled": true, "mode": "advisory" }
+      }
+    },
+    "score": {
+      "modules": {
+        "rto-collector": { "enabled": true, "mode": "advisory" },
+        "rpo-collector": { "enabled": true, "mode": "advisory" },
+        "target-comparison": { "enabled": true, "mode": "advisory" },
+        "drill-cost": { "enabled": true, "mode": "advisory" }
+      }
+    }
+  },
+  "defaults": {
+    "schedule": { "frequency": "quarterly" },
+    "restore": { "recoveryPoint": { "tierPreference": "any" } }
+  },
+  "docs": ["https://learn.microsoft.com/azure/site-recovery/site-recovery-overview"]
+}

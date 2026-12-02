@@ -1,0 +1,60 @@
+{
+  "id": "continuous-signals",
+  "displayName": "Continuous signals",
+  "tier": "P1",
+  "group": "drill-lifecycle",
+  "status": "in-development",
+  "stage": "protect",
+  "class": "lifecycle-job",
+  "maturity": "ga",
+  "native": true,
+  "appliesTo": [ "environment" ],
+  "verdictSource": "control-plane",
+  "weight": 0,
+  "prerequisites": [
+    { "id": "customer-config", "kind": "customer-config", "description": "The module option signalsPath names a file, or a folder of .json files, of signal documents (forge.signal/1) that the identity of the run can read" }
+  ],
+  "defaults": {
+    "byCellType": {
+      "validation-twin": { "enabled": false, "mode": "advisory", "required": false },
+      "recovery-twin-ephemeral": { "enabled": false, "mode": "advisory", "required": false },
+      "recovery-twin-persistent": { "enabled": false, "mode": "advisory", "required": false },
+      "forensic": { "enabled": false, "mode": "advisory", "required": false },
+      "analytics": { "enabled": false, "mode": "advisory", "required": false }
+    }
+  },
+  "options": {
+    "defaults": {},
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "signalsPath": { "type": "string", "minLength": 1, "description": "A file, or a folder of .json files, of signal documents (forge.signal/1). No default: without it the module is unavailable (customer-config)." }
+      }
+    }
+  },
+  "billing": {
+    "model": "none",
+    "unit": "signal document read",
+    "notes": "The module reads files that already exist and calls no Azure API, so it adds no cost of its own. What a monitor that writes the signals costs is counted where the monitor is built."
+  },
+  "egress": [],
+  "identityRoles": [
+    {
+      "kind": "builtin",
+      "name": "Reader",
+      "scope": "subscription",
+      "reason": "A signal points at a record of the lifecycle lane, and reading what it points at needs read access to the subscription (read only); the module itself reads the documents of the signalsPath."
+    },
+    {
+      "kind": "builtin",
+      "name": "Log Analytics Reader",
+      "scope": "workspace",
+      "reason": "The lifecycle events that a signal points at are kept in the workspace, and reading them needs this role (read only); the module itself reads the documents of the signalsPath."
+    }
+  ],
+  "implementation": { "script": "continuous-signals.ps1" },
+  "reasons": [],
+  "docs": [ "S04", "S05", "S06" ],
+  "retires": []
+}

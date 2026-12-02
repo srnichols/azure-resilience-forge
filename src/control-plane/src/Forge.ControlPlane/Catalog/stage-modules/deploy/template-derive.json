@@ -1,0 +1,67 @@
+{
+  "id": "template-derive",
+  "displayName": "Template derivation (best effort)",
+  "tier": "P2",
+  "group": "twin-fidelity",
+  "status": "in-development",
+  "stage": "deploy",
+  "class": "twin-builder",
+  "maturity": "ga",
+  "native": true,
+  "appliesTo": ["environment"],
+  "verdictSource": "control-plane",
+  "weight": 0,
+  "implementation": { "script": "template-derive.ps1" },
+  "prerequisites": [
+    { "id": "customer-config", "kind": "customer-config", "description": "The option deploy is a boolean and the source resource group of the run is a valid resource group name without a parenthesis (the Windows az.cmd shim cannot pass one safely). The option is false: a derived template is never deployed, and true is refused with the reason review-required before any call; a person reviews the derived Bicep, and a review record that names its hash is the only way in (Assert-TemplateReviewed)" },
+    { "id": "export-role", "kind": "rbac", "description": "The identity may read the source group and export its template (Reader and the custom role Forge Template Exporter at the source group); this module does not read the permissions and answers unavailable(export-error) when the export is refused" }
+  ],
+  "reasons": ["export-limit", "export-error", "review-required"],
+  "defaults": {
+    "byCellType": {
+      "validation-twin": { "enabled": false, "mode": "advisory", "required": false },
+      "recovery-twin-ephemeral": { "enabled": false, "mode": "advisory", "required": false },
+      "recovery-twin-persistent": { "enabled": false, "mode": "advisory", "required": false },
+      "forensic": { "enabled": false, "mode": "advisory", "required": false },
+      "analytics": { "enabled": false, "mode": "advisory", "required": false }
+    }
+  },
+  "options": {
+    "defaults": {
+      "deploy": false
+    },
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "deploy": {
+          "type": "boolean",
+          "description": "Whether the derived template is to be deployed. It never is: true is refused before any call as unavailable(review-required), so a request to deploy a derived template is answered with a reason and is never ignored. The default is false."
+        }
+      }
+    }
+  },
+  "billing": {
+    "model": "none",
+    "unit": "run",
+    "notes": "One Resource Graph count and one az group export (a read-only Resource Manager operation) of the source group; the decompile is local. Nothing is deployed and nothing is billed."
+  },
+  "egress": [],
+  "identityRoles": [
+    {
+      "kind": "builtin",
+      "name": "Reader",
+      "scope": "source",
+      "reason": "The module counts the resources of the source group through Resource Graph. Data only: this group grants no role."
+    },
+    {
+      "kind": "custom",
+      "name": "Forge Template Exporter",
+      "scope": "source",
+      "actions": ["Microsoft.Resources/subscriptions/resourceGroups/exportTemplate/action"],
+      "reason": "The module exports the template of the source group, which Reader does not allow. Data only: this group grants no role."
+    }
+  ],
+  "docs": ["S01", "S05", "S06", "S07"],
+  "retires": []
+}

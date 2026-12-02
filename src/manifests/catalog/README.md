@@ -4,6 +4,8 @@ This folder contains the public source of truth for the 16 scan modules understo
 
 The catalog is metadata. It does not install a partner engine, grant Azure roles, call a scanner, or prove that a live environment meets a prerequisite.
 
+The stage modules of the other stages of a drill are described in [`stage-modules`](stage-modules/README.md) and the scenario templates that overlay them in [`scenarios`](scenarios/README.md). [`rollups/grafana`](rollups/grafana/) holds an importable Grafana dashboard that reads the recorded validation table: pick the Azure Monitor data source on import and replace the `FORGE_WORKSPACE_RESOURCE_ID` placeholder with the resource ID of your Log Analytics workspace.
+
 ## Contracts
 
 - [`../schema/scan-engine-descriptor.schema.json`](../schema/scan-engine-descriptor.schema.json) validates each descriptor.
@@ -84,6 +86,7 @@ The `docs` array uses stable public IDs. These IDs are returned by MCP and Graph
 | ID | Public surface |
 | --- | --- |
 | `S01` | Control-plane architecture and capability overview |
+| `S04` | Operator runbooks |
 | `S05` | MCP and agent interface reference |
 | `S06` | GraphQL and interface reference |
 | `S07` | Operations portal guide |

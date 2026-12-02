@@ -1,0 +1,1 @@
+[{"id":"asr-test-failover","stage":"restore","enabled":false,"mode":"advisory","required":false,"options":{},"source":"default","reason":"disabled","class":"restore-provider","recommended":false,"weight":2.0}]

@@ -11,6 +11,7 @@ using Forge.ControlPlane.Services;
 using Microsoft.Azure.Cosmos;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
+using Microsoft.Extensions.Options;
 using Microsoft.FluentUI.AspNetCore.Components;
 using Microsoft.Identity.Web;
 using Forge.ControlPlane.GraphQL;
@@ -18,7 +19,7 @@ using Forge.ControlPlane.GraphQL;
 var builder = WebApplication.CreateBuilder(args);
 
 // ---------------------------------------------------------------------------
-// Demo mode (ADR-023) — an explicit setting, not the environment name: it picks
+// Demo mode — an explicit setting, not the environment name: it picks
 // the in-memory backends, demo sign-in and demo scenario seeding below. On in
 // Development via appsettings.Development.json; refused in Production.
 // ---------------------------------------------------------------------------
@@ -33,6 +34,8 @@ var scanResultsOptions = scanResultsSection.Get<ScanResultsOptions>() ?? new Sca
 var scanResultsSource = scanResultsOptions.ResolveSource(demoMode);
 builder.Services.Configure<ScanResultsOptions>(scanResultsSection);
 builder.Services.AddSingleton(scanResultsOptions);
+builder.Services.Configure<RollupLinkOptions>(builder.Configuration.GetSection(RollupLinkOptions.SectionName));
+builder.Services.AddSingleton<IPostConfigureOptions<RollupLinkOptions>, RollupLinkOptionsSetup>();
 
 // One credential for every Azure SDK client: in Azure, control-plane.bicep sets AZURE_CLIENT_ID
 // (the user-assigned managed identity) and AZURE_TOKEN_CREDENTIALS=prod; locally it falls back to
@@ -90,16 +93,32 @@ builder.Services.AddFluentUIComponents(config =>
 
 // ---------------------------------------------------------------------------
 // Data Services — separated service implementations with business logic.
-// Demo mode is process-local by design; every other host uses the ADR-031 Cosmos adapters.
+// Demo mode is process-local by design; every other host uses the Cosmos adapters.
 // ---------------------------------------------------------------------------
 // One clock for every service, page, tool and timer, so tests can drive time (FakeTimeProvider).
 builder.Services.AddSingleton(TimeProvider.System);
 // The input of ScoreV2 for a simulated operation: the control plane scores demo operations only, and a recorded
-// result is shown as recorded (D-231), so nothing here reads the results of a workspace.
+// result is shown as recorded, so nothing here reads the results of a workspace.
 builder.Services.AddSingleton<IScoreInputSource, SimulatedScoreInputSource>();
 // The scan catalog is read once, here, so a descriptor that can't be read stops the app at startup with its file name
 // instead of failing the first call that needs it.
-builder.Services.AddSingleton<IScanCatalogService>(ScanCatalogService.FromDefaultDirectory());
+var scanCatalog = ScanCatalogService.FromDefaultDirectory();
+builder.Services.AddSingleton<IScanCatalogService>(scanCatalog);
+// The stage-module catalog (the descriptors of the other stages and the scan modules above) is read once for the same reason, and the
+// results read model puts the stage columns of the one results reader (above) in front of the tools, the pages and the GraphQL schema:
+// its source is the reader's, the demo's sample files are read only when a demo asks for them, and nothing here reads a score input.
+builder.Services.AddSingleton<IStageModuleCatalogService>(StageModuleCatalogService.FromDefaultDirectory(scanCatalog));
+builder.Services.AddSingleton<DemoStageSamples>();
+builder.Services.AddSingleton<IStageResultsService, StageResultsService>();
+// The scenario templates are read once, at startup (below), so a template that breaks a rule stops the app with its file name. The two
+// resolvers are pure over the two catalogs, and the scenario service finds the manifest service on first use, because the mode of the host registers it below.
+builder.Services.AddSingleton<StageProfileResolver>();
+builder.Services.AddSingleton<ScenarioResolver>();
+builder.Services.AddSingleton<IScenarioService>(services => ScenarioService.FromDefaultDirectory(
+    services.GetRequiredService<IStageModuleCatalogService>(),
+    services.GetRequiredService<ScenarioResolver>(),
+    services.GetRequiredService<StageProfileResolver>(),
+    () => services.GetRequiredService<IManifestService>()));
 
 if (demoMode)
 {
@@ -339,6 +358,7 @@ builder.Services
         .AddTypeExtension<Forge.ControlPlane.GraphQL.Queries.PluginQueries>()
         .AddTypeExtension<Forge.ControlPlane.GraphQL.Queries.ManifestQueries>()
         .AddTypeExtension<Forge.ControlPlane.GraphQL.Queries.ScanQueries>()
+        .AddTypeExtension<Forge.ControlPlane.GraphQL.Queries.StageQueries>()
         .AddTypeExtension<Forge.ControlPlane.GraphQL.Queries.RecoveryQueries>()
     .AddMutationType<Mutation>()
         .AddTypeExtension<Forge.ControlPlane.GraphQL.Mutations.CellMutations>()
@@ -351,6 +371,8 @@ builder.Services
     .AddTypeExtension<Forge.ControlPlane.GraphQL.Types.CellTypeExtension>()
     .AddTypeExtension<Forge.ControlPlane.GraphQL.Types.CustomerTypeExtension>()
     .AddTypeExtension<Forge.ControlPlane.GraphQL.Types.OperationTypeExtension>()
+    .AddTypeExtension<Forge.ControlPlane.GraphQL.Queries.DrRunEvidenceViewExtension>()
+    .AddTypeExtension<Forge.ControlPlane.GraphQL.Queries.StageProfileRowExtension>()
     .AddAuthorization()
     .AddErrorFilter<Forge.ControlPlane.GraphQL.ForgeGraphQLErrorFilter>()
     .AddInMemorySubscriptions()
@@ -367,7 +389,7 @@ builder.Services
 // Stateless (SDK 2.x default): no server sessions, so any replica can serve any
 // request and scale-to-zero cannot strand a client session.
 // Authorization filters apply each tool's [Authorize] roles to tools/list and
-// tools/call (ADR-018: read needs operator, change needs platform.admin).
+// tools/call (read needs operator, change needs platform.admin).
 // ---------------------------------------------------------------------------
 builder.Services.AddMcpServer()
     .WithHttpTransport()
@@ -467,6 +489,10 @@ else
 builder.Services.AddSingleton<IBrandingService, BrandingService>();
 
 var app = builder.Build();
+// Resolve once at startup so an invalid optional roll-up setting is ignored and warned about before the first page request.
+_ = app.Services.GetRequiredService<IOptions<RollupLinkOptions>>().Value;
+// The scenario templates are read once, here, so a template that breaks a rule stops the app at startup instead of failing the first call that needs it.
+_ = app.Services.GetRequiredService<IScenarioService>();
 ScanResultsStartupLog.SourceSelected(app.Logger, scanResultsSource);
 if (scanResultsSource == ScanResultsSources.Unconfigured)
     ScanResultsStartupLog.Unconfigured(app.Logger);

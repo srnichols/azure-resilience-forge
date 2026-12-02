@@ -22,6 +22,9 @@ src/control-plane/
 │   ├── GraphQL/               # Hot Chocolate resolvers
 │   ├── Mcp/                   # MCP Server tools & workflows
 │   ├── Catalog/scan-engines/  # Generated copy of the 16 scan module descriptors (written only by scripts/Sync-ScanCatalog.ps1; never edit by hand)
+│   ├── Catalog/stage-modules/ # Generated copy of the stage-module descriptors (written only by scripts/Sync-StageCatalog.ps1; never edit by hand)
+│   ├── Catalog/scenarios/     # Generated copy of the scenario templates (written only by scripts/Sync-StageCatalog.ps1; never edit by hand)
+│   ├── Catalog/demo-results/  # Sample stage results that demo mode shows (owned by the control plane; no script writes them)
 │   ├── Events/                # WebSocket event hub
 │   ├── ForgeDataProtection.cs # Data Protection key ring: per container, or shared in Blob Storage + Key Vault
 │   └── ForgeTelemetry.cs      # OpenTelemetry: exported sources and meters, GraphQL tracing
@@ -71,7 +74,7 @@ The installer returns the deployed Cosmos account name. You can also set `FORGE_
 
 The optional recorded-results feed is selected at startup through `IScanResultsReader`. Its sources are `demo`, `workspace` and `unconfigured`: demo mode selects demo data; a non-demo host with a configured workspace reads recorded rows; without a workspace it remains unconfigured. Configure `ScanResults:Source` (`ScanResults__Source`) and `ScanResults:WorkspaceId` (`ScanResults__WorkspaceId`); the bounded options are `ScanResults:LookbackDays`, `ScanResults:MaxRows`, `ScanResults:QueryTimeoutSeconds`, `ScanResults:CacheSeconds` and `ScanResults:MaxConcurrentQueries` (environment names use `ScanResults__`).
 
-The workspace reader maps validated `BCDRValidationResult_CL` rows into the existing drill operations, confidence and scan-coverage shapes. `dr-validation-recorded` is the recorded operation type. Rows without `ScanEngineResults` can appear without scan coverage. Workspace failures are `Unavailable`, not empty results. The `scan-results` health check is workspace-only, appears on `/health` and does not gate `/health/ready`. No MCP tool, GraphQL field or REST route is added by the feed. See the [operator runbook](../../docs/runbooks/scan-results-feed.md).
+The workspace reader maps validated `BCDRValidationResult_CL` rows into the existing drill operations, confidence and scan-coverage shapes. `dr-validation-recorded` is the recorded operation type. Rows without `ScanEngineResults` can appear without scan coverage. Workspace failures are `Unavailable`, not empty results. The `scan-results` health check is workspace-only, appears on `/health` and does not gate `/health/ready`. The feed adds no MCP tool, GraphQL field or REST route of its own; the stage, protection and recoverability surfaces described [below](#stage-scenario-and-recoverability-surfaces) read the same source. See the [operator runbook](../../docs/runbooks/scan-results-feed.md).
 
 ## Scan Modules
 
@@ -87,6 +90,20 @@ A **scan module** is one switchable capability of the Scan station of a DR valid
 | DR Reports coverage view | `Pages/Blades/ScanCoverageBlade.razor` with `Components/ScanCoverageGrid.razor`, opened from the Scan coverage column |
 
 The tool `scan_module_list` takes a `limit` up to 100, while the GraphQL field `scanModules` serves at most 50 per page (the page-size ceiling of HotChocolate's paging): that is a difference, not a defect. Coverage comes from `IDrValidationService.GetScanCoverageAsync`. In demo mode, only the seeded drills `op-001`, `op-003` and `op-004` carry sample coverage and every other seeded success answers that it has no scan coverage. Outside demo mode, a configured recorded-results reader can map `ScanEngineResults` from workspace rows into the same coverage shape; rows without that payload remain visible without invented coverage. The scan-module operator steps are in the [scan configuration runbook](../../docs/runbooks/scan-engine-configuration.md), and recorded-result setup is in the [recorded-results runbook](../../docs/runbooks/scan-results-feed.md).
+
+## Stage, scenario and recoverability surfaces
+
+A **stage module** is one step of a drill. Its descriptor names its stage, class, prerequisites, options, cost meters and the roles it needs; the scan modules above are the modules of stage `scan`, and the other stages have their own descriptors. A **scenario template** is a bounded overlay of module entries for a named purpose, such as a ransomware response or a scheduled validation drill. Everything on this page is read-only: nothing writes a manifest, sends a request to Azure, or computes a score or a measured value.
+
+| What | Where |
+|------|-------|
+| The catalogs, generated copies of `src/manifests/catalog/stage-modules/` and `src/manifests/catalog/scenarios/` | `Catalog/stage-modules/` and `Catalog/scenarios/`, read once at startup by `StageModuleCatalogService` and `ScenarioService`, so a descriptor or a template that breaks a rule stops the app with its file name. The source of truth is `src/manifests/`: `scripts/Sync-StageCatalog.ps1` is the only writer of the copies, `-Check` lists a difference and exits 1, and the test `StageCatalogParityTests` fails on drift. Never edit a file in a copy by hand |
+| Resolvers | `StageProfileResolver` and `ScenarioResolver` are pure over the two catalogs and give the same rows, diff and cost summary that the PowerShell resolver gave for the same input. The PowerShell resolver is not part of this repository; the golden files it wrote are in `tests/stage-surfaces/fixtures/expected`, and the tests prove that the C# resolvers reproduce them |
+| Results read model | `IStageResultsService` projects the recorded-results reader (see above) into stage evidence, protection-posture and recoverability views. It never selects another source, recomputes a score or a measured value, or creates sample data outside demo mode. `ScanResultsSourceBadge` names the source (`demo`, `workspace` or `unconfigured`), and an unavailable workspace stays an unavailable result with a safe public reason. The sample results of demo mode are in `Catalog/demo-results/` |
+| MCP tools (read-only) | `stage_module_list`, `stage_module_get`, `stage_profile_resolve` (`Mcp/Tools/StageTools.cs`), `scenario_list`, `scenario_resolve` (`Mcp/Tools/ScenarioTools.cs`), `protection_posture_get` (`Mcp/Tools/ProtectionTools.cs`), `dr_run_evidence` and `dr_recoverability_list` (`Mcp/Tools/DrTools.cs`); the live catalog is the `platform_capabilities` tool |
+| GraphQL fields | `stageModules`, `stageModule`, `stageProfile`, `scenarios`, `protectionPosture`, `drRunEvidence` and `drRecoverability` (`GraphQL/Queries/StageQueries.cs`); there is no field that resolves a scenario |
+| Manifest Designer panel | `Components/ScenarioTemplatePicker.razor` previews the applicability, the diff, the conflicts, the prerequisites and the cost meters of a scenario, and then offers a snippet to paste into the manifest. It never writes the manifest |
+| Recoverability page | `/recoverability` renders `Pages/Blades/RecoverabilityBlade.razor` over the selected source. Its workload rows exist only in demo data, because a workspace has no protection-posture inventory yet. Optional links to a Grafana dashboard and a Power BI report come from `Rollups__GrafanaUrl` and `Rollups__PowerBiUrl`; the dashboard is an importable file, and the report is a link to a customer-configured report with nothing embedded |
 
 ## Running Tests
 
@@ -132,6 +149,8 @@ docker run -p 8080:8080 -e ASPNETCORE_ENVIRONMENT=Staging -e Forge__DemoMode=tru
 | `ScanResults__QueryTimeoutSeconds` | Per-query timeout | `30` (`5`-`120`) |
 | `ScanResults__CacheSeconds` | In-process cache duration; zero disables caching | `30` (`0`-`300`) |
 | `ScanResults__MaxConcurrentQueries` | Concurrency cap for workspace queries | `4` (`1`-`8`) |
+| `Rollups__GrafanaUrl` | Optional absolute HTTPS URL of a Grafana dashboard that the Recoverability page links to (the importable dashboard is `src/manifests/catalog/rollups/grafana/forge-recoverability.dashboard.json`). A value that is not an absolute HTTPS URL without credentials is ignored and logged once | _(unset: no link)_ |
+| `Rollups__PowerBiUrl` | Optional absolute HTTPS URL of a Power BI report that the Recoverability page links to. Forge links to it and never embeds it. Validated like the Grafana URL | _(unset: no link)_ |
 | `Forge__Auth__PlatformSignIn` | The app runs behind Container Apps built-in authentication: demo mode signs in the identity it passes (`X-MS-CLIENT-PRINCIPAL`) with the demo roles, treats requests without it as anonymous, and sign-out ends the platform session. Turn on only together with built-in authentication | `false` |
 | `Forge__Licensing__ChartsEdition` | The ApexCharts license your organization holds for the portal's charts, shown on the admin-only Licenses page: `Community`, `Commercial` or `Oem`. Forge doesn't verify it: the bundled ApexCharts.js has no license key. Bicep: `chartsLicenseEdition`. An unknown value stops the app at startup. The public terms are summarized in the [third-party licenses page](../../site/src/content/docs/manual/reference/third-party-licenses.md) | `Community` |
 | `AzureAd__Domain` | Directory domain shown in the account menu, for example `contoso.onmicrosoft.com` | _(optional)_ |

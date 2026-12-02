@@ -1,0 +1,66 @@
+{
+  "id": "avm-blocks",
+  "displayName": "AVM network blocks (preview)",
+  "tier": "P2",
+  "group": "twin-fidelity",
+  "status": "in-development",
+  "stage": "deploy",
+  "class": "twin-builder",
+  "maturity": "preview",
+  "native": true,
+  "appliesTo": ["environment"],
+  "verdictSource": "control-plane",
+  "weight": 0,
+  "implementation": { "script": "avm-blocks.ps1" },
+  "prerequisites": [
+    { "id": "customer-config", "kind": "customer-config", "description": "The option pins is a list of {module, version} objects, one for each of the two Azure Verified Modules that network.avm.bicep references (virtual-network and network-security-group), spelled as written. A version is exactly three numbers: never latest, never a range, a wildcard or an empty text, and a module that is missing or loose is refused with the reason unpinned-module" },
+    { "id": "registry-access", "kind": "network", "description": "The Bicep module cache holds the pinned versions, or the registry mcr.microsoft.com can serve them: the module probes the cache first and makes one HTTPS GET of the tag list of each pinned module that is not cached; without either it skips the compile with the reason registry-unreachable" }
+  ],
+  "reasons": ["registry-unreachable", "unpinned-module"],
+  "defaults": {
+    "byCellType": {
+      "validation-twin": { "enabled": false, "mode": "advisory", "required": false },
+      "recovery-twin-ephemeral": { "enabled": false, "mode": "advisory", "required": false },
+      "recovery-twin-persistent": { "enabled": false, "mode": "advisory", "required": false },
+      "forensic": { "enabled": false, "mode": "advisory", "required": false },
+      "analytics": { "enabled": false, "mode": "advisory", "required": false }
+    }
+  },
+  "options": {
+    "defaults": {
+      "pins": [
+        { "module": "br/public:avm/res/network/virtual-network", "version": "0.10.2" },
+        { "module": "br/public:avm/res/network/network-security-group", "version": "0.5.4" }
+      ]
+    },
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "pins": {
+          "type": "array",
+          "maxItems": 10,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["module"],
+            "properties": {
+              "module": { "type": "string", "maxLength": 200, "description": "The module reference as network.avm.bicep writes it: br/public:avm/res/network/virtual-network or br/public:avm/res/network/network-security-group." },
+              "version": { "type": "string", "maxLength": 64, "description": "The exact tag of the module: three numbers separated by periods. The schema takes any text so that the module itself answers unavailable(unpinned-module), naming the module, for latest, a range, a wildcard or an empty text." }
+            }
+          },
+          "description": "The exact pins of the two Azure Verified Modules of the network flavour. Their defaults are the newest tags that a check of the registry API found (virtual-network 0.10.2 and network-security-group 0.5.4, both before 1.0, so a later tag may change a parameter): a customer changes a pin only together with network.avm.bicep."
+        }
+      }
+    }
+  },
+  "billing": {
+    "model": "none",
+    "unit": "run",
+    "notes": "At most one HTTPS GET of a tag list for each pinned module that the local Bicep cache does not hold, and a local az bicep build and lint; nothing is deployed and nothing is billed."
+  },
+  "egress": ["mcr.microsoft.com"],
+  "identityRoles": [],
+  "docs": ["S01", "S05", "S06", "S07"],
+  "retires": []
+}

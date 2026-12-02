@@ -1,0 +1,28 @@
+{
+  "id": "rto-collector",
+  "displayName": "Measured RTO collector",
+  "tier": "P1",
+  "group": "recovery-score",
+  "status": "available",
+  "stage": "score",
+  "class": "metrics-collector",
+  "maturity": "ga",
+  "native": true,
+  "appliesTo": ["environment"],
+  "verdictSource": "control-plane",
+  "weight": 1,
+  "prerequisites": [],
+  "defaults": { "byCellType": {
+    "validation-twin": { "enabled": true, "mode": "advisory", "required": false },
+    "recovery-twin-ephemeral": { "enabled": true, "mode": "advisory", "required": false },
+    "recovery-twin-persistent": { "enabled": true, "mode": "advisory", "required": false },
+    "forensic": { "enabled": true, "mode": "advisory", "required": false },
+    "analytics": { "enabled": true, "mode": "advisory", "required": false }
+  } },
+  "options": { "defaults": {}, "schema": { "type": "object", "additionalProperties": false } },
+  "billing": { "model": "none", "unit": "none", "notes": "Recorded recovery timing" },
+  "egress": [],
+  "identityRoles": [{ "kind": "builtin", "name": "Reader", "scope": "workspace", "reason": "Read recorded timings" }],
+  "docs": ["S05"],
+  "retires": []
+}

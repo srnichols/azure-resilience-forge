@@ -1,0 +1,96 @@
+{
+  "id": "cosmos-restore",
+  "displayName": "Azure Cosmos DB point-in-time restore",
+  "tier": "P2",
+  "group": "data-service-restore",
+  "status": "in-development",
+  "stage": "restore",
+  "class": "restore-provider",
+  "maturity": "ga",
+  "native": true,
+  "appliesTo": ["database"],
+  "verdictSource": "control-plane",
+  "weight": 0,
+  "prerequisites": [
+    {
+      "id": "role",
+      "kind": "rbac",
+      "description": "The operator holds the built-in role CosmosRestoreOperator on the restorable account of the source (never on a resource group) and the right to write and to delete Cosmos DB accounts in the twin group; both are granted by the operator and verified; Forge never grants it"
+    },
+    {
+      "id": "region",
+      "kind": "region",
+      "description": "The twin region is one of the regions in which the source account existed, because a restored account is created only in such a region and has that one location"
+    },
+    {
+      "id": "target-group",
+      "kind": "customer-config",
+      "description": "The twin resource group exists and is neither the source CELL group nor a protected group, and no account of the name of the run exists there that another run created"
+    },
+    {
+      "id": "target-vnet",
+      "kind": "network",
+      "description": "The twin virtual network lies in the twin group and has the one subnet for private endpoints, whose name ends -pe"
+    },
+    {
+      "id": "retention",
+      "kind": "customer-config",
+      "description": "The restore time lies within the continuous backup window of the source account: the days of its tier and not before the creation of the account"
+    },
+    {
+      "id": "customer-config",
+      "kind": "customer-config",
+      "description": "The source account uses continuous backup (Continuous7Days, Continuous30Days or Continuous35Days) and is not an API for Cassandra account; point-in-time restore needs continuous backup and Forge never changes a backup mode"
+    },
+    {
+      "id": "private-endpoint",
+      "kind": "network",
+      "description": "The restored account is reachable only through a private endpoint of the twin network: public network access is off, there is no IP rule and no virtual network rule, and the private endpoint connection is approved"
+    }
+  ],
+  "reasons": ["private-dns", "timeout", "engine-error"],
+  "defaults": {
+    "byCellType": {
+      "validation-twin": { "enabled": true, "mode": "gate", "required": false },
+      "recovery-twin-ephemeral": { "enabled": true, "mode": "gate", "required": false },
+      "recovery-twin-persistent": { "enabled": false, "mode": "advisory", "required": false },
+      "forensic": { "enabled": true, "mode": "gate", "required": false },
+      "analytics": { "enabled": false, "mode": "advisory", "required": false }
+    }
+  },
+  "options": {
+    "defaults": {
+      "pollSeconds": 30,
+      "timeoutMinutes": 360
+    },
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "sourceResourceId": { "type": "string", "minLength": 1 },
+        "api": { "type": "string", "enum": ["Sql", "MongoDB", "Gremlin", "Table"], "default": "Sql" },
+        "databasesToRestore": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1, "maxLength": 255 } },
+        "disableTtl": { "type": "boolean", "default": true },
+        "pollSeconds": { "type": "integer", "minimum": 1, "maximum": 3600 },
+        "timeoutMinutes": { "type": "integer", "exclusiveMinimum": 0, "maximum": 1440 }
+      }
+    }
+  },
+  "billing": {
+    "model": "episodic",
+    "unit": "restore",
+    "notes": "A Cosmos DB point-in-time restore is billed per GB restored; the 30-day and the 35-day continuous backup tiers also bill backup storage."
+  },
+  "egress": [],
+  "identityRoles": [
+    {
+      "kind": "builtin",
+      "name": "CosmosRestoreOperator",
+      "scope": "source",
+      "reason": "Lets the operator read the restorable account of the source and start a restore from it; the customer grants it on the restorable account, never on a resource group, and the role pre-flight only verifies it."
+    }
+  ],
+  "implementation": { "script": "cosmos-restore.ps1" },
+  "docs": ["S01", "S05", "S06", "S12"],
+  "retires": []
+}

@@ -1,0 +1,47 @@
+{
+  "id": "ransomware-response",
+  "title": "Ransomware response",
+  "purpose": "Preserve evidence, assess recovered data, and require the malware scan before recovery is accepted.",
+  "appliesTo": ["recovery-twin-ephemeral", "forensic"],
+  "stages": {
+    "protect": {
+      "modules": {
+        "vault-immutability": { "enabled": true, "mode": "advisory" },
+        "restore-readiness": { "enabled": true, "mode": "advisory" }
+      }
+    },
+    "integrity": {
+      "modules": {
+        "filesystem-check": { "enabled": true, "mode": "advisory" },
+        "recovery-consistency": { "enabled": true, "mode": "advisory" }
+      }
+    },
+    "scan": {
+      "modules": {
+        "defender-storage-scan": { "enabled": true, "mode": "gate", "required": true },
+        "defender-posture": { "enabled": true, "mode": "advisory" },
+        "defender-ti": { "enabled": true, "mode": "advisory" },
+        "backup-threat-verdict": { "enabled": true, "mode": "advisory" }
+      }
+    },
+    "score": {
+      "modules": {
+        "rto-collector": { "enabled": true, "mode": "advisory" },
+        "rpo-collector": { "enabled": true, "mode": "advisory" },
+        "target-comparison": { "enabled": true, "mode": "advisory" }
+      }
+    },
+    "respond": {
+      "modules": {
+        "last-known-clean": { "enabled": true, "mode": "advisory" },
+        "forensic-preservation": { "enabled": true, "mode": "advisory" },
+        "approval-environment": { "enabled": true, "mode": "advisory" },
+        "attestation": { "enabled": true, "mode": "advisory" }
+      }
+    }
+  },
+  "defaults": {
+    "restore": { "recoveryPoint": { "tierPreference": "vault" } }
+  },
+  "docs": ["https://learn.microsoft.com/azure/backup/backup-azure-security-feature"]
+}

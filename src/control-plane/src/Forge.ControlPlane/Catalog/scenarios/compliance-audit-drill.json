@@ -1,0 +1,49 @@
+{
+  "id": "compliance-audit-drill",
+  "title": "Compliance audit drill",
+  "purpose": "Collect repeatable protection, integrity, functional, timing, cost, and evidence signals for a compliance review.",
+  "appliesTo": ["validation-twin", "recovery-twin-ephemeral"],
+  "stages": {
+    "protect": {
+      "modules": {
+        "vault-immutability": { "enabled": true, "mode": "advisory" },
+        "vault-resource-guard": { "enabled": true, "mode": "advisory" },
+        "vault-soft-delete": { "enabled": true, "mode": "advisory" },
+        "recoverability-inventory": { "enabled": true, "mode": "advisory" }
+      }
+    },
+    "integrity": {
+      "modules": {
+        "recovery-consistency": { "enabled": true, "mode": "advisory" },
+        "filesystem-check": { "enabled": true, "mode": "advisory" }
+      }
+    },
+    "functional": {
+      "modules": {
+        "smoke-test-runner": { "enabled": true, "mode": "advisory" },
+        "app-rto-clock": { "enabled": true, "mode": "advisory" },
+        "policy-gate": { "enabled": true, "mode": "advisory" }
+      }
+    },
+    "score": {
+      "modules": {
+        "rto-collector": { "enabled": true, "mode": "advisory" },
+        "rpo-collector": { "enabled": true, "mode": "advisory" },
+        "target-comparison": { "enabled": true, "mode": "advisory" },
+        "score-trend": { "enabled": true, "mode": "advisory" },
+        "evidence-export": { "enabled": true, "mode": "advisory" },
+        "evidence-bundle": { "enabled": true, "mode": "advisory" },
+        "report-signer": { "enabled": true, "mode": "advisory" },
+        "compliance-mapper": { "enabled": true, "mode": "advisory" },
+        "auditor-report": { "enabled": true, "mode": "advisory" },
+        "ledger-anchor": { "enabled": true, "mode": "advisory" },
+        "drill-cost": { "enabled": true, "mode": "advisory" }
+      }
+    }
+  },
+  "defaults": {
+    "schedule": { "frequency": "quarterly" },
+    "restore": { "recoveryPoint": { "tierPreference": "vault" } }
+  },
+  "docs": ["https://learn.microsoft.com/azure/backup/backup-overview"]
+}
