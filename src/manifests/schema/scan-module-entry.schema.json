@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://raw.githubusercontent.com/srnichols/azure-resilience-forge/master/src/manifests/schema/scan-module-entry.schema.json",
+  "$id": "https://raw.githubusercontent.com/srnichols/azure-resilience-forge/main/src/manifests/schema/scan-module-entry.schema.json",
   "title": "Scan module entry",
   "description": "One scan module's entry in spec.modules or in a scan profile. enabled:false ignores mode, required and options. required:true is valid only with mode gate; when mode is left out the resolver judges it against the descriptor default. options are validated by the descriptor's options.schema.",
   "type": "object",
