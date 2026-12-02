@@ -1,0 +1,28 @@
+{
+  "id": "score-trend",
+  "displayName": "Score trend",
+  "tier": "P2",
+  "group": "recovery-score",
+  "status": "planned",
+  "stage": "score",
+  "class": "score-engine",
+  "maturity": "planned",
+  "native": true,
+  "appliesTo": ["environment"],
+  "verdictSource": "control-plane",
+  "weight": 0,
+  "prerequisites": [],
+  "defaults": { "byCellType": {
+    "validation-twin": { "enabled": false, "mode": "advisory", "required": false },
+    "recovery-twin-ephemeral": { "enabled": false, "mode": "advisory", "required": false },
+    "recovery-twin-persistent": { "enabled": false, "mode": "advisory", "required": false },
+    "forensic": { "enabled": false, "mode": "advisory", "required": false },
+    "analytics": { "enabled": false, "mode": "advisory", "required": false }
+  } },
+  "options": { "defaults": {}, "schema": { "type": "object", "additionalProperties": false } },
+  "billing": { "model": "none", "unit": "none", "notes": "Recorded-score comparison" },
+  "egress": [],
+  "identityRoles": [{ "kind": "builtin", "name": "Reader", "scope": "workspace", "reason": "Read recorded scores" }],
+  "docs": ["S05"],
+  "retires": []
+}

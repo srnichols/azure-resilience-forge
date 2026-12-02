@@ -1,0 +1,8 @@
+[
+  {
+    "id": "recovery-consistency",
+    "ok": false,
+    "kind": "customer-config",
+    "message": "The consistency baseline is missing."
+  }
+]

@@ -1,0 +1,25 @@
+{
+  "id": "defender-ti",
+  "displayName": "Threat intelligence indicator match",
+  "priority": "P1",
+  "group": "core-security",
+  "status": "planned",
+  "class": "threat-intel",
+  "appliesTo": ["files"],
+  "verdictSource": "cloud-side",
+  "weight": 1,
+  "prerequisites": [{ "id": "ti-reader", "kind": "rbac", "description": "Read threat-intelligence indicators" }],
+  "defaults": { "byCellType": {
+    "validation-twin": { "enabled": false, "mode": "advisory", "required": false },
+    "recovery-twin-ephemeral": { "enabled": false, "mode": "advisory", "required": false },
+    "recovery-twin-persistent": { "enabled": false, "mode": "advisory", "required": false },
+    "forensic": { "enabled": false, "mode": "advisory", "required": false },
+    "analytics": { "enabled": false, "mode": "advisory", "required": false }
+  } },
+  "options": { "defaults": { "timeoutMinutes": 15 }, "schema": { "type": "object", "additionalProperties": false, "properties": { "timeoutMinutes": { "type": "integer", "minimum": 1, "maximum": 480 } } } },
+  "billing": { "model": "standing", "unit": "GB ingested", "notes": "Threat indicator ingestion" },
+  "egress": [],
+  "identityRoles": [{ "kind": "builtin", "name": "Log Analytics Reader", "scope": "workspace", "reason": "Read indicators" }],
+  "docs": ["S05"],
+  "retires": []
+}

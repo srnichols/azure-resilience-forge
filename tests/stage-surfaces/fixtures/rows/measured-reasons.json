@@ -1,0 +1,56 @@
+[
+  {
+    "TimeGenerated": "2026-10-22T09:30:00Z", "CellId": "vtwin-dev-001", "CustomerId": "customer-example", "ValidationId": "val-reason-not-measured",
+    "OverallResult": "partial", "RTOActualSeconds": 100, "RTOTargetSeconds": 3600, "RPOActualSeconds": 100, "RPOTargetSeconds": 900,
+    "RTOMet": true, "RPOMet": true, "SmokeTestResults": [], "ConfidenceScore": 70, "DataHealthScore": 70, "InfraHealthScore": 70, "RecoveryHealthScore": 70, "SecurityHealthScore": 70,
+    "ScanEngineResults": null, "StageModuleResults": null,
+    "MeasuredRto": { "basis": "rto-app", "valueSeconds": null, "targetSeconds": 3600, "verdict": "unknown", "reason": "not-measured", "source": "none", "confidence": "none", "bound": "none", "byWorkload": [] },
+    "MeasuredRpo": { "basis": "rpo", "valueSeconds": null, "targetSeconds": 900, "verdict": "unknown", "reason": "not-measured", "source": "none", "confidence": "none", "bound": "none", "byWorkload": [] },
+    "ScoreVersion": "2.0"
+  },
+  {
+    "TimeGenerated": "2026-10-22T09:30:00Z", "CellId": "vtwin-dev-001", "CustomerId": "customer-example", "ValidationId": "val-reason-no-target",
+    "OverallResult": "partial", "RTOActualSeconds": 100, "RTOTargetSeconds": 3600, "RPOActualSeconds": 100, "RPOTargetSeconds": 900,
+    "RTOMet": true, "RPOMet": true, "SmokeTestResults": [], "ConfidenceScore": 70, "DataHealthScore": 70, "InfraHealthScore": 70, "RecoveryHealthScore": 70, "SecurityHealthScore": 70,
+    "ScanEngineResults": null, "StageModuleResults": null,
+    "MeasuredRto": { "basis": "rto-app", "valueSeconds": 1260, "targetSeconds": null, "verdict": "unknown", "reason": "no-target", "source": "platform", "confidence": "high", "bound": "exact", "byWorkload": [] },
+    "MeasuredRpo": null,
+    "ScoreVersion": "2.0"
+  },
+  {
+    "TimeGenerated": "2026-10-22T09:30:00Z", "CellId": "vtwin-dev-001", "CustomerId": "customer-example", "ValidationId": "val-reason-estimate",
+    "OverallResult": "partial", "RTOActualSeconds": 100, "RTOTargetSeconds": 3600, "RPOActualSeconds": 100, "RPOTargetSeconds": 900,
+    "RTOMet": true, "RPOMet": true, "SmokeTestResults": [], "ConfidenceScore": 70, "DataHealthScore": 70, "InfraHealthScore": 70, "RecoveryHealthScore": 70, "SecurityHealthScore": 70,
+    "ScanEngineResults": null, "StageModuleResults": null,
+    "MeasuredRto": { "basis": "rto-data", "valueSeconds": 1500, "targetSeconds": 3600, "verdict": "unknown", "reason": "estimate", "source": "estimate", "confidence": "low", "bound": "exact", "byWorkload": [] },
+    "MeasuredRpo": null,
+    "ScoreVersion": "2.0"
+  },
+  {
+    "TimeGenerated": "2026-10-22T09:30:00Z", "CellId": "vtwin-dev-001", "CustomerId": "customer-example", "ValidationId": "val-reason-lower-bound",
+    "OverallResult": "partial", "RTOActualSeconds": 100, "RTOTargetSeconds": 3600, "RPOActualSeconds": 100, "RPOTargetSeconds": 900,
+    "RTOMet": true, "RPOMet": true, "SmokeTestResults": [], "ConfidenceScore": 70, "DataHealthScore": 70, "InfraHealthScore": 70, "RecoveryHealthScore": 70, "SecurityHealthScore": 70,
+    "ScanEngineResults": null, "StageModuleResults": null,
+    "MeasuredRto": { "basis": "rto-app", "valueSeconds": 900, "targetSeconds": 3600, "verdict": "unknown", "reason": "lower-bound", "source": "forge-timer", "confidence": "medium", "bound": "lower-bound", "byWorkload": [] },
+    "MeasuredRpo": null,
+    "ScoreVersion": "2.0"
+  },
+  {
+    "TimeGenerated": "2026-10-22T09:30:00Z", "CellId": "vtwin-dev-001", "CustomerId": "customer-example", "ValidationId": "val-reason-clock-order",
+    "OverallResult": "partial", "RTOActualSeconds": 100, "RTOTargetSeconds": 3600, "RPOActualSeconds": 100, "RPOTargetSeconds": 900,
+    "RTOMet": true, "RPOMet": true, "SmokeTestResults": [], "ConfidenceScore": 70, "DataHealthScore": 70, "InfraHealthScore": 70, "RecoveryHealthScore": 70, "SecurityHealthScore": 70,
+    "ScanEngineResults": null, "StageModuleResults": null,
+    "MeasuredRto": { "basis": "rto-app", "valueSeconds": null, "targetSeconds": 3600, "verdict": "unknown", "reason": "clock-order", "source": "forge-timer", "confidence": "medium", "bound": "none", "byWorkload": [] },
+    "MeasuredRpo": null,
+    "ScoreVersion": "2.0"
+  },
+  {
+    "TimeGenerated": "2026-10-22T09:30:00Z", "CellId": "vtwin-dev-001", "CustomerId": "customer-example", "ValidationId": "val-reason-invalid-target",
+    "OverallResult": "partial", "RTOActualSeconds": 100, "RTOTargetSeconds": 3600, "RPOActualSeconds": 100, "RPOTargetSeconds": 900,
+    "RTOMet": true, "RPOMet": true, "SmokeTestResults": [], "ConfidenceScore": 70, "DataHealthScore": 70, "InfraHealthScore": 70, "RecoveryHealthScore": 70, "SecurityHealthScore": 70,
+    "ScanEngineResults": null, "StageModuleResults": null,
+    "MeasuredRto": { "basis": "rto-app", "valueSeconds": 1260, "targetSeconds": null, "verdict": "unknown", "reason": "invalid-target", "source": "platform", "confidence": "high", "bound": "exact", "byWorkload": [] },
+    "MeasuredRpo": null,
+    "ScoreVersion": "2.0"
+  }
+]

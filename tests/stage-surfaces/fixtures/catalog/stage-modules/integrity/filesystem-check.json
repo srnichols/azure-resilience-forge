@@ -1,0 +1,28 @@
+{
+  "id": "filesystem-check",
+  "displayName": "Filesystem consistency check",
+  "tier": "P1",
+  "group": "integrity-checks",
+  "status": "available",
+  "stage": "integrity",
+  "class": "integrity-check",
+  "maturity": "ga",
+  "native": true,
+  "appliesTo": ["files"],
+  "verdictSource": "in-guest",
+  "weight": 1,
+  "prerequisites": [],
+  "defaults": { "byCellType": {
+    "validation-twin": { "enabled": true, "mode": "advisory", "required": false },
+    "recovery-twin-ephemeral": { "enabled": true, "mode": "advisory", "required": false },
+    "recovery-twin-persistent": { "enabled": true, "mode": "advisory", "required": false },
+    "forensic": { "enabled": true, "mode": "advisory", "required": false },
+    "analytics": { "enabled": false, "mode": "advisory", "required": false }
+  } },
+  "options": { "defaults": {}, "schema": { "type": "object", "additionalProperties": false } },
+  "billing": { "model": "episodic", "unit": "gigabyte", "notes": "In-guest validation compute" },
+  "egress": [],
+  "identityRoles": [{ "kind": "builtin", "name": "Reader", "scope": "twin-rg", "reason": "Read validation outputs" }],
+  "docs": ["S05"],
+  "retires": []
+}

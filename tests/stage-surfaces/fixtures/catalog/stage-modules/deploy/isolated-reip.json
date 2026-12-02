@@ -1,0 +1,28 @@
+{
+  "id": "isolated-reip",
+  "displayName": "Isolated re-IP",
+  "tier": "P2",
+  "group": "twin-fidelity",
+  "status": "in-development",
+  "stage": "deploy",
+  "class": "twin-builder",
+  "maturity": "planned",
+  "native": true,
+  "appliesTo": ["environment"],
+  "verdictSource": "control-plane",
+  "weight": 1,
+  "prerequisites": [{ "id": "network-plan", "kind": "customer-config", "description": "A non-production address plan is configured" }],
+  "defaults": { "byCellType": {
+    "validation-twin": { "enabled": false, "mode": "advisory", "required": false },
+    "recovery-twin-ephemeral": { "enabled": false, "mode": "advisory", "required": false },
+    "recovery-twin-persistent": { "enabled": false, "mode": "advisory", "required": false },
+    "forensic": { "enabled": false, "mode": "advisory", "required": false },
+    "analytics": { "enabled": false, "mode": "advisory", "required": false }
+  } },
+  "options": { "defaults": {}, "schema": { "type": "object", "additionalProperties": false } },
+  "billing": { "model": "none", "unit": "none", "notes": "Configuration only" },
+  "egress": [],
+  "identityRoles": [{ "kind": "builtin", "name": "Network Contributor", "scope": "twin-rg", "reason": "Configure isolated addresses" }],
+  "docs": ["S05"],
+  "retires": []
+}

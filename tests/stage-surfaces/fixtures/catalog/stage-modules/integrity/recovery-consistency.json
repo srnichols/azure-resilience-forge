@@ -1,0 +1,28 @@
+{
+  "id": "recovery-consistency",
+  "displayName": "Recovery consistency",
+  "tier": "P1",
+  "group": "integrity-checks",
+  "status": "available",
+  "stage": "integrity",
+  "class": "integrity-check",
+  "maturity": "ga",
+  "native": true,
+  "appliesTo": ["database", "files"],
+  "verdictSource": "control-plane",
+  "weight": 1,
+  "prerequisites": [{ "id": "baseline-config", "kind": "customer-config", "description": "A consistency baseline is configured" }],
+  "defaults": { "byCellType": {
+    "validation-twin": { "enabled": false, "mode": "advisory", "required": false },
+    "recovery-twin-ephemeral": { "enabled": false, "mode": "advisory", "required": false },
+    "recovery-twin-persistent": { "enabled": false, "mode": "advisory", "required": false },
+    "forensic": { "enabled": false, "mode": "advisory", "required": false },
+    "analytics": { "enabled": false, "mode": "advisory", "required": false }
+  } },
+  "options": { "defaults": {}, "schema": { "type": "object", "additionalProperties": false } },
+  "billing": { "model": "episodic", "unit": "validation", "notes": "Consistency validation compute" },
+  "egress": [],
+  "identityRoles": [{ "kind": "builtin", "name": "Reader", "scope": "twin-rg", "reason": "Read restored resources" }],
+  "docs": ["S05"],
+  "retires": []
+}

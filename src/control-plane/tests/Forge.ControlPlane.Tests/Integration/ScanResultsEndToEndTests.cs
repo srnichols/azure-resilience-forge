@@ -35,7 +35,7 @@ public sealed class ScanResultsEndToEndTests
     private const string ValidationId = "val-20260418-abc";
     private const string ModuleId = "defender-posture";
     private const string UnavailableMessage = "Recorded drill results can't be read from the workspace (service-error).";
-    private const int BaselineToolCount = 55;
+    private const int BaselineToolCount = 63;
     private static CancellationToken Ct => Xunit.TestContext.Current.CancellationToken;
 
     [Fact]

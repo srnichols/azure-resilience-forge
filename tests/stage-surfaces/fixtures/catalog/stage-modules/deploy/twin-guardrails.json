@@ -1,0 +1,28 @@
+{
+  "id": "twin-guardrails",
+  "displayName": "Twin guardrails",
+  "tier": "P1",
+  "group": "twin-fidelity",
+  "status": "available",
+  "stage": "deploy",
+  "class": "twin-builder",
+  "maturity": "ga",
+  "native": true,
+  "appliesTo": ["environment"],
+  "verdictSource": "control-plane",
+  "weight": 1,
+  "prerequisites": [],
+  "defaults": { "byCellType": {
+    "validation-twin": { "enabled": false, "mode": "advisory", "required": false },
+    "recovery-twin-ephemeral": { "enabled": false, "mode": "advisory", "required": false },
+    "recovery-twin-persistent": { "enabled": false, "mode": "advisory", "required": false },
+    "forensic": { "enabled": false, "mode": "advisory", "required": false },
+    "analytics": { "enabled": false, "mode": "advisory", "required": false }
+  } },
+  "options": { "defaults": {}, "schema": { "type": "object", "additionalProperties": false } },
+  "billing": { "model": "none", "unit": "none", "notes": "Policy evaluation" },
+  "egress": [],
+  "identityRoles": [{ "kind": "builtin", "name": "Reader", "scope": "twin-rg", "reason": "Read deployed resources" }],
+  "docs": ["S05"],
+  "retires": []
+}

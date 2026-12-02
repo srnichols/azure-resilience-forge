@@ -1,0 +1,34 @@
+{
+  "TimeGenerated": "2026-10-22T09:30:00Z",
+  "CellId": "vtwin-dev-001",
+  "CustomerId": "customer-example",
+  "ValidationId": "val-measured-met-001",
+  "OverallResult": "pass",
+  "RTOActualSeconds": 9999,
+  "RTOTargetSeconds": 7200,
+  "RPOActualSeconds": 8888,
+  "RPOTargetSeconds": 7200,
+  "RTOMet": false,
+  "RPOMet": false,
+  "SmokeTestResults": [{"result":"pass"}],
+  "ConfidenceScore": 91,
+  "DataHealthScore": 95,
+  "InfraHealthScore": 88,
+  "RecoveryHealthScore": 94,
+  "SecurityHealthScore": 90,
+  "ScanEngineResults": null,
+  "StageModuleResults": null,
+  "MeasuredRto": {
+    "basis": "rto-data", "valueSeconds": 1260, "targetSeconds": 3600,
+    "verdict": "met",
+    "source": "platform", "confidence": "high", "bound": "exact",
+    "byWorkload": [ { "workload": "app-01", "valueSeconds": 1260, "targetSeconds": 3600, "verdict": "met" } ]
+  },
+  "MeasuredRpo": {
+    "basis": "rpo", "valueSeconds": 600, "targetSeconds": 900,
+    "verdict": "met",
+    "source": "platform", "confidence": "high", "bound": "exact",
+    "byWorkload": []
+  },
+  "ScoreVersion": "2.0"
+}

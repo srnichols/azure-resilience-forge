@@ -1,0 +1,82 @@
+{
+  "TimeGenerated": "2026-10-22T09:30:00Z",
+  "CellId": "vtwin-dev-001",
+  "CustomerId": "customer-example",
+  "ValidationId": "val-both-001",
+  "OverallResult": "partial",
+  "RTOActualSeconds": 2700,
+  "RTOTargetSeconds": 3600,
+  "RPOActualSeconds": 600,
+  "RPOTargetSeconds": 900,
+  "RTOMet": true,
+  "RPOMet": true,
+  "SmokeTestResults": [{"result":"pass"}],
+  "ConfidenceScore": 77,
+  "DataHealthScore": 80,
+  "InfraHealthScore": 75,
+  "RecoveryHealthScore": 78,
+  "SecurityHealthScore": 70,
+  "ScanEngineResults": {
+    "schemaVersion": "1.0",
+    "cellType": "validation-twin",
+    "modules": [
+      {
+        "id": "defender-storage-scan",
+        "version": "1.0.0",
+        "mode": "gate",
+        "required": true,
+        "coverage": { "state": "complete", "fraction": 1 },
+        "findingCounts": { "critical": 0, "high": 0, "medium": 0, "low": 0, "info": 0 }
+      },
+      {
+        "id": "defender-posture",
+        "version": "1.0.0",
+        "mode": "advisory",
+        "required": false,
+        "coverage": { "state": "partial", "fraction": 0.5, "reason": "assessments-pending" },
+        "findingCounts": { "critical": 0, "high": 1, "medium": 0, "low": 0, "info": 0 }
+      }
+    ]
+  },
+  "StageModuleResults": [
+    {
+      "stage": "protect", "id": "recoverability-inventory", "version": "1.0.0", "mode": "advisory", "required": false,
+      "coverage": { "state": "complete", "fraction": 1 },
+      "findingCounts": { "critical": 0, "high": 0, "medium": 1, "low": 2, "info": 0 },
+      "measurements": [
+        { "name": "posture.items.protected", "value": 14, "unit": "count" },
+        { "name": "posture.items.neverdrilled", "value": 3, "unit": "count" },
+        { "name": "restore.job.duration", "value": 120, "unit": "s" }
+      ]
+    },
+    {
+      "stage": "scan", "id": "defender-storage-scan", "version": "1.0.0", "mode": "advisory", "required": false,
+      "coverage": { "state": "skipped", "fraction": 0, "reason": "disabled" },
+      "findingCounts": { "critical": 0, "high": 0, "medium": 0, "low": 0, "info": 0 },
+      "measurements": []
+    },
+    {
+      "stage": "scan", "id": "defender-ti", "version": "1.0.0", "mode": "advisory", "required": false,
+      "coverage": { "state": "complete", "fraction": 1 },
+      "findingCounts": { "critical": 0, "high": 0, "medium": 0, "low": 0, "info": 0 },
+      "measurements": []
+    },
+    {
+      "stage": "restore", "id": "azure-backup-vm", "version": "1.0.0", "mode": "advisory", "required": false,
+      "coverage": { "state": "complete", "fraction": 1 },
+      "findingCounts": { "critical": 0, "high": 0, "medium": 0, "low": 0, "info": 1 },
+      "measurements": [
+        { "name": "restore.job.duration", "value": 840, "unit": "s" }
+      ]
+    },
+    {
+      "stage": "score", "id": "rto-collector", "version": "1.0.0", "mode": "advisory", "required": false,
+      "coverage": { "state": "unavailable", "fraction": 0, "reason": "timeout" },
+      "findingCounts": { "critical": 0, "high": 0, "medium": 0, "low": 0, "info": 0 },
+      "measurements": []
+    }
+  ],
+  "MeasuredRto": null,
+  "MeasuredRpo": null,
+  "ScoreVersion": ""
+}

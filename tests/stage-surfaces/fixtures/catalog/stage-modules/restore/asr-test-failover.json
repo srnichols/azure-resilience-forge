@@ -1,0 +1,28 @@
+{
+  "id": "asr-test-failover",
+  "displayName": "ASR test failover",
+  "tier": "P1",
+  "group": "replication-restore",
+  "status": "available",
+  "stage": "restore",
+  "class": "restore-provider",
+  "maturity": "ga",
+  "native": true,
+  "appliesTo": ["vm-disk"],
+  "verdictSource": "cloud-side",
+  "weight": 2,
+  "prerequisites": [{ "id": "asr-plan", "kind": "license", "description": "An eligible Site Recovery plan exists" }],
+  "defaults": { "byCellType": {
+    "validation-twin": { "enabled": false, "mode": "advisory", "required": false },
+    "recovery-twin-ephemeral": { "enabled": false, "mode": "advisory", "required": false },
+    "recovery-twin-persistent": { "enabled": false, "mode": "advisory", "required": false },
+    "forensic": { "enabled": false, "mode": "advisory", "required": false },
+    "analytics": { "enabled": false, "mode": "advisory", "required": false }
+  } },
+  "options": { "defaults": {}, "schema": { "type": "object", "additionalProperties": false } },
+  "billing": { "model": "episodic", "unit": "replicated instance", "notes": "The provider owns test-failover usage" },
+  "egress": [],
+  "identityRoles": [{ "kind": "builtin", "name": "Site Recovery Contributor", "scope": "subscription", "reason": "Execute a test failover" }],
+  "docs": ["S05"],
+  "retires": []
+}

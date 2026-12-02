@@ -1,0 +1,28 @@
+{
+  "id": "drill-scheduler",
+  "displayName": "Drill scheduler",
+  "tier": "P2",
+  "group": "drill-lifecycle",
+  "status": "planned",
+  "stage": "protect",
+  "class": "scheduler",
+  "maturity": "planned",
+  "native": true,
+  "appliesTo": ["environment"],
+  "verdictSource": "control-plane",
+  "weight": 0,
+  "prerequisites": [{ "id": "schedule-config", "kind": "customer-config", "description": "A schedule is configured" }],
+  "defaults": { "byCellType": {
+    "validation-twin": { "enabled": false, "mode": "advisory", "required": false },
+    "recovery-twin-ephemeral": { "enabled": false, "mode": "advisory", "required": false },
+    "recovery-twin-persistent": { "enabled": false, "mode": "advisory", "required": false },
+    "forensic": { "enabled": false, "mode": "advisory", "required": false },
+    "analytics": { "enabled": false, "mode": "advisory", "required": false }
+  } },
+  "options": { "defaults": {}, "schema": { "type": "object", "additionalProperties": false } },
+  "billing": { "model": "standing", "unit": "job", "notes": "Container Apps job execution" },
+  "egress": [],
+  "identityRoles": [{ "kind": "builtin", "name": "Reader", "scope": "subscription", "reason": "Read schedule state" }],
+  "docs": ["S05"],
+  "retires": []
+}

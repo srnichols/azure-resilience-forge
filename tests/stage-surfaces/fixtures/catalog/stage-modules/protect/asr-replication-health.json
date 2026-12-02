@@ -1,0 +1,28 @@
+{
+  "id": "asr-replication-health",
+  "displayName": "ASR replication health",
+  "tier": "P2",
+  "group": "replication-restore",
+  "status": "in-development",
+  "stage": "protect",
+  "class": "protection-posture",
+  "maturity": "preview",
+  "native": true,
+  "appliesTo": ["vm-disk"],
+  "verdictSource": "cloud-side",
+  "weight": 1,
+  "prerequisites": [{ "id": "asr-config", "kind": "customer-config", "description": "A replication configuration is present" }],
+  "defaults": { "byCellType": {
+    "validation-twin": { "enabled": false, "mode": "advisory", "required": false },
+    "recovery-twin-ephemeral": { "enabled": false, "mode": "advisory", "required": false },
+    "recovery-twin-persistent": { "enabled": false, "mode": "advisory", "required": false },
+    "forensic": { "enabled": false, "mode": "advisory", "required": false },
+    "analytics": { "enabled": false, "mode": "advisory", "required": false }
+  } },
+  "options": { "defaults": {}, "schema": { "type": "object", "additionalProperties": false } },
+  "billing": { "model": "standing", "unit": "protected instance", "notes": "The source service owns the standing charge" },
+  "egress": [],
+  "identityRoles": [{ "kind": "builtin", "name": "Site Recovery Reader", "scope": "subscription", "reason": "Read replication state" }],
+  "docs": ["S05"],
+  "retires": []
+}

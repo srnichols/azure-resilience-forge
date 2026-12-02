@@ -1,0 +1,45 @@
+{
+  "TimeGenerated": "2026-10-22T09:30:00Z",
+  "CellId": "vtwin-dev-001",
+  "CustomerId": "customer-example",
+  "ValidationId": "val-scan-engine-only-001",
+  "OverallResult": "pass",
+  "RTOActualSeconds": 2700,
+  "RTOTargetSeconds": 3600,
+  "RPOActualSeconds": 600,
+  "RPOTargetSeconds": 900,
+  "RTOMet": true,
+  "RPOMet": true,
+  "SmokeTestResults": [{"result":"pass"}],
+  "ConfidenceScore": 88,
+  "DataHealthScore": 92,
+  "InfraHealthScore": 85,
+  "RecoveryHealthScore": 90,
+  "SecurityHealthScore": 81,
+  "ScanEngineResults": {
+    "schemaVersion": "1.0",
+    "cellType": "recovery-twin-ephemeral",
+    "modules": [
+      {
+        "id": "defender-storage-scan",
+        "version": "1.0.0",
+        "mode": "gate",
+        "required": true,
+        "coverage": { "state": "complete", "fraction": 1 },
+        "findingCounts": { "critical": 0, "high": 0, "medium": 0, "low": 0, "info": 0 }
+      },
+      {
+        "id": "defender-posture",
+        "version": "1.0.0",
+        "mode": "advisory",
+        "required": false,
+        "coverage": { "state": "partial", "fraction": 0.5, "reason": "assessments-pending" },
+        "findingCounts": { "critical": 0, "high": 0, "medium": 1, "low": 2, "info": 0 }
+      }
+    ]
+  },
+  "StageModuleResults": null,
+  "MeasuredRto": null,
+  "MeasuredRpo": null,
+  "ScoreVersion": ""
+}

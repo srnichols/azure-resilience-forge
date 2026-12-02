@@ -64,6 +64,18 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- The stage-module descriptors and the scenario templates of the repository, which the control plane's own copies must equal
+         (StageCatalogParityTests), and the fixtures of the group (tests/stage-surfaces/fixtures: the catalog of the stage tests, the goldens that
+         the PowerShell resolver wrote, the manifests, the golden queries and the rows). A glob over a folder that does not exist matches nothing. -->
+    <None Include="..\..\..\manifests\catalog\stage-modules\**\*.json"
+          Link="StageCatalog\source\stage-modules\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+    <None Include="..\..\..\manifests\catalog\scenarios\*.json"
+          Link="StageCatalog\source\scenarios\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+    <None Include="..\..\..\..\tests\stage-surfaces\fixtures\**\*"
+          Link="StageFixtures\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+  </ItemGroup>
+
+  <ItemGroup>
     <!-- The app's source, for the tests that keep the status strings and colours in their constants (NoHandTyped*Tests). -->
     <None Include="..\..\src\Forge.ControlPlane\**\*.cs;..\..\src\Forge.ControlPlane\**\*.razor"
           Exclude="..\..\src\Forge.ControlPlane\bin\**;..\..\src\Forge.ControlPlane\obj\**"

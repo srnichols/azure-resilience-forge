@@ -1,0 +1,29 @@
+{
+  "id": "evidence-export",
+  "displayName": "Evidence export",
+  "tier": "P2",
+  "group": "evidence",
+  "status": "available",
+  "stage": "score",
+  "class": "evidence-exporter",
+  "maturity": "ga",
+  "native": true,
+  "appliesTo": ["environment"],
+  "verdictSource": "control-plane",
+  "weight": 0,
+  "prerequisites": [{ "id": "export-destination", "kind": "customer-config", "description": "An export destination is configured" }],
+  "defaults": { "byCellType": {
+    "validation-twin": { "enabled": false, "mode": "advisory", "required": false },
+    "recovery-twin-ephemeral": { "enabled": false, "mode": "advisory", "required": false },
+    "recovery-twin-persistent": { "enabled": false, "mode": "advisory", "required": false },
+    "forensic": { "enabled": false, "mode": "advisory", "required": false },
+    "analytics": { "enabled": false, "mode": "advisory", "required": false }
+  } },
+  "options": { "defaults": {}, "schema": { "type": "object", "additionalProperties": false } },
+  "billing": { "model": "standing", "unit": "report", "notes": "Customer-owned destination charges" },
+  "egress": [],
+  "identityRoles": [{ "kind": "builtin", "name": "Reader", "scope": "workspace", "reason": "Read evidence for export" }],
+  "licence": { "spdx": "LicenseRef-Proprietary", "class": "customer-opt-in", "invocation": "customer" },
+  "docs": ["S05"],
+  "retires": []
+}

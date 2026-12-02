@@ -1,0 +1,18 @@
+{
+  "spec": {
+    "modules": {
+      "vault-immutability": { "enabled": true, "mode": "advisory" },
+      "restore-readiness": { "enabled": false },
+      "evidence-export": { "enabled": true, "mode": "advisory" }
+    },
+    "validation": {
+      "integrity": {
+        "recovery-consistency": { "enabled": true, "mode": "advisory" }
+      },
+      "functional": {
+        "smoke-test-runner": { "enabled": true, "mode": "advisory" }
+      }
+    },
+    "schedule": { "frequency": "monthly" }
+  }
+}

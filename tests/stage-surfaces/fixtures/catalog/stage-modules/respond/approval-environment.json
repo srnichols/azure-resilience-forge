@@ -1,0 +1,28 @@
+{
+  "id": "approval-environment",
+  "displayName": "Environment approval",
+  "tier": "P2",
+  "group": "incident-response",
+  "status": "available",
+  "stage": "respond",
+  "class": "respond-step",
+  "maturity": "ga",
+  "native": true,
+  "appliesTo": ["environment"],
+  "verdictSource": "control-plane",
+  "weight": 0,
+  "prerequisites": [{ "id": "approval-config", "kind": "customer-config", "description": "An approval route is configured" }],
+  "defaults": { "byCellType": {
+    "validation-twin": { "enabled": false, "mode": "advisory", "required": false },
+    "recovery-twin-ephemeral": { "enabled": false, "mode": "advisory", "required": false },
+    "recovery-twin-persistent": { "enabled": false, "mode": "advisory", "required": false },
+    "forensic": { "enabled": false, "mode": "advisory", "required": false },
+    "analytics": { "enabled": false, "mode": "advisory", "required": false }
+  } },
+  "options": { "defaults": {}, "schema": { "type": "object", "additionalProperties": false } },
+  "billing": { "model": "none", "unit": "none", "notes": "Control-plane approval state" },
+  "egress": [],
+  "identityRoles": [{ "kind": "builtin", "name": "Reader", "scope": "workspace", "reason": "Read approval state" }],
+  "docs": ["S05"],
+  "retires": []
+}

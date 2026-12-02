@@ -1,0 +1,28 @@
+{
+  "id": "drill-queue",
+  "displayName": "Drill queue",
+  "tier": "P2",
+  "group": "drill-lifecycle",
+  "status": "planned",
+  "stage": "protect",
+  "class": "scheduler",
+  "maturity": "planned",
+  "native": true,
+  "appliesTo": ["environment"],
+  "verdictSource": "control-plane",
+  "weight": 0,
+  "prerequisites": [{ "id": "queue-config", "kind": "customer-config", "description": "Queue settings are configured" }],
+  "defaults": { "byCellType": {
+    "validation-twin": { "enabled": false, "mode": "advisory", "required": false },
+    "recovery-twin-ephemeral": { "enabled": false, "mode": "advisory", "required": false },
+    "recovery-twin-persistent": { "enabled": false, "mode": "advisory", "required": false },
+    "forensic": { "enabled": false, "mode": "advisory", "required": false },
+    "analytics": { "enabled": false, "mode": "advisory", "required": false }
+  } },
+  "options": { "defaults": {}, "schema": { "type": "object", "additionalProperties": false } },
+  "billing": { "model": "episodic", "unit": "drill", "notes": "Per queued drill" },
+  "egress": [],
+  "identityRoles": [{ "kind": "builtin", "name": "Reader", "scope": "subscription", "reason": "Read queue state" }],
+  "docs": ["S05"],
+  "retires": []
+}

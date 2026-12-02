@@ -1,0 +1,28 @@
+{
+  "id": "app-rto-clock",
+  "displayName": "Application RTO clock",
+  "tier": "P1",
+  "group": "functional-checks",
+  "status": "available",
+  "stage": "functional",
+  "class": "functional-test",
+  "maturity": "ga",
+  "native": true,
+  "appliesTo": ["environment"],
+  "verdictSource": "control-plane",
+  "weight": 1,
+  "prerequisites": [],
+  "defaults": { "byCellType": {
+    "validation-twin": { "enabled": true, "mode": "advisory", "required": false },
+    "recovery-twin-ephemeral": { "enabled": true, "mode": "advisory", "required": false },
+    "recovery-twin-persistent": { "enabled": true, "mode": "advisory", "required": false },
+    "forensic": { "enabled": true, "mode": "advisory", "required": false },
+    "analytics": { "enabled": false, "mode": "advisory", "required": false }
+  } },
+  "options": { "defaults": {}, "schema": { "type": "object", "additionalProperties": false } },
+  "billing": { "model": "none", "unit": "none", "notes": "Control-plane timer" },
+  "egress": [],
+  "identityRoles": [{ "kind": "builtin", "name": "Reader", "scope": "twin-rg", "reason": "Read application state" }],
+  "docs": ["S05"],
+  "retires": []
+}

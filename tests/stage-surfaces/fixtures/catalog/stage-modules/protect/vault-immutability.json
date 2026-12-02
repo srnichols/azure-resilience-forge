@@ -1,0 +1,28 @@
+{
+  "id": "vault-immutability",
+  "displayName": "Vault immutability",
+  "tier": "P1",
+  "group": "protection-posture",
+  "status": "available",
+  "stage": "protect",
+  "class": "protection-posture",
+  "maturity": "ga",
+  "native": true,
+  "appliesTo": ["environment"],
+  "verdictSource": "control-plane",
+  "weight": 1,
+  "prerequisites": [{ "id": "vault-reader", "kind": "rbac", "description": "Reader access to the vault" }],
+  "defaults": { "byCellType": {
+    "validation-twin": { "enabled": false, "mode": "advisory", "required": false },
+    "recovery-twin-ephemeral": { "enabled": false, "mode": "advisory", "required": false },
+    "recovery-twin-persistent": { "enabled": false, "mode": "advisory", "required": false },
+    "forensic": { "enabled": false, "mode": "advisory", "required": false },
+    "analytics": { "enabled": false, "mode": "advisory", "required": false }
+  } },
+  "options": { "defaults": { "timeoutMinutes": 15 }, "schema": { "type": "object", "additionalProperties": false, "properties": { "timeoutMinutes": { "type": "integer", "minimum": 1, "maximum": 240 } } } },
+  "billing": { "model": "none", "unit": "none", "notes": "Read-only posture check" },
+  "egress": [],
+  "identityRoles": [{ "kind": "builtin", "name": "Reader", "scope": "subscription", "reason": "Read protection settings" }],
+  "docs": ["S05"],
+  "retires": []
+}

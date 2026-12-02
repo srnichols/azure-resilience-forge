@@ -1,0 +1,5 @@
+BCDRValidationResult_CL
+| where ValidationId == "val-20260418-abc"
+| summarize arg_max(TimeGenerated, *) by ValidationId
+| top 1 by TimeGenerated desc
+| project TimeGenerated, CellId, CustomerId, ValidationId, OverallResult, RTOActualSeconds, RTOTargetSeconds, RPOActualSeconds, RPOTargetSeconds, RTOMet, RPOMet, SmokeTestResults, ConfidenceScore, DataHealthScore, InfraHealthScore, RecoveryHealthScore, SecurityHealthScore, ScanEngineResults = column_ifexists("ScanEngineResults", dynamic(null)), StageModuleResults = column_ifexists("StageModuleResults", dynamic(null)), MeasuredRto = column_ifexists("MeasuredRto", dynamic(null)), MeasuredRpo = column_ifexists("MeasuredRpo", dynamic(null)), ScoreVersion = column_ifexists("ScoreVersion", "")

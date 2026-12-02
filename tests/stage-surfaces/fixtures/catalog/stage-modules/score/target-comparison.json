@@ -1,0 +1,28 @@
+{
+  "id": "target-comparison",
+  "displayName": "Recovery target comparison",
+  "tier": "P1",
+  "group": "recovery-score",
+  "status": "available",
+  "stage": "score",
+  "class": "metrics-collector",
+  "maturity": "ga",
+  "native": true,
+  "appliesTo": ["environment"],
+  "verdictSource": "control-plane",
+  "weight": 1,
+  "prerequisites": [],
+  "defaults": { "byCellType": {
+    "validation-twin": { "enabled": true, "mode": "advisory", "required": false },
+    "recovery-twin-ephemeral": { "enabled": true, "mode": "advisory", "required": false },
+    "recovery-twin-persistent": { "enabled": true, "mode": "advisory", "required": false },
+    "forensic": { "enabled": true, "mode": "advisory", "required": false },
+    "analytics": { "enabled": true, "mode": "advisory", "required": false }
+  } },
+  "options": { "defaults": {}, "schema": { "type": "object", "additionalProperties": false } },
+  "billing": { "model": "none", "unit": "none", "notes": "Control-plane comparison" },
+  "egress": [],
+  "identityRoles": [{ "kind": "builtin", "name": "Reader", "scope": "workspace", "reason": "Read recorded values" }],
+  "docs": ["S05"],
+  "retires": []
+}

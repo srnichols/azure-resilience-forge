@@ -1,0 +1,28 @@
+{
+  "id": "restore-readiness",
+  "displayName": "Restore readiness",
+  "tier": "P1",
+  "group": "protection-posture",
+  "status": "available",
+  "stage": "protect",
+  "class": "protection-posture",
+  "maturity": "ga",
+  "native": true,
+  "appliesTo": ["environment"],
+  "verdictSource": "control-plane",
+  "weight": 1,
+  "prerequisites": [{ "id": "restore-reader", "kind": "rbac", "description": "Read restore points" }],
+  "defaults": { "byCellType": {
+    "validation-twin": { "enabled": true, "mode": "advisory", "required": false },
+    "recovery-twin-ephemeral": { "enabled": true, "mode": "advisory", "required": false },
+    "recovery-twin-persistent": { "enabled": true, "mode": "advisory", "required": false },
+    "forensic": { "enabled": true, "mode": "advisory", "required": false },
+    "analytics": { "enabled": false, "mode": "advisory", "required": false }
+  } },
+  "options": { "defaults": {}, "schema": { "type": "object", "additionalProperties": false } },
+  "billing": { "model": "none", "unit": "none", "notes": "Read-only posture check" },
+  "egress": [],
+  "identityRoles": [{ "kind": "builtin", "name": "Backup Reader", "scope": "vault", "reason": "Read recovery points" }],
+  "docs": ["S05"],
+  "retires": []
+}

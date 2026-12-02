@@ -37,6 +37,7 @@ public abstract class PageTestBase : BunitContext
     protected Mock<IAgentCatalogService> AgentCatalogServiceMock { get; } = new();
     protected Mock<IMemoryExplorerService> MemoryExplorerServiceMock { get; } = new();
     protected Mock<IScanCatalogService> ScanCatalogServiceMock { get; } = new();
+    protected Mock<IScenarioService> ScenarioServiceMock { get; } = new();
 
     protected PageTestBase()
     {
@@ -59,6 +60,7 @@ public abstract class PageTestBase : BunitContext
         Services.AddSingleton(AgentCatalogServiceMock.Object);
         Services.AddSingleton(MemoryExplorerServiceMock.Object);
         Services.AddSingleton(ScanCatalogServiceMock.Object);
+        Services.AddSingleton(ScenarioServiceMock.Object);
         Services.AddSingleton<IScanResultsReader, DemoScanResultsReader>();
 
         // Blade primitives require IBladeService for pages that open blades.
@@ -123,6 +125,10 @@ public abstract class PageTestBase : BunitContext
         ScanCatalogServiceMock
             .Setup(s => s.Modules)
             .Returns(Array.Empty<ScanModuleDetail>());
+
+        ScenarioServiceMock
+            .Setup(service => service.ListAsync(It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Array.Empty<ScenarioSummary>());
 
         // Add fake authorization (no-auth in tests)
         var authContext = this.AddAuthorization();

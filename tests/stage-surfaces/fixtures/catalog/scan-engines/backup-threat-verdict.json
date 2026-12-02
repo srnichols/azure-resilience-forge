@@ -1,0 +1,25 @@
+{
+  "id": "backup-threat-verdict",
+  "displayName": "Backup threat verdict",
+  "priority": "P1",
+  "group": "core-security",
+  "status": "in-development",
+  "class": "malware",
+  "appliesTo": ["files", "vm-disk"],
+  "verdictSource": "cloud-side",
+  "weight": 1,
+  "prerequisites": [{ "id": "backup-threat-license", "kind": "license", "description": "The threat-verdict preview is enabled" }],
+  "defaults": { "byCellType": {
+    "validation-twin": { "enabled": false, "mode": "advisory", "required": false },
+    "recovery-twin-ephemeral": { "enabled": false, "mode": "advisory", "required": false },
+    "recovery-twin-persistent": { "enabled": false, "mode": "advisory", "required": false },
+    "forensic": { "enabled": false, "mode": "advisory", "required": false },
+    "analytics": { "enabled": false, "mode": "advisory", "required": false }
+  } },
+  "options": { "defaults": { "timeoutMinutes": 15 }, "schema": { "type": "object", "additionalProperties": false, "properties": { "timeoutMinutes": { "type": "integer", "minimum": 1, "maximum": 480 } } } },
+  "billing": { "model": "none", "unit": "none", "notes": "Recorded service verdict" },
+  "egress": [],
+  "identityRoles": [{ "kind": "builtin", "name": "Backup Reader", "scope": "source-vault", "reason": "Read threat verdicts" }],
+  "docs": ["S05"],
+  "retires": []
+}

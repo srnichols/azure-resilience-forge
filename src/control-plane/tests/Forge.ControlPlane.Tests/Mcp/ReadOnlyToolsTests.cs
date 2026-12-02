@@ -47,6 +47,10 @@ public sealed class ReadOnlyToolsTests
             // A scan module, from the scan catalog (the id above is a partner's capability module), and a CELL type, for the scan tools.
             ["scanModuleId"] = scanCatalog.Modules[0].Id,
             ["cellType"] = ScanCellTypes.ValidationTwin,
+            // A stage module (the stage catalog holds the scan modules too), a stage and a scenario, for the stage and scenario tools.
+            ["stageModuleId"] = services.GetRequiredService<IStageModuleCatalogService>().Modules[0].Id,
+            ["stage"] = ScoreStages.Scan,
+            ["scenarioId"] = (await services.GetRequiredService<IScenarioService>().ListAsync(Ct))[0].Id,
             ["incidentId"] = "INC-READ-ONLY-1",
             ["subscriptionId"] = "00000000-0000-0000-0000-000000000000",
             ["resourceId"] = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-demo/providers/Microsoft.Compute/virtualMachines/vm1",
