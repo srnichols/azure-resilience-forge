@@ -1,0 +1,239 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/srnichols/azure-resilience-forge/main/src/scripts/dr-pipeline/schema/stage-result.v2.schema.json",
+  "title": "Stage result v2",
+  "description": "the stage-module specification: the generic envelope of a stage artifact that the stage orchestrator writes: stage-0-protect-result.json before Stage 1 and the orchestrated branch of a drill stage. It keeps the members of the v1 stage result that a reader needs (stage, status, timestamp, durationMs, data), adds schemaVersion 2.0, the drill's runId and an evidence label (a stage reader that checks the artifact against its own run stamps both, as the legacy stage 4 does), the stage-module results of the modules that ran, and the coverage summary of the stage. It has no scores: a v2 artifact moves no score by itself, and the dimension scores are derived. The stage-result contract definitions are restated under $defs because a cross-file $ref is not resolved; a test keeps the copies equal.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "runId", "evidence", "stage", "status", "timestamp", "durationMs", "data", "moduleResults", "coverage"],
+  "properties": {
+    "schemaVersion": { "const": "2.0" },
+    "runId": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{0,39}(?![\\s\\S])",
+      "description": "The drill run this artifact belongs to (the rule of Get-ForgeRunTag). A reader takes only an artifact stamped with its own run id."
+    },
+    "evidence": {
+      "enum": ["mock", "plugin", "live"],
+      "description": "Where the data behind the artifact came from. Anything but live is not a recovery result."
+    },
+    "stage": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 6,
+      "description": "0 is the protect record that the driver writes before Stage 1; 1 to 6 are the drill stages, numbered as New-StageResult numbers them."
+    },
+    "status": {
+      "enum": ["Pass", "Fail", "Skip", "success", "failure"],
+      "description": "Pass, Fail and Skip are the words of New-StageResult, of the protect record and of a skip record. success and failure are the words that the unmodified the scan foundation readers of a stage artifact read: Stage 4 takes the restored refs of stage-2-result.json only when status is absent or success, and Stage 6 fails a result of the run whose status is failure. An orchestrated Stage 2 artifact says success when the restore completed and failure when it did not. The comparison is exact and case-sensitive: Success, FAILURE, partial and ok are refused."
+    },
+    "timestamp": { "$ref": "#/$defs/timestamp" },
+    "durationMs": { "type": "number", "minimum": 0 },
+    "data": {
+      "type": "object",
+      "description": "What the stage reports for the readers after it (for example restoredRefs, cleanupRefs, recoveryPoint and timings for Stage 2, gate for the protect record). Its members are the stage's own contract."
+    },
+    "moduleResults": {
+      "type": "array",
+      "description": "One native stage-module result per module that ran, in profile order.",
+      "items": { "$ref": "#/$defs/nativeResult" }
+    },
+    "coverage": { "$ref": "#/$defs/stageCoverage" }
+  },
+  "$defs": {
+    "nativeResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "stage", "module", "mode", "required", "startedAt", "completedAt", "durationMs", "coverage", "findings", "measurements"],
+      "properties": {
+        "schemaVersion": {
+          "const": "2.0",
+          "description": "Version of this contract. 1.0 is the legacy scan result of the scan-result contract."
+        },
+        "stage": {
+          "enum": ["protect", "deploy", "restore", "integrity", "scan", "functional", "score", "respond"],
+          "description": "The stage the module runs in. A module that runs outside a drill stage (a scheduler, a sweeper, an operator tool) keeps the nearest one: protect before a drill, score after it."
+        },
+        "module": { "$ref": "#/$defs/module" },
+        "mode": {
+          "enum": ["gate", "advisory"],
+          "description": "gate: a high or critical finding fails the stage. advisory: recorded, never fails."
+        },
+        "required": {
+          "type": "boolean",
+          "description": "A required module whose coverage is not complete fails the stage."
+        },
+        "startedAt": { "$ref": "#/$defs/timestamp" },
+        "completedAt": { "$ref": "#/$defs/timestamp" },
+        "durationMs": { "type": "number", "minimum": 0 },
+        "coverage": { "$ref": "#/$defs/coverage" },
+        "findings": {
+          "type": "array",
+          "description": "Always present; empty when the module found nothing.",
+          "items": { "$ref": "#/$defs/finding" }
+        },
+        "measurements": {
+          "type": "array",
+          "description": "Always present; empty when the module measured nothing.",
+          "items": { "$ref": "#/$defs/measurement" }
+        },
+        "evidence": { "$ref": "#/$defs/evidence" },
+        "cost": {
+          "$ref": "#/$defs/cost",
+          "description": "measuredUsd is the metered cost that the drill-lifecycle group attaches next to the estimate; it exists only in a native result, because the legacy branch keeps the three-member cost of the scan-result contract."
+        }
+      }
+    },
+    "module": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "version"],
+      "properties": {
+        "id": { "$ref": "#/$defs/token", "description": "The descriptor id." },
+        "version": { "type": "string", "minLength": 1 },
+        "class": { "$ref": "#/$defs/token", "description": "The class of the descriptor; the descriptor schema lists the classes." },
+        "maturity": { "enum": ["ga", "preview", "oss", "planned"] },
+        "sources": {
+          "type": "array",
+          "description": "Signature, definition or API versions the module used, when it knows them.",
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?(Z|[+-][0-9]{2}:[0-9]{2})(?![\\s\\S])"
+    },
+    "token": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,63}(?![\\s\\S])" },
+    "measurement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "value", "unit", "source", "observedAt"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*(\\.[a-z0-9]+)+(?![\\s\\S])",
+          "description": "Lowercase and dotted, for example restore.job.duration. The registry of the stage-module framework holds the canonical names."
+        },
+        "value": {
+          "type": ["number", "string"],
+          "description": "A number, except that when the unit is utc the value is an ISO 8601 UTC string: a timestamp of this schema whose zone is the letter Z, for example 2026-10-22T08:00:00Z. The unit utc takes nothing else: not a number, and not an offset (+02:00 and +00:00 included). The unit is compared exactly, so UTC, Utc and utc followed by a space are other units, which take a number. A string with any other unit is refused."
+        },
+        "unit": { "type": "string", "minLength": 1 },
+        "source": {
+          "enum": ["platform", "forge-timer", "in-guest"],
+          "description": "platform: a value the Azure service reports. forge-timer: a clock of the orchestrator. in-guest: a probe inside the restored machine."
+        },
+        "observedAt": { "$ref": "#/$defs/timestamp" }
+      },
+      "if": { "properties": { "unit": { "const": "utc" } }, "required": ["unit"] },
+      "then": {
+        "properties": {
+          "value": {
+            "allOf": [
+              { "$ref": "#/$defs/timestamp" },
+              { "pattern": "Z", "description": "The zone is the letter Z. The timestamp definition has no other letter Z, so an offset, +00:00 included, is refused." }
+            ]
+          }
+        }
+      },
+      "else": { "properties": { "value": { "type": "number" } } }
+    },
+    "cost": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "estimatedUsd": { "type": "number", "minimum": 0 },
+        "measuredUsd": { "type": "number", "minimum": 0 },
+        "meteredUnits": { "type": "number", "minimum": 0 },
+        "unit": { "type": "string", "minLength": 1 }
+      }
+    },
+    "coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state", "fraction"],
+      "properties": {
+        "state": { "enum": ["complete", "partial", "skipped", "unavailable", "not-applicable"] },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Required for every state except complete."
+        },
+        "scope": { "$ref": "#/$defs/scope" },
+        "fraction": { "type": "number", "minimum": 0, "maximum": 1 }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "state": { "const": "complete" } }, "required": ["state"] },
+          "then": { "required": ["scope"], "properties": { "fraction": { "const": 1 } } },
+          "else": { "required": ["reason"] }
+        },
+        {
+          "if": { "properties": { "state": { "const": "partial" } }, "required": ["state"] },
+          "then": { "required": ["scope"] }
+        }
+      ]
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["unit", "total", "inspected", "skipped", "timedOut", "failed"],
+      "properties": {
+        "unit": { "type": "string", "minLength": 1 },
+        "total": { "type": "integer", "minimum": 0 },
+        "inspected": { "type": "integer", "minimum": 0 },
+        "skipped": { "type": "integer", "minimum": 0 },
+        "timedOut": { "type": "integer", "minimum": 0 },
+        "failed": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "severity": { "enum": ["critical", "high", "medium", "low", "info"] },
+    "category": {
+      "enum": ["malware", "posture", "threat-intel", "classification", "isolation", "vulnerability", "secret", "anomaly", "policy", "ai-safety", "advisory",
+        "integrity", "availability", "performance", "configuration", "recovery", "compliance"]
+    },
+    "finding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "severity", "category", "title"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "severity": { "$ref": "#/$defs/severity" },
+        "category": { "$ref": "#/$defs/category" },
+        "title": { "type": "string", "minLength": 1 },
+        "resourceRef": { "type": "string", "minLength": 1 },
+        "evidenceRef": { "type": "string", "minLength": 1 },
+        "remediation": { "type": "string", "minLength": 1 },
+        "confidence": { "type": "number", "minimum": 0, "maximum": 1 }
+      },
+      "if": { "properties": { "category": { "const": "advisory" } }, "required": ["category"] },
+      "then": { "properties": { "severity": { "const": "info" } } }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Pointers only: no raw content.",
+      "properties": {
+        "artifactPath": { "type": "string", "minLength": 1 },
+        "queryIds": { "type": "array", "items": { "type": "string", "minLength": 1 } }
+      }
+    },
+    "stageCoverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["fraction", "recommended", "incomplete", "requiredIncomplete"],
+      "properties": {
+        "fraction": { "type": "number", "minimum": 0, "maximum": 1 },
+        "recommended": { "type": "array", "items": { "$ref": "#/$defs/token" } },
+        "incomplete": { "type": "array", "items": { "$ref": "#/$defs/token" } },
+        "requiredIncomplete": {
+          "type": "array",
+          "description": "The ids of the modules that block the gate as required and incomplete, whatever their weight.",
+          "items": { "$ref": "#/$defs/token" }
+        }
+      }
+    }
+  }
+}

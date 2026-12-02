@@ -1,0 +1,258 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/srnichols/azure-resilience-forge/main/src/scripts/dr-pipeline/schema/stage-4-result.v2.schema.json",
+  "title": "Stage 4 result v2",
+  "description": "The stage-4-result contract: the file stage 4 writes in orchestrated mode, stage-4-result.json. It keeps every field of the v1 result (stage, status, timestamp, durationMs, data, scores) and adds schemaVersion 2.0, the resolved profile, one scan result per module (engines, in profile order) and the coverage summary. data.findings is the flattened union of the module findings. scores holds securityHealth, which stage 6 takes as authoritative. The scan-result shape is restated under $defs because a cross-file $ref is not resolved; a test keeps the copies equal.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "runId", "evidence", "stage", "status", "timestamp", "durationMs", "data", "scores", "profile", "engines", "coverage"],
+  "properties": {
+    "schemaVersion": { "const": "2.0" },
+    "runId": {
+      "type": "string",
+      "description": "The drill run this result belongs to. Stage 6 reads only a result stamped with its own run id."
+    },
+    "evidence": {
+      "enum": ["mock", "plugin", "live"],
+      "description": "Where the data behind the result came from. Anything but live is not a recovery result."
+    },
+    "stage": { "const": "security-scan" },
+    "status": { "enum": ["success", "failure", "partial"] },
+    "timestamp": { "$ref": "#/$defs/timestamp" },
+    "durationMs": { "type": "number", "minimum": 0 },
+    "data": { "$ref": "#/$defs/stageData" },
+    "scores": { "$ref": "#/$defs/stageScores" },
+    "profile": { "$ref": "#/$defs/profile" },
+    "engines": {
+      "type": "array",
+      "description": "One scan result per module, in profile order (ordinal by id) whatever order the modules ran in.",
+      "items": { "$ref": "#/$defs/scanEngineResult" }
+    },
+    "coverage": { "$ref": "#/$defs/stageCoverage" }
+  },
+  "$defs": {
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?(Z|[+-][0-9]{2}:[0-9]{2})(?![\\s\\S])"
+    },
+    "token": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,63}(?![\\s\\S])" },
+    "stageData": {
+      "type": "object",
+      "required": ["checksRun", "checksPassed", "itemsProcessed", "itemsFailed", "details", "findings"],
+      "properties": {
+        "checksRun": { "type": "integer", "minimum": 0 },
+        "checksPassed": { "type": "integer", "minimum": 0 },
+        "itemsProcessed": { "type": "integer", "minimum": 0 },
+        "itemsFailed": { "type": "integer", "minimum": 0 },
+        "details": { "type": "string" },
+        "findings": {
+          "type": "array",
+          "description": "The flattened union of the module findings, so a v1 reader that only counts or lists findings keeps working.",
+          "items": { "$ref": "#/$defs/finding" }
+        }
+      }
+    },
+    "stageScores": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["securityHealth"],
+      "description": "securityHealth is the coverage-aware score. The other three dimensions are optional: a scan module does not measure them.",
+      "properties": {
+        "securityHealth": { "type": "number", "minimum": 0, "maximum": 1 },
+        "dataHealth": { "type": "number", "minimum": 0, "maximum": 1 },
+        "infraHealth": { "type": "number", "minimum": 0, "maximum": 1 },
+        "recoveryHealth": { "type": "number", "minimum": 0, "maximum": 1 }
+      }
+    },
+    "profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "cellType", "resolvedAt", "entries"],
+      "properties": {
+        "source": { "type": "string", "minLength": 1 },
+        "cellType": { "enum": ["validation-twin", "recovery-twin-ephemeral", "recovery-twin-persistent", "forensic", "analytics"] },
+        "resolvedAt": { "$ref": "#/$defs/timestamp" },
+        "entries": { "type": "array", "items": { "$ref": "#/$defs/profileEntry" } }
+      }
+    },
+    "profileEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "enabled", "mode", "required", "source"],
+      "properties": {
+        "id": { "$ref": "#/$defs/token" },
+        "enabled": { "type": "boolean" },
+        "mode": { "enum": ["gate", "advisory"] },
+        "required": { "type": "boolean" },
+        "source": { "type": "string", "minLength": 1 },
+        "options": { "type": "object" }
+      }
+    },
+    "stageCoverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["fraction", "recommended", "incomplete", "requiredIncomplete"],
+      "properties": {
+        "fraction": { "type": "number", "minimum": 0, "maximum": 1 },
+        "recommended": { "type": "array", "items": { "$ref": "#/$defs/token" } },
+        "incomplete": { "type": "array", "items": { "$ref": "#/$defs/token" } },
+        "requiredIncomplete": {
+          "type": "array",
+          "description": "The ids of the modules that block the gate as required and incomplete, whatever their weight.",
+          "items": { "$ref": "#/$defs/token" }
+        }
+      }
+    },
+    "scanEngineResult": {
+      "title": "Scan engine result",
+      "description": "The scan-result contract: what one scan module returns for one drill, its findings and what it really inspected. Coverage is part of the result, so an empty scan is never read as a clean one.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "engine", "mode", "required", "startedAt", "completedAt", "durationMs", "coverage", "findings"],
+      "properties": {
+        "schemaVersion": {
+          "const": "1.0",
+          "description": "Version of this contract. Additions within version 1 are additive."
+        },
+        "engine": { "$ref": "#/$defs/engine" },
+        "mode": {
+          "enum": ["gate", "advisory"],
+          "description": "gate: a high or critical finding fails the stage. advisory: recorded, never fails."
+        },
+        "required": {
+          "type": "boolean",
+          "description": "A required module whose coverage is not complete fails the stage."
+        },
+        "startedAt": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?(Z|[+-][0-9]{2}:[0-9]{2})(?![\\s\\S])"
+        },
+        "completedAt": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?(Z|[+-][0-9]{2}:[0-9]{2})(?![\\s\\S])"
+        },
+        "durationMs": { "type": "number", "minimum": 0 },
+        "coverage": { "$ref": "#/$defs/coverage" },
+        "findings": {
+          "type": "array",
+          "description": "Always present; empty when the module found nothing.",
+          "items": { "$ref": "#/$defs/finding" }
+        },
+        "scores": { "$ref": "#/$defs/scores" },
+        "evidence": { "$ref": "#/$defs/evidence" },
+        "cost": { "$ref": "#/$defs/cost" }
+      }
+    },
+    "engine": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "version"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]{0,63}(?![\\s\\S])",
+          "description": "The descriptor id, except the reserved partner-scan."
+        },
+        "version": { "type": "string", "minLength": 1 },
+        "sources": {
+          "type": "array",
+          "description": "Signature or definition versions the module used, when it knows them.",
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state", "fraction"],
+      "properties": {
+        "state": { "enum": ["complete", "partial", "skipped", "unavailable", "not-applicable"] },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Required for every state except complete."
+        },
+        "scope": { "$ref": "#/$defs/scope" },
+        "fraction": { "type": "number", "minimum": 0, "maximum": 1 }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "state": { "const": "complete" } }, "required": ["state"] },
+          "then": { "required": ["scope"], "properties": { "fraction": { "const": 1 } } },
+          "else": { "required": ["reason"] }
+        },
+        {
+          "if": { "properties": { "state": { "const": "partial" } }, "required": ["state"] },
+          "then": { "required": ["scope"] }
+        }
+      ]
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["unit", "total", "inspected", "skipped", "timedOut", "failed"],
+      "properties": {
+        "unit": { "type": "string", "minLength": 1 },
+        "total": { "type": "integer", "minimum": 0 },
+        "inspected": { "type": "integer", "minimum": 0 },
+        "skipped": { "type": "integer", "minimum": 0 },
+        "timedOut": { "type": "integer", "minimum": 0 },
+        "failed": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "severity": { "enum": ["critical", "high", "medium", "low", "info"] },
+    "category": {
+      "enum": ["malware", "posture", "threat-intel", "classification", "isolation", "vulnerability", "secret", "anomaly", "policy", "ai-safety", "advisory"]
+    },
+    "finding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "severity", "category", "title"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "severity": { "$ref": "#/$defs/severity" },
+        "category": { "$ref": "#/$defs/category" },
+        "title": { "type": "string", "minLength": 1 },
+        "resourceRef": { "type": "string", "minLength": 1 },
+        "evidenceRef": { "type": "string", "minLength": 1 },
+        "remediation": { "type": "string", "minLength": 1 },
+        "confidence": { "type": "number", "minimum": 0, "maximum": 1 }
+      },
+      "if": { "properties": { "category": { "const": "advisory" } }, "required": ["category"] },
+      "then": { "properties": { "severity": { "const": "info" } } }
+    },
+    "scores": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "securityScore": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "When absent the orchestrator derives it from the findings."
+        }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Pointers only: no raw content.",
+      "properties": {
+        "artifactPath": { "type": "string", "minLength": 1 },
+        "queryIds": { "type": "array", "items": { "type": "string", "minLength": 1 } }
+      }
+    },
+    "cost": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "estimatedUsd": { "type": "number", "minimum": 0 },
+        "meteredUnits": { "type": "number", "minimum": 0 },
+        "unit": { "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}
