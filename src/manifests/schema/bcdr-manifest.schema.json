@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://raw.githubusercontent.com/srnichols/azure-resilience-forge/master/src/manifests/schema/bcdr-manifest.schema.json",
+  "$id": "https://raw.githubusercontent.com/srnichols/azure-resilience-forge/main/src/manifests/schema/bcdr-manifest.schema.json",
   "title": "BCDR manifest, partial: spec.modules",
   "description": "Partial manifest schema. It describes only the scan entries of a manifest's spec.modules and leaves every other property of the manifest open; the full CELL manifest schema is out of scope. A key of spec.modules is a scan entry when it is a scan module id, or when its value is an object that carries mode, required or options; the shape of a scan entry is scan-module-entry.schema.json, bundled below so that the file validates offline, and a key that is not a scan module id but carries mode, required or options is an unknown scan module and is refused. Every other key passes through unchanged. A mapping that is not an object is not judged, as the control plane does not judge it. This schema cannot see the options schema of a descriptor, the defaults of a CELL type or the typo hints: the control plane's validation and profile-resolution code judge those, and this file replaces neither.",
   "properties": {
@@ -43,7 +43,7 @@
   "$defs": {
     "scanModuleEntry": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "$id": "https://raw.githubusercontent.com/srnichols/azure-resilience-forge/master/src/manifests/schema/scan-module-entry.schema.json",
+      "$id": "https://raw.githubusercontent.com/srnichols/azure-resilience-forge/main/src/manifests/schema/scan-module-entry.schema.json",
       "title": "Scan module entry",
       "description": "One scan module's entry in spec.modules or in a scan profile. enabled:false ignores mode, required and options. required:true is valid only with mode gate; when mode is left out the resolver judges it against the descriptor default. options are validated by the descriptor's options.schema.",
       "type": "object",

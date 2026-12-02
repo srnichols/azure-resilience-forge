@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://raw.githubusercontent.com/srnichols/azure-resilience-forge/master/src/manifests/schema/scan-engine-descriptor.schema.json",
+  "$id": "https://raw.githubusercontent.com/srnichols/azure-resilience-forge/main/src/manifests/schema/scan-engine-descriptor.schema.json",
   "title": "Scan engine descriptor",
   "description": "One JSON file per scan module in src/manifests/catalog/scan-engines/. defaults.byCellType is the only place CELL-type defaults live. A module of class classification or ai-triage is advisory and never required in every CELL type, and an ai-triage module has weight 0. implementation.script is a plain file name; a planned module has none.",
   "type": "object",
