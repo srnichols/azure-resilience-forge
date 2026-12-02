@@ -12,7 +12,7 @@ sidebar:
 This matrix describes implemented project-source behavior pending public import. It is not evidence that every recovery path has been validated end to end.
 :::
 
-Forge is a recovery-proof harness around Azure services. This table states where Azure-native building blocks, Forge code, and optional open-source tools can cover a capability, and where a verified path is absent.
+Forge is a recovery-proof harness around Azure services. This table states where Azure-native building blocks, Forge code, and optional open-source tools can cover a capability, and where a verified path is absent. Five rows are marked NOT REPLICABLE, and each row says why.
 
 | Capability | How Forge and Azure cover it | Verdict |
 | --- | --- | --- |
@@ -43,7 +43,7 @@ Forge is a recovery-proof harness around Azure services. This table states where
 
 ## Microsoft resiliency services
 
-Azure Infrastructure Resiliency Manager, part of Resiliency in Azure, offers Availability Zone Down Drills and Recovery Orchestration Plans as paid usage-plan features that Microsoft bills. This table counts them as Azure building blocks, not as Forge capabilities. Forge can read their posture as an optional, read-only signal. It never starts a drill, a failover, a reprotect, or a recovery plan in them.
+Azure Infrastructure Resiliency Manager (preview), part of Resiliency in Azure, offers Availability Zone Down Drills and Recovery Orchestration Plans as paid usage-plan features that Microsoft bills. This table counts them as Azure building blocks, not as Forge capabilities. Forge is designed to read their posture as an optional, read-only signal. It never starts a drill, a failover, a reprotect, or a recovery plan in them.
 
 ## Non-technical gap
 

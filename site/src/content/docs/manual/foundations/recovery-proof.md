@@ -16,11 +16,11 @@ Forge has two launch goals. The recovery proof leads, and the operated service f
 
 ## The recovery proof
 
-The goal is to recover one workload in a disposable twin and to produce a result that a stranger can check. The workload is a Linux virtual machine that runs a simple web application and is protected by Azure Backup.
+The goal is to recover one workload in a disposable twin and to produce a result that a stranger can check. The workload is a Linux virtual machine (VM) that runs a simple web application and is protected by Azure Backup.
 
 The proof needs every row of this table:
 
-| It needs | What that means | Where it stands |
+| It needs | What it requires | Where it stands |
 | --- | --- | --- |
 | A real restore | Azure Backup restores a recovery point into a disposable Validation Twin. No stage in the chain uses a mock plug-in or a simulated result. | In development. The restore providers and their cleanup handlers are tested offline. No live end-to-end restore has run. |
 | Measured recovery time and recovery point | Forge measures the application recovery time and the age of the restored data, and compares them with your recovery time objective (RTO) and recovery point objective (RPO) targets. | In development. The measuring and scoring code is in project source and off by default. No live measurement has been recorded. |
@@ -33,14 +33,14 @@ A drill result is a recovery proof when all five hold on live evidence. A drill 
 ### What the proof doesn't cover
 
 - **Other workloads.** The proof covers one Linux virtual machine with a simple web application. Windows virtual machines, databases, file shares, Kubernetes, and multi-tier applications aren't part of it. [Workload coverage](/azure-resilience-forge/architecture/patterns/workload-coverage/) has their status.
-- **Checks that need a job inside the twin network.** Network probes and checks against a platform database report `unavailable(no-vnet-job)` until a sealed result channel is designed. They never count as a pass.
+- **Checks that need a job inside the twin network.** Network probes and checks against a platform database are designed to report `unavailable(no-vnet-job)`, and a sealed result channel isn't designed yet. They never count as a pass.
 - **Microsoft's resiliency drills.** Forge never starts them. See [Microsoft resiliency services](#microsoft-resiliency-services).
 
 ## The operated service
 
-The operated service means that an operator who isn't the author can use the control plane. It needs five things:
+The operated service means that an operator who didn't build Forge can use the control plane. It needs five things:
 
-| It needs | What that means |
+| It needs | What it requires |
 | --- | --- |
 | Non-demo sign-in | Operators sign in through a Microsoft Entra app registration in a tenant that you control. Demo mode, which signs every visitor in as an administrator, stays off. |
 | Persistent state | The control plane keeps its state in Azure Cosmos DB, not in memory. |
@@ -52,7 +52,7 @@ The operated service is in development. Each part is in the public release tree 
 
 ## Microsoft resiliency services
 
-Resiliency in Azure and Azure Infrastructure Resiliency Manager are optional, read-only signals for Forge. Forge can read their posture, through an API that is in preview, to sharpen scope, readiness, and evidence, and it reports a signal that it can't read as unavailable, never as a pass. It never starts a drill, a failover, a reprotect, or a recovery plan in them. Those drills and recovery plans are Azure usage-plan features that Microsoft bills apart from Forge. See [Microsoft services](/azure-resilience-forge/architecture/platform/microsoft-services/#protection-and-recovery).
+Resiliency in Azure and Azure Infrastructure Resiliency Manager (preview) are optional, read-only signals for Forge. Forge is designed to read their posture to sharpen scope, readiness, and evidence, and to report a signal that it can't read as unavailable, never as a pass. It never starts a drill, a failover, a reprotect, or a recovery plan in them. Those drills and recovery plans are Azure usage-plan features that Microsoft bills apart from Forge. See [Microsoft services](/azure-resilience-forge/architecture/platform/microsoft-services/#protection-and-recovery).
 
 ## Related
 

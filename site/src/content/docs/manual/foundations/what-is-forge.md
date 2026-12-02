@@ -9,7 +9,7 @@ sidebar:
 The Forge Cell Bicep and drill pipeline are implemented in project source but are pending public import. This public preview can run the portal and its sample workflows only; it cannot run that full Bicep/drill pipeline. [What works today](/azure-resilience-forge/manual/foundations/what-works-today/) has the release inventory, while this page describes the target design.
 :::
 
-Azure Resilience Forge (Forge for short) is a free, native-first resilience layer intended to help you find out, before a bad day, whether you can really recover a workload. Its goal is a recovery proof: a real recovery of one workload in a disposable environment, with evidence that someone else can check. It drives your own Azure Backup and Azure Site Recovery services, reads Microsoft's resiliency services as optional, read-only signals that it never acts on, and uses open-source tools in defined gaps when those tools write to your own storage with a time-based retention policy.
+Azure Resilience Forge (Forge for short) is a free, native-first resilience layer intended to help you find out, before a bad day, whether you can really recover a workload. Its goal is a recovery proof: a real recovery of one workload in a disposable environment, with evidence that someone else can check. It's designed to drive your own Azure Backup and Azure Site Recovery services, to read Microsoft's resiliency services as optional, read-only signals that it never acts on, and to use open-source tools in defined gaps when those tools write to your own storage with a time-based retention policy.
 
 The target drill restores a backup into a temporary, sealed environment, checks the restored application, measures recovery time and data age, and publishes retained evidence. In project source, the drill driver uses a mock plug-in for stages 2 to 5 and a separate operator-run cleanup script. Those files are pending public import, so the public preview cannot run that source pipeline or prove a real restore, RTO/RPO, or Sentinel publication. One run of the complete target cycle is called a **drill**.
 
@@ -39,9 +39,9 @@ The [drill pipeline](/azure-resilience-forge/manual/foundations/drill-pipeline/)
 
 ## The goal: a recovery proof
 
-Forge's near-term goal is a recovery proof. One workload, a Linux virtual machine that runs a simple web application and is protected by Azure Backup, is recovered in a disposable twin. The result is evidence that a stranger can check: recovery time and recovery point are measured, checks run inside the recovered virtual machine, a signed and anchored evidence bundle is accepted by a stand-alone verifier, no resource is left behind, and no stage in the chain is simulated.
+Forge's near-term goal is a recovery proof: one workload, a Linux virtual machine that runs a simple web application and is protected by Azure Backup, recovered in a disposable twin, with a result that a stranger can check. The proof needs measured recovery time and recovery point, checks inside the recovered virtual machine, a signed and anchored evidence bundle that a stand-alone verifier accepts, no resource left behind, and no simulated stage in the chain.
 
-No live end-to-end recovery drill has run on real data yet, and the drills in the public demo are simulated and labelled so. [The recovery proof](/azure-resilience-forge/manual/foundations/recovery-proof/) says what each part needs and where it stands. An operated service, which an operator other than the author can use, follows it. Neither goal is a customer-ready or production recovery service.
+No live end-to-end recovery drill has run on real data yet, and the drills in the public demo are simulated and labelled so. [The recovery proof](/azure-resilience-forge/manual/foundations/recovery-proof/) says what each part needs and where it stands. An operated service, which an operator who didn't build Forge can use, follows it. Neither goal is a customer-ready or production recovery service.
 
 ## What Forge is intended to produce
 
@@ -59,7 +59,7 @@ No live end-to-end recovery drill has run on real data yet, and the drills in th
 | Forge Cell | A sealed, temporary environment in Azure where a restore is tested. Think of it as a recovery room. |
 | Twin | A Forge Cell doing one job. A _Validation Twin_ rehearses a restore. A _Recovery Twin_ restores a workload. A _Forensic Twin_ investigates suspect backups. An _Analytics Twin_ analyzes recovered data. |
 | Drill | One rehearsal: restore, check, test, score, clean up. |
-| Recovery proof | A drill result that a stranger can check: a real restore, measured RTO and RPO, checks inside the recovered virtual machine, a signed and anchored evidence bundle, and no simulated stage. |
+| Recovery proof | A drill result that a stranger can check: a real restore, measured recovery time and recovery point, checks inside the recovered virtual machine, a signed and anchored evidence bundle, and no simulated stage. |
 | Evidence bundle | The files and hashes that record one drill, signed and anchored so that you can check them offline. |
 | Recovery time objective (RTO) | How long you can afford to be down. A live drill is intended to measure it; the mock stages in the pending project-source path do not. |
 | Recovery point objective (RPO) | How much recent data you can afford to lose. A live drill is intended to report restored-data age; the mock stages in the pending project-source path do not. |
@@ -91,13 +91,13 @@ The core of Forge is the drill. It also has a recovery side that is in developme
 | An official Microsoft product | Forge is a community project. Azure services keep their own support plans and service commitments. |
 | A managed service | The documented paths deploy into subscriptions you control. You own access, cost, policies, and operations. |
 | A customer-ready recovery service | The recovery proof and an operated service are launch goals, not shipped capabilities. Don't depend on Forge for production recovery yet. |
-| A replacement for Microsoft's resiliency services | Forge can read their posture as an optional signal. It never starts their drills or recovery plans, which are Azure usage-plan features that Microsoft bills. |
+| A replacement for Microsoft's resiliency services | Forge is designed to read their posture as an optional signal. It never starts their drills or recovery plans, which are Azure usage-plan features that Microsoft bills. |
 | A compliance certification | Forge can help collect evidence. Certification and regulatory acceptance remain your responsibility. |
 | A guarantee of recovery | It measures and improves your confidence. It doesn't make an untested workload safe by itself. |
 
 ## How Forge fits with Azure services
 
-Forge builds on Azure services you may already use. It doesn't replace them. Some of them already include drills of their own, so [Why use Forge](/azure-resilience-forge/manual/foundations/why-forge/) says where they overlap and what Forge adds. Resiliency in Azure and Azure Infrastructure Resiliency Manager are optional, read-only signals: Forge never starts their drills or recovery plans. [Microsoft services](/azure-resilience-forge/architecture/platform/microsoft-services/) lists every service Forge uses, with its status.
+Forge builds on Azure services you may already use. It doesn't replace them. Some of them already include drills of their own, so [Why use Forge](/azure-resilience-forge/manual/foundations/why-forge/) says where they overlap and what Forge adds. Resiliency in Azure and Azure Infrastructure Resiliency Manager (preview) are optional, read-only signals: Forge never starts their drills or recovery plans. [Microsoft services](/azure-resilience-forge/architecture/platform/microsoft-services/) lists every service Forge uses, with its status.
 
 ## Try it
 

@@ -99,7 +99,7 @@ The reader in the public release feeds the **DR Reports**, confidence, and **Sca
 
 Those views copy the recorded score, score version, and measured recovery time and recovery point exactly as stored, and they never recompute them. A row written before those columns existed stays visible, and the view says that no stage results or measurements were recorded. A workspace failure is unavailable, never sample data.
 
-In project source, an explicit post-run script posts one row for a drill that was scored from measurements, once for each validation. It skips a drill that wasn't measured and says why. That script isn't part of the public release yet.
+In project source, an explicit post-run script is designed to post one row for a drill that was scored from measurements, once for each validation. It skips a drill that wasn't measured and says why. That script isn't part of the public release yet.
 
 ## Failure states
 
