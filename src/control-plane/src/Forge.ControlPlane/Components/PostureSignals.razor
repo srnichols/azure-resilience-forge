@@ -1,0 +1,78 @@
+@using System.Globalization
+
+@if (Result.Posture is null || !HasMeasurement)
+{
+    <FluentMessageBar Intent="@MessageBarIntent.Info" AllowDismiss="false">
+        @(Result.Message ?? StageResultsMessages.NoPostureMeasurement)
+    </FluentMessageBar>
+}
+else
+{
+    var posture = Result.Posture;
+    <div class="forge-detail-grid">
+        <DetailRow Label="Protected items">
+            <span data-testid="posture-protected">@posture.Items.Protected!.Value.ToString(CultureInfo.InvariantCulture)</span>
+        </DetailRow>
+        <DetailRow Label="Protected but never proven">
+            <span data-testid="posture-never-drilled">@posture.Items.NeverDrilled!.Value.ToString(CultureInfo.InvariantCulture)</span>
+        </DetailRow>
+        <DetailRow Label="Total items" Value="@Number(posture.Items.Total)" />
+        <DetailRow Label="Last drill" Value="@Timestamp(posture.Items.LastDrillAt)" />
+        @if (Result.DataSource == ScanResultsSources.Demo)
+        {
+            <DetailRow Label="Baseline" Value="@Baseline(posture)" />
+            <DetailRow Label="Gate" Value="@posture.Gate?.Decision" />
+            <DetailRow Label="Checked" Value="@Timestamp(posture.CheckedAt)" />
+        }
+    </div>
+
+    @if (Result.DataSource == ScanResultsSources.Demo && posture.Vaults.Count > 0)
+    {
+        <FluentText As="TextTag.H6" Size="TextSize.Size300" Weight="TextWeight.Medium" Block="true" Style="margin-top: 16px;">Sample vault protection</FluentText>
+        <ResourceGrid TItem="PostureVaultView" Items="@posture.Vaults.AsQueryable()">
+            <FluentDataGrid Items="@posture.Vaults.AsQueryable()"
+                            Class="forge-grid"
+                            GridTemplateColumns="1.5fr 0.8fr 0.8fr 0.8fr 0.8fr 0.8fr 0.8fr 0.8fr 0.8fr 0.8fr 0.8fr"
+                            aria-label="Sample vault protection flags">
+                <PropertyColumn Property="@(vault => vault.Id)" Title="Vault" />
+                <PropertyColumn Property="@(vault => vault.Type)" Title="Type" />
+                <TemplateColumn Title="Immutability">@Flag(context.Immutability)</TemplateColumn>
+                <TemplateColumn Title="Resource Guard">@Flag(context.ResourceGuard)</TemplateColumn>
+                <TemplateColumn Title="Soft delete">@Flag(context.SoftDelete)</TemplateColumn>
+                <TemplateColumn Title="CMK">@Flag(context.Cmk)</TemplateColumn>
+                <TemplateColumn Title="Public access">@Flag(context.PublicAccess)</TemplateColumn>
+                <TemplateColumn Title="Private endpoint">@Flag(context.PrivateEndpoint)</TemplateColumn>
+                <TemplateColumn Title="Cross-region restore">@Flag(context.CrossRegionRestore)</TemplateColumn>
+                <TemplateColumn Title="Cross-subscription restore">@Flag(context.CrossSubscriptionRestore)</TemplateColumn>
+                <PropertyColumn Property="@(vault => vault.Redundancy)" Title="Redundancy" />
+            </FluentDataGrid>
+        </ResourceGrid>
+        @if (posture.VaultsOmitted > 0)
+        {
+            <FluentText As="TextTag.Paragraph" Size="TextSize.Size200" Block="true">@posture.VaultsOmitted more sample vaults were omitted.</FluentText>
+        }
+    }
+}
+
+@code {
+    /// <summary>The posture answer, including its source and any missing-data message.</summary>
+    [Parameter, EditorRequired] public ProtectionPostureResult Result { get; set; } = new(null, null, ScanResultsSources.Unconfigured);
+
+    private bool HasMeasurement => Result.Posture?.Items is { Protected: not null, NeverDrilled: not null };
+
+    private static string? Number(int? value) => value?.ToString(CultureInfo.InvariantCulture);
+
+    private static string? Timestamp(DateTimeOffset? value) =>
+        value?.UtcDateTime.ToString("yyyy-MM-dd HH:mm:ss 'UTC'", CultureInfo.InvariantCulture);
+
+    private static string? Baseline(ProtectionPostureView posture) => posture.Baseline is { } baseline
+        ? $"{baseline.Id} v{baseline.Version}"
+        : null;
+
+    private static string Flag(bool? value) => value switch
+    {
+        true => "Yes",
+        false => "No",
+        _ => "Not recorded",
+    };
+}

@@ -1,0 +1,222 @@
+@inject IBladeService BladeService
+
+<Blade Title="@(Resolution?.Scenario.Title ?? "Scenario plan")"
+       Subtitle="@(Resolution is null ? null : $"{Resolution.Scenario.Id} - {Resolution.CellType}")"
+       Size="BladeSize.Medium">
+    <ChildContent>
+        @if (Resolution is null)
+        {
+            <EmptyState Compact="true"
+                        Title="No scenario plan selected"
+                        Description="Choose a scenario template and preview it first." />
+        }
+        else
+        {
+            <FluentStack Orientation="Orientation.Vertical" VerticalGap="16">
+                @if (!Resolution.Applicable)
+                {
+                    <FluentMessageBar Intent="@MessageBarIntent.Warning" AllowDismiss="false">
+                        This scenario does not apply to this CELL type. Its rows remain a read-only preview and nothing is copied.
+                    </FluentMessageBar>
+                }
+
+                <section>
+                    <FluentText As="TextTag.H6" Size="TextSize.Size300" Weight="TextWeight.Medium" Block="true">Scenario plan summary</FluentText>
+                    <div class="forge-detail-grid">
+                        <DetailRow Label="Modules that will run" Value="@Resolution.Plan.Summary.Run.ToString(System.Globalization.CultureInfo.InvariantCulture)" />
+                        <DetailRow Label="Modules that will be skipped" Value="@Resolution.Plan.Summary.Skipped.ToString(System.Globalization.CultureInfo.InvariantCulture)" />
+                        <DetailRow Label="Unverified prerequisites" Value="@Resolution.Plan.Summary.UnverifiedPrerequisites.ToString(System.Globalization.CultureInfo.InvariantCulture)" />
+                        <DetailRow Label="Scenario entries not applied" Value="@Resolution.Plan.Summary.NotApplied.ToString(System.Globalization.CultureInfo.InvariantCulture)" />
+                        <DetailRow Label="Episodic meters" Value="@Resolution.Plan.Summary.ByBillingModel.Episodic.ToString(System.Globalization.CultureInfo.InvariantCulture)" />
+                        <DetailRow Label="Standing meters" Value="@Resolution.Plan.Summary.ByBillingModel.Standing.ToString(System.Globalization.CultureInfo.InvariantCulture)" />
+                        <DetailRow Label="No-cost modules" Value="@Resolution.Plan.Summary.ByBillingModel.None.ToString(System.Globalization.CultureInfo.InvariantCulture)" />
+                    </div>
+                </section>
+
+                @if (Resolution.Warnings.Count > 0)
+                {
+                    <section>
+                        <FluentText As="TextTag.H6" Size="TextSize.Size300" Weight="TextWeight.Medium" Block="true">Warnings</FluentText>
+                        @foreach (var warning in Resolution.Warnings)
+                        {
+                            <FluentMessageBar Intent="@MessageBarIntent.Warning" AllowDismiss="false">@warning</FluentMessageBar>
+                        }
+                    </section>
+                }
+
+                @if (Resolution.Suggestions.Count > 0)
+                {
+                    <section>
+                        <FluentText As="TextTag.H6" Size="TextSize.Size300" Weight="TextWeight.Medium" Block="true">Suggestions</FluentText>
+                        <ul>
+                            @foreach (var suggestion in Resolution.Suggestions)
+                            {
+                                <li><strong>@suggestion.Path</strong>: @suggestion.Value. Not included in the copyable module entries.</li>
+                            }
+                        </ul>
+                    </section>
+                }
+
+                <section>
+                    <FluentText As="TextTag.H6" Size="TextSize.Size300" Weight="TextWeight.Medium" Block="true">Scenario diff</FluentText>
+                    @if (Resolution.Diff.Count == 0)
+                    {
+                        <EmptyState Compact="true" Title="No scenario rows" Description="The resolution has no module diff to show." />
+                    }
+                    else
+                    {
+                        <ResourceGrid TItem="ScenarioDiffRow" Items="@DiffItems">
+                            <FluentDataGrid Items="@DiffItems"
+                                            Class="forge-grid"
+                                            ItemKey="@(row => row.Stage + ":" + row.Module)"
+                                            GridTemplateColumns="0.7fr 1.2fr 0.8fr 1.3fr 1.3fr 1.5fr"
+                                            aria-label="Scenario diff">
+                                <PropertyColumn Property="@(row => row.Stage)" Title="Stage" />
+                                <PropertyColumn Property="@(row => row.Module)" Title="Module" />
+                                <TemplateColumn Title="Change">
+                                    <StatusPill Kind="@ChangeKind(context.Change)" Label="@context.Change" />
+                                </TemplateColumn>
+                                <TemplateColumn Title="Before">@StateText(context.Before)</TemplateColumn>
+                                <TemplateColumn Title="After">@StateText(context.After)</TemplateColumn>
+                                <TemplateColumn Title="Reason">@ReasonText(context)</TemplateColumn>
+                            </FluentDataGrid>
+                        </ResourceGrid>
+                    }
+                </section>
+
+                <section>
+                    <FluentText As="TextTag.H6" Size="TextSize.Size300" Weight="TextWeight.Medium" Block="true">Resolved plan</FluentText>
+                    @if (Resolution.Plan.Rows.Count == 0)
+                    {
+                        <EmptyState Compact="true" Title="No plan rows" Description="The catalog resolved no module plan for this preview." />
+                    }
+                    else
+                    {
+                        <ResourceGrid TItem="ScenarioPlanRow" Items="@PlanItems">
+                            <FluentDataGrid Items="@PlanItems"
+                                            Class="forge-grid"
+                                            ItemKey="@(row => row.Stage + ":" + row.Id)"
+                                            GridTemplateColumns="0.7fr 1.2fr 0.8fr 1fr 0.8fr 0.8fr 0.7fr 1.7fr 1.4fr"
+                                            aria-label="Resolved scenario plan">
+                                <PropertyColumn Property="@(row => row.Stage)" Title="Stage" />
+                                <PropertyColumn Property="@(row => row.Id)" Title="Module" />
+                                <TemplateColumn Title="Will run">
+                                    <StatusPill Kind="@(context.WillRun ? StatusPill.StatusKind.Success : StatusPill.StatusKind.Warning)"
+                                                Label="@(context.WillRun ? "Yes" : "No")" />
+                                </TemplateColumn>
+                                <PropertyColumn Property="@(row => row.SkipReason ?? "-")" Title="Skip reason" />
+                                <PropertyColumn Property="@(row => row.Mode)" Title="Mode" />
+                                <TemplateColumn Title="Required">@(context.Required ? "Yes" : "No")</TemplateColumn>
+                                <PropertyColumn Property="@(row => row.Maturity)" Title="Maturity" />
+                                <TemplateColumn Title="Prerequisites">@PrerequisiteText(context)</TemplateColumn>
+                                <TemplateColumn Title="Cost meters">@CostText(context.EstimatedCost)</TemplateColumn>
+                            </FluentDataGrid>
+                        </ResourceGrid>
+                    }
+                </section>
+
+                @if (_showSnippet)
+                {
+                    <section>
+                        <FluentText As="TextTag.H6" Size="TextSize.Size300" Weight="TextWeight.Medium" Block="true">Copyable snippet</FluentText>
+                        <FluentText As="TextTag.Paragraph" Size="TextSize.Size300" Block="true">
+                            Select all text in the box and copy it. This is a snippet, not an applied manifest.
+                        </FluentText>
+                        <FluentTextArea Value="@Snippet"
+                                        ReadOnly="true"
+                                        Label="Scenario snippet"
+                                        Height="260px"
+                                        Style="width: 100%; font-family: 'Cascadia Code', 'Consolas', monospace; font-size: 13px;" />
+                    </section>
+                }
+            </FluentStack>
+        }
+    </ChildContent>
+    <Footer>
+        @if (Resolution is not null && !CanCopy)
+        {
+            <FluentText As="TextTag.Paragraph" Size="TextSize.Size200" Block="true">This preview has no module change to copy.</FluentText>
+        }
+        <FluentButton Appearance="ButtonAppearance.Primary"
+                      OnClick="@ShowSnippet"
+                      Disabled="@(!CanCopy)">
+            Copy snippet
+        </FluentButton>
+        <FluentButton Appearance="ButtonAppearance.Subtle" OnClick="@CloseAsync">Close</FluentButton>
+    </Footer>
+</Blade>
+
+@code {
+    [Parameter] public ScenarioResolution? Resolution { get; set; }
+
+    private bool _showSnippet;
+
+    private bool CanCopy => Resolution is { Applicable: true } resolution && ScenarioSnippet.HasChanges(resolution);
+
+    private IQueryable<ScenarioDiffRow> DiffItems => Resolution is null
+        ? Array.Empty<ScenarioDiffRow>().AsQueryable()
+        : Resolution.Diff.AsQueryable();
+
+    private IQueryable<ScenarioPlanRow> PlanItems => Resolution is null
+        ? Array.Empty<ScenarioPlanRow>().AsQueryable()
+        : Resolution.Plan.Rows.AsQueryable();
+
+    private string Snippet => Resolution is null ? string.Empty : ScenarioSnippet.Build(Resolution);
+
+    protected override void OnParametersSet() => _showSnippet = false;
+
+    private static StatusPill.StatusKind ChangeKind(string change) => change switch
+    {
+        ScenarioChanges.Added => StatusPill.StatusKind.Success,
+        ScenarioChanges.Changed => StatusPill.StatusKind.Info,
+        ScenarioChanges.Disabled => StatusPill.StatusKind.Warning,
+        ScenarioChanges.Conflict => StatusPill.StatusKind.Error,
+        ScenarioChanges.NotApplied => StatusPill.StatusKind.Warning,
+        _ => StatusPill.StatusKind.Neutral,
+    };
+
+    private static string StateText(ScenarioRowState state) =>
+        $"{(state.Enabled ? "On" : "Off")}; mode {state.Mode ?? "none"}; required {(state.Required ? "yes" : "no")}; source {state.Source}";
+
+    private static string ReasonText(ScenarioDiffRow row) => row.Change switch
+    {
+        ScenarioChanges.Conflict => $"Explicit manifest entry wins; the manifest row stays unchanged ({row.Reason ?? ScenarioReasons.ExplicitManifestEntry}).",
+        ScenarioChanges.NotApplied => $"Not copied: {row.Reason ?? "scenario rule"}.",
+        _ => row.Reason ?? "-",
+    };
+
+    private static RenderFragment PrerequisiteText(ScenarioPlanRow row) => builder =>
+    {
+        if (row.Prerequisites.Count == 0)
+        {
+            builder.AddContent(0, "None listed");
+            return;
+        }
+
+        foreach (var prerequisite in row.Prerequisites)
+        {
+            builder.OpenElement(0, "div");
+            builder.AddContent(1, $"{PrerequisiteState(prerequisite)} {prerequisite.Id} ({prerequisite.Kind ?? "unclassified"}): {prerequisite.Message ?? "No detail"}.");
+            if (prerequisite.Remediation is { } remediation)
+            {
+                builder.AddContent(2, $" {remediation}");
+            }
+
+            builder.CloseElement();
+        }
+    };
+
+    private static string PrerequisiteState(ScenarioPrerequisite prerequisite) => prerequisite.Ok switch
+    {
+        true => "Met prerequisite",
+        false => "Unmet prerequisite",
+        _ => "Unverified prerequisite",
+    };
+
+    private static string CostText(ScenarioEstimatedCost cost) =>
+        $"{cost.Model}; {cost.Unit}; {cost.Estimate}; {cost.Notes}";
+
+    private void ShowSnippet() => _showSnippet = true;
+
+    private Task CloseAsync() => BladeService.PopAsync();
+}

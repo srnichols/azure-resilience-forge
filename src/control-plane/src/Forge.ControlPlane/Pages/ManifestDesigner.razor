@@ -164,6 +164,8 @@
 </FluentGrid>
 
 <ScanModulesPanel ManifestId="@_loadedManifest?.Id" />
+<ScenarioTemplatePicker ManifestId="@_loadedManifest?.Id"
+                        DraftYaml="@(_loadedManifest?.YamlContent ?? Form.Yaml)" />
 
 @code {
     private const string YamlEditorStyle = "width: 100%; font-family: 'Cascadia Code', 'Consolas', monospace; font-size: 13px;";

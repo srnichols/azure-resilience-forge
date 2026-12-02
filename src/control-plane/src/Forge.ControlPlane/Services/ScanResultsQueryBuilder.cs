@@ -36,6 +36,25 @@ public sealed partial class ScanResultsQueryBuilder
     public ScanResultsQueryPlan Detail(string validationId) => Build(Filter("ValidationId", validationId), 1);
     public ScanResultsQueryPlan Probe() => Build(null, 1);
 
+    /// <summary>
+    /// The plan of the list with the stage columns: the plan of <see cref="List"/> in every rule (constant table, the lookback as the
+    /// API time range, de-duplication by validation id, the id allow-list), with the four stage columns added to its projection, each through
+    /// <c>column_ifexists</c> so a row written before them still reads.
+    /// </summary>
+    /// <param name="query">An optional CELL and a limit.</param>
+    public ScanResultsQueryPlan StageList(ScanResultsQuery query) => WithStageColumns(List(query));
+
+    /// <summary>The plan of the detail with the stage columns: the plan of <see cref="Detail"/> with the same four columns added.</summary>
+    /// <param name="validationId">The validation id.</param>
+    public ScanResultsQueryPlan StageDetail(string validationId) => WithStageColumns(Detail(validationId));
+
+    // The only text this adds is the projection constant below, so nothing a caller gave can reach it; the plan differs from the plan of the scan listing
+    // in its text and so is never the cache key of one.
+    private const string StageProjection = Projection + ", StageModuleResults = column_ifexists(\"StageModuleResults\", dynamic(null)), MeasuredRto = column_ifexists(\"MeasuredRto\", dynamic(null)), MeasuredRpo = column_ifexists(\"MeasuredRpo\", dynamic(null)), ScoreVersion = column_ifexists(\"ScoreVersion\", \"\")";
+
+    private static ScanResultsQueryPlan WithStageColumns(ScanResultsQueryPlan plan) =>
+        plan with { Kql = plan.Kql.Replace(Projection, StageProjection, StringComparison.Ordinal) };
+
     private static string Filter(string column, string? id)
     {
         if (!IsValidId(id)) throw new ArgumentException("The identifier must contain only permitted characters and be 1 to 128 characters long.");

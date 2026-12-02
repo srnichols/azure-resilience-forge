@@ -1,0 +1,63 @@
+{
+  "description": "Sample protection posture for the demo source only: one invented posture for each CELL of the sample drills, in the shape of the protection posture report with each flag as true, false or null. A workspace carries only the two counts, and the control plane serves these only when it runs as a demo.",
+  "postures": [
+    {
+      "cellId": "cell-con-eus-01",
+      "scope": { "subscriptionId": "sample-subscription", "sourceCellRg": "rg-sample-source-con", "vaultIds": ["sample-vault-con-01"] },
+      "checkedDaysAgo": 7,
+      "baseline": { "id": "sample-baseline", "version": "1.0.0" },
+      "vaults": [
+        {
+          "id": "sample-vault-con-01", "type": "Microsoft.RecoveryServices/vaults", "redundancy": "GeoRedundant",
+          "immutability": true, "resourceGuard": true, "softDelete": true, "cmk": false, "publicAccess": false, "privateEndpoint": true,
+          "crossRegionRestore": true, "crossSubscriptionRestore": false
+        }
+      ],
+      "items": { "total": 3, "protected": 3, "neverDrilled": 1, "lastDrillDaysAgo": 7 },
+      "findings": [
+        { "id": "sample-finding-001", "severity": "medium", "category": "posture", "title": "The vault uses a platform-managed key (sample)" }
+      ],
+      "gate": { "decision": "warn", "reasons": ["advisory-findings"] }
+    },
+    {
+      "cellId": "cell-con-wus-01",
+      "scope": { "subscriptionId": "sample-subscription", "sourceCellRg": "rg-sample-source-con-west", "vaultIds": ["sample-vault-con-02", "sample-vault-con-03"] },
+      "checkedDaysAgo": 5,
+      "baseline": { "id": "sample-baseline", "version": "1.0.0" },
+      "vaults": [
+        {
+          "id": "sample-vault-con-02", "type": "Microsoft.RecoveryServices/vaults", "redundancy": "LocallyRedundant",
+          "immutability": false, "resourceGuard": false, "softDelete": true, "cmk": false, "publicAccess": true, "privateEndpoint": false,
+          "crossRegionRestore": false, "crossSubscriptionRestore": null
+        },
+        {
+          "id": "sample-vault-con-03", "type": "Microsoft.DataProtection/backupVaults", "redundancy": "GeoRedundant",
+          "immutability": true, "resourceGuard": null, "softDelete": true, "cmk": true, "publicAccess": false, "privateEndpoint": true,
+          "crossRegionRestore": true, "crossSubscriptionRestore": false
+        }
+      ],
+      "items": { "total": 3, "protected": 3, "neverDrilled": 2, "lastDrillDaysAgo": 5 },
+      "findings": [
+        { "id": "sample-finding-002", "severity": "high", "category": "posture", "title": "The vault is open to the public network (sample)" },
+        { "id": "sample-finding-003", "severity": "medium", "category": "posture", "title": "Immutability is off on the vault (sample)" }
+      ],
+      "gate": { "decision": "block", "reasons": ["vault-public-access"] }
+    },
+    {
+      "cellId": "cell-fab-weu-01",
+      "scope": { "subscriptionId": "sample-subscription", "sourceCellRg": "rg-sample-source-fab" },
+      "checkedDaysAgo": 10,
+      "baseline": { "id": "sample-baseline", "version": "1.0.0" },
+      "vaults": [
+        {
+          "id": "sample-vault-fab-01", "type": "Microsoft.RecoveryServices/vaults", "redundancy": "ZoneRedundant",
+          "immutability": true, "resourceGuard": true, "softDelete": true, "cmk": true, "publicAccess": false, "privateEndpoint": true,
+          "crossRegionRestore": false, "crossSubscriptionRestore": false
+        }
+      ],
+      "items": { "total": 2, "protected": 2, "neverDrilled": 0, "lastDrillDaysAgo": 10 },
+      "findings": [],
+      "gate": { "decision": "pass", "reasons": [] }
+    }
+  ]
+}

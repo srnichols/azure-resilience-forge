@@ -1,0 +1,171 @@
+@page "/recoverability"
+@attribute [Microsoft.AspNetCore.Authorization.Authorize]
+@inject IStageResultsService Results
+@inject IBladeService BladeService
+@inject IOptions<RollupLinkOptions> Rollups
+@inject ILogger<Recoverability> Log
+@using System.Globalization
+@using Microsoft.Extensions.Options
+
+<PageTitle>Recoverability - Forge Operations Portal</PageTitle>
+
+<PageHeader Title="Recoverability"
+            Subtitle="Recorded protection posture, drill results, and measured recovery targets." />
+
+<ScanResultsSourceBadge />
+
+@if (_loading)
+{
+    <FluentSpinner aria-label="Loading recoverability" />
+}
+else if (_error is not null)
+{
+    <FluentMessageBar Title="Error loading recoverability" Intent="@MessageBarIntent.Error" AllowDismiss="false">@_error</FluentMessageBar>
+}
+else if (_source == ScanResultsSources.Unconfigured)
+{
+    <FluentMessageBar Intent="@MessageBarIntent.Info" AllowDismiss="false">@_message</FluentMessageBar>
+}
+else
+{
+    @if (_source == ScanResultsSources.Demo)
+    {
+        <FluentMessageBar Intent="@MessageBarIntent.Info" AllowDismiss="false" data-testid="sample-data-notice">
+            The figures and workloads on this page are sample data for the demo source.
+        </FluentMessageBar>
+    }
+
+    <FluentStack Orientation="Orientation.Horizontal" Wrap="true" HorizontalGap="16" Style="margin: 16px 0;">
+        <FluentTextInput Label="Customer ID"
+                         Value="@_customerId"
+                         ValueChanged="@(value => _customerId = value ?? string.Empty)"
+                         Placeholder="Any customer"
+                         Style="min-width: 240px;" />
+        <FluentSelect TOption="string" TValue="string"
+                      Label="State"
+                      Items="@StateOptions"
+                      OptionValue="@(state => state)"
+                      OptionText="@StateOptionText"
+                      @bind-Value="_state" Style="min-width: 220px;" />
+    </FluentStack>
+
+    <CommandBar>
+        <Primary>
+            <FluentButton Appearance="ButtonAppearance.Primary"
+                          Disabled="@_loading"
+                          OnClick="@LoadAsync">
+                Apply filters
+            </FluentButton>
+            <FluentButton Appearance="ButtonAppearance.Subtle"
+                          Title="Refresh"
+                          Disabled="@_loading"
+                          OnClick="@LoadAsync">
+                Refresh
+            </FluentButton>
+        </Primary>
+        <Secondary>
+            @if (Rollups.Value.GrafanaUrl is { } grafanaUrl)
+            {
+                <FluentAnchorButton Href="@grafanaUrl"
+                                    Target="@LinkTarget.Blank"
+                                    Rel="noopener noreferrer"
+                                    Appearance="ButtonAppearance.Outline"
+                                    Title="Open optional Grafana dashboard in a new tab">
+                    Open optional Grafana dashboard
+                </FluentAnchorButton>
+            }
+            @if (Rollups.Value.PowerBiUrl is { } powerBiUrl)
+            {
+                <FluentAnchorButton Href="@powerBiUrl"
+                                    Target="@LinkTarget.Blank"
+                                    Rel="noopener noreferrer"
+                                    Appearance="ButtonAppearance.Outline"
+                                    Title="Open optional Power BI report in a new tab">
+                    Open optional Power BI report
+                </FluentAnchorButton>
+            }
+        </Secondary>
+    </CommandBar>
+
+    @if (_rows.Count > 0 && _postureCellCount > 0)
+    {
+        <FluentCard Style="padding: 16px; margin: 16px 0; max-width: 420px;">
+            <FluentText As="TextTag.H6" Size="TextSize.Size300" Weight="TextWeight.Medium" Block="true">Protected but never proven</FluentText>
+            <FluentText Typo="Typography.H2" data-testid="posture-count">@_postureNeverProven.ToString(CultureInfo.InvariantCulture)</FluentText>
+            <FluentText As="TextTag.Paragraph" Size="TextSize.Size200" Block="true" Style="opacity: 0.7;">Across @_postureCellCount @CellText</FluentText>
+        </FluentCard>
+    }
+    else if (_source == ScanResultsSources.Workspace && _rows.Count > 0)
+    {
+        <FluentMessageBar Intent="@MessageBarIntent.Info" AllowDismiss="false">@StageResultsMessages.NoPostureMeasurement</FluentMessageBar>
+    }
+
+    @if (_rows.Count == 0)
+    {
+        <EmptyState Compact="true"
+                    Title="No recoverability data"
+                    Description="@(_message ?? StageResultsMessages.NoRecordedDrills)" />
+    }
+    else
+    {
+        <RecoverabilityGrid Rows="@_rows" RowSelected="@OpenDetailsAsync" />
+    }
+}
+
+@code {
+    private static readonly IReadOnlyList<string> StateOptions = [string.Empty, .. RecoverabilityStates.All];
+    private IReadOnlyList<RecoverabilityRow> _rows = [];
+    private string _customerId = string.Empty;
+    private string _state = string.Empty;
+    private string _source = ScanResultsSources.Unconfigured;
+    private string? _message;
+    private string? _error;
+    private bool _loading = true;
+    private int _postureNeverProven;
+    private int _postureCellCount;
+
+    private string CellText => _postureCellCount == 1 ? "CELL" : "CELLs";
+
+    protected override async Task OnInitializedAsync() => await LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        _error = null;
+        _rows = [];
+        _message = null;
+        _postureNeverProven = 0;
+        _postureCellCount = 0;
+        try
+        {
+            var page = await Results.ListRecoverabilityAsync(
+                string.IsNullOrWhiteSpace(_customerId) ? null : _customerId.Trim(),
+                string.IsNullOrWhiteSpace(_state) ? null : _state);
+            _source = page.DataSource;
+            _message = page.Message;
+            _rows = page.DataSource == ScanResultsSources.Demo
+                ? page.Items
+                : page.Items
+                    .Where(row => row.Kind == RecoverabilityKinds.Cell && row.State != RecoverabilityStates.NeverProven)
+                    .ToList();
+            var measured = _rows
+                .Where(row => row.NeverProven is not null)
+                .ToList();
+            _postureCellCount = measured.Select(row => row.CellId ?? row.Id).Distinct(StringComparer.Ordinal).Count();
+            _postureNeverProven = measured.Sum(row => row.NeverProven!.Value);
+        }
+        catch (Exception ex)
+        {
+            _source = Results.Source;
+            _error = PortalErrors.LoadFailed(Log, "recoverability data", ex);
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    private Task OpenDetailsAsync(RecoverabilityRow row) => BladeService.PushAsync<RecoverabilityBlade>(new { Row = row });
+
+    private static string StateOptionText(string state) => string.IsNullOrWhiteSpace(state) ? "All states" : state;
+}
