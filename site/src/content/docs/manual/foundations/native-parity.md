@@ -28,7 +28,7 @@ Forge is a recovery-proof harness around Azure services. This table states where
 | Clean-room recovery | A Forge Cell can combine restore, scanning, approval, and attestation without changing the source. | NATIVE |
 | Identity recovery for Active Directory forest and Microsoft Entra objects | Microsoft guidance, Backup system state, the Entra recycle bin, and an Entra Connect staging server support a guarded recovery path, but push-button forest recovery is absent. | PARTIAL |
 | Push-button forest recovery and whole-tenant Entra rollback | A guarded runbook can recover selected objects and rehearse a forest flow, but there is no supported whole-tenant rollback API or one-command forest recovery path. | NOT REPLICABLE |
-| Reporting and compliance evidence | Azure Workbooks, Defender, Microsoft Purview, signed reports, immutable export, and Azure Confidential Ledger provide the evidence chain. | NATIVE |
+| Reporting and compliance evidence | Azure Workbooks, Defender, Microsoft Purview, signed reports, export to immutable storage with a time-based retention policy, and Azure Confidential Ledger provide the evidence chain. Forge's own chain is in development: see [Evidence and verification](/azure-resilience-forge/architecture/platform/evidence-and-verification/). | NATIVE |
 | Approvals, multifactor authentication, and quorum for destructive actions | Resource Guard, Microsoft Entra Privileged Identity Management, Conditional Access, and approval gates cover the control path. | NATIVE |
 | Hybrid and multicloud sources | Azure Site Recovery, Azure Migrate, MARS, MABS, Azure Arc, and Storage Mover cover real subsets, while rclone, Velero, and restic can add selected open-source paths. | PARTIAL |
 | Kubernetes protection | AKS Backup provides the native service, with Velero available for the open-source protection path. | NATIVE+OSS |
@@ -41,6 +41,10 @@ Forge is a recovery-proof harness around Azure services. This table states where
 | Cost transparency per test | Cost Management with run-id tags can associate cloud cost with one validation run. | NATIVE |
 | Licensing | Forge is free and the customer pays for the Azure resources and any separately licensed optional tooling used by the deployment. | NATIVE |
 
+## Microsoft resiliency services
+
+Azure Infrastructure Resiliency Manager, part of Resiliency in Azure, offers Availability Zone Down Drills and Recovery Orchestration Plans as paid usage-plan features that Microsoft bills. This table counts them as Azure building blocks, not as Forge capabilities. Forge can read their posture as an optional, read-only signal. It never starts a drill, a failover, a reprotect, or a recovery plan in them.
+
 ## Non-technical gap
 
 A free, community-supported Forge has no vendor support contract, indemnification or certified attestations. Regulated customers must weigh that gap alongside the technical coverage above.
@@ -49,4 +53,5 @@ A free, community-supported Forge has no vendor support contract, indemnificatio
 
 - [Why use Forge](/azure-resilience-forge/manual/foundations/why-forge/)
 - [Microsoft services](/azure-resilience-forge/architecture/platform/microsoft-services/)
+- [Evidence and verification](/azure-resilience-forge/architecture/platform/evidence-and-verification/)
 - [What works today](/azure-resilience-forge/manual/foundations/what-works-today/)

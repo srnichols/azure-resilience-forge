@@ -52,7 +52,7 @@ The operated service is in development. Each part is in the public release tree 
 
 ## Microsoft resiliency services
 
-Resiliency in Azure and Azure Infrastructure Resiliency Manager (preview) are optional, read-only signals for Forge. Forge can read their posture to sharpen scope, readiness, and evidence, and it reports a signal that it can't read as unavailable, never as a pass. It never starts a drill, a failover, a reprotect, or a recovery plan in them. Those drills and recovery plans are Azure usage-plan features that Microsoft bills apart from Forge. See [Microsoft services](/azure-resilience-forge/architecture/platform/microsoft-services/#protection-and-recovery).
+Resiliency in Azure and Azure Infrastructure Resiliency Manager are optional, read-only signals for Forge. Forge can read their posture, through an API that is in preview, to sharpen scope, readiness, and evidence, and it reports a signal that it can't read as unavailable, never as a pass. It never starts a drill, a failover, a reprotect, or a recovery plan in them. Those drills and recovery plans are Azure usage-plan features that Microsoft bills apart from Forge. See [Microsoft services](/azure-resilience-forge/architecture/platform/microsoft-services/#protection-and-recovery).
 
 ## Related
 
