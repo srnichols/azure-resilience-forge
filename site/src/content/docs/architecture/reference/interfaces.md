@@ -48,6 +48,8 @@ MCP is the agent-first interface for Forge. It lets tools such as GitHub Copilot
 
 The preview MCP endpoint is `/mcp`. It uses the stateless Streamable HTTP transport: the server keeps no client sessions, so any control-plane replica can serve any request, and responses can stream as server-sent events within a single HTTP response. Tool metadata is available through normal MCP tool discovery. The generated Forge discovery document at `/.well-known/forge.json` lists the control-plane endpoints, while detailed capability metadata is returned by the `platform_capabilities` tool.
 
+The public release currently exposes 55 tools in 12 domains. The implemented 63-tool, 15-domain source catalog is pending public import and is marked In development below.
+
 ### Tool conventions
 
 - **Lists are paged.** `cell_list`, `customer_list`, `dr_history`, `plugin_list`, `plugin_audit`, `catalog_list_partners`, `catalog_list_modules`, and `scan_module_list` return one page at a time: `items`, `total`, `limit`, `hasMore`, and `nextCursor`. Set `limit` (1 to 100) to size a page. It defaults to 25, or 10 for `dr_history`. Pass the previous `nextCursor` as `cursor` to get the next page, and leave `cursor` out for the first page. A cursor only works for the tool and filters that produced it. An empty page includes a `message` that says why it's empty and how to widen the search.
@@ -86,6 +88,8 @@ The preview MCP endpoint is `/mcp`. It uses the stateless Streamable HTTP transp
 | `dr_status` | Get the status of a validation operation. |
 | `dr_confidence` | Return the recovery confidence result for a completed validation operation. |
 | `dr_scan_coverage` | Read the scan verdict, coverage-aware security health, module coverage, and recommended modules for a succeeded drill. |
+| `dr_run_evidence` | Read one recorded run's score, score version, measured RTO/RPO, and stage modules. In development. Its evidence-bundle pointer is empty because no evidence index exists yet. |
+| `dr_recoverability_list` | Page recoverability rows from the selected demo or workspace source. In development. |
 | `dr_history` | List previous validation operations and scores. |
 | `dr_schedule` | Create or update a validation schedule. In a non-demo host it is refused until a real scheduler boundary exists. |
 
@@ -98,6 +102,19 @@ The preview MCP endpoint is `/mcp`. It uses the stateless Streamable HTTP transp
 | `scan_profile_resolve` | Resolve one entry for every scan module for a Forge Cell type, applying a manifest's `spec.modules` overrides when supplied. |
 
 All three scan tools are read-only. `scan_profile_resolve` reports `willRun` from the profile plus the descriptor's implementation script; it never claims that live prerequisites are met.
+
+### Stage, scenario, and posture tools
+
+| Tool | Purpose | Status |
+| --- | --- | --- |
+| `stage_module_list` | Page the stage-module catalog. | In development |
+| `stage_module_get` | Get one stage-module descriptor and its option schema. | In development |
+| `stage_profile_resolve` | Resolve the default and manifest entries for one stage and Forge Cell type. | In development |
+| `scenario_list` | List scenario templates. | In development |
+| `scenario_resolve` | Preview a scenario diff, plan, conflicts, prerequisites, and cost meters without writing a manifest. | In development |
+| `protection_posture_get` | Read the selected source's protection-posture measurement when one exists. | In development |
+
+These tools, and `dr_run_evidence` and `dr_recoverability_list`, are read-only and use the source labels `demo`, `workspace`, and `unconfigured`. They never start a drill, apply a scenario, or change Azure. In the `workspace` source they query the Log Analytics workspace that you configured, and they never replace a workspace failure with sample data.
 
 ### Plug-in tools
 
@@ -158,10 +175,13 @@ GraphQL is the typed application interface used by the portal and automation cli
 | Cells | `getCells`, `getCellById`, `getCellHealth`, `getCellCapacity`, `getCellPairStatus` |
 | Customers | `getCustomers`, `getCustomerById` |
 | Manifests | `getManifestById`, `getManifestValidation`, `getManifestDiff`, `getManifestTemplates` |
-| Operations and validation | `getOperationStatus`, `getDrConfidence`, `getDrHistory`, `drScanCoverage` |
-| Scan catalog and profiles | `scanModules`, `scanModule`, `scanProfile` |
+| Operations and validation | `getOperationStatus`, `getDrConfidence`, `getDrHistory`, `drScanCoverage`, `drRunEvidence`, `drRecoverability` |
+| Scan, stage and scenario catalogs | `scanModules`, `scanModule`, `scanProfile`, `stageModules`, `stageModule`, `stageProfile`, `scenarios` |
+| Protection posture | `protectionPosture` |
 | Plug-ins | `getPlugins`, `getPluginHealth`, `getPluginAudit` |
 | Recovery | `getRecoveryStatus`, `getRestorePoints` |
+
+The stage, scenario, protection posture, run evidence, and recoverability queries are In development and pending public import, like the MCP tools above.
 
 ### Mutations and subscriptions
 

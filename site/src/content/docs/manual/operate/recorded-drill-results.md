@@ -91,6 +91,16 @@ The default Bicep path sets the source and workspace ID. Set the optional bounde
 
 A role assignment can take several minutes to propagate. Do not broaden the role or widen its scope while waiting.
 
+## What else reads these rows
+
+:::note[In development]
+The reader in the public release feeds the **DR Reports**, confidence, and **Scan coverage** views. The project source that's pending import reads more of the same table: the optional stage-result, measured recovery time, measured recovery point, and score-version columns. The **Recoverability dashboard**, the stage queries, and the `dr_run_evidence` and `dr_recoverability_list` tools use them through the same reader and the same source badge.
+:::
+
+Those views copy the recorded score, score version, and measured recovery time and recovery point exactly as stored, and they never recompute them. A row written before those columns existed stays visible, and the view says that no stage results or measurements were recorded. A workspace failure is unavailable, never sample data.
+
+In project source, an explicit post-run script is designed to post one row for a drill that was scored from measurements, once for each validation. It skips a drill that wasn't measured and says why. That script isn't part of the public release yet.
+
 ## Failure states
 
 | State | Meaning |

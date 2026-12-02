@@ -26,7 +26,7 @@ A backup tells you that you have a copy. It doesn't tell you that the copy resto
 
 | Capability | Description | Status |
 |---|---|---|
-| Recoverability dashboard | Shows protected workloads and when each was last proven restorable | Planned |
+| Recoverability dashboard | Shows each Forge Cell's recorded score, recovery time, and recovery point, with a label that says whether the data is sample data, recorded results, or not configured. The project-source version is pending public import. | In development |
 | Isolated recovery drills | Restores into an ephemeral, network-isolated **Forge Cell**, runs your smoke tests, measures recovery time and recovery point, then a cleanup script removes the cell. Drills start on demand. | In development |
 | Clean-restore checks | Checks restored data for integrity problems and asks Microsoft Defender for Cloud about it before it's trusted | In development |
 | Drill evidence | Drill reports, an optional read-only feed of recorded `BCDRValidationResult_CL` rows from an external Log Analytics workspace, and telemetry in your own monitoring environment. The feed does not publish evidence or prove a restore by itself. | In development |

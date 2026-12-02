@@ -7,11 +7,22 @@ sidebar:
 
 Forge is a community project in public preview. It hasn't shipped a first release, so nothing here is "generally available." This page separates what you can run from the public repository, what exists in project source but is pending import or proof, and what is still planned.
 
+## Where the project is heading
+
+Forge has two launch goals. The recovery proof leads, and the operated service follows it. Neither goal is a customer-ready, multi-tenant, or production service.
+
+| Goal | What it means | Status |
+| --- | --- | --- |
+| Recovery proof | The goal is to recover one workload, a Linux virtual machine with a simple web application protected by Azure Backup, in a disposable twin, with a result that a stranger can check. The proof needs measured recovery time and recovery point, checks inside the recovered virtual machine, a signed and anchored evidence bundle that a stand-alone verifier accepts, no resource left behind, and no simulated stage in the chain. | In development. No live end-to-end recovery drill has run on real data yet. [The recovery proof](/azure-resilience-forge/manual/foundations/recovery-proof/) has the detail. |
+| Operated service | The goal is that an operator who didn't build Forge can use the control plane. It needs non-demo sign-in through a Microsoft Entra app registration in a tenant that the operator controls, persistent state, fail-closed authorization, a non-demo deployment path with rollback, and the recorded-results feed from one approved workspace. | In development. The parts are in the public release tree or in project source, and none has had its live acceptance run. |
+
+Microsoft's own resiliency services, Resiliency in Azure and Azure Infrastructure Resiliency Manager (preview), are optional, read-only signals. Forge never starts their drills or recovery plans.
+
 ## What you can do today
 
 | You can | What you need | What you get | In this repository |
 | --- | --- | --- | --- |
-| Look around the operations portal | The .NET 10 SDK and about 10 minutes. No Azure subscription. | A running portal with sample data, 55 MCP tools, GraphQL, events, and the scan-surface views. [Try Forge in 10 minutes](/azure-resilience-forge/manual/get-started/explore-the-portal/). | Yes |
+| Look around the operations portal | The .NET 10 SDK and about 10 minutes. No Azure subscription. | A running portal with sample data, the public release's 55 MCP tools, GraphQL, events, and scan-surface views. The implemented source pending import has 63 tools in 15 domains. [Try Forge in 10 minutes](/azure-resilience-forge/manual/get-started/explore-the-portal/). | Yes |
 | Deploy the control plane to Azure | Azure CLI, Bicep, Docker, PowerShell 7.4, and a subscription where you may create resources, Entra applications, and role assignments. | A parameterized, managed-identity control plane. Demo mode is sealed by default; the Private profile can bootstrap its Entra app, app roles, operator assignment, and passwordless managed-identity federation. [Deployment guide](/azure-resilience-forge/manual/deploy/deployment-guide/). | Yes. A dev deployment completed all 6 read-only smoke checks. The Private bootstrap has offline coverage; live sign-in and Cosmos restart/scale-out evidence are still release gates. |
 | Run a simulated drill | The same, plus PowerShell 7 or an MCP client such as GitHub Copilot. | A drill that appears in the portal with a score. The results are simulated. See [first validation drill](/azure-resilience-forge/manual/recovery/first-validation-drill/#watch-a-drill-in-the-portal). | Yes |
 | Validate and resolve scan profiles | The control plane and a saved manifest. | Bounded `spec.modules` validation, Forge Cell type defaults, resolved scan-module entries, skip reasons, and a Designer snippet. [Manifest schema](/azure-resilience-forge/manual/reference/manifest-schema/#scan-modules-in-the-manifest). | Yes |
@@ -21,14 +32,15 @@ Forge is a community project in public preview. It hasn't shipped a first releas
 
 ## What you can't do yet
 
-- Restore a real backup end to end and get a real score.
+- Restore a real backup end to end and get a real score. No live end-to-end recovery drill has run on real data yet, and the drills in the demo are simulated and labelled so.
+- Check a recovery with a signed, anchored evidence bundle. The evidence chain is in development, and its live validation hasn't run.
 - Use Forge for production recovery.
 
 The public release contains the control-plane deployment, its small development data-plane entry point, and the control-plane application. The larger Forge Cell, pipeline, plug-in, and Sentinel source sets are added through reviewed imports; a page that says "project source" is describing work outside this release tree, not a command you can run here.
 
 ## Which workloads
 
-Forge is designed to restore and validate a range of workloads, but the first target is Azure virtual machines and managed disks. For those, the Forge Cell infrastructure is in development and a real backup restore hasn't been validated. File shares, databases on virtual machines, and Kubernetes workloads are planned. Microsoft 365 data, physical servers, and Azure PaaS services are future. [Workload coverage](/azure-resilience-forge/architecture/patterns/workload-coverage/) has the detail.
+Forge is designed to restore and validate a range of workloads. The recovery proof starts with one: a Linux virtual machine that runs a simple web application and is protected by Azure Backup. For virtual machines and managed disks, the Forge Cell infrastructure is in development and a real backup restore hasn't been validated. File shares, databases on virtual machines, and Kubernetes workloads are planned. Microsoft 365 data, physical servers, and Azure PaaS services are future. [Workload coverage](/azure-resilience-forge/architecture/patterns/workload-coverage/) has the detail.
 
 ## How far along each part is
 
@@ -43,9 +55,11 @@ _Figure: Read capability maturity together with the available evidence. A Previe
 | Forge Cell infrastructure (Bicep) | In development | The larger six-module cell foundation is implemented in project source and has been deployed and re-deployed in a test subscription. It isn't present in the public release tree. A monitoring deployment enabled Microsoft Sentinel, and 28 project-source entry points received offline `validate`/`what-if` checks; those checks weren't a production deployment claim. |
 | Validation drill pipeline (PowerShell) | In development | The six-stage project-source driver has been exercised with mock backup behavior. Its deploy and cleanup ends ran in a test subscription, but restored-data stages and scores were simulated. The full scripts, including stage modules and restore providers, remain pending public import. |
 | Scan modules | In development | The project-source Stage 4 path resolves configurable scan modules, modes, required gates, findings, and coverage. Four modules name implementations and twelve descriptors are planned. Recorded-answer and reduced live read tests exist; no real malware or restored-data acceptance exists. |
-| Stage modules and restore providers | In development | Every project-source stage can run switchable modules. Stage 2 has provider adapters and cleanup handlers for several Azure recovery paths, all tested offline; the provider framework is fail-closed and role/scoped. Live end-to-end restore acceptance is not complete, and the source isn't imported publicly. |
+| Stage modules and restore providers | In development | The deploy, restore, scan, and score stages of the project-source drill can run switchable modules. The integrity and functional stages still call the plug-in until their modules are built. Stage 2 has provider adapters and cleanup handlers for several Azure recovery paths, all tested offline; the provider framework is fail-closed and role/scoped. Live end-to-end restore acceptance is not complete, and the source isn't imported publicly. |
+| Integrity checks inside the recovered environment | In development | Live lab runs on Windows and Linux virtual machines measured how Run Command behaves in a sealed network, and the lab resources were removed afterwards. The runner and the modules that send integrity checks aren't built yet, so stage 3 still calls the plug-in. Checks that need a job inside the twin network are designed to report `unavailable(no-vnet-job)`, and a sealed result channel isn't designed yet. See [Integrity checks inside the recovered environment](/azure-resilience-forge/manual/foundations/drill-pipeline/#integrity-checks-inside-the-recovered-environment). |
+| Evidence bundle, signed report, and ledger anchor | In development | Project source can write a drill's results as an evidence bundle, export them to storage with a time-based retention policy, sign the bundle's hash with an Azure Key Vault key, and anchor it in Azure Confidential Ledger. It has offline tests, and the end-to-end live validation hasn't run. The stand-alone verifier is Planned. [Evidence and verification](/azure-resilience-forge/architecture/platform/evidence-and-verification/) has the detail. |
 | Configuration drift detection | In development | A project-source drift engine and result contract compare the twin with its source and have offline coverage. Live evidence, a complete source import, and end-to-end release acceptance remain open. The public control-plane drift workflow is not the detector itself. |
-| Control plane and operations portal (.NET) | Preview | Public source includes the operations portal, GraphQL API, MCP server with 55 tools in 12 domains, WebSocket events, 16 scan descriptors, scan-profile validation/resolution, drill scan coverage, and fail-closed role and persistence wiring. Demo mode uses in-memory sample data. Live Cosmos restart/scale-out, customer-delegated authorization, and production sign-in acceptance remain release gates. |
+| Control plane and operations portal (.NET) | Preview | Public source includes the operations portal, GraphQL API, MCP server with 55 tools in 12 domains, WebSocket events, 16 scan descriptors, scan-profile validation/resolution, drill scan coverage, and fail-closed role and persistence wiring. Demo mode uses in-memory sample data. The implemented 63-tool, 15-domain source with stage, scenario, protection, and recoverability surfaces is pending public import. Live Cosmos restart/scale-out, customer-delegated authorization, and production sign-in acceptance remain release gates. |
 | Recorded drill-results reader | Preview | A non-demo control plane can read an existing `BCDRValidationResult_CL` table through a bounded, table-scoped role and show source, health, failures, recorded score, and scan coverage. It doesn't publish rows, start a drill, or turn upstream records into proof. |
 | Manifests and scan-profile surfaces | Preview | The public control plane accepts saved manifests, validates `spec.modules`, resolves Forge Cell type defaults plus overrides, and exposes the result in GraphQL, MCP, and the Manifest Designer. It doesn't run the absent public PowerShell pipeline. |
 | Microsoft Sentinel content | In development | Project source contains 15 custom tables, 24 analytics rules, 7 playbooks, and workbooks. In a test workspace, 22 of 24 rules imported and all 7 playbooks deployed. The content still needs import, broader data runs, and a deployment script in the public release. [Sentinel content](/azure-resilience-forge/manual/reference/sentinel-content/#what-has-been-tested) has the detail. |
@@ -54,7 +68,8 @@ _Figure: Read capability maturity together with the available evidence. A Previe
 | Clean-room recovery, forensic and analytics cells | In development | Workflows and templates exist. Orchestration is partly simulated. |
 | Multi-region platform | In development | Secondary hub and Azure Traffic Manager templates and regional failover scripts exist, but they haven't been validated end to end. Standby cell activation is planned. |
 | Scheduled drills | Planned | The manifest has a place for a drill schedule, and the `dr_schedule` tool records a request. Nothing runs a drill on a schedule yet, so drills start on demand. |
-| Recoverability dashboard | In development | A project-source implementation now reads recorded score, RTO/RPO, stage results, and protection-posture values. It isn't merged or imported into the public preview, so no released recoverability page is claimed here. |
+| Scenario templates and Recoverability dashboard | In development | The project-source implementation validates five scenario templates, previews a diff, a plan, and cost meters (what is metered, never a price), and reads recorded score, RTO/RPO, stage results, and protection-posture values without source fallback. The portal still uses sample data, and the complete source is pending public import. |
+| Resiliency in Azure signal | Planned | An optional, read-only adapter for Resiliency in Azure posture is off by default and reports `unavailable(shape-unconfirmed)` until a reviewed, sanitized capture confirms the response shape. Forge never starts a drill or recovery plan in Microsoft's resiliency services. |
 | REST API, `forge` CLI, and SDKs | Planned | Only MCP, GraphQL, and WebSocket interfaces exist today. |
 
 ## About the numbers in the portal
@@ -69,4 +84,5 @@ The repository and site are public. The source is MIT-licensed, but Forge is not
 
 - [What is Forge?](/azure-resilience-forge/manual/foundations/what-is-forge/)
 - [Why use Forge](/azure-resilience-forge/manual/foundations/why-forge/)
+- [The recovery proof](/azure-resilience-forge/manual/foundations/recovery-proof/)
 - [Microsoft services](/azure-resilience-forge/architecture/platform/microsoft-services/)

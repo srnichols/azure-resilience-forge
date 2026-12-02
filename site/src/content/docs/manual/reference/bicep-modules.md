@@ -30,6 +30,7 @@ When the monitoring module creates the workspace, it enables Microsoft Sentinel 
 | `foundation/cell-core/` | Core networking, identity, monitoring, storage, compute, and governance | `cellSize`, TTL, VM profile, storage redundancy, networking settings |
 | `foundation/chaos/` | Optional Azure Chaos Studio VM-shutdown resilience injection | `location`, `cellId`, `targetVmIds`, `faultDurationMinutes`, `abruptShutdown`, `tags` |
 | `foundation/confidential-ledger/` | Tamper-evident recovery audit ledger | `location`, `cellId`, `operatorPrincipalId`, `tenantId`, `auditorPrincipalId`, `logAnalyticsWorkspaceId`, `tags` |
+| `foundation/evidence/` | Log Analytics data export of the Forge result table to a separate storage account with a time-based retention policy, for evidence bundles. The policy is created unlocked. Linted and built offline; not deployed. | `workspaceResourceId`, `retentionDays`, `allowedIpRanges`, `privateEndpointSubnetId`, `tables`, `tags` |
 | `foundation/confidential-vm/` | Confidential VM deployment and attestation | Confidential compute toggle, VM size, attestation settings |
 | `foundation/arc-recovery/` | Azure Arc hybrid recovery integration | Scaffolding; parameters are evolving |
 | `foundation/landing-zone/` | Subscription baseline, policy assignments, management groups, Defender, and budgets | `deploymentModel`, region controls, policy controls |
@@ -74,6 +75,7 @@ az bicep build --file .\src\bicep\foundation\cell-core\main.bicep
 | Isolated forensic investigation | `workflows/forensic/` |
 | Data analysis environment | `workflows/analytics/` |
 | Tamper-evident evidence | `foundation/confidential-ledger/` |
+| Evidence export and retention | `foundation/evidence/` |
 | Classification scan | `foundation/purview/` |
 
 ## Related
