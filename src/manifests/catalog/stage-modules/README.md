@@ -38,7 +38,7 @@ A descriptor is the scan descriptor with `tier` in place of `priority` and with 
 | `options`, `billing`, `egress` | yes | The options and their JSON schema, the cost meters, and the hosts the module contacts beyond the runner baseline. |
 | `identityRoles` | yes | The Azure roles the module asks for, each with a scope and a reason. A `custom` role lists its actions; a built-in role has none. |
 | `docs`, `retires` | yes | The ids of the documentation surfaces the module affects (see [Documentation Surfaces](../README.md#documentation-surfaces)) and the terms removed from documents when the module ships. |
-| `implementation.script` | no | The plain file name of the script that implements the module; a `planned` module has none. The scripts are not part of this release. |
+| `implementation.script` | no | The plain file name of the script that implements the module; a `planned` module has none. Most of the scripts are not in this repository yet; they arrive group by group. |
 | `reasons` | no | The `unavailable` reason tokens the module can return beyond its prerequisite ids. |
 | `parity` | no | The verdict tags (`NATIVE`, `NATIVE+OSS`, `PARTIAL`, `NOT REPLICABLE`) of the native-parity matrix for the capability the module covers. |
 | `licence`, `tool` | with `maturity: oss` | The SPDX licence and licence class of an open-source tool, and the tool's pin. |
@@ -52,7 +52,7 @@ Rules that the schema enforces:
 
 ## What This Release Does Not Include
 
-The descriptors name the PowerShell scripts that implement the modules in the full product, and the PowerShell resolver that wrote the golden files of the tests. Those scripts, the result schemas of the stage runner, and the catalog of open-source tools are not part of this release. The control plane in this repository reads the descriptors, resolves stage profiles and scenarios with its own C# resolvers, and shows what a drill recorded; it never runs a module.
+The descriptors name the PowerShell scripts that implement the modules. The PowerShell resolvers that wrote the golden files of the tests (`StageProfile.psm1`, `ScenarioTemplate.psm1`, `Get-StagePlan.ps1` and `Get-ScenarioPlan.ps1`) and the result schemas of the stage runner are in `src/scripts/dr-pipeline`; they are built and tested offline and are not yet validated live. Most of the module scripts and the catalog of open-source tools are not in this repository yet. The control plane in this repository reads the descriptors, resolves stage profiles and scenarios with its own C# resolvers, and shows what a drill recorded; it never runs a module.
 
 ## Generated Copy
 
