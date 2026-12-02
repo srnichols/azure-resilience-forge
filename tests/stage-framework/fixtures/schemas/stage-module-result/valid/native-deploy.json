@@ -1,0 +1,13 @@
+{
+  "schemaVersion": "2.0",
+  "stage": "deploy",
+  "module": { "id": "example-twin-builder", "version": "0.1.0", "class": "twin-builder", "maturity": "planned" },
+  "mode": "advisory",
+  "required": false,
+  "startedAt": "2026-10-22T07:30:00Z",
+  "completedAt": "2026-10-22T07:30:00Z",
+  "durationMs": 0,
+  "coverage": { "state": "skipped", "reason": "not-requested", "fraction": 0 },
+  "findings": [],
+  "measurements": []
+}

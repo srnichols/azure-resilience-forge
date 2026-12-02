@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "2.0",
+  "stage": "restore",
+  "module": {
+    "id": "example-restore-provider",
+    "version": "0.1.0",
+    "class": "restore-provider",
+    "maturity": "ga",
+    "sources": ["backup rest api 2026-10-01"]
+  },
+  "mode": "gate",
+  "required": true,
+  "startedAt": "2026-10-22T08:00:00Z",
+  "completedAt": "2026-10-22T08:10:12Z",
+  "durationMs": 612400,
+  "coverage": {
+    "state": "complete",
+    "scope": { "unit": "restored-ref", "total": 1, "inspected": 1, "skipped": 0, "timedOut": 0, "failed": 0 },
+    "fraction": 1
+  },
+  "findings": [],
+  "measurements": [
+    { "name": "restore.requested", "value": "2026-10-22T08:00:00Z", "unit": "utc", "source": "forge-timer", "observedAt": "2026-10-22T08:00:00Z" },
+    { "name": "restore.job.started", "value": "2026-10-22T08:00:20.123Z", "unit": "utc ", "source": "platform", "observedAt": "2026-10-22T08:10:12Z" },
+    { "name": "restore.job.completed", "value": "2026-10-22T08:10:12.1234567Z", "unit": "utc", "source": "platform", "observedAt": "2026-10-22T08:10:12Z" },
+    { "name": "restore.job.duration", "value": 612.4, "unit": "s", "source": "platform", "observedAt": "2026-10-22T08:10:12Z" },
+    { "name": "integrity.check.duration", "value": 5000, "unit": "ms", "source": "forge-timer", "observedAt": "2026-10-22T08:10:17Z" }
+  ]
+}

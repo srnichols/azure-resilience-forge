@@ -1,0 +1,194 @@
+{
+  "schemaVersion": 1,
+  "description": "The pinned public surface of the stage-module libraries: the functions that the modules export, the members of a stage context and of the result of the orchestrator, the closed list of the extension keys of a stage context (extensionKeys), the entrypoint of a stage module, the members of a profile row, and the row, the document and the exit codes of Get-StagePlan.ps1 (planRow). The tests compare it with the real modules through Assert-ExportedSurface.",
+  "exports": {
+    "StageModule.Common.psm1": [
+      "New-StageModuleResult",
+      "New-StageMeasurement",
+      "Test-StageModuleResult",
+      "Get-CanonicalMeasurementName",
+      "ConvertTo-StageModuleResultFromScan",
+      "ConvertTo-ScanEngineResultFromStage"
+    ],
+    "StageProfile.psm1": [
+      "Get-StageModuleCatalog",
+      "Resolve-StageProfile",
+      "ConvertTo-StageManifest",
+      "Test-StageProfile"
+    ],
+    "StageOrchestrator.psm1": [
+      "Resolve-TwinContext",
+      "New-StageContext",
+      "Invoke-StageModules",
+      "Get-StageGateOutcome"
+    ]
+  },
+  "functions": {
+    "Get-CanonicalMeasurementName": {
+      "module": "StageModule.Common.psm1",
+      "cmdletBinding": {},
+      "parameters": [
+        { "name": "Name", "type": "string", "mandatory": false, "default": "none", "validateSet": [], "validatePattern": "", "validatePatternOptions": "", "allow": [] }
+      ]
+    },
+    "Get-StageModuleCatalog": {
+      "module": "StageProfile.psm1",
+      "cmdletBinding": {},
+      "parameters": [
+        { "name": "CatalogRoot", "type": "string", "mandatory": true, "default": "none", "validateSet": [], "validatePattern": "", "validatePatternOptions": "", "allow": [] },
+        { "name": "Stage", "type": "string", "mandatory": false, "default": "none", "validateSet": ["protect", "deploy", "restore", "integrity", "scan", "functional", "score", "respond"], "validatePattern": "", "validatePatternOptions": "", "allow": [] }
+      ]
+    },
+    "Resolve-StageProfile": {
+      "module": "StageProfile.psm1",
+      "cmdletBinding": {},
+      "parameters": [
+        { "name": "Manifest", "type": "pscustomobject", "mandatory": true, "default": "none", "validateSet": [], "validatePattern": "", "validatePatternOptions": "", "allow": [] },
+        { "name": "CellType", "type": "string", "mandatory": true, "default": "none", "validateSet": ["validation-twin", "recovery-twin-ephemeral", "recovery-twin-persistent", "forensic", "analytics"], "validatePattern": "", "validatePatternOptions": "", "allow": [] },
+        { "name": "Stage", "type": "string", "mandatory": true, "default": "none", "validateSet": ["protect", "deploy", "restore", "integrity", "scan", "functional", "score", "respond"], "validatePattern": "", "validatePatternOptions": "", "allow": [] },
+        { "name": "ProfilePath", "type": "string", "mandatory": false, "default": "none", "validateSet": [], "validatePattern": "", "validatePatternOptions": "", "allow": [] },
+        { "name": "CatalogRoot", "type": "string", "mandatory": false, "default": "$script:DefaultCatalogRoot", "validateSet": [], "validatePattern": "", "validatePatternOptions": "", "allow": [] }
+      ]
+    },
+    "ConvertTo-StageManifest": {
+      "module": "StageProfile.psm1",
+      "cmdletBinding": {},
+      "parameters": [
+        { "name": "Document", "type": "pscustomobject", "mandatory": false, "default": "none", "validateSet": [], "validatePattern": "", "validatePatternOptions": "", "allow": [] },
+        { "name": "Path", "type": "string", "mandatory": false, "default": "none", "validateSet": [], "validatePattern": "", "validatePatternOptions": "", "allow": [] }
+      ]
+    },
+    "Test-StageProfile": {
+      "module": "StageProfile.psm1",
+      "cmdletBinding": {},
+      "parameters": [
+        { "name": "Document", "type": "pscustomobject", "mandatory": true, "default": "none", "validateSet": [], "validatePattern": "", "validatePatternOptions": "", "allow": [] },
+        { "name": "Catalog", "type": "object[]", "mandatory": true, "default": "none", "validateSet": [], "validatePattern": "", "validatePatternOptions": "", "allow": [] }
+      ]
+    },
+    "Resolve-TwinContext": {
+      "module": "StageOrchestrator.psm1",
+      "cmdletBinding": {},
+      "parameters": [
+        { "name": "SubscriptionId", "type": "string", "mandatory": true, "default": "none", "validateSet": [], "validatePattern": "", "validatePatternOptions": "", "allow": [] },
+        { "name": "ResourceGroup", "type": "string", "mandatory": true, "default": "none", "validateSet": [], "validatePattern": "", "validatePatternOptions": "", "allow": [] },
+        { "name": "Region", "type": "string", "mandatory": true, "default": "none", "validateSet": [], "validatePattern": "", "validatePatternOptions": "", "allow": [] },
+        { "name": "Stage1Result", "type": "pscustomobject", "mandatory": false, "default": "$null", "validateSet": [], "validatePattern": "", "validatePatternOptions": "", "allow": [] }
+      ]
+    },
+    "New-StageContext": {
+      "module": "StageOrchestrator.psm1",
+      "cmdletBinding": { "PositionalBinding": false },
+      "parameters": [
+        { "name": "Stage", "type": "string", "mandatory": true, "default": "none", "validateSet": ["protect", "deploy", "restore", "integrity", "scan", "functional", "score", "respond"], "validatePattern": "", "validatePatternOptions": "", "allow": [] },
+        { "name": "RunId", "type": "string", "mandatory": true, "default": "none", "validateSet": [], "validatePattern": "^[a-z0-9][a-z0-9-]{0,39}\\z", "validatePatternOptions": "None", "allow": [] },
+        { "name": "SubscriptionId", "type": "string", "mandatory": true, "default": "none", "validateSet": [], "validatePattern": "", "validatePatternOptions": "", "allow": [] },
+        { "name": "Region", "type": "string", "mandatory": true, "default": "none", "validateSet": [], "validatePattern": "^[a-z][a-z0-9]{2,29}\\z", "validatePatternOptions": "None", "allow": [] },
+        { "name": "SourceCellRg", "type": "string", "mandatory": true, "default": "none", "validateSet": [], "validatePattern": "", "validatePatternOptions": "", "allow": [] },
+        { "name": "TwinRg", "type": "string", "mandatory": true, "default": "none", "validateSet": [], "validatePattern": "", "validatePatternOptions": "", "allow": [] },
+        { "name": "CellType", "type": "string", "mandatory": true, "default": "none", "validateSet": ["validation-twin", "recovery-twin-ephemeral", "recovery-twin-persistent", "forensic", "analytics"], "validatePattern": "", "validatePatternOptions": "", "allow": [] },
+        { "name": "ArtifactsDir", "type": "string", "mandatory": true, "default": "none", "validateSet": [], "validatePattern": "", "validatePatternOptions": "", "allow": [] },
+        { "name": "Manifest", "type": "pscustomobject", "mandatory": false, "default": "$null", "validateSet": [], "validatePattern": "", "validatePatternOptions": "", "allow": [] },
+        { "name": "Stage1Result", "type": "pscustomobject", "mandatory": false, "default": "$null", "validateSet": [], "validatePattern": "", "validatePatternOptions": "", "allow": [] },
+        { "name": "Restore", "type": "pscustomobject", "mandatory": false, "default": "$null", "validateSet": [], "validatePattern": "", "validatePatternOptions": "", "allow": [] },
+        { "name": "WorkspaceResourceId", "type": "string", "mandatory": false, "default": "''", "validateSet": [], "validatePattern": "", "validatePatternOptions": "", "allow": [] },
+        { "name": "DrillStartUtc", "type": "Nullable[datetime]", "mandatory": false, "default": "$null", "validateSet": [], "validatePattern": "", "validatePatternOptions": "", "allow": [] },
+        { "name": "DrillEndUtc", "type": "Nullable[datetime]", "mandatory": false, "default": "$null", "validateSet": [], "validatePattern": "", "validatePatternOptions": "", "allow": [] },
+        { "name": "DeadlineUtc", "type": "Nullable[datetime]", "mandatory": false, "default": "$null", "validateSet": [], "validatePattern": "", "validatePatternOptions": "", "allow": [] },
+        { "name": "Extension", "type": "hashtable", "mandatory": false, "default": "$null", "validateSet": [], "validatePattern": "", "validatePatternOptions": "", "allow": [] }
+      ]
+    },
+    "Invoke-StageModules": {
+      "module": "StageOrchestrator.psm1",
+      "cmdletBinding": {},
+      "parameters": [
+        { "name": "Stage", "type": "string", "mandatory": true, "default": "none", "validateSet": ["protect", "deploy", "restore", "integrity", "scan", "functional", "score", "respond"], "validatePattern": "", "validatePatternOptions": "", "allow": [] },
+        { "name": "ModuleRoot", "type": "string", "mandatory": true, "default": "none", "validateSet": [], "validatePattern": "", "validatePatternOptions": "", "allow": [] },
+        { "name": "Profile", "type": "object[]", "mandatory": true, "default": "none", "validateSet": [], "validatePattern": "", "validatePatternOptions": "", "allow": ["AllowEmptyCollection"] },
+        { "name": "Context", "type": "pscustomobject", "mandatory": true, "default": "none", "validateSet": [], "validatePattern": "", "validatePatternOptions": "", "allow": [] }
+      ]
+    },
+    "Get-StageGateOutcome": {
+      "module": "StageOrchestrator.psm1",
+      "cmdletBinding": {},
+      "parameters": [
+        { "name": "Result", "type": "object[]", "mandatory": true, "default": "none", "validateSet": [], "validatePattern": "", "validatePatternOptions": "", "allow": ["AllowEmptyCollection", "AllowNull"] }
+      ]
+    }
+  },
+  "extensionKeys": [
+    { "stage": "protect", "name": "TtlMinutes", "type": "int", "range": { "min": 30, "max": 1440 }, "default": 480 },
+    { "stage": "deploy", "name": "TtlMinutes", "type": "int", "range": { "min": 30, "max": 1440 }, "default": 480 },
+    { "stage": "restore", "name": "TtlMinutes", "type": "int", "range": { "min": 30, "max": 1440 }, "default": 480 },
+    { "stage": "restore", "name": "OssSubstrate", "type": "string", "range": { "values": ["aks", "fixture"] }, "default": "aks" },
+    { "stage": "restore", "name": "OssFixtureDir", "type": "string", "range": { "maxLength": 260 }, "default": "" },
+    { "stage": "restore", "name": "OssTestRepositoryGroup", "type": "string", "range": { "maxLength": 90 }, "default": "" },
+    { "stage": "integrity", "name": "TtlMinutes", "type": "int", "range": { "min": 30, "max": 1440 }, "default": 480 },
+    { "stage": "scan", "name": "TtlMinutes", "type": "int", "range": { "min": 30, "max": 1440 }, "default": 480 },
+    { "stage": "functional", "name": "TtlMinutes", "type": "int", "range": { "min": 30, "max": 1440 }, "default": 480 },
+    { "stage": "functional", "name": "AddressPrefixes", "type": "string[]", "range": { "maxItems": 64, "itemPattern": "^[0-9A-Fa-f:.]{2,45}/[0-9]{1,3}\\z" }, "default": [] },
+    { "stage": "score", "name": "TtlMinutes", "type": "int", "range": { "min": 30, "max": 1440 }, "default": 480 },
+    { "stage": "score", "name": "StageResults", "type": "any", "range": {}, "default": null },
+    { "stage": "score", "name": "Recommended", "type": "any", "range": {}, "default": null },
+    { "stage": "score", "name": "Weights", "type": "any", "range": {}, "default": null },
+    { "stage": "score", "name": "Gates", "type": "any", "range": {}, "default": null },
+    { "stage": "score", "name": "Measured", "type": "any", "range": {}, "default": null },
+    { "stage": "score", "name": "Targets", "type": "any", "range": {}, "default": null },
+    { "stage": "respond", "name": "TtlMinutes", "type": "int", "range": { "min": 30, "max": 1440 }, "default": 480 }
+  ],
+  "vocabularies": {
+    "stages": ["protect", "deploy", "restore", "integrity", "scan", "functional", "score", "respond"],
+    "cellTypes": ["validation-twin", "recovery-twin-ephemeral", "recovery-twin-persistent", "forensic", "analytics"],
+    "profileRow": {
+      "members": ["id", "stage", "enabled", "mode", "required", "options", "source", "reason", "class", "recommended", "weight"],
+      "sourceValues": ["default", "manifest", "profile", "blueprint"],
+      "producedBySourceValues": ["default", "manifest", "profile"],
+      "reasonValues": ["disabled", "maturity-planned"],
+      "reasonMayBeNull": true,
+      "orderedBy": "id, ordinal"
+    },
+    "preflightRow": {
+      "members": ["id", "ok", "kind", "message"],
+      "optionalMembers": ["remediation"]
+    },
+    "stageManifestFormatReasons": ["not-an-object", "unreadable", "invalid-json", "bad-input"],
+    "canonicalRegistryErrorReasons": ["registry-missing", "registry-invalid"],
+    "stageContext": {
+      "members": ["RunId", "SubscriptionId", "Region", "SourceCellRg", "TwinRg", "CellType", "WorkspaceResourceId", "DrillWindow", "RestoredRefs", "WorkloadShapes", "PriorResults", "ArtifactsDir", "DeadlineUtc", "Stage", "Manifest", "Twin", "Restore", "Extension"],
+      "drillWindowMembers": ["Start", "End"],
+      "twinMembers": ["SubscriptionId", "ResourceGroup", "Region", "VnetId"],
+      "restoreMembers": ["Provider", "RecoveryPoint", "Timings", "RestoredRefs", "CleanupRefs"],
+      "cleanupRefRequiredMembers": ["kind", "resourceId", "createdByRunId"],
+      "absentMembers": ["TenantId"]
+    },
+    "moduleEntrypoint": {
+      "parameters": [
+        { "name": "Context", "type": "pscustomobject", "mandatory": true, "default": "none" },
+        { "name": "Options", "type": "hashtable", "mandatory": false, "default": "@{}" },
+        { "name": "Preflight", "type": "switch", "mandatory": false, "default": "none" }
+      ]
+    },
+    "stageModulesRun": {
+      "resultMembers": ["results", "coverage", "gate", "diagnostics"],
+      "coverageMembers": ["recommended", "incomplete", "requiredIncomplete"],
+      "gateMembers": ["outcome", "reasons"],
+      "gateOutcomes": ["failed", "passed"],
+      "gateReasonCodes": ["gate-finding", "required-incomplete"],
+      "lastClass": "ai-triage",
+      "defaultTimeoutMinutes": 15,
+      "timeoutMinutesRange": { "min": 1, "max": 1440 },
+      "unavailableReasonsAssigned": ["timeout", "engine-error", "not-implemented"],
+      "skippedReasonsAssigned": ["disabled"],
+      "artifactFolder": "stage-modules"
+    },
+    "orchestratorErrors": ["StageContextInvalid", "StageOrchestratorInvalid", "StageGateInputInvalid"],
+    "planRow": {
+      "members": ["stage", "id", "willRun", "skipReason", "mode", "required", "maturity", "tier", "native", "prerequisites", "estimatedCost"],
+      "prerequisiteMembers": ["id", "kind", "ok", "message", "remediation"],
+      "estimatedCostMembers": ["model", "unit", "notes", "estimate"],
+      "documentMembers": ["schemaVersion", "cellType", "stages", "rows", "requiredUnmet", "warnings"],
+      "skipReasonsAssigned": ["disabled", "not-implemented", "engine-error", "timeout"],
+      "exitCodes": { "planned": 0, "requiredUnmet": 1, "refused": 2 }
+    }
+  }
+}

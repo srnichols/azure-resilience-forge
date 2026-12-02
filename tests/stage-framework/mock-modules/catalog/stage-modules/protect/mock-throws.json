@@ -1,0 +1,43 @@
+{
+  "id": "mock-throws",
+  "displayName": "Mock stage module: throws",
+  "tier": "P1",
+  "group": "stage-framework",
+  "status": "available",
+  "stage": "protect",
+  "class": "protection-posture",
+  "maturity": "ga",
+  "native": true,
+  "appliesTo": ["environment"],
+  "verdictSource": "control-plane",
+  "weight": 0,
+  "prerequisites": [
+    { "id": "mock-prereq", "kind": "customer-config", "description": "The mock has no prerequisite; the row exists so that a plan can show one" }
+  ],
+  "defaults": {
+    "byCellType": {
+      "validation-twin": { "enabled": true, "mode": "advisory", "required": false },
+      "recovery-twin-ephemeral": { "enabled": true, "mode": "advisory", "required": false },
+      "recovery-twin-persistent": { "enabled": true, "mode": "advisory", "required": false },
+      "forensic": { "enabled": true, "mode": "advisory", "required": false },
+      "analytics": { "enabled": true, "mode": "advisory", "required": false }
+    }
+  },
+  "options": {
+    "defaults": { "timeoutMinutes": 15 },
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "timeoutMinutes": { "type": "integer", "minimum": 1, "maximum": 240 }
+      }
+    }
+  },
+  "billing": { "model": "none", "unit": "none", "notes": "A test double: it reads nothing and costs nothing" },
+  "egress": [],
+  "identityRoles": [
+    { "kind": "builtin", "name": "Reader", "scope": "subscription", "reason": "A test double reads nothing; the role is listed so that the descriptor is complete" }
+  ],
+  "docs": ["S05"],
+  "retires": []
+}

@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "2.0",
+  "stage": "score",
+  "module": { "id": "example-metrics-collector", "version": "0.1.0", "class": "metrics-collector", "maturity": "ga" },
+  "mode": "advisory",
+  "required": false,
+  "startedAt": "2026-10-22T11:00:00Z",
+  "completedAt": "2026-10-22T11:00:09Z",
+  "durationMs": 9000,
+  "coverage": {
+    "state": "complete",
+    "scope": { "unit": "jobs", "total": 4, "inspected": 4, "skipped": 0, "timedOut": 0, "failed": 0 },
+    "fraction": 1
+  },
+  "findings": [
+    { "id": "f-001", "severity": "info", "category": "performance", "title": "The restore job took longer than the median of the last ten" }
+  ],
+  "measurements": [
+    { "name": "restore.job.duration", "value": 2472.5, "unit": "s", "source": "platform", "observedAt": "2026-10-22T11:00:08Z" }
+  ],
+  "cost": { "estimatedUsd": 0 }
+}

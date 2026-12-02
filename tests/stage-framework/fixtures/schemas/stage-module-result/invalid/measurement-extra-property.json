@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "2.0",
+  "stage": "integrity",
+  "module": { "id": "example-integrity-check", "version": "0.1.0" },
+  "mode": "advisory",
+  "required": false,
+  "startedAt": "2026-10-22T08:00:00Z",
+  "completedAt": "2026-10-22T08:00:05Z",
+  "durationMs": 5000,
+  "coverage": {
+    "state": "complete",
+    "scope": { "unit": "checks", "total": 3, "inspected": 3, "skipped": 0, "timedOut": 0, "failed": 0 },
+    "fraction": 1
+  },
+  "findings": [
+    { "id": "f-001", "severity": "low", "category": "integrity", "title": "One table has no primary key" }
+  ],
+  "measurements": [
+    { "name": "integrity.check.duration", "value": 5, "unit": "s", "source": "forge-timer", "observedAt": "2026-10-22T08:00:05Z", "tag": "x" }
+  ]
+}

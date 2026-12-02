@@ -1,0 +1,33 @@
+{
+  "id": "example-restore-planned",
+  "displayName": "Example restore provider that is only planned",
+  "tier": "P3",
+  "group": "azure-backup-restore",
+  "status": "planned",
+  "stage": "restore",
+  "class": "restore-provider",
+  "maturity": "planned",
+  "native": true,
+  "appliesTo": ["files"],
+  "verdictSource": "control-plane",
+  "weight": 0,
+  "prerequisites": [],
+  "defaults": {
+    "byCellType": {
+      "validation-twin": { "enabled": true, "mode": "advisory", "required": false },
+      "recovery-twin-ephemeral": { "enabled": false, "mode": "advisory", "required": false },
+      "recovery-twin-persistent": { "enabled": false, "mode": "advisory", "required": false },
+      "forensic": { "enabled": false, "mode": "advisory", "required": false },
+      "analytics": { "enabled": false, "mode": "advisory", "required": false }
+    }
+  },
+  "options": {
+    "defaults": {},
+    "schema": { "type": "object" }
+  },
+  "billing": { "model": "none", "unit": "none", "notes": "Nothing is billed for a module that is only planned" },
+  "egress": [],
+  "identityRoles": [],
+  "docs": ["S05"],
+  "retires": []
+}

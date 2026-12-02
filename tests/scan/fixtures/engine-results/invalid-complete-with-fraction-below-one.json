@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "1.0",
+  "engine": { "id": "example-posture", "version": "1.0.0", "sources": [] },
+  "mode": "advisory",
+  "required": false,
+  "startedAt": "2026-10-26T10:00:00Z",
+  "completedAt": "2026-10-26T10:00:07Z",
+  "durationMs": 7000,
+  "coverage": {
+    "state": "complete",
+    "scope": { "unit": "resources", "total": 12, "inspected": 11, "skipped": 1, "timedOut": 0, "failed": 0 },
+    "fraction": 0.92
+  },
+  "findings": []
+}

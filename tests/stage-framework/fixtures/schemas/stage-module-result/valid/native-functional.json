@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "2.0",
+  "stage": "functional",
+  "module": { "id": "example-smoke-test", "version": "0.2.0", "class": "functional-test", "maturity": "oss" },
+  "mode": "gate",
+  "required": false,
+  "startedAt": "2026-10-22T10:00:00Z",
+  "completedAt": "2026-10-22T10:02:30Z",
+  "durationMs": 150000,
+  "coverage": {
+    "state": "complete",
+    "scope": { "unit": "requests", "total": 20, "inspected": 20, "skipped": 0, "timedOut": 0, "failed": 0 },
+    "fraction": 1
+  },
+  "findings": [
+    { "id": "f-001", "severity": "medium", "category": "availability", "title": "The health endpoint answered 503 once", "evidenceRef": "smoke/health.txt" }
+  ],
+  "measurements": [
+    { "name": "functional.smoke.duration", "value": 150, "unit": "s", "source": "in-guest", "observedAt": "2026-10-22T10:02:30Z" }
+  ]
+}

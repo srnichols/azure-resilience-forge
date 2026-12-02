@@ -1,0 +1,19 @@
+{
+  "schemaVersion": "1.0",
+  "engine": { "id": "example-posture", "version": "1.0.0", "sources": [] },
+  "mode": "advisory",
+  "required": false,
+  "startedAt": "2026-10-26T10:00:00Z",
+  "completedAt": "2026-10-26T10:00:07Z",
+  "durationMs": 7000,
+  "coverage": {
+    "state": "complete",
+    "scope": { "unit": "resources", "total": 12, "inspected": 12, "skipped": 0, "timedOut": 0, "failed": 0 },
+    "fraction": 1
+  },
+  "findings": [],
+  "scores": { "securityScore": 1 },
+  "evidence": { "artifactPath": "scan-engines/example-posture.json", "queryIds": [] },
+  "cost": { "estimatedUsd": 0 },
+  "owner": "ops"
+}
