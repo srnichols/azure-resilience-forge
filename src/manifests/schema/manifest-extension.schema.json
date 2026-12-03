@@ -1,0 +1,333 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/srnichols/azure-resilience-forge/main/src/manifests/schema/manifest-extension.schema.json",
+  "title": "Manifest extension",
+  "description": "The manifest-extension contract, an extension of the manifest schema: the optional members that the stage-module framework adds to a CELL manifest: spec.source.backupProvider, spec.restore, spec.validation.integrity, .functional and .testPacks, spec.recovery.blueprint, spec.evidence, spec.schedule and spec.scenario. The schema is open at the root and at spec, so a manifest that validates today still does: only the members named here are checked, and every added section is closed (a key that starts x- passes). The validator that tooling calls is Test-ManifestExtension in src/scripts/dr-pipeline/lib/ManifestExtension.psm1: it states the same rules with messages, and it also refuses what a schema cannot say (a calendar date that does not exist, a blackout window that ends before it starts, backupProvider and backupPartner that disagree, a cron range written backwards).",
+  "type": "object",
+  "properties": {
+    "spec": { "$ref": "#/$defs/spec" }
+  },
+  "$defs": {
+    "lowerId": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{1,62}(?![\\s\\S])",
+      "description": "An id: 2 to 63 characters, lower case letters, digits and hyphens, starting with a letter."
+    },
+    "token": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{0,63}(?![\\s\\S])",
+      "description": "A module id, the token of the stage module descriptor: 1 to 64 characters, lower case letters, digits and hyphens, starting with a letter or a digit."
+    },
+    "instant": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](\\.[0-9]{1,7})?(Z|[+-]([01][0-9]|2[0-3]):[0-5][0-9])(?![\\s\\S])",
+      "description": "An ISO 8601 instant with a zone: yyyy-MM-ddTHH:mm:ss, up to seven fraction digits, then Z or an offset (+hh:mm or -hh:mm). A text without a zone is refused. The module also refuses a date that does not exist."
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[^\\p{C}\\p{Z}]([^\\p{C}]*[^\\p{C}\\p{Z}])?(?![\\s\\S])",
+      "description": "One line of text: no control character, and no space or other separator at either end."
+    },
+    "entry": {
+      "title": "Stage module entry",
+      "description": "One stage module's entry in spec.modules or in a stage profile; the shape is that of the scan module entry. enabled:false ignores mode, required and options. required:true is valid only with mode gate; when mode is left out the resolver judges it against the descriptor default. options are validated by the descriptor's options.schema.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["enabled"],
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "mode": { "enum": ["gate", "advisory"] },
+        "required": { "type": "boolean" },
+        "options": { "type": "object" }
+      },
+      "if": {
+        "properties": { "enabled": { "const": true }, "required": { "const": true } },
+        "required": ["enabled", "required"]
+      },
+      "then": { "properties": { "mode": { "const": "gate" } } }
+    },
+    "entryMap": {
+      "type": "object",
+      "description": "A map of module id to entry. The entry is an inline copy of stage-module-entry.schema.json, and a test keeps the copy equal to it.",
+      "propertyNames": { "$ref": "#/$defs/token" },
+      "additionalProperties": { "$ref": "#/$defs/entry" }
+    },
+    "backupProvider": {
+      "description": "The backup provider of the source: azure-backup, azure-site-recovery, mars, mabs, restic, kopia, velero, pgbackrest, walg, or partner:<id> for a partner (an id is 2 to 63 characters, lower case letters, digits and hyphens, starting with a letter).",
+      "anyOf": [
+        { "enum": ["azure-backup", "azure-site-recovery", "mars", "mabs", "restic", "kopia", "velero", "pgbackrest", "walg"] },
+        { "type": "string", "pattern": "^partner:[a-z][a-z0-9-]{1,62}(?![\\s\\S])" }
+      ]
+    },
+    "spec": {
+      "type": "object",
+      "description": "spec of a manifest: open, so every section that a manifest carries today still passes. Only the sections that the stage-module framework adds are checked.",
+      "properties": {
+        "source": { "$ref": "#/$defs/source" },
+        "restore": { "$ref": "#/$defs/restore" },
+        "validation": { "$ref": "#/$defs/validation" },
+        "recovery": { "$ref": "#/$defs/recovery" },
+        "evidence": { "$ref": "#/$defs/evidence" },
+        "schedule": { "$ref": "#/$defs/schedule" },
+        "scenario": { "$ref": "#/$defs/scenario" }
+      }
+    },
+    "source": {
+      "type": "object",
+      "description": "spec.source (SourceConfig of the manifest schema): open, so the members of a partner (a cluster, a configuration) still pass. Only the two provider members are checked: a source section needs backupProvider or the deprecated backupPartner.",
+      "properties": {
+        "backupProvider": {
+          "$ref": "#/$defs/backupProvider",
+          "description": "The backup provider of the source, an Azure-native value or partner:<id>. It replaces the required backupPartner."
+        },
+        "backupPartner": {
+          "$ref": "#/$defs/lowerId",
+          "description": "Deprecated for one minor version: use backupProvider (partner:<id>). It still validates, and Test-ManifestExtension warns \"'backupPartner' is deprecated, use 'backupProvider'\". When both are given, backupProvider has to be partner:<backupPartner>; only the module can compare them."
+        }
+      },
+      "anyOf": [
+        { "required": ["backupProvider"] },
+        { "required": ["backupPartner"] }
+      ]
+    },
+    "restore": {
+      "type": "object",
+      "description": "spec.restore: which restore provider runs, its options, and which recovery point it restores. Every member is optional.",
+      "additionalProperties": false,
+      "patternProperties": { "^x-": true },
+      "properties": {
+        "provider": {
+          "$ref": "#/$defs/token",
+          "description": "The id of the restore provider to use. A provider named here that cannot run is not replaced by another one."
+        },
+        "options": {
+          "type": "object",
+          "description": "The options of the restore provider, for example vmCreation. Their content is not validated here."
+        },
+        "recoveryPoint": {
+          "$ref": "#/$defs/recoveryPoint",
+          "description": "Which recovery point to restore."
+        }
+      }
+    },
+    "recoveryPoint": {
+      "type": "object",
+      "description": "spec.restore.recoveryPoint: the choice of a recovery point.",
+      "additionalProperties": false,
+      "patternProperties": { "^x-": true },
+      "properties": {
+        "selection": {
+          "enum": ["latest", "at"],
+          "default": "latest",
+          "description": "'latest' takes the newest recovery point, 'at' the one at the instant given in 'at' (default 'latest')."
+        },
+        "tierPreference": {
+          "enum": ["snapshot", "vault", "any"],
+          "default": "snapshot",
+          "description": "Which tier of recovery point to prefer: the snapshot tier, the vault tier, or any (default 'snapshot')."
+        },
+        "at": {
+          "$ref": "#/$defs/instant",
+          "description": "The instant of the recovery point, an ISO 8601 instant with a zone. It is required when selection is 'at', and ignored otherwise (Test-ManifestExtension warns)."
+        }
+      },
+      "if": {
+        "properties": { "selection": { "const": "at" } },
+        "required": ["selection"]
+      },
+      "then": { "required": ["at"] }
+    },
+    "validation": {
+      "type": "object",
+      "description": "spec.validation (ValidationConfig of the manifest schema): open, so schedule, smokeTests and the other members that exist today still pass. Only integrity, functional and testPacks are checked. spec.validation.schedule (weekly, monthly or quarterly) is a different field from spec.schedule.",
+      "properties": {
+        "integrity": {
+          "$ref": "#/$defs/entryMap",
+          "description": "The integrity check modules to run, by module id; an entry has the shape of an entry of spec.modules."
+        },
+        "functional": {
+          "$ref": "#/$defs/entryMap",
+          "description": "The functional test modules to run, by module id; an entry has the shape of an entry of spec.modules."
+        },
+        "testPacks": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/testPack" },
+          "description": "The test packs to run, each an object {id, version?}. The string form '<id>@<version>' is not valid in a manifest."
+        }
+      }
+    },
+    "testPack": {
+      "type": "object",
+      "description": "One test pack of spec.validation.testPacks, as an object. The string form '<id>@<version>' is not valid in a manifest: a module option such as options.packs may use it, and it is normalized to this object.",
+      "additionalProperties": false,
+      "patternProperties": { "^x-": true },
+      "required": ["id"],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/lowerId",
+          "description": "The id of the test pack."
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9.-]{1,32}(?![\\s\\S])",
+          "description": "The version of the test pack: 1 to 32 letters, digits, dots and dashes."
+        }
+      }
+    },
+    "recovery": {
+      "type": "object",
+      "description": "spec.recovery: what the recovery of the application rests on.",
+      "additionalProperties": false,
+      "patternProperties": { "^x-": true },
+      "properties": {
+        "blueprint": {
+          "$ref": "#/$defs/blueprint",
+          "description": "A reference to the recovery blueprint of the application."
+        }
+      }
+    },
+    "blueprint": {
+      "type": "object",
+      "description": "spec.recovery.blueprint: a reference to a recovery blueprint, by name and optionally by path.",
+      "additionalProperties": false,
+      "patternProperties": { "^x-": true },
+      "required": ["name"],
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/text",
+          "maxLength": 128,
+          "description": "The name of the blueprint: one line of text, at most 128 characters."
+        },
+        "path": {
+          "$ref": "#/$defs/text",
+          "maxLength": 260,
+          "description": "The path of the blueprint file: one line of text, at most 260 characters."
+        }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "description": "spec.evidence: how the evidence of a drill is exported, signed, recorded and kept. Every member is optional.",
+      "additionalProperties": false,
+      "patternProperties": { "^x-": true },
+      "properties": {
+        "export": {
+          "type": "object",
+          "description": "How the evidence bundle is exported. It is not validated here."
+        },
+        "signing": {
+          "enum": ["none", "sigstore", "cosign-keyvault"],
+          "default": "none",
+          "description": "How the evidence bundle is signed: none, sigstore or cosign-keyvault (default 'none')."
+        },
+        "ledger": {
+          "$ref": "#/$defs/ledger",
+          "description": "The ledger that records the evidence bundle."
+        },
+        "retentionDays": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 146000,
+          "description": "How long the evidence is kept, in days: an integer from 1 to 146000."
+        },
+        "frameworks": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/text", "maxLength": 64 },
+          "description": "The compliance frameworks that the evidence maps to, each one line of text of at most 64 characters, for example ISO 27001:2022."
+        }
+      }
+    },
+    "ledger": {
+      "type": "object",
+      "description": "spec.evidence.ledger: the ledger by name and by collection id.",
+      "additionalProperties": false,
+      "patternProperties": { "^x-": true },
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/text",
+          "maxLength": 128,
+          "description": "The name of the ledger: one line of text, at most 128 characters."
+        },
+        "collectionId": {
+          "$ref": "#/$defs/text",
+          "maxLength": 128,
+          "description": "The id of the collection in the ledger: one line of text, at most 128 characters."
+        }
+      }
+    },
+    "schedule": {
+      "type": "object",
+      "description": "spec.schedule: when a drill starts on its own, within what budget, and how long the twin lives. Give frequency or cron, never both and never neither. It is a different field from spec.validation.schedule.",
+      "additionalProperties": false,
+      "patternProperties": { "^x-": true },
+      "oneOf": [
+        { "required": ["frequency"] },
+        { "required": ["cron"] }
+      ],
+      "properties": {
+        "frequency": {
+          "enum": ["weekly", "monthly", "quarterly"],
+          "description": "How often the drill runs: weekly, monthly or quarterly, the values of the existing spec.validation.schedule, which is a different field. Give frequency or cron, never both."
+        },
+        "cron": {
+          "type": "string",
+          "pattern": "^(?:\\*(?:/[1-9][0-9]?)?|[0-5]?[0-9]-[0-5]?[0-9](?:/[1-9][0-9]?)?|[0-5]?[0-9])(?:,(?:\\*(?:/[1-9][0-9]?)?|[0-5]?[0-9]-[0-5]?[0-9](?:/[1-9][0-9]?)?|[0-5]?[0-9]))* (?:\\*(?:/[1-9][0-9]?)?|(?:[01]?[0-9]|2[0-3])-(?:[01]?[0-9]|2[0-3])(?:/[1-9][0-9]?)?|(?:[01]?[0-9]|2[0-3]))(?:,(?:\\*(?:/[1-9][0-9]?)?|(?:[01]?[0-9]|2[0-3])-(?:[01]?[0-9]|2[0-3])(?:/[1-9][0-9]?)?|(?:[01]?[0-9]|2[0-3])))* (?:\\*(?:/[1-9][0-9]?)?|(?:0?[1-9]|[12][0-9]|3[01])-(?:0?[1-9]|[12][0-9]|3[01])(?:/[1-9][0-9]?)?|(?:0?[1-9]|[12][0-9]|3[01]))(?:,(?:\\*(?:/[1-9][0-9]?)?|(?:0?[1-9]|[12][0-9]|3[01])-(?:0?[1-9]|[12][0-9]|3[01])(?:/[1-9][0-9]?)?|(?:0?[1-9]|[12][0-9]|3[01])))* (?:\\*(?:/[1-9][0-9]?)?|(?:0?[1-9]|1[0-2])-(?:0?[1-9]|1[0-2])(?:/[1-9][0-9]?)?|(?:0?[1-9]|1[0-2]))(?:,(?:\\*(?:/[1-9][0-9]?)?|(?:0?[1-9]|1[0-2])-(?:0?[1-9]|1[0-2])(?:/[1-9][0-9]?)?|(?:0?[1-9]|1[0-2])))* (?:\\*(?:/[1-9][0-9]?)?|0?[0-7]-0?[0-7](?:/[1-9][0-9]?)?|0?[0-7])(?:,(?:\\*(?:/[1-9][0-9]?)?|0?[0-7]-0?[0-7](?:/[1-9][0-9]?)?|0?[0-7]))*(?![\\s\\S])",
+          "description": "A five-field cron expression (minute hour day-of-month month day-of-week) that Container Apps jobs evaluate in UTC; there is no timeZone key. Numbers, *, ranges (1-5), lists (1,15) and steps (*/10, 0-30/5) only, with single spaces: no names such as MON. Give frequency or cron, never both."
+        },
+        "blackoutWindows": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/blackoutWindow" },
+          "description": "Periods in which no drill starts, each {start, end, reason?}. The list is optional."
+        },
+        "budgetUsd": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "A number above 0: the monthly ceiling in USD for this schedule. There is no per-drill cap."
+        },
+        "ttlMinutes": {
+          "type": "integer",
+          "minimum": 30,
+          "maximum": 1440,
+          "default": 480,
+          "description": "The twin's time to live in minutes: an integer from 30 to 1440 (default 480, the Stage 2 default; the default applies at run time when the member is left out)."
+        }
+      }
+    },
+    "blackoutWindow": {
+      "type": "object",
+      "description": "A period in which no scheduled drill starts. start and end are ISO 8601 instants with a zone, and start is before end (only the module compares them).",
+      "additionalProperties": false,
+      "patternProperties": { "^x-": true },
+      "required": ["start", "end"],
+      "properties": {
+        "start": {
+          "$ref": "#/$defs/instant",
+          "description": "The instant at which the window opens, an ISO 8601 instant with a zone."
+        },
+        "end": {
+          "$ref": "#/$defs/instant",
+          "description": "The instant at which the window closes, an ISO 8601 instant with a zone, later than start."
+        },
+        "reason": {
+          "$ref": "#/$defs/text",
+          "maxLength": 256,
+          "description": "Why no drill starts in the window: one line of text, at most 256 characters."
+        }
+      }
+    },
+    "scenario": {
+      "type": "object",
+      "description": "spec.scenario: a reference to a scenario.",
+      "additionalProperties": false,
+      "patternProperties": { "^x-": true },
+      "required": ["id"],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/lowerId",
+          "description": "The id of the scenario: 2 to 63 characters, lower case letters, digits and hyphens, starting with a letter."
+        }
+      }
+    }
+  }
+}
