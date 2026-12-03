@@ -1,0 +1,39 @@
+{
+  "rowCount": 3,
+  "partial": false,
+  "rows": [
+    {
+      "TimeGenerated": "2026-11-03T06:57:53.1865853Z",
+      "IngestedAt": "2026-11-03T07:02:05.4881107Z",
+      "ScanFinishedTimeUtc": "2026-11-03T06:57:53.1865607Z",
+      "ScanResultType": "Malicious",
+      "OperationName": "Scan",
+      "ScannedObjectUri": "https://<host-2>/<name-5>/notes.csv",
+      "AggregatedScanId": "<guid-5>",
+      "CorrelationId": "<guid-8>",
+      "ScanResultDetails": null
+    },
+    {
+      "TimeGenerated": "2026-11-03T06:57:53.031368Z",
+      "IngestedAt": "2026-11-03T07:02:30.3674332Z",
+      "ScanFinishedTimeUtc": "2026-11-03T06:57:53.0313444Z",
+      "ScanResultType": "Malicious",
+      "OperationName": "Scan",
+      "ScannedObjectUri": "https://<host-2>/<name-5>/clean.json",
+      "AggregatedScanId": "<guid-5>",
+      "CorrelationId": "<guid-9>",
+      "ScanResultDetails": null
+    },
+    {
+      "TimeGenerated": "2026-11-03T06:57:52.8959703Z",
+      "IngestedAt": "2026-11-03T07:04:08.047886Z",
+      "ScanFinishedTimeUtc": "2026-11-03T06:57:52.8959042Z",
+      "ScanResultType": "No threats found",
+      "OperationName": "Scan",
+      "ScannedObjectUri": "https://<host-2>/<name-5>/<name-6>",
+      "AggregatedScanId": "<guid-5>",
+      "CorrelationId": "<guid-10>",
+      "ScanResultDetails": null
+    }
+  ]
+}

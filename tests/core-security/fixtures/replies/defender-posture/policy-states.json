@@ -1,0 +1,175 @@
+{
+  "rowCount": 5,
+  "truncated": false,
+  "rows": [
+    {
+      "id": "/subscriptions/<guid-1>/resourcegroups/<name-1>/providers/microsoft.containerregistry/registries/<name-10>/providers/microsoft.policyinsights/policystates/<name-23>",
+      "name": "<name-23>",
+      "properties": {
+        "complianceReasonCode": "NotFound",
+        "complianceState": "NonCompliant",
+        "isDeleted": false,
+        "policyAssignmentId": "/providers/microsoft.management/managementgroups/<guid-75>/providers/microsoft.authorization/policyassignments/azure_security_baseline",
+        "policyAssignmentName": "Azure_Security_Baseline",
+        "policyAssignmentParameters": "",
+        "policyAssignmentScope": "/providers/Microsoft.Management/managementGroups/<guid-75>",
+        "policyDefinitionAction": "auditifnotexists",
+        "policyDefinitionGroupNames": [
+          "azure_security_benchmark_v3.0_pv-6",
+          "azure_security_benchmark_v3.0_ds-6"
+        ],
+        "policyDefinitionId": "/providers/microsoft.authorization/policydefinitions/<guid-76>",
+        "policyDefinitionName": "<guid-76>",
+        "policyDefinitionReferenceId": "azurecontainerregistryvulnerabilityassessment",
+        "policyDefinitionVersion": "1.0.0",
+        "policySetDefinitionCategory": "security center",
+        "policySetDefinitionId": "/providers/Microsoft.Authorization/policySetDefinitions/<guid-4>",
+        "policySetDefinitionName": "<guid-4>",
+        "policySetDefinitionVersion": "1.0.0",
+        "resourceGroup": "<name-1>",
+        "resourceId": "/subscriptions/<guid-1>/resourcegroups/<name-1>/providers/microsoft.containerregistry/registries/<name-10>",
+        "resourceLocation": "westus",
+        "resourceType": "Microsoft.ContainerRegistry/registries",
+        "stateDetails": {
+          "actionNames": null,
+          "complianceReasonCode": "NotFound",
+          "complianceSubState": null
+        },
+        "stateWeight": 300,
+        "subscriptionId": "<guid-1>",
+        "timestamp": "1/10/2026 8:01:54 AM"
+      }
+    },
+    {
+      "id": "/subscriptions/<guid-1>/resourcegroups/<name-1>/providers/microsoft.containerregistry/registries/<name-10>/providers/microsoft.policyinsights/policystates/<name-24>",
+      "name": "<name-24>",
+      "properties": {
+        "complianceReasonCode": "NotFound",
+        "complianceState": "NonCompliant",
+        "isDeleted": false,
+        "policyAssignmentId": "/providers/microsoft.management/managementgroups/<guid-75>/providers/microsoft.authorization/policyassignments/azure_security_baseline",
+        "policyAssignmentName": "Azure_Security_Baseline",
+        "policyAssignmentParameters": "",
+        "policyAssignmentScope": "/providers/Microsoft.Management/managementGroups/<guid-75>",
+        "policyDefinitionAction": "auditifnotexists",
+        "policyDefinitionGroupNames": [
+          "azure_security_benchmark_v3.0_pv-6",
+          "azure_security_benchmark_v3.0_ds-6"
+        ],
+        "policyDefinitionId": "/providers/microsoft.authorization/policydefinitions/<guid-76>",
+        "policyDefinitionName": "<guid-76>",
+        "policyDefinitionReferenceId": "azurecontainerregistryvulnerabilityassessment",
+        "policyDefinitionVersion": "1.0.0",
+        "policySetDefinitionCategory": "security center",
+        "policySetDefinitionId": "/providers/Microsoft.Authorization/policySetDefinitions/<guid-4>",
+        "policySetDefinitionName": "<guid-4>",
+        "policySetDefinitionVersion": "1.0.0",
+        "resourceGroup": "<name-1>",
+        "resourceId": "/subscriptions/<guid-1>/resourcegroups/<name-1>/providers/microsoft.containerregistry/registries/<name-10>",
+        "resourceLocation": "westus",
+        "resourceType": "Microsoft.ContainerRegistry/registries",
+        "stateDetails": {
+          "actionNames": null,
+          "complianceReasonCode": "NotFound",
+          "complianceSubState": null
+        },
+        "stateWeight": 300,
+        "subscriptionId": "<guid-1>",
+        "timestamp": "1/10/2026 8:01:55 AM"
+      }
+    },
+    {
+      "id": "/subscriptions/<guid-1>/resourcegroups/<name-1>/providers/microsoft.containerregistry/registries/<name-10>/providers/microsoft.policyinsights/policystates/<name-25>",
+      "name": "<name-25>",
+      "properties": {
+        "complianceReasonCode": "NotFound",
+        "complianceState": "NonCompliant",
+        "isDeleted": false,
+        "policyAssignmentId": "/subscriptions/<guid-1>/providers/microsoft.authorization/policyassignments/example-baseline-copy",
+        "policyAssignmentName": "example-baseline-copy",
+        "policyAssignmentParameters": "",
+        "policyAssignmentScope": "/subscriptions/<guid-1>",
+        "policyDefinitionAction": "auditifnotexists",
+        "policyDefinitionGroupNames": [
+          "azure_security_benchmark_v3.0_pv-6"
+        ],
+        "policyDefinitionId": "/providers/microsoft.authorization/policydefinitions/<guid-76>",
+        "policyDefinitionName": "<guid-76>",
+        "policyDefinitionReferenceId": "azurecontainerregistryvulnerabilityassessment",
+        "policyDefinitionVersion": "1.0.0",
+        "policySetDefinitionCategory": "security center",
+        "policySetDefinitionId": "/providers/Microsoft.Authorization/policySetDefinitions/<guid-4>",
+        "policySetDefinitionName": "<guid-4>",
+        "policySetDefinitionVersion": "1.0.0",
+        "resourceGroup": "<name-1>",
+        "resourceId": "/subscriptions/<guid-1>/resourcegroups/<name-1>/providers/microsoft.containerregistry/registries/<name-10>",
+        "resourceLocation": "westus",
+        "resourceType": "Microsoft.ContainerRegistry/registries",
+        "stateDetails": {
+          "actionNames": null,
+          "complianceReasonCode": "NotFound",
+          "complianceSubState": null
+        },
+        "stateWeight": 300,
+        "subscriptionId": "<guid-1>",
+        "timestamp": "1/10/2026 8:01:56 AM"
+      }
+    },
+    {
+      "id": "/subscriptions/<guid-1>/resourcegroups/<name-1>/providers/microsoft.containerregistry/registries/<name-10>/providers/microsoft.policyinsights/policystates/<name-26>",
+      "name": "<name-26>",
+      "properties": {
+        "complianceState": "Compliant",
+        "isDeleted": false,
+        "policyAssignmentId": "/subscriptions/<guid-1>/providers/microsoft.authorization/policyassignments/example-inherit-tag-a",
+        "policyAssignmentName": "example-inherit-tag-a",
+        "policyAssignmentParameters": "",
+        "policyAssignmentScope": "/subscriptions/<guid-1>",
+        "policyDefinitionAction": "modify",
+        "policyDefinitionGroupNames": [],
+        "policyDefinitionId": "/providers/microsoft.authorization/policydefinitions/<guid-77>",
+        "policyDefinitionName": "<guid-77>",
+        "resourceGroup": "<name-1>",
+        "resourceId": "/subscriptions/<guid-1>/resourcegroups/<name-1>/providers/microsoft.containerregistry/registries/<name-10>",
+        "resourceLocation": "westus",
+        "resourceType": "Microsoft.ContainerRegistry/registries",
+        "stateDetails": {
+          "actionNames": null,
+          "complianceReasonCode": null,
+          "complianceSubState": null
+        },
+        "stateWeight": 100,
+        "subscriptionId": "<guid-1>",
+        "timestamp": "1/10/2026 8:01:57 AM"
+      }
+    },
+    {
+      "id": "/subscriptions/<guid-1>/resourcegroups/<name-1>/providers/microsoft.containerregistry/registries/<name-10>/providers/microsoft.policyinsights/policystates/<name-27>",
+      "name": "<name-27>",
+      "properties": {
+        "complianceState": "Compliant",
+        "isDeleted": false,
+        "policyAssignmentId": "/subscriptions/<guid-1>/providers/microsoft.authorization/policyassignments/example-inherit-tag-b",
+        "policyAssignmentName": "example-inherit-tag-b",
+        "policyAssignmentParameters": "",
+        "policyAssignmentScope": "/subscriptions/<guid-1>",
+        "policyDefinitionAction": "modify",
+        "policyDefinitionGroupNames": [],
+        "policyDefinitionId": "/providers/microsoft.authorization/policydefinitions/<guid-77>",
+        "policyDefinitionName": "<guid-77>",
+        "resourceGroup": "<name-1>",
+        "resourceId": "/subscriptions/<guid-1>/resourcegroups/<name-1>/providers/microsoft.containerregistry/registries/<name-10>",
+        "resourceLocation": "westus",
+        "resourceType": "Microsoft.ContainerRegistry/registries",
+        "stateDetails": {
+          "actionNames": null,
+          "complianceReasonCode": null,
+          "complianceSubState": null
+        },
+        "stateWeight": 100,
+        "subscriptionId": "<guid-1>",
+        "timestamp": "1/10/2026 8:01:58 AM"
+      }
+    }
+  ]
+}

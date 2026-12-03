@@ -1,0 +1,8 @@
+{
+  "schemaVersion": "1.0",
+  "module": "defender-ti",
+  "calls": [
+    { "method": "POST", "url": "https://api.loganalytics.io/v1/workspaces/00000000-0000-0000-0000-000000000001/query" },
+    { "method": "GET", "url": "https://management.azure.com/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-test/providers/Microsoft.OperationalInsights/workspaces/log-test" }
+  ]
+}

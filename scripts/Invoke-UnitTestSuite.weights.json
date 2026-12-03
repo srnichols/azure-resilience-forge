@@ -5,6 +5,7 @@
   "chunks": {
     "content-gate": 156,
     "control-plane": 55,
+    "core-security": 511,
     "deploy": 14,
     "dr-pipeline": 9,
     "notices": 30,

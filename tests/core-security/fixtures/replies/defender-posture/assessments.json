@@ -1,0 +1,338 @@
+{
+  "rowCount": 5,
+  "truncated": false,
+  "rows": [
+    {
+      "id": "/subscriptions/<guid-1>/resourcegroups/<name-1>/providers/microsoft.storage/storageaccounts/<name-2>/providers/Microsoft.Security/assessments/<guid-2>",
+      "name": "<guid-2>",
+      "properties": {
+        "displayName": "Storage account public access should be disallowed",
+        "links": {
+          "azurePortal": "<host-3>/#blade/Microsoft_Azure_Security/RecommendationsBlade/assessmentKey/<guid-2>/resourceId/%2fsubscriptions%2f<guid-1>%2fresourcegroups%2f<name-1>%2fproviders%2fmicrosoft.storage%2fstorageaccounts%2f<name-2>"
+        },
+        "metadata": {
+          "assessmentType": "BuiltIn",
+          "categories": [
+            "IdentityAndAccess"
+          ],
+          "cloudProviders": [
+            "Azure"
+          ],
+          "description": "Anonymous read access to containers and blobs is convenient, but it can expose data to anyone.",
+          "displayName": "Storage account public access should be disallowed",
+          "implementationEffort": "Low",
+          "managementProvider": "AzurePolicy",
+          "policyDefinitionId": "/providers/microsoft.authorization/policyDefinitions/<guid-3>",
+          "publishDates": {
+            "public": "01/01/2021"
+          },
+          "recommendationCategory": "Unknown",
+          "remediationDescription": "Disable anonymous blob access in the configuration of the storage account.",
+          "securityCategories": [
+            "Misconfigurations"
+          ],
+          "securityIssue": "UnauthenticatedAccess",
+          "severity": "Medium",
+          "threats": [
+            "DataExfiltration",
+            "DataSpillage"
+          ],
+          "userImpact": "Low"
+        },
+        "resourceDetails": {
+          "Id": "/subscriptions/<guid-1>/resourcegroups/<name-1>/providers/microsoft.storage/storageaccounts/<name-2>",
+          "NativeResourceId": "/subscriptions/<guid-1>/resourcegroups/<name-1>/providers/microsoft.storage/storageaccounts/<name-2>",
+          "ResourceId": "/subscriptions/<guid-1>/resourcegroups/<name-1>/providers/microsoft.storage/storageaccounts/<name-2>",
+          "ResourceName": "<name-2>",
+          "ResourceProvider": "microsoft.storage",
+          "ResourceType": "microsoft.storage/storageaccounts",
+          "Source": "Azure"
+        },
+        "status": {
+          "code": "Healthy",
+          "firstEvaluationDate": "2026-01-05T10:00:00.1000000Z",
+          "statusChangeDate": "2026-01-05T10:00:00.1000000Z"
+        },
+        "statusPerInitiative": [
+          {
+            "assessmentStatus": {
+              "code": "Healthy",
+              "firstEvaluationDate": "2026-01-05T10:00:00.1000000Z",
+              "statusChangeDate": "2026-01-05T10:00:00.1000000Z"
+            },
+            "policyInitiativeId": "<guid-4>",
+            "policyInitiativeName": "Example default initiative"
+          }
+        ]
+      }
+    },
+    {
+      "id": "/subscriptions/<guid-1>/resourcegroups/<name-1>/providers/microsoft.storage/storageaccounts/<name-3>/providers/Microsoft.Security/assessments/<guid-2>",
+      "name": "<guid-2>",
+      "properties": {
+        "displayName": "Storage account public access should be disallowed",
+        "links": {
+          "azurePortal": "<host-3>/#blade/Microsoft_Azure_Security/RecommendationsBlade/assessmentKey/<guid-2>/resourceId/%2fsubscriptions%2f<guid-1>%2fresourcegroups%2f<name-1>%2fproviders%2fmicrosoft.storage%2fstorageaccounts%2f<name-3>"
+        },
+        "metadata": {
+          "assessmentType": "BuiltIn",
+          "categories": [
+            "IdentityAndAccess"
+          ],
+          "cloudProviders": [
+            "Azure"
+          ],
+          "description": "Anonymous read access to containers and blobs is convenient, but it can expose data to anyone.",
+          "displayName": "Storage account public access should be disallowed",
+          "implementationEffort": "Low",
+          "managementProvider": "AzurePolicy",
+          "policyDefinitionId": "/providers/microsoft.authorization/policyDefinitions/<guid-3>",
+          "publishDates": {
+            "public": "01/01/2021"
+          },
+          "recommendationCategory": "Unknown",
+          "remediationDescription": "Disable anonymous blob access in the configuration of the storage account.",
+          "securityCategories": [
+            "Misconfigurations"
+          ],
+          "securityIssue": "UnauthenticatedAccess",
+          "severity": "Medium",
+          "threats": [
+            "DataExfiltration",
+            "DataSpillage"
+          ],
+          "userImpact": "Low"
+        },
+        "resourceDetails": {
+          "Id": "/subscriptions/<guid-1>/resourcegroups/<name-1>/providers/microsoft.storage/storageaccounts/<name-3>",
+          "NativeResourceId": "/subscriptions/<guid-1>/resourcegroups/<name-1>/providers/microsoft.storage/storageaccounts/<name-3>",
+          "ResourceId": "/subscriptions/<guid-1>/resourcegroups/<name-1>/providers/microsoft.storage/storageaccounts/<name-3>",
+          "ResourceName": "<name-3>",
+          "ResourceProvider": "microsoft.storage",
+          "ResourceType": "microsoft.storage/storageaccounts",
+          "Source": "Azure"
+        },
+        "status": {
+          "code": "Healthy",
+          "firstEvaluationDate": "2026-01-05T10:00:00.2000000Z",
+          "statusChangeDate": "2026-01-05T10:00:00.2000000Z"
+        },
+        "statusPerInitiative": [
+          {
+            "assessmentStatus": {
+              "code": "Healthy",
+              "firstEvaluationDate": "2026-01-05T10:00:00.2000000Z",
+              "statusChangeDate": "2026-01-05T10:00:00.2000000Z"
+            },
+            "policyInitiativeId": "<guid-4>",
+            "policyInitiativeName": "Example default initiative"
+          }
+        ]
+      }
+    },
+    {
+      "id": "/subscriptions/<guid-1>/resourcegroups/<name-1>/providers/microsoft.storage/storageaccounts/<name-2>/providers/Microsoft.Security/assessments/<guid-5>",
+      "name": "<guid-5>",
+      "properties": {
+        "displayName": "Access to storage accounts with firewall and virtual network configurations should be restricted",
+        "links": {
+          "azurePortal": "<host-3>/#blade/Microsoft_Azure_Security/RecommendationsBlade/assessmentKey/<guid-5>/resourceId/%2fsubscriptions%2f<guid-1>%2fresourcegroups%2f<name-1>%2fproviders%2fmicrosoft.storage%2fstorageaccounts%2f<name-2>"
+        },
+        "metadata": {
+          "assessmentType": "BuiltIn",
+          "categories": [
+            "Networking"
+          ],
+          "cloudProviders": [
+            "Azure"
+          ],
+          "description": "Restrict the network rules of the storage account firewall so that only allowed networks can reach it.",
+          "displayName": "Access to storage accounts with firewall and virtual network configurations should be restricted",
+          "implementationEffort": "Low",
+          "managementProvider": "AzurePolicy",
+          "policyDefinitionId": "/providers/Microsoft.Authorization/policyDefinitions/<guid-6>",
+          "publishDates": {
+            "ga": "01/01/2021",
+            "public": "01/01/2021"
+          },
+          "recommendationCategory": "Unknown",
+          "remediationDescription": "Select the networks that may reach the storage account in the firewall settings.",
+          "securityCategories": [
+            "Misconfigurations"
+          ],
+          "securityIssue": "NetworkAccessPolicy",
+          "severity": "Low",
+          "threats": [
+            "DataExfiltration",
+            "DataSpillage",
+            "AccountBreach"
+          ],
+          "userImpact": "Low"
+        },
+        "resourceDetails": {
+          "Id": "/subscriptions/<guid-1>/resourcegroups/<name-1>/providers/microsoft.storage/storageaccounts/<name-2>",
+          "NativeResourceId": "/subscriptions/<guid-1>/resourcegroups/<name-1>/providers/microsoft.storage/storageaccounts/<name-2>",
+          "ResourceId": "/subscriptions/<guid-1>/resourcegroups/<name-1>/providers/microsoft.storage/storageaccounts/<name-2>",
+          "ResourceName": "<name-2>",
+          "ResourceProvider": "microsoft.storage",
+          "ResourceType": "microsoft.storage/storageaccounts",
+          "Source": "Azure"
+        },
+        "risk": {
+          "attackPathsReferences": [],
+          "isContextualRisk": true,
+          "level": "Low",
+          "paths": [],
+          "riskFactors": []
+        },
+        "status": {
+          "code": "Unhealthy",
+          "firstEvaluationDate": "2026-01-05T10:00:00.3000000Z",
+          "statusChangeDate": "2026-01-05T10:00:00.3000000Z"
+        },
+        "statusPerInitiative": [
+          {
+            "assessmentStatus": {
+              "code": "Unhealthy",
+              "firstEvaluationDate": "2026-01-05T10:00:00.3000000Z",
+              "statusChangeDate": "2026-01-05T10:00:00.3000000Z"
+            },
+            "policyInitiativeId": "<guid-4>",
+            "policyInitiativeName": "Example default initiative"
+          }
+        ]
+      }
+    },
+    {
+      "id": "/subscriptions/<guid-1>/resourcegroups/<name-1>/providers/microsoft.storage/storageaccounts/<name-3>/providers/Microsoft.Security/assessments/<guid-5>",
+      "name": "<guid-5>",
+      "properties": {
+        "displayName": "Access to storage accounts with firewall and virtual network configurations should be restricted",
+        "links": {
+          "azurePortal": "<host-3>/#blade/Microsoft_Azure_Security/RecommendationsBlade/assessmentKey/<guid-5>/resourceId/%2fsubscriptions%2f<guid-1>%2fresourcegroups%2f<name-1>%2fproviders%2fmicrosoft.storage%2fstorageaccounts%2f<name-3>"
+        },
+        "metadata": {
+          "assessmentType": "BuiltIn",
+          "categories": [
+            "Networking"
+          ],
+          "cloudProviders": [
+            "Azure"
+          ],
+          "description": "Restrict the network rules of the storage account firewall so that only allowed networks can reach it.",
+          "displayName": "Access to storage accounts with firewall and virtual network configurations should be restricted",
+          "implementationEffort": "Low",
+          "managementProvider": "AzurePolicy",
+          "policyDefinitionId": "/providers/Microsoft.Authorization/policyDefinitions/<guid-6>",
+          "publishDates": {
+            "ga": "01/01/2021",
+            "public": "01/01/2021"
+          },
+          "recommendationCategory": "Unknown",
+          "remediationDescription": "Select the networks that may reach the storage account in the firewall settings.",
+          "securityCategories": [
+            "Misconfigurations"
+          ],
+          "securityIssue": "NetworkAccessPolicy",
+          "severity": "Low",
+          "threats": [
+            "DataExfiltration",
+            "DataSpillage",
+            "AccountBreach"
+          ],
+          "userImpact": "Low"
+        },
+        "resourceDetails": {
+          "Id": "/subscriptions/<guid-1>/resourcegroups/<name-1>/providers/microsoft.storage/storageaccounts/<name-3>",
+          "NativeResourceId": "/subscriptions/<guid-1>/resourcegroups/<name-1>/providers/microsoft.storage/storageaccounts/<name-3>",
+          "ResourceId": "/subscriptions/<guid-1>/resourcegroups/<name-1>/providers/microsoft.storage/storageaccounts/<name-3>",
+          "ResourceName": "<name-3>",
+          "ResourceProvider": "microsoft.storage",
+          "ResourceType": "microsoft.storage/storageaccounts",
+          "Source": "Azure"
+        },
+        "status": {
+          "code": "Healthy",
+          "firstEvaluationDate": "2026-01-05T10:00:00.4000000Z",
+          "statusChangeDate": "2026-01-12T08:30:00.5000000Z"
+        },
+        "statusPerInitiative": [
+          {
+            "assessmentStatus": {
+              "code": "Healthy",
+              "firstEvaluationDate": "2026-01-05T10:00:00.4000000Z",
+              "statusChangeDate": "2026-01-12T08:30:00.5000000Z"
+            },
+            "policyInitiativeId": "<guid-4>",
+            "policyInitiativeName": "Example default initiative"
+          }
+        ]
+      }
+    },
+    {
+      "id": "/subscriptions/<guid-1>/resourcegroups/<name-1>/providers/microsoft.documentdb/databaseaccounts/<name-4>/providers/Microsoft.Security/assessments/<guid-7>",
+      "name": "<guid-7>",
+      "properties": {
+        "displayName": "Azure Cosmos DB accounts should use Azure Active Directory as the only authentication method",
+        "links": {
+          "azurePortal": "<host-3>/#blade/Microsoft_Azure_Security/RecommendationsBlade/assessmentKey/<guid-7>/resourceId/%2fsubscriptions%2f<guid-1>%2fresourcegroups%2f<name-1>%2fproviders%2fmicrosoft.documentdb%2fdatabaseaccounts%2f<name-4>"
+        },
+        "metadata": {
+          "assessmentType": "BuiltIn",
+          "categories": [
+            "IdentityAndAccess"
+          ],
+          "cloudProviders": [
+            "Azure"
+          ],
+          "description": "Use role-based access control as the only authentication method, so that keys and access tokens are refused.",
+          "displayName": "Azure Cosmos DB accounts should use Azure Active Directory as the only authentication method",
+          "implementationEffort": "Low",
+          "managementProvider": "AzurePolicy",
+          "policyDefinitionId": "/providers/Microsoft.Authorization/policyDefinitions/<guid-8>",
+          "publishDates": {
+            "public": "01/01/2022"
+          },
+          "recommendationCategory": "Unknown",
+          "remediationDescription": "Move the clients to managed identities, then turn off local authentication on the account.",
+          "securityCategories": [
+            "Misconfigurations"
+          ],
+          "securityIssue": "Authentication",
+          "severity": "Medium",
+          "threats": [
+            "DataExfiltration",
+            "DataSpillage",
+            "MaliciousInsider"
+          ],
+          "userImpact": "Moderate"
+        },
+        "resourceDetails": {
+          "Id": "/subscriptions/<guid-1>/resourcegroups/<name-1>/providers/microsoft.documentdb/databaseaccounts/<name-4>",
+          "NativeResourceId": "/subscriptions/<guid-1>/resourcegroups/<name-1>/providers/microsoft.documentdb/databaseaccounts/<name-4>",
+          "ResourceId": "/subscriptions/<guid-1>/resourcegroups/<name-1>/providers/microsoft.documentdb/databaseaccounts/<name-4>",
+          "ResourceName": "<name-4>",
+          "ResourceProvider": "microsoft.documentdb",
+          "ResourceType": "microsoft.documentdb/databaseaccounts",
+          "Source": "Azure"
+        },
+        "status": {
+          "code": "Healthy",
+          "firstEvaluationDate": "2026-01-05T10:00:00.6000000Z",
+          "statusChangeDate": "2026-01-05T10:00:00.6000000Z"
+        },
+        "statusPerInitiative": [
+          {
+            "assessmentStatus": {
+              "code": "Healthy",
+              "firstEvaluationDate": "2026-01-05T10:00:00.6000000Z",
+              "statusChangeDate": "2026-01-05T10:00:00.6000000Z"
+            },
+            "policyInitiativeId": "<guid-4>",
+            "policyInitiativeName": "Example default initiative"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "type": "ScanAzRestFailed",
+  "exitCode": 1,
+  "statusCode": 404,
+  "serviceErrorCode": "ScanNotFound",
+  "innerErrorCodes": []
+}

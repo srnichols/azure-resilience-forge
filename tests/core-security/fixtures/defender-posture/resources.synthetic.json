@@ -1,0 +1,11 @@
+{
+  "synthetic": true,
+  "source": "Built for the tests of defender-posture. The Resource Graph resources table was never read for the whole twin group: only the newest resource was read, so there is no recorded answer of the engine's resources query. The names are placeholders that the base assessment and policy replies already use, plus one managed identity, a resource type that no assessment names.",
+  "rows": [
+    { "id": "/subscriptions/<guid-1>/resourceGroups/<name-1>/providers/Microsoft.Storage/storageAccounts/<name-2>", "name": "<name-2>", "type": "microsoft.storage/storageaccounts" },
+    { "id": "/subscriptions/<guid-1>/resourceGroups/<name-1>/providers/Microsoft.Storage/storageAccounts/<name-3>", "name": "<name-3>", "type": "microsoft.storage/storageaccounts" },
+    { "id": "/subscriptions/<guid-1>/resourceGroups/<name-1>/providers/Microsoft.DocumentDB/databaseAccounts/<name-4>", "name": "<name-4>", "type": "microsoft.documentdb/databaseaccounts" },
+    { "id": "/subscriptions/<guid-1>/resourceGroups/<name-1>/providers/Microsoft.ContainerRegistry/registries/<name-10>", "name": "<name-10>", "type": "microsoft.containerregistry/registries" },
+    { "id": "/subscriptions/<guid-1>/resourceGroups/<name-1>/providers/Microsoft.ManagedIdentity/userAssignedIdentities/<name-90>", "name": "<name-90>", "type": "microsoft.managedidentity/userassignedidentities" }
+  ]
+}

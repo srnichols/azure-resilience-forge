@@ -1,0 +1,14 @@
+{
+  "scanId": "<guid-6>",
+  "scanStartTime": "2026-01-15T09:31:10.2345678Z",
+  "scanStatus": "WaitingForCompletion",
+  "scanSummary": {
+    "blobs": {
+      "failedBlobsCount": 0,
+      "maliciousBlobsCount": 0,
+      "scannedBlobsInGB": 5.0E-08,
+      "skippedBlobsCount": 0,
+      "totalBlobsScanned": 1
+    }
+  }
+}

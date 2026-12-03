@@ -1,0 +1,9 @@
+{
+  "schemaVersion": "1.0",
+  "module": "defender-posture",
+  "calls": [
+    { "method": "POST", "url": "https://api.loganalytics.io/v1/workspaces/00000000-0000-0000-0000-000000000004/query" },
+    { "method": "POST", "url": "https://management.azure.com/providers/Microsoft.ResourceGraph/resources" },
+    { "method": "GET", "url": "https://management.azure.com/subscriptions/00000000-0000-0000-0000-000000000005/resourceGroups/rg-posture-ws/providers/Microsoft.OperationalInsights/workspaces/log-posture-test" }
+  ]
+}

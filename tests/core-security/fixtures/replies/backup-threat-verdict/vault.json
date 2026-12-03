@@ -1,0 +1,57 @@
+{
+  "etag": "W/\"datetime'2026-01-10T08%3A00%3A00.0000000Z'\"",
+  "id": "/subscriptions/<guid-1>/resourceGroups/<name-1>/providers/Microsoft.RecoveryServices/vaults/<name-2>",
+  "location": "westus",
+  "name": "<name-2>",
+  "properties": {
+    "backupStorageVersion": "V2",
+    "bcdrSecurityLevel": "Good",
+    "costManagementSettings": {
+      "granularityLevel": "VaultLevel"
+    },
+    "monitoringSettings": {
+      "azureMonitorAlertSettings": {
+        "alertsForAllFailoverIssues": "Enabled",
+        "alertsForAllJobFailures": "Enabled",
+        "alertsForAllReplicationIssues": "Enabled"
+      },
+      "classicAlertSettings": {
+        "alertsForCriticalOperations": "Enabled",
+        "emailNotificationsForSiteRecovery": "Enabled"
+      }
+    },
+    "privateEndpointStateForBackup": "None",
+    "privateEndpointStateForSiteRecovery": "None",
+    "provisioningState": "Succeeded",
+    "publicNetworkAccess": "Enabled",
+    "redundancySettings": {
+      "crossRegionRestore": "Disabled",
+      "standardTierStorageRedundancy": "LocallyRedundant"
+    },
+    "regionOfChoiceSettings": {
+      "status": "Disabled"
+    },
+    "restoreSettings": {
+      "crossSubscriptionRestoreSettings": {
+        "crossSubscriptionRestoreState": "Enabled"
+      }
+    },
+    "secureScore": "Adequate",
+    "securitySettings": {
+      "multiUserAuthorization": "Disabled",
+      "softDeleteSettings": {
+        "enhancedSecurityState": "AlwaysON",
+        "softDeleteRetentionPeriodInDays": 14,
+        "softDeleteState": "AlwaysON"
+      },
+      "sourceScanConfiguration": {
+        "state": "Disabled"
+      }
+    }
+  },
+  "sku": {
+    "name": "Standard"
+  },
+  "tags": {},
+  "type": "Microsoft.RecoveryServices/vaults"
+}
