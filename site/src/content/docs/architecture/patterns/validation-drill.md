@@ -9,7 +9,7 @@ sidebar:
 ---
 
 :::caution[Preview]
-This pattern is in development. The validation drill pipeline has been exercised with a mock backup plug-in, not with real backups end to end. Measured recovery time and recovery point aren't built yet: the stages report their own health scores.
+This pattern is in development. The validation drill pipeline has been exercised with a mock backup plug-in, not with real backups end to end. The code that turns clock readings into measured recovery times and compares them with your targets is built and tested offline, but no live drill has produced those readings, and the default score still takes the health scores that the stages report.
 :::
 
 The validation drill is the flagship Azure Resilience Forge pattern. It creates an ephemeral **Validation Twin** in an isolated Forge Cell, restores a selected recovery point, scans the restore, boots the workload, measures recovery time objective (RTO) and recovery point objective (RPO), writes the result to your Microsoft Sentinel workspace, and tears down the cell.
@@ -46,7 +46,7 @@ The engineering specification defines a six-stage pipeline. The current implemen
 | Restore | Ask a backup plug-in to mount or restore the selected recovery point into the cell. | Restore status, mount logs, and backup reference. |
 | Verify integrity | Check that restored data is readable and consistent before application validation. | Checksums, row counts, file counts, or plug-in-specific checks. |
 | Scan | Run security checks before the workload is trusted. | Microsoft Defender findings and scan status where configured. |
-| Validate | Boot services and run workload health tests from the manifest. | Test results and pass/fail status. Measured RTO and RPO are planned. |
+| Validate | Boot services and run workload health tests from the manifest. | Test results and pass/fail status. Measured RTO and RPO are in development. |
 | Score and clean up | Compute the recovery confidence score, write results, and destroy the cell. | `BCDRValidationResult_CL`, report artifacts, and teardown status. |
 
 The pipeline should always clean up, but in the current implementation the drill driver doesn't remove the twin itself: you run a separate cleanup script, including after a failed drill. If a stage fails, the failure is preserved in the result.
@@ -63,11 +63,13 @@ The score is a number from 0 to 100 that summarizes how well a drill went. The P
 | --- | ---: | --- |
 | Data health | 30% | Successful restores compared with attempted restores, and data integrity. |
 | Infrastructure health | 20% | Cell readiness and infrastructure checks that the stages report. Drift scoring is planned. |
-| Recovery health | 30% | Recovery and functional outcomes that the stages report. Measured RTO and RPO aren't an input yet. |
+| Recovery health | 30% | Recovery and functional outcomes that the stages report. Measured RTO and RPO aren't an input to this formula; the opt-in engine below takes them. |
 | Security health | 20% | Identity and network test results, plus scan outcomes. |
 
 :::note[Evidence-based scoring]
 The control plane's default preview workflow still feeds **DR Confidence** from a simpler interim formula: RTO 30%, RPO 30%, and application test pass rate 40%, with simulated inputs. An evidence-based score is available behind the opt-in `Forge:Scoring:Engine` setting and is off by default. It derives recovery health from measured times, findings, and coverage, and never counts an unknown measurement as met.
+
+The PowerShell drill pipeline has the engine that this score follows rule by rule, `lib/ScoreV2.psm1` in `src/scripts/dr-pipeline`, with the code that computes the measured recovery times and compares them with your targets (`lib/MeasuredRecovery.psm1`). A missed target caps recovery health at 0.5 and fails the drill. Both libraries are built and tested offline and not yet validated live, and the engine runs on the inputs that a test gives it: the Stage 6 script that hands it its inputs isn't in the public tree.
 :::
 
 Forge writes the score and stage details to Microsoft Sentinel custom tables so workbooks can show trends over time. The current Sentinel content is in development and includes custom tables, analytics rules, workbooks, and playbooks.
@@ -97,7 +99,7 @@ Forge writes the score and stage details to Microsoft Sentinel custom tables so 
 | --- | --- | --- |
 | Forge Cell infrastructure | In development | Deployed and redeployed idempotently in a test subscription. |
 | Validation drill pipeline | In development | Six-stage PowerShell pipeline and a separate cleanup script that you run; exercised with a mock backup plug-in only. |
-| Recovery confidence score | In development | Algorithm is specified; implementation is being integrated. |
+| Recovery confidence score | In development | Algorithm is specified; implementation is being integrated. The score libraries are in `src/scripts/dr-pipeline/lib`, built and tested offline and not yet validated live. The Stage 6 script that gives them their inputs isn't in the public tree yet. |
 | Sentinel results | In development | Custom tables and workbooks exist, but reporting continues to evolve. |
 | Real backup vendor restores | Future | The plug-in contract is vendor-neutral; production adapters are not validated end to end. |
 
