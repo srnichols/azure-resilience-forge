@@ -129,7 +129,7 @@ The application fails startup when a copied descriptor cannot be read, and the t
 | Unknown module | Compare the profile key with the descriptor file name and the catalog list response. |
 | `required` validation error | Set `required: false` for an advisory module or change `mode` to `gate`. |
 | Advisory-only class error | Use `mode: advisory` and `required: false` for `classification` or `ai-triage`. |
-| `not-implemented` | The descriptor is planned and does not name an implementation. Enabling it does not create an executable scan. |
+| `not-implemented` | The descriptor is planned and does not name an implementation, or `Get-ScanPlan.ps1` found no script for the module: the scan module scripts aren't in this repository yet. Enabling it does not create an executable scan. |
 | `willRun: true` but a real drill cannot run | `willRun` does not validate runtime files, identity, network, or service configuration. |
 | No scan coverage | The succeeded operation may not contain scan evidence. Demo operation IDs do not represent real scans. |
 | Catalog copy drift | Run `Sync-ScanCatalog.ps1`, then verify with `-Check`. |
