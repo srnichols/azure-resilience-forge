@@ -1,0 +1,41 @@
+{
+  "id": "oscal-exporter",
+  "displayName": "OSCAL assessment results: optional evidence output in the NIST OSCAL 1.2.3 format",
+  "tier": "P3",
+  "group": "evidence",
+  "status": "in-development",
+  "stage": "score",
+  "class": "evidence-exporter",
+  "maturity": "ga",
+  "native": true,
+  "appliesTo": ["environment"],
+  "verdictSource": "control-plane",
+  "weight": 0,
+  "prerequisites": [
+    { "id": "customer-config", "kind": "customer-config", "description": "The context names an existing artifacts folder with evidence/work, stage results and compliance mappings; without them the module is unavailable" }
+  ],
+  "defaults": {
+    "byCellType": {
+      "validation-twin": { "enabled": false, "mode": "advisory", "required": false },
+      "recovery-twin-ephemeral": { "enabled": false, "mode": "advisory", "required": false },
+      "recovery-twin-persistent": { "enabled": false, "mode": "advisory", "required": false },
+      "forensic": { "enabled": false, "mode": "advisory", "required": false },
+      "analytics": { "enabled": false, "mode": "advisory", "required": false }
+    }
+  },
+  "options": {
+    "defaults": {},
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {}
+    }
+  },
+  "billing": { "model": "none", "unit": "none", "notes": "Writes one local OSCAL file under evidence/work; it creates no resource, meters nothing and makes no network call" },
+  "egress": [],
+  "identityRoles": [],
+  "implementation": { "script": "oscal-exporter.ps1" },
+  "reasons": ["whatif"],
+  "docs": ["S04"],
+  "retires": []
+}

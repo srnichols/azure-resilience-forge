@@ -1,0 +1,20 @@
+{
+  "framework": {
+    "id": "fedramp",
+    "label": "FedRAMP",
+    "aliases": ["FedRAMP", "FedRAMP High", "FedRAMP Moderate"]
+  },
+  "sources": [
+    {
+      "kind": "none",
+      "standardId": "not-observed",
+      "displayName": "FedRAMP",
+      "version": "not-observed",
+      "retrievedOn": "2026-12-01",
+      "url": "https://raw.githubusercontent.com/srnichols/azure-resilience-forge/main/tests/evidence/fixtures/api/outcome.json"
+    }
+  ],
+  "controls": [],
+  "evidenceCategories": ["manual"],
+  "retentionHints": []
+}

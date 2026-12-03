@@ -1,0 +1,26 @@
+{
+  "value": [
+    {
+      "name": { "value": "RecordsExported", "localizedValue": "Records Exported (preview)" },
+      "timeseries": [
+        {
+          "metadatavalues": [],
+          "data": [
+            { "timeStamp": "2026-10-20T11:00:00Z", "total": 2 }
+          ]
+        }
+      ]
+    },
+    {
+      "name": { "value": "ExportFailed", "localizedValue": "Exports Failed (preview)" },
+      "timeseries": [
+        {
+          "metadatavalues": [],
+          "data": [
+            { "timeStamp": "2026-10-20T11:00:00Z", "total": 0 }
+          ]
+        }
+      ]
+    }
+  ]
+}

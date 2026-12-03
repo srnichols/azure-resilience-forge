@@ -1,0 +1,11 @@
+{
+  "schemaVersion": "1.0",
+  "run": { "id": "drill-synthetic-0001", "cellType": "validation-twin", "startedAt": "2026-10-20T10:00:00Z", "completedAt": "2026-10-20T10:42:00Z", "manifestName": "synthetic-manifest" },
+  "measurements": [],
+  "coverage": { "modules": [] },
+  "mappings": [],
+  "export": { "state": "missing", "checkedAt": "2026-10-20T10:43:00Z", "channel": "none", "tables": [], "reason": "no export observed" },
+  "artifacts": [],
+  "integrity": { "algorithm": "SHA-256" },
+  "extra": true
+}

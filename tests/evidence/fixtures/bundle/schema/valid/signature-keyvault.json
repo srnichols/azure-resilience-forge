@@ -1,0 +1,11 @@
+{
+  "schema": "forge.evidence-signature/1",
+  "provider": "keyvault",
+  "subject": { "path": "bundle.json", "sha256": "3333333333333333333333333333333333333333333333333333333333333333", "bytes": 1530 },
+  "signedAt": "2026-10-20T10:50:00Z",
+  "exportVerifiedAt": "2026-10-20T10:43:00Z",
+  "algorithm": "ES256",
+  "digestAlgorithm": "SHA-256",
+  "signature": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gISIjJCUmJygpKissLS4vMDEyMzQ1Njc4OTo7PD0+Pw==",
+  "key": { "id": "synthetic-key", "version": "synthetic-version-1", "publicKey": "c3ludGhldGljLXNwa2ktcGxhY2Vob2xkZXI=", "thumbprintSha256": "4444444444444444444444444444444444444444444444444444444444444444" }
+}

@@ -1,0 +1,9 @@
+{
+  "id": "nis2",
+  "label": "NIS2",
+  "microsoftSource": true,
+  "sources": [],
+  "controls": [],
+  "evidenceCategories": ["manual"],
+  "note": "The mapped workload is compliant."
+}

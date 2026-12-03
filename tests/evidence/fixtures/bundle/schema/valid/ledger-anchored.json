@@ -1,0 +1,13 @@
+{
+  "schema": "forge.evidence-ledger/1",
+  "state": "anchored",
+  "ledger": { "name": "synthetic-ledger", "collectionId": "forge-evidence" },
+  "apiVersion": "2026-02-23",
+  "subject": { "sha256": "3333333333333333333333333333333333333333333333333333333333333333", "bytes": 1530 },
+  "transactionId": "2.15",
+  "tags": [ "drill-drill-synthetic-0001" ],
+  "entry": { "schema": "forge.evidence-anchor/1", "drillId": "drill-synthetic-0001", "bundleSha256": "3333333333333333333333333333333333333333333333333333333333333333", "bundleBytes": 1530, "createdAt": "2026-10-20T10:51:00Z" },
+  "receipt": { "cert": "synthetic", "leafComponents": { "claimsDigest": "7777777777777777777777777777777777777777777777777777777777777777", "commitEvidence": "ce:2.15:placeholder", "writeSetDigest": "5555555555555555555555555555555555555555555555555555555555555555" }, "nodeId": "synthetic-node", "proof": [ { "left": "6666666666666666666666666666666666666666666666666666666666666666" } ], "signature": "c3ludGhldGljLXNpZ25hdHVyZQ==" },
+  "serviceCertificatePem": "-----BEGIN CERTIFICATE-----\nc3ludGhldGljLWNlcnRpZmljYXRl\n-----END CERTIFICATE-----\n",
+  "anchoredAt": "2026-10-20T10:52:00Z"
+}

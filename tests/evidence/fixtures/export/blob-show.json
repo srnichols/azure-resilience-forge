@@ -1,0 +1,21 @@
+{
+  "container": "am-BCDRValidationResult_CL",
+  "name": "2026/10/20/11-00/row-00001.json",
+  "size": 5,
+  "lastModified": "2026-10-20T11:05:00Z",
+  "versionId": "2026-10-20T11:05:00.0000000Z",
+  "properties": {
+    "contentLength": 5,
+    "lastModified": "2026-10-20T11:05:00Z",
+    "immutabilityPolicy": {
+      "mode": "Unlocked",
+      "expiryTime": "2027-10-20T11:05:00Z"
+    },
+    "legalHold": {
+      "status": "true"
+    }
+  },
+  "metadata": {
+    "sha256": "5891b5b522d5df086d0ff0b110fbd9d21bb4fc7163af34d08286a2e846f6be03"
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "id": "evidence-export",
+  "displayName": "Evidence export: verify the Log Analytics rule and its WORM storage observation",
+  "tier": "P1",
+  "group": "evidence",
+  "status": "in-development",
+  "stage": "score",
+  "class": "evidence-exporter",
+  "maturity": "ga",
+  "native": true,
+  "appliesTo": ["environment"],
+  "verdictSource": "control-plane",
+  "weight": 0,
+  "prerequisites": [
+    { "id": "customer-config", "kind": "customer-config", "description": "The options name an evidence storage account and valid observation, lookback and supportedTables values, and the stage context names a Log Analytics workspace and artifacts folder; supportedTables defaults to the documented BCDRValidationResult_CL (unverified until the live validation) and is overridable" },
+    { "id": "rbac", "kind": "rbac", "description": "The module identity can read the workspace export configuration and metrics and list the destination account containers and blobs" }
+  ],
+  "defaults": {
+    "byCellType": {
+      "validation-twin": { "enabled": false, "mode": "advisory", "required": false },
+      "recovery-twin-ephemeral": { "enabled": false, "mode": "advisory", "required": false },
+      "recovery-twin-persistent": { "enabled": false, "mode": "advisory", "required": false },
+      "forensic": { "enabled": false, "mode": "advisory", "required": false },
+      "analytics": { "enabled": false, "mode": "advisory", "required": false }
+    }
+  },
+  "options": {
+    "defaults": { "observation": "blob-list", "lookbackMinutes": 120, "ruleName": "forge-evidence-export", "supportedTables": ["BCDRValidationResult_CL"] },
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "account": { "type": "string", "pattern": "^[a-z0-9]{3,24}$" },
+        "observation": { "type": "string", "enum": ["blob-list", "metrics"] },
+        "lookbackMinutes": { "type": "integer", "minimum": 1, "maximum": 1440 },
+        "ruleName": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9-]{0,62}$" },
+        "supportedTables": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9]{0,62}_CL(?![\\s\\S])" },
+          "description": "The Log Analytics custom tables that the export rule may name. The default is BCDRValidationResult_CL, the table that dcr.bicep creates; a DCR-based custom table is documented as exportable, and unverified: no export of it was observed live yet. The first live read observed no supported table and is not the source of this default."
+        }
+      }
+    }
+  },
+  "billing": { "model": "none", "unit": "none", "notes": "Read-only ARM metrics and bounded blob-list calls; the module creates no resource and meters nothing of its own" },
+  "egress": [],
+  "identityRoles": [
+    {
+      "kind": "custom",
+      "name": "Forge Evidence Export Observer",
+      "scope": "workspace",
+      "actions": [
+        "Microsoft.OperationalInsights/workspaces/read",
+        "Microsoft.OperationalInsights/workspaces/query/read"
+      ],
+      "reason": "Read the data export rule and metrics of the Log Analytics workspace"
+    },
+    {
+      "kind": "custom",
+      "name": "Forge Evidence Blob Reader",
+      "scope": "storage",
+      "actions": [
+        "Microsoft.Storage/storageAccounts/blobServices/containers/read",
+        "Microsoft.Storage/storageAccounts/blobServices/containers/blobs/read",
+        "Microsoft.Storage/storageAccounts/blobServices/containers/blobs/write"
+      ],
+      "reason": "List destination containers and exported blobs and use the same evidence account in later pack publication"
+    }
+  ],
+  "implementation": { "script": "evidence-export.ps1" },
+  "reasons": ["export-missing", "item-limit", "rbac", "whatif"],
+  "docs": ["S05", "S06", "S12"],
+  "retires": []
+}

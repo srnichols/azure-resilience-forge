@@ -1,0 +1,16 @@
+{
+  "value": [
+    {
+      "name": { "value": "RecordsExported", "localizedValue": "Records Exported (preview)" },
+      "timeseries": [
+        { "metadatavalues": [], "data": [] }
+      ]
+    },
+    {
+      "name": { "value": "ExportFailed", "localizedValue": "Exports Failed (preview)" },
+      "timeseries": [
+        { "metadatavalues": [], "data": [] }
+      ]
+    }
+  ]
+}

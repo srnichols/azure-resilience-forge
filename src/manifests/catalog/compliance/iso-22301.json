@@ -1,0 +1,20 @@
+{
+  "framework": {
+    "id": "iso-22301",
+    "label": "ISO 22301:2019",
+    "aliases": ["ISO 22301", "ISO 22301:2019", "ISO 22301 2019", "ISO/IEC 22301:2019"]
+  },
+  "sources": [
+    {
+      "kind": "none",
+      "standardId": "not-observed",
+      "displayName": "ISO 22301:2019",
+      "version": "not-observed",
+      "retrievedOn": "2026-12-01",
+      "url": "https://raw.githubusercontent.com/srnichols/azure-resilience-forge/main/tests/evidence/fixtures/api/outcome.json"
+    }
+  ],
+  "controls": [],
+  "evidenceCategories": ["manual"],
+  "retentionHints": []
+}

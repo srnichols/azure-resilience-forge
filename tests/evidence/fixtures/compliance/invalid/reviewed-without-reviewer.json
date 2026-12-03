@@ -1,0 +1,29 @@
+{
+  "framework": {
+    "id": "nis2",
+    "label": "NIS2",
+    "aliases": ["NIS2"]
+  },
+  "sources": [
+    {
+      "kind": "azure-policy",
+      "standardId": "<guid-1>",
+      "displayName": "NIS2",
+      "version": "1.2.0",
+      "retrievedOn": "2026-12-01",
+      "url": "https://raw.githubusercontent.com/srnichols/azure-resilience-forge/main/tests/evidence/fixtures/api/compliance/policy-initiatives.json"
+    }
+  ],
+  "controls": [
+    {
+      "id": "NIS2_BR._Backup_and_Recovery_3",
+      "source": "azure-policy",
+      "title": "NIS2_BR._Backup_and_Recovery_3",
+      "evidence": [],
+      "selection": "curated",
+      "reviewStatus": "reviewed"
+    }
+  ],
+  "evidenceCategories": ["backup", "recovery"],
+  "retentionHints": []
+}

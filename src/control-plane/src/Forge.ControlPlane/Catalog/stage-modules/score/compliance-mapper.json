@@ -1,0 +1,41 @@
+{
+  "id": "compliance-mapper",
+  "displayName": "Compliance evidence mapper: fixture-proven Microsoft control references and Forge evidence categories",
+  "tier": "P1",
+  "group": "evidence",
+  "status": "in-development",
+  "stage": "score",
+  "class": "evidence-exporter",
+  "maturity": "ga",
+  "native": true,
+  "appliesTo": ["environment"],
+  "verdictSource": "control-plane",
+  "weight": 0,
+  "prerequisites": [
+    { "id": "customer-config", "kind": "customer-config", "description": "The context names an artifacts folder and a manifest with at least one framework in spec.evidence.frameworks or spec.compliance.frameworks; the catalog files are local and no option is accepted" }
+  ],
+  "defaults": {
+    "byCellType": {
+      "validation-twin": { "enabled": false, "mode": "advisory", "required": false },
+      "recovery-twin-ephemeral": { "enabled": false, "mode": "advisory", "required": false },
+      "recovery-twin-persistent": { "enabled": false, "mode": "advisory", "required": false },
+      "forensic": { "enabled": false, "mode": "advisory", "required": false },
+      "analytics": { "enabled": false, "mode": "advisory", "required": false }
+    }
+  },
+  "options": {
+    "defaults": {},
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {}
+    }
+  },
+  "billing": { "model": "none", "unit": "none", "notes": "Reads local catalog data and writes one local hand-off file; it makes no Azure or web call and meters nothing of its own" },
+  "egress": [],
+  "identityRoles": [],
+  "implementation": { "script": "compliance-mapper.ps1" },
+  "reasons": ["whatif"],
+  "docs": ["S07", "S12"],
+  "retires": []
+}

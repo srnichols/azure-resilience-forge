@@ -1,0 +1,84 @@
+{
+  "id": "ledger-anchor",
+  "displayName": "Confidential Ledger anchor: one verified entry for the evidence bundle hash of a drill",
+  "tier": "P1",
+  "group": "evidence",
+  "status": "in-development",
+  "stage": "score",
+  "class": "evidence-exporter",
+  "maturity": "ga",
+  "native": true,
+  "appliesTo": ["environment"],
+  "verdictSource": "control-plane",
+  "weight": 0,
+  "prerequisites": [
+    {
+      "id": "customer-config",
+      "kind": "customer-config",
+      "description": "spec.evidence.ledger, or this module's ledger option, names the ledger and collection; the ARM ledgerUri, identityServiceUri and Public ledgerType are available from a deployment option or one Resource Graph read, and evidence-bundle has written evidence/bundle"
+    },
+    {
+      "id": "role",
+      "kind": "rbac",
+      "description": "The caller is an Azure Reader of the ledger resource for the ARM read and a ledger-local Contributor for the data-plane write and receipt read"
+    }
+  ],
+  "defaults": {
+    "byCellType": {
+      "validation-twin": { "enabled": false, "mode": "advisory", "required": false },
+      "recovery-twin-ephemeral": { "enabled": false, "mode": "advisory", "required": false },
+      "recovery-twin-persistent": { "enabled": false, "mode": "advisory", "required": false },
+      "forensic": { "enabled": false, "mode": "advisory", "required": false },
+      "analytics": { "enabled": false, "mode": "advisory", "required": false }
+    }
+  },
+  "options": {
+    "defaults": {
+      "settleSeconds": 120,
+      "timeoutSeconds": 120
+    },
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "ledger": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "name": { "type": "string", "minLength": 3, "maxLength": 35 },
+            "collectionId": { "type": "string", "minLength": 1, "maxLength": 256 },
+            "ledgerUri": { "type": "string", "minLength": 1, "pattern": "^https://" },
+            "identityServiceUri": { "type": "string", "minLength": 1, "pattern": "^https://" },
+            "ledgerType": { "type": "string", "enum": ["Public", "Private", "Unknown"] }
+          }
+        },
+        "settleSeconds": { "type": "integer", "minimum": 0, "maximum": 600, "default": 120 },
+        "timeoutSeconds": { "type": "integer", "minimum": 1, "maximum": 600, "default": 120 }
+      }
+    }
+  },
+  "billing": {
+    "model": "none",
+    "unit": "none",
+    "notes": "Writes one entry to an existing Confidential Ledger; Forge creates no ledger and adds no billing model of its own. A subscription allows two ledgers and the demo ledger holds one slot."
+  },
+  "egress": [],
+  "identityRoles": [
+    {
+      "kind": "builtin",
+      "name": "Contributor",
+      "scope": "ledger",
+      "reason": "The ledger-local role granted by its Administrator for write, status, receipt and tag-lookup calls; it is separate from Azure RBAC"
+    },
+    {
+      "kind": "builtin",
+      "name": "Reader",
+      "scope": "ledger",
+      "reason": "Reads the Confidential Ledger ARM resource through Resource Graph when deployment outputs do not already carry ledgerUri, identityServiceUri and ledgerType"
+    }
+  ],
+  "implementation": { "script": "ledger-anchor.ps1" },
+  "reasons": ["rbac", "timeout", "whatif"],
+  "docs": ["S05", "S13"],
+  "retires": []
+}

@@ -1,0 +1,14 @@
+{
+  "value": [
+    {
+      "name": "forge-evidence-export",
+      "properties": {
+        "enable": true,
+        "destination": {
+          "resourceId": "/subscriptions/synthetic/resourceGroups/rg-evidence/providers/Microsoft.Storage/storageAccounts/stevidence0001"
+        },
+        "tableNames": ["Unsupported_CL"]
+      }
+    }
+  ]
+}

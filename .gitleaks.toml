@@ -1,0 +1,17 @@
+# gitleaks configuration for this repository (https://github.com/gitleaks/gitleaks).
+#
+# The scan is .github/workflows/content-gate.yml. It starts from the default rules and allows only what has been checked by hand.
+# Keep each entry narrow (a rule, a path and a value pattern together), so that a real secret of the same kind anywhere else still
+# fails the scan. Never allow a whole directory of source code, and never allow a rule outright.
+
+title = "Azure Resilience Forge gitleaks configuration"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "The sample receipt of the Microsoft Learn page 'Azure confidential ledger write transaction receipts' (section 'Write transaction receipt content with application claims'), copied unchanged into a test fixture (tests/evidence/fixtures/ledger/README.md names the page): its secretKey member is a published documentation value, not a credential"
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = ['''^tests/evidence/fixtures/ledger/learn-receipt-p384-claims\.json$''']
+regexes = ['''^Jde/VvaIfyrjQ/B19P\+UJCBwmcrgN7sERStoyHnYO0M=$''']

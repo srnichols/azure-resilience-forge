@@ -1,0 +1,29 @@
+{
+  "framework": {
+    "id": "nis2",
+    "label": "NIS2",
+    "aliases": ["NIS2"]
+  },
+  "sources": [
+    {
+      "kind": "azure-policy",
+      "standardId": "<guid-1>",
+      "displayName": "NIS2",
+      "version": "1.2.0",
+      "retrievedOn": "2026-12-01",
+      "url": "https://raw.githubusercontent.com/srnichols/azure-resilience-forge/main/tests/evidence/fixtures/api/compliance/policy-initiatives.json"
+    }
+  ],
+  "controls": [
+    {
+      "id": "NIS2_NOT_IN_THE_BOUNDED_RESPONSE",
+      "source": "azure-policy",
+      "title": "Invented backup and recovery control",
+      "evidence": [],
+      "selection": "keyword-candidate",
+      "reviewStatus": "unreviewed"
+    }
+  ],
+  "evidenceCategories": ["backup"],
+  "retentionHints": []
+}

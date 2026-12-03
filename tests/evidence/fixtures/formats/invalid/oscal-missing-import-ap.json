@@ -1,0 +1,25 @@
+{
+  "$schema": "http://csrc.nist.gov/ns/oscal/1.2.3/oscal-ar-schema.json",
+  "assessment-results": {
+    "uuid": "5585751f-d6f0-4e4c-89aa-01b07d7030bc",
+    "metadata": {
+      "title": "Forge evidence assessment results for drill-synthetic-0001",
+      "last-modified": "2026-10-20T10:38:02Z",
+      "version": "1.0.0",
+      "oscal-version": "1.2.3"
+    },
+    "results": [
+      {
+        "uuid": "6c9eadf5-8bbe-49f5-89e3-767413863eca",
+        "title": "Forge drill evidence results",
+        "description": "Forge stage results, measurements and score for drill drill-synthetic-0001.",
+        "start": "2026-10-20T10:00:05Z",
+        "reviewed-controls": {
+          "control-selections": [
+            { "include-controls": [ { "control-id": "SYN-1.1" } ] }
+          ]
+        }
+      }
+    ]
+  }
+}

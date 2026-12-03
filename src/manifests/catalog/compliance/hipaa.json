@@ -1,0 +1,28 @@
+{
+  "framework": {
+    "id": "hipaa",
+    "label": "HIPAA",
+    "aliases": ["HIPAA", "HIPAA/HITECH", "HITECH", "HITRUST/HIPAA"]
+  },
+  "sources": [
+    {
+      "kind": "azure-policy",
+      "standardId": "by-name:HITRUST/HIPAA",
+      "displayName": "HITRUST/HIPAA",
+      "version": "14.15.0",
+      "retrievedOn": "2026-12-01",
+      "url": "https://raw.githubusercontent.com/srnichols/azure-resilience-forge/main/tests/evidence/fixtures/api/compliance/policy-initiatives.json"
+    },
+    {
+      "kind": "purview-portal-only",
+      "standardId": "portal-only",
+      "displayName": "Microsoft Purview Compliance Manager: HIPAA/HITECH",
+      "version": "portal-only",
+      "retrievedOn": "2026-12-01",
+      "url": "https://raw.githubusercontent.com/srnichols/azure-resilience-forge/main/tests/evidence/fixtures/api/outcome.json"
+    }
+  ],
+  "controls": [],
+  "evidenceCategories": ["backup", "recovery", "continuity", "resilience"],
+  "retentionHints": []
+}

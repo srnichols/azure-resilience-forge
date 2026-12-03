@@ -1,0 +1,334 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/srnichols/azure-resilience-forge/main/src/scripts/dr-pipeline/schema/evidence-bundle.schema.json",
+  "title": "Evidence bundle",
+  "description": "bundle.json, the manifest of the evidence bundle of one drill, and in $defs the two detached seal files that sit beside it (signatureSidecar for seal/signature.json and ledgerSidecar for seal/ledger.json). bundle.json is written once, as canonical JSON bytes, and holds no signature and no ledger reference, because a signed object cannot contain its own signature: every object is closed, so a seal or signature member is refused. Hashes are lowercase SHA-256 hex. Artifacts are listed by ordinal path (a writer and Test-EvidenceBundle check the order, which a schema cannot say), never list bundle.json or seal/, and are limited to report.html, results/*.json, oscal/*.json and cloudevents.ndjson. measured and score are optional: a run whose Stage 6 artifacts are absent writes neither.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "run", "measurements", "coverage", "mappings", "export", "artifacts", "integrity"],
+  "properties": {
+    "schemaVersion": { "const": "1.0" },
+    "run": { "$ref": "#/$defs/run" },
+    "measurements": {
+      "type": "array",
+      "description": "The flat union of the measurements of every result: the module id plus the members of a stage-result measurement.",
+      "items": { "$ref": "#/$defs/measurement" }
+    },
+    "coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["modules"],
+      "description": "One row per module result and no aggregate state.",
+      "properties": {
+        "modules": { "type": "array", "items": { "$ref": "#/$defs/moduleCoverage" } }
+      }
+    },
+    "measured": { "$ref": "#/$defs/measured" },
+    "score": { "$ref": "#/$defs/score" },
+    "mappings": { "type": "array", "items": { "$ref": "#/$defs/mapping" } },
+    "export": { "$ref": "#/$defs/exportState" },
+    "artifacts": { "type": "array", "items": { "$ref": "#/$defs/artifact" } },
+    "integrity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["algorithm"],
+      "properties": { "algorithm": { "const": "SHA-256" } }
+    }
+  },
+  "$defs": {
+    "timestamp": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?(Z|[+-][0-9]{2}:[0-9]{2})(?![\\s\\S])"
+    },
+    "instant": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{0,6}[1-9])?Z(?![\\s\\S])"
+    },
+    "token": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,63}(?![\\s\\S])" },
+    "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}(?![\\s\\S])" },
+    "stage": { "enum": ["protect", "deploy", "restore", "integrity", "scan", "functional", "score", "respond"] },
+    "artifactPath": {
+      "type": "string",
+      "description": "report.html, cloudevents.ndjson, results/<name>.json or oscal/<name>.json: relative, one folder deep, ASCII letters, digits, dot, underscore and hyphen, no dot segment, no device name (con, prn, aux, nul, com0 to com9, lpt0 to lpt9).",
+      "pattern": "^(?:report\\.html|cloudevents\\.ndjson|(?:results|oscal)/(?!(?:[Cc][Oo][Nn]|[Pp][Rr][Nn]|[Aa][Uu][Xx]|[Nn][Uu][Ll]|[Cc][Oo][Mm][0-9]|[Ll][Pp][Tt][0-9])(?:\\.|(?![\\s\\S])))(?![^/]*\\.\\.)[A-Za-z0-9][A-Za-z0-9._-]{0,127}\\.json)(?![\\s\\S])"
+    },
+    "run": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "cellType", "startedAt", "completedAt", "manifestName"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,39}(?![\\s\\S])" },
+        "cellType": { "enum": ["validation-twin", "recovery-twin-ephemeral", "recovery-twin-persistent", "forensic", "analytics"] },
+        "startedAt": { "$ref": "#/$defs/timestamp" },
+        "completedAt": { "$ref": "#/$defs/timestamp" },
+        "manifestName": { "type": "string", "maxLength": 128, "pattern": "^[^\\u0000-\\u001F\\u007F]+(?![\\s\\S])" }
+      }
+    },
+    "measurement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["module", "name", "value", "unit", "source", "observedAt"],
+      "properties": {
+        "module": { "$ref": "#/$defs/token" },
+        "name": { "type": "string", "pattern": "^[a-z][a-z0-9]*(\\.[a-z0-9]+)+(?![\\s\\S])" },
+        "value": { "type": ["number", "string"] },
+        "unit": { "type": "string", "minLength": 1 },
+        "source": { "enum": ["platform", "forge-timer", "in-guest"] },
+        "observedAt": { "$ref": "#/$defs/timestamp" }
+      }
+    },
+    "moduleCoverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "stage", "state", "fraction"],
+      "properties": {
+        "id": { "$ref": "#/$defs/token" },
+        "stage": { "$ref": "#/$defs/stage" },
+        "state": { "enum": ["complete", "partial", "skipped", "unavailable", "not-applicable"] },
+        "fraction": { "type": "number", "minimum": 0, "maximum": 1 },
+        "reason": { "type": "string", "minLength": 1 }
+      },
+      "if": { "properties": { "state": { "const": "complete" } }, "required": ["state"] },
+      "then": { "properties": { "fraction": { "const": 1 } } },
+      "else": { "required": ["reason"] }
+    },
+    "measured": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The measured recovery metrics of the run (Get-MeasuredRecovery): the members of measured-recovery.json.",
+      "required": ["schemaVersion", "t0", "clocks", "comparison", "drill"],
+      "properties": {
+        "schemaVersion": { "const": "1.0" },
+        "runId": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,39}(?![\\s\\S])" },
+        "t0": { "anyOf": [{ "$ref": "#/$defs/instant" }, { "type": "null" }] },
+        "clocks": { "type": "object" },
+        "comparison": { "type": "array", "items": { "type": "object" } },
+        "drill": { "type": "object" }
+      }
+    },
+    "score": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The ScoreV2 result of the run (Get-ScoreV2): the members of score-v2-result.json.",
+      "required": ["scoreVersion", "overall", "grade", "pass", "overallResult"],
+      "properties": {
+        "scoreVersion": { "const": "2.0" },
+        "overall": { "type": "number", "minimum": 0, "maximum": 100 },
+        "grade": { "enum": ["Excellent", "Good", "Fair", "Poor"] },
+        "pass": { "type": "boolean" },
+        "overallResult": { "enum": ["pass", "partial", "fail", "error"] },
+        "dataHealth": { "type": "number", "minimum": 0, "maximum": 1 },
+        "infraHealth": { "type": "number", "minimum": 0, "maximum": 1 },
+        "recoveryHealth": { "type": "number", "minimum": 0, "maximum": 1 },
+        "securityHealth": { "type": "number", "minimum": 0, "maximum": 1 },
+        "dimensions": { "type": "array", "items": { "type": "object" } },
+        "caps": { "type": "array", "items": { "type": "object" } },
+        "reasons": { "type": "array", "items": { "type": "string" } },
+        "corroboration": { "type": "array", "items": { "type": "object" } }
+      }
+    },
+    "mapping": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label", "microsoftSource", "sources", "controls", "evidenceCategories", "note"],
+      "properties": {
+        "id": { "$ref": "#/$defs/token" },
+        "label": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "microsoftSource": { "type": "boolean" },
+        "sources": { "type": "array", "items": { "$ref": "#/$defs/mappingSource" } },
+        "controls": { "type": "array", "items": { "$ref": "#/$defs/mappingControl" } },
+        "evidenceCategories": { "type": "array", "items": { "$ref": "#/$defs/token" } },
+        "note": { "type": "string", "maxLength": 1024 }
+      }
+    },
+    "mappingSource": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "standardId", "displayName", "version", "retrievedOn", "url"],
+      "properties": {
+        "kind": { "$ref": "#/$defs/token" },
+        "standardId": { "type": "string", "minLength": 1, "maxLength": 256 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 256 },
+        "version": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "retrievedOn": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(?![\\s\\S])" },
+        "url": { "type": "string", "maxLength": 1024, "pattern": "^https://[^\\s?]+(?![\\s\\S])" }
+      }
+    },
+    "mappingControl": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "source", "title", "evidence", "reviewStatus"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 256 },
+        "source": { "$ref": "#/$defs/token" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 512 },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["kind", "ref"],
+            "properties": {
+              "kind": { "$ref": "#/$defs/token" },
+              "ref": { "$ref": "#/$defs/artifactPath" }
+            }
+          }
+        },
+        "reviewStatus": { "enum": ["unreviewed", "reviewed"] }
+      }
+    },
+    "exportState": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The export state that evidence-export writes to work/export-state.json and the bundle embeds as export.",
+      "required": ["state", "checkedAt", "channel", "tables"],
+      "properties": {
+        "state": { "enum": ["verified", "missing"] },
+        "checkedAt": { "$ref": "#/$defs/timestamp" },
+        "channel": { "enum": ["metrics", "blob-list", "none"] },
+        "tables": { "type": "array", "items": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_]{0,127}(?![\\s\\S])" } },
+        "observedAt": { "$ref": "#/$defs/timestamp" },
+        "reason": { "type": "string", "minLength": 1, "maxLength": 512 }
+      }
+    },
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "sha256", "bytes"],
+      "properties": {
+        "path": { "$ref": "#/$defs/artifactPath" },
+        "sha256": { "$ref": "#/$defs/sha256" },
+        "bytes": { "type": "integer", "minimum": 0, "maximum": 1048576 }
+      }
+    },
+    "sealSubject": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sha256", "bytes"],
+      "properties": {
+        "sha256": { "$ref": "#/$defs/sha256" },
+        "bytes": { "type": "integer", "minimum": 1, "maximum": 20971520 }
+      }
+    },
+    "signatureSidecar": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "seal/signature.json (forge.evidence-signature/1), written by the report signer and never inside bundle.json. A keyvault or cosign signature has algorithm, digestAlgorithm, signature (base64 of the 64-byte R then S) and key; a sigstore sidecar has attestation instead and carries no signature and no key.",
+      "required": ["schema", "provider", "subject", "signedAt", "exportVerifiedAt"],
+      "properties": {
+        "schema": { "const": "forge.evidence-signature/1" },
+        "provider": { "enum": ["keyvault", "cosign", "sigstore"] },
+        "subject": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["path", "sha256", "bytes"],
+          "properties": {
+            "path": { "const": "bundle.json" },
+            "sha256": { "$ref": "#/$defs/sha256" },
+            "bytes": { "type": "integer", "minimum": 1, "maximum": 20971520 }
+          }
+        },
+        "signedAt": { "$ref": "#/$defs/timestamp" },
+        "exportVerifiedAt": { "$ref": "#/$defs/timestamp" },
+        "algorithm": { "const": "ES256" },
+        "digestAlgorithm": { "const": "SHA-256" },
+        "signature": { "type": "string", "pattern": "^[A-Za-z0-9+/]{86}==(?![\\s\\S])" },
+        "key": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "version", "publicKey", "thumbprintSha256"],
+          "properties": {
+            "id": { "type": "string", "minLength": 1, "maxLength": 256 },
+            "version": { "type": "string", "minLength": 1, "maxLength": 256 },
+            "publicKey": { "type": "string", "pattern": "^[A-Za-z0-9+/]{8,}={0,2}(?![\\s\\S])" },
+            "thumbprintSha256": { "$ref": "#/$defs/sha256" }
+          }
+        },
+        "attestation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["path", "sha256", "bytes"],
+          "properties": {
+            "path": { "const": "seal/attestation.json" },
+            "sha256": { "$ref": "#/$defs/sha256" },
+            "bytes": { "type": "integer", "minimum": 1, "maximum": 1048576 }
+          }
+        }
+      },
+      "if": { "properties": { "provider": { "const": "sigstore" } }, "required": ["provider"] },
+      "then": {
+        "required": ["attestation"],
+        "not": { "anyOf": [{ "required": ["algorithm"] }, { "required": ["digestAlgorithm"] }, { "required": ["signature"] }, { "required": ["key"] }] }
+      },
+      "else": {
+        "required": ["algorithm", "digestAlgorithm", "signature", "key"],
+        "not": { "required": ["attestation"] }
+      }
+    },
+    "ledgerSidecar": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "seal/ledger.json (forge.evidence-ledger/1), written by the ledger anchor and never inside bundle.json. pending is the write-ahead record (written before the POST: entry, tags and createdAt, and transactionId once the service accepted the write; no receipt); anchored holds the receipt and the service certificate; failed holds the refusal.",
+      "required": ["schema", "state", "ledger", "apiVersion", "subject"],
+      "properties": {
+        "schema": { "const": "forge.evidence-ledger/1" },
+        "state": { "enum": ["pending", "anchored", "failed"] },
+        "ledger": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["name", "collectionId"],
+          "properties": {
+            "name": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9-]{1,30}[A-Za-z0-9](?![\\s\\S])" },
+            "collectionId": { "type": "string", "minLength": 1, "maxLength": 256 }
+          }
+        },
+        "apiVersion": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(?![\\s\\S])" },
+        "subject": { "$ref": "#/$defs/sealSubject" },
+        "transactionId": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+(?![\\s\\S])" },
+        "tags": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 5,
+          "items": { "type": "string", "pattern": "^[A-Za-z0-9_.~-]{1,63}(?![\\s\\S])" }
+        },
+        "entry": { "type": "object" },
+        "createdAt": { "$ref": "#/$defs/timestamp" },
+        "receipt": { "type": "object" },
+        "serviceCertificatePem": { "type": "string", "maxLength": 16384, "pattern": "^-----BEGIN CERTIFICATE-----[\\s\\S]*-----END CERTIFICATE-----\\n?(?![\\s\\S])" },
+        "anchoredAt": { "$ref": "#/$defs/timestamp" },
+        "error": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["code", "message"],
+          "properties": {
+            "code": { "type": "string", "minLength": 1, "maxLength": 128 },
+            "message": { "type": "string", "maxLength": 512 }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "state": { "const": "pending" } }, "required": ["state"] },
+          "then": {
+            "required": ["entry", "tags", "createdAt"],
+            "not": { "anyOf": [{ "required": ["receipt"] }, { "required": ["serviceCertificatePem"] }, { "required": ["anchoredAt"] }, { "required": ["error"] }] }
+          }
+        },
+        {
+          "if": { "properties": { "state": { "const": "anchored" } }, "required": ["state"] },
+          "then": {
+            "required": ["transactionId", "tags", "entry", "receipt", "serviceCertificatePem", "anchoredAt"],
+            "not": { "required": ["error"] }
+          }
+        },
+        {
+          "if": { "properties": { "state": { "const": "failed" } }, "required": ["state"] },
+          "then": {
+            "required": ["error"],
+            "not": { "anyOf": [{ "required": ["receipt"] }, { "required": ["serviceCertificatePem"] }, { "required": ["anchoredAt"] }] }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,4 @@
+oscal_assessment-results_schema.json text eol=lf
+cloudevents.json text eol=lf
+OSCAL-LICENSE.md text eol=lf
+CLOUDEVENTS-LICENSE text eol=lf

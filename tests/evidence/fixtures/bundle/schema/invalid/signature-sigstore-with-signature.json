@@ -1,0 +1,9 @@
+{
+  "schema": "forge.evidence-signature/1",
+  "provider": "sigstore",
+  "subject": { "path": "bundle.json", "sha256": "3333333333333333333333333333333333333333333333333333333333333333", "bytes": 1530 },
+  "signedAt": "2026-10-20T10:50:00Z",
+  "exportVerifiedAt": "2026-10-20T10:43:00Z",
+  "signature": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gISIjJCUmJygpKissLS4vMDEyMzQ1Njc4OTo7PD0+Pw==",
+  "attestation": { "path": "seal/attestation.json", "sha256": "5555555555555555555555555555555555555555555555555555555555555555", "bytes": 2210 }
+}
