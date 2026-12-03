@@ -1,0 +1,41 @@
+{
+  "id": "/subscriptions/<guid-1>/resourceGroups/<name-1>/providers/Microsoft.RecoveryServices/vaults/<name-2>/backupFabrics/Azure/protectionContainers/<name-3>/protectedItems/<name-4>/recoveryPoints/1000000000000001",
+  "name": "1000000000000001",
+  "properties": {
+    "createdWithPolicyType": "V1",
+    "isInstantIlrSessionActive": false,
+    "isManagedVirtualMachine": true,
+    "isPrivateAccessEnabledOnAnyDisk": false,
+    "isSourceVMEncrypted": false,
+    "objectType": "IaasVMRecoveryPoint",
+    "originalStorageAccountOption": false,
+    "osType": "Linux",
+    "recoveryPointAdditionalInfo": "",
+    "recoveryPointMoveReadinessInfo": {
+      "ArchivedRP": {
+        "additionalInfo": "Recovery point cannot be moved to the archive tier because the retention in the policy is too short.",
+        "isReadyForMove": false
+      }
+    },
+    "recoveryPointProperties": {
+      "isSoftDeleted": false
+    },
+    "recoveryPointTierDetails": [
+      {
+        "status": "Valid",
+        "type": "InstantRP"
+      },
+      {
+        "status": "Valid",
+        "type": "HardenedRP"
+      }
+    ],
+    "recoveryPointTime": "2026-01-10T08:11:39.7654321Z",
+    "recoveryPointType": "FileSystemConsistent",
+    "securityType": "None",
+    "sourceVMStorageType": "NormalStorage",
+    "threatStatus": "NotAvailable",
+    "virtualMachineSize": "Standard_B1s"
+  },
+  "type": "Microsoft.RecoveryServices/vaults/backupFabrics/protectionContainers/protectedItems/recoveryPoints"
+}

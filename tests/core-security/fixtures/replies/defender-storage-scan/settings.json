@@ -1,0 +1,20 @@
+{
+  "id": "/subscriptions/<guid-1>/resourceGroups/<name-1>/providers/Microsoft.Storage/storageAccounts/<name-2>/providers/Microsoft.Security/defenderForStorageSettings/current",
+  "name": "current",
+  "properties": {
+    "dataScannerResourceId": "/subscriptions/<guid-1>/providers/Microsoft.Security/datascanners/StorageDataScanner",
+    "isEnabled": true,
+    "malwareScanning": {
+      "blobScanResultsOptions": "BlobIndexTags",
+      "onUpload": {
+        "capGBPerMonth": 1,
+        "isEnabled": true
+      }
+    },
+    "overrideSubscriptionLevelSettings": true,
+    "sensitiveDataDiscovery": {
+      "isEnabled": false
+    }
+  },
+  "type": "Microsoft.Security/defenderForStorageSettings"
+}

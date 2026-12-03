@@ -1,0 +1,16 @@
+{
+  "schemaVersion": "1.0",
+  "module": "defender-storage-scan",
+  "calls": [
+    { "method": "POST", "url": "https://api.loganalytics.io/v1/workspaces/00000000-0000-0000-0000-000000000004/query" },
+    { "method": "GET", "url": "https://management.azure.com/subscriptions/00000000-0000-0000-0000-000000000001/resourceGroups/rg-twin/providers/Microsoft.OperationalInsights/workspaces/log-twin" },
+    { "method": "GET", "url": "https://management.azure.com/subscriptions/00000000-0000-0000-0000-000000000001/resourceGroups/rg-twin/providers/Microsoft.Storage/storageAccounts/sttwin01/providers/Microsoft.Insights/metrics" },
+    { "method": "GET", "url": "https://management.azure.com/subscriptions/00000000-0000-0000-0000-000000000001/resourceGroups/rg-twin/providers/Microsoft.Storage/storageAccounts/sttwin01/providers/Microsoft.Security/defenderForStorageSettings/current" },
+    { "method": "GET", "url": "https://management.azure.com/subscriptions/00000000-0000-0000-0000-000000000001/resourceGroups/rg-twin/providers/Microsoft.Storage/storageAccounts/sttwin01/providers/Microsoft.Security/defenderForStorageSettings/current/malwareScans/latest" },
+    { "method": "POST", "url": "https://management.azure.com/subscriptions/00000000-0000-0000-0000-000000000001/resourceGroups/rg-twin/providers/Microsoft.Storage/storageAccounts/sttwin01/providers/Microsoft.Security/defenderForStorageSettings/current/startMalwareScan" },
+    { "method": "GET", "url": "https://management.azure.com/subscriptions/00000000-0000-0000-0000-000000000001/resourceGroups/rg-twin/providers/Microsoft.Storage/storageAccounts/sttwin02/providers/Microsoft.Insights/metrics" },
+    { "method": "GET", "url": "https://management.azure.com/subscriptions/00000000-0000-0000-0000-000000000001/resourceGroups/rg-twin/providers/Microsoft.Storage/storageAccounts/sttwin02/providers/Microsoft.Security/defenderForStorageSettings/current" },
+    { "method": "GET", "url": "https://management.azure.com/subscriptions/00000000-0000-0000-0000-000000000001/resourceGroups/rg-twin/providers/Microsoft.Storage/storageAccounts/sttwin02/providers/Microsoft.Security/defenderForStorageSettings/current/malwareScans/latest" },
+    { "method": "POST", "url": "https://management.azure.com/subscriptions/00000000-0000-0000-0000-000000000001/resourceGroups/rg-twin/providers/Microsoft.Storage/storageAccounts/sttwin02/providers/Microsoft.Security/defenderForStorageSettings/current/startMalwareScan" }
+  ]
+}

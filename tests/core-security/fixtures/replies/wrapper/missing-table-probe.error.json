@@ -1,0 +1,10 @@
+{
+  "type": "ScanAzRestFailed",
+  "exitCode": 1,
+  "statusCode": 400,
+  "serviceErrorCode": "BadArgumentError",
+  "innerErrorCodes": [
+    "SemanticError",
+    "SEM0100"
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "type": "ScanAzRestFailed",
+  "exitCode": 1,
+  "statusCode": 400,
+  "serviceErrorCode": "400",
+  "innerErrorCodes": [
+    "properties.filters.blobs"
+  ]
+}

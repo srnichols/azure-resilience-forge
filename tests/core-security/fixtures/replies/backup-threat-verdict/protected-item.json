@@ -1,0 +1,43 @@
+{
+  "id": "/subscriptions/<guid-1>/resourceGroups/<name-1>/providers/Microsoft.RecoveryServices/vaults/<name-2>/backupFabrics/Azure/protectionContainers/<name-3>/protectedItems/<name-4>",
+  "name": "<name-4>",
+  "properties": {
+    "backupManagementType": "AzureIaasVM",
+    "containerName": "iaasvmcontainerv2;<name-1>;<name-5>",
+    "extendedProperties": {
+      "linuxVmApplicationName": ""
+    },
+    "friendlyName": "<name-5>",
+    "healthDetails": [
+      {
+        "code": 400239,
+        "message": "Backup pre-check status of this virtual machine is OK.",
+        "recommendations": [],
+        "title": "IaasVmHealthGreenDefault"
+      }
+    ],
+    "healthStatus": "Passed",
+    "isArchiveEnabled": false,
+    "lastBackupStatus": "Completed",
+    "lastBackupTime": "2026-01-10T08:11:33.1234567Z",
+    "lastRecoveryPoint": "2026-01-10T08:11:39.7654321Z",
+    "policyId": "/subscriptions/<guid-1>/resourceGroups/<name-1>/providers/Microsoft.RecoveryServices/vaults/<name-2>/backupPolicies/<name-6>",
+    "policyName": "<name-6>",
+    "policyType": "V1",
+    "protectedItemDataId": "100000000000001",
+    "protectedItemType": "Microsoft.Compute/virtualMachines",
+    "protectionState": "Protected",
+    "protectionStatus": "Healthy",
+    "softDeleteRetentionPeriod": 0,
+    "sourceLocation": "westus",
+    "sourceResourceId": "/subscriptions/<guid-1>/resourceGroups/<name-1>/providers/Microsoft.Compute/virtualMachines/<name-5>",
+    "sourceSideScanInfo": {
+      "sourceSideScanStatus": "NotConfigured",
+      "sourceSideScanSummary": "Unknown"
+    },
+    "vaultId": "https://<host-1>/subscriptions/<guid-1>/resourceGroups/<name-1>/providers/Microsoft.RecoveryServices/vaults/<name-2>",
+    "virtualMachineId": "/subscriptions/<guid-1>/resourceGroups/<name-1>/providers/Microsoft.Compute/virtualMachines/<name-5>",
+    "workloadType": "VM"
+  },
+  "type": "Microsoft.RecoveryServices/vaults/backupFabrics/protectionContainers/protectedItems"
+}

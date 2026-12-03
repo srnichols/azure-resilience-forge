@@ -1,0 +1,16 @@
+{
+  "scanEndTime": "2026-11-03T06:58:07.2073008Z",
+  "scanId": "<guid-5>",
+  "scanStartTime": "2026-11-03T06:57:50.7029074Z",
+  "scanStatus": "Completed",
+  "scanSummary": {
+    "blobs": {
+      "failedBlobsCount": 0,
+      "maliciousBlobsCount": 2,
+      "scannedBlobsInGB": 1.2852251529693604E-07,
+      "skippedBlobsCount": 0,
+      "totalBlobsScanned": 3
+    },
+    "estimatedScanCostUSD": 1.9278377294540405E-08
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "cost": 0,
+  "interval": "PT1H",
+  "namespace": "Microsoft.Storage/storageAccounts",
+  "resourceregion": "westus",
+  "timespan": "2026-01-14T09:00:00Z/2026-01-15T09:00:00Z",
+  "value": [
+    {
+      "errorCode": "Success",
+      "id": "/subscriptions/<guid-1>/resourceGroups/<name-1>/providers/Microsoft.Storage/storageAccounts/<name-2>/providers/Microsoft.Insights/metrics/UsedCapacity",
+      "name": {
+        "localizedValue": "Used capacity",
+        "value": "UsedCapacity"
+      },
+      "timeseries": [
+        {
+          "data": [
+            {
+              "average": 964,
+              "timeStamp": "2026-01-14T09:00:00Z"
+            },
+            {
+              "average": 964,
+              "timeStamp": "2026-01-14T10:00:00Z"
+            },
+            {
+              "average": 964,
+              "timeStamp": "2026-01-14T11:00:00Z"
+            }
+          ],
+          "metadatavalues": []
+        }
+      ],
+      "type": "Microsoft.Insights/metrics",
+      "unit": "Bytes"
+    }
+  ]
+}

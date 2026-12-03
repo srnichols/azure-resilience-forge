@@ -1,0 +1,7 @@
+{
+  "type": "ScanAzRestFailed",
+  "exitCode": 1,
+  "statusCode": 409,
+  "serviceErrorCode": "OperationInProgress",
+  "innerErrorCodes": []
+}

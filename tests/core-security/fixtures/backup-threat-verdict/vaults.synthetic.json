@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0",
+  "synthetic": true,
+  "basis": "The documented limits and the catalogue entry of backup-threat-verdict: threat detection is not available in UAE Central, Israel Central, Qatar Central and Israel North West. The base vault (tests/core-security/fixtures/replies/backup-threat-verdict/vault.json) is in westus with the source scan Disabled; no vault with the source scan enabled was seen, so the enabled states below are assumed, and the engine gates only on the one value that was measured (Disabled).",
+  "vaults": [
+    { "name": "enabled-westus", "documents": "a supported region and a source scan that is not Disabled", "location": "westus", "sourceScanState": "Enabled" },
+    { "name": "state-absent", "documents": "a vault whose properties carry no sourceScanConfiguration member", "location": "westus", "sourceScanState": null },
+    { "name": "disabled-westus", "documents": "the base state, Disabled", "location": "westus", "sourceScanState": "Disabled" },
+    { "name": "disabled-upper-case", "documents": "Disabled in capital letters", "location": "westus", "sourceScanState": "DISABLED" }
+  ],
+  "unsupportedRegions": [
+    { "location": "uaecentral", "documents": "UAE Central as Azure Resource Manager names it" },
+    { "location": "israelcentral", "documents": "Israel Central as Azure Resource Manager names it" },
+    { "location": "qatarcentral", "documents": "Qatar Central as Azure Resource Manager names it" },
+    { "location": "israelnorthwest", "documents": "Israel North West as Azure Resource Manager names it" },
+    { "location": "UAE Central", "documents": "UAE Central as Learn writes it" },
+    { "location": "Israel Central", "documents": "Israel Central as Learn writes it" },
+    { "location": "Qatar Central", "documents": "Qatar Central as Learn writes it" },
+    { "location": "Israel North West", "documents": "Israel North West as Learn writes it" },
+    { "location": "UaeCentral", "documents": "UAE Central in mixed letter case" },
+    { "location": "uae-central", "documents": "UAE Central with a hyphen (the engine also removes hyphens and underscores before it compares)" },
+    { "location": "Israel_North_West", "documents": "Israel North West with underscores" }
+  ],
+  "supportedRegions": [
+    { "location": "westus", "documents": "the region of the base vault" },
+    { "location": "westus3", "documents": "the drill region" },
+    { "location": "northeurope", "documents": "a region that is not in the list" },
+    { "location": "uaenorth", "documents": "UAE North is a different region from UAE Central" },
+    { "location": "centralus", "documents": "a region whose name holds the word central" }
+  ]
+}
