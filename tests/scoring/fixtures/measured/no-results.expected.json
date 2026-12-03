@@ -1,0 +1,17 @@
+{
+  "schemaVersion": "1.0",
+  "t0": null,
+  "clocks": {
+    "rtoData": { "valueSeconds": null, "source": "none", "confidence": "none", "bound": "none", "reason": "not-measured" },
+    "rtoApp": { "valueSeconds": null, "source": "none", "confidence": "none", "bound": "none", "reason": "not-measured" },
+    "rpo": { "valueSeconds": null, "source": "none", "confidence": "none", "bound": "none", "reason": "not-measured" }
+  },
+  "comparison": [
+    { "workload": "drill", "metric": "rpo", "basis": "rpo", "targetSeconds": 3600, "valueSeconds": null, "verdict": "unknown", "reason": "not-measured", "source": "none", "confidence": "none", "bound": "none" },
+    { "workload": "drill", "metric": "rto", "basis": "rto-app", "targetSeconds": 3600, "valueSeconds": null, "verdict": "unknown", "reason": "not-measured", "source": "none", "confidence": "none", "bound": "none" }
+  ],
+  "drill": {
+    "rto": { "workload": "drill", "metric": "rto", "basis": "rto-app", "targetSeconds": 3600, "valueSeconds": null, "verdict": "unknown", "reason": "not-measured", "source": "none", "confidence": "none", "bound": "none" },
+    "rpo": { "workload": "drill", "metric": "rpo", "basis": "rpo", "targetSeconds": 3600, "valueSeconds": null, "verdict": "unknown", "reason": "not-measured", "source": "none", "confidence": "none", "bound": "none" }
+  }
+}

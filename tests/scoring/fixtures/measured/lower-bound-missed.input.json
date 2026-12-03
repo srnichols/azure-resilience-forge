@@ -1,0 +1,24 @@
+{
+  "description": "The same fallbacks as platform-fallbacks, but the job ends at 10:40: the lower bound is above the 30 minute target, so the verdict is missed at any bound. No recovery point is measured, so the RPO is unknown and never 0.",
+  "results": [
+    {
+      "schemaVersion": "2.0",
+      "stage": "restore",
+      "module": { "id": "restore-provider", "version": "1.0.0", "class": "restore-provider", "maturity": "ga", "sources": [] },
+      "mode": "advisory",
+      "required": false,
+      "startedAt": "2026-10-22T10:02:00Z",
+      "completedAt": "2026-10-22T10:40:00Z",
+      "durationMs": 2280000,
+      "coverage": { "state": "complete", "scope": { "unit": "restore", "total": 1, "inspected": 1, "skipped": 0, "timedOut": 0, "failed": 0 }, "fraction": 1 },
+      "findings": [],
+      "measurements": [
+        { "name": "restore.job.started", "value": "2026-10-22T10:02:00Z", "unit": "utc", "source": "platform", "observedAt": "2026-10-22T10:40:00Z" },
+        { "name": "restore.job.completed", "value": "2026-10-22T10:40:00Z", "unit": "utc", "source": "platform", "observedAt": "2026-10-22T10:40:00Z" }
+      ]
+    }
+  ],
+  "targets": [
+    { "workload": "drill", "rto": "30m", "rpo": "1h" }
+  ]
+}

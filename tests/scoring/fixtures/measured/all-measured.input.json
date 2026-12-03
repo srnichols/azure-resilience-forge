@@ -1,0 +1,40 @@
+{
+  "description": "Every clock measured. T0 is the Forge timer; the platform supplies the data-ready and recovery-point times; the application clock comes from a functional module. Targets given in the short form (1h) and the ISO form (PT45M).",
+  "results": [
+    {
+      "schemaVersion": "2.0",
+      "stage": "restore",
+      "module": { "id": "restore-provider", "version": "1.0.0", "class": "restore-provider", "maturity": "ga", "sources": [] },
+      "mode": "advisory",
+      "required": false,
+      "startedAt": "2026-10-22T10:00:00Z",
+      "completedAt": "2026-10-22T10:25:10Z",
+      "durationMs": 1510000,
+      "coverage": { "state": "complete", "scope": { "unit": "restore", "total": 1, "inspected": 1, "skipped": 0, "timedOut": 0, "failed": 0 }, "fraction": 1 },
+      "findings": [],
+      "measurements": [
+        { "name": "restore.requested", "value": "2026-10-22T10:00:00Z", "unit": "utc", "source": "forge-timer", "observedAt": "2026-10-22T10:00:00Z" },
+        { "name": "restore.data.ready", "value": "2026-10-22T10:25:00Z", "unit": "utc", "source": "platform", "observedAt": "2026-10-22T10:25:10Z" },
+        { "name": "restore.recoverypoint.created", "value": "2026-10-22T09:30:00Z", "unit": "utc", "source": "platform", "observedAt": "2026-10-22T10:00:05Z" }
+      ]
+    },
+    {
+      "schemaVersion": "2.0",
+      "stage": "functional",
+      "module": { "id": "functional-probes", "version": "1.0.0", "class": "functional-test", "maturity": "ga", "sources": [] },
+      "mode": "advisory",
+      "required": false,
+      "startedAt": "2026-10-22T10:25:30Z",
+      "completedAt": "2026-10-22T10:40:00Z",
+      "durationMs": 870000,
+      "coverage": { "state": "complete", "scope": { "unit": "probe", "total": 2, "inspected": 2, "skipped": 0, "timedOut": 0, "failed": 0 }, "fraction": 1 },
+      "findings": [],
+      "measurements": [
+        { "name": "app.ready", "value": "2026-10-22T10:40:00Z", "unit": "utc", "source": "forge-timer", "observedAt": "2026-10-22T10:40:00Z" }
+      ]
+    }
+  ],
+  "targets": [
+    { "workload": "drill", "rto": "PT45M", "rpo": "1h" }
+  ]
+}

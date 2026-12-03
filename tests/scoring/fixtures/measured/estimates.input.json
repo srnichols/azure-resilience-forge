@@ -1,0 +1,31 @@
+{
+  "description": "Estimates enter only through the estimates input and never outrank a measurement. RTO-data is measured, so its estimate (5 s) is ignored; RTO-app and the RPO have no measurement and take the drill-level estimates. The rto target is compared with the measured RTO-data and not with the RTO-app estimate. The workload web has an RPO estimate of its own, which wins for web and is over its target.",
+  "results": [
+    {
+      "schemaVersion": "2.0",
+      "stage": "restore",
+      "module": { "id": "restore-provider", "version": "1.0.0", "class": "restore-provider", "maturity": "ga", "sources": [] },
+      "mode": "advisory",
+      "required": false,
+      "startedAt": "2026-10-22T10:00:00Z",
+      "completedAt": "2026-10-22T10:10:00Z",
+      "durationMs": 600000,
+      "coverage": { "state": "complete", "scope": { "unit": "restore", "total": 1, "inspected": 1, "skipped": 0, "timedOut": 0, "failed": 0 }, "fraction": 1 },
+      "findings": [],
+      "measurements": [
+        { "name": "restore.requested", "value": "2026-10-22T10:00:00Z", "unit": "utc", "source": "forge-timer", "observedAt": "2026-10-22T10:00:00Z" },
+        { "name": "restore.data.ready", "value": "2026-10-22T10:10:00Z", "unit": "utc", "source": "platform", "observedAt": "2026-10-22T10:10:00Z" }
+      ]
+    }
+  ],
+  "estimates": [
+    { "clock": "rtoApp", "valueSeconds": 1200 },
+    { "clock": "rtoData", "valueSeconds": 5 },
+    { "clock": "rpo", "valueSeconds": 3000 },
+    { "clock": "rpo", "valueSeconds": 4000, "workload": "web" }
+  ],
+  "targets": [
+    { "workload": "drill", "rto": "30m", "rpo": "1h" },
+    { "workload": "web", "rto": "30m", "rpo": "1h" }
+  ]
+}

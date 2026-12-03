@@ -1,0 +1,18 @@
+{
+  "schemaVersion": "1.0",
+  "t0": null,
+  "clocks": {
+    "rtoData": { "valueSeconds": null, "source": "none", "confidence": "none", "bound": "none", "reason": "not-measured" },
+    "rtoApp": { "valueSeconds": null, "source": "none", "confidence": "none", "bound": "none", "reason": "not-measured" },
+    "rpo": { "valueSeconds": null, "source": "none", "confidence": "none", "bound": "none", "reason": "not-measured" }
+  },
+  "comparison": [
+    { "workload": "w-age", "metric": "rpo", "basis": "rpo", "targetSeconds": 1800, "valueSeconds": 1200, "verdict": "met", "source": "platform", "confidence": "high", "bound": "exact" },
+    { "workload": "w-pair", "metric": "rpo", "basis": "rpo", "targetSeconds": 1800, "valueSeconds": 1800, "verdict": "met", "source": "forge-timer", "confidence": "medium", "bound": "exact" },
+    { "workload": "w-repl", "metric": "rpo", "basis": "rpo", "targetSeconds": 600, "valueSeconds": 540, "verdict": "met", "source": "platform", "confidence": "high", "bound": "exact" }
+  ],
+  "drill": {
+    "rto": null,
+    "rpo": { "workload": "w-pair", "metric": "rpo", "basis": "rpo", "targetSeconds": 1800, "valueSeconds": 1800, "verdict": "met", "source": "forge-timer", "confidence": "medium", "bound": "exact" }
+  }
+}
