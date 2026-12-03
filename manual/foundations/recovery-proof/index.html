@@ -81,7 +81,7 @@
 <tr>
 <td>Measured recovery time and recovery point</td>
 <td>Forge measures the application recovery time and the age of the restored data, and compares them with your recovery time objective (RTO) and recovery point objective (RPO) targets.</td>
-<td>In development. The measuring and scoring code is in project source and off by default. No live measurement has been recorded.</td>
+<td>In development. The code that computes the recovery times from clock readings, compares them with your targets and scores a drill is in the public tree, built and tested offline, and the score engine is off by default. No live measurement has been recorded.</td>
 </tr>
 <tr>
 <td>Checks inside the recovered VM</td>
@@ -91,7 +91,7 @@
 <tr>
 <td>A signed and anchored evidence bundle</td>
 <td>The drill’s results are sealed in a bundle, signed with an Azure Key Vault key, and anchored in Azure Confidential Ledger. A stand-alone verifier accepts the bundle.</td>
-<td>In development. The stand-alone verifier is Planned. See <a href="/azure-resilience-forge/architecture/platform/evidence-and-verification/">Evidence and verification</a>.</td>
+<td>In development. The stand-alone verifier is implemented in project source and tested offline; it isn’t in the public tree yet. See <a href="/azure-resilience-forge/architecture/platform/evidence-and-verification/">Evidence and verification</a>.</td>
 </tr>
 <tr>
 <td>Zero orphaned resources</td>

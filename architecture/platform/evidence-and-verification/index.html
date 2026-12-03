@@ -118,7 +118,7 @@
 <td>Verify</td>
 <td>Support offline checks of the file hashes, the signature against a key thumbprint that you pin, and the ledger receipt against the ledger’s service certificate.</td>
 <td>None</td>
-<td>In development. A stand-alone verifier is Planned.</td>
+<td>In development. A stand-alone verifier is implemented in project source and tested offline; it isn’t in the public tree yet.</td>
 </tr>
 </tbody>
 </table>
@@ -159,7 +159,7 @@
 <ul>
 <li><strong>Live validation.</strong> The chain has been tested offline. A bounded live run with a real export, a real signature, and an entry in a disposable ledger hasn’t happened yet.</li>
 <li><strong>Automatic packs.</strong> A drill doesn’t create an evidence pack by itself. An operator runs the pack after a drill, and the pack script isn’t in the public tree yet.</li>
-<li><strong>A stand-alone verifier.</strong> Today the offline check uses Forge’s own PowerShell modules. A single script that uses no Forge code, so that an auditor doesn’t have to trust Forge to check Forge, is planned.</li>
+<li><strong>A stand-alone verifier.</strong> Today the offline check in the public tree uses Forge’s own PowerShell modules. A single script that uses no Forge code, so that an auditor doesn’t have to trust Forge to check Forge, is in development: it’s implemented in project source and tested offline, and it isn’t in the public tree yet.</li>
 <li><strong>Portal and MCP views of a bundle.</strong> The control plane doesn’t read bundles yet. <code dir="auto">dr_run_evidence</code> returns what a drill recorded, and its evidence-bundle pointer is empty because no evidence index exists. See <a href="/azure-resilience-forge/architecture/reference/interfaces/#validation-tools">Interfaces</a>.</li>
 <li><strong>Control mappings.</strong> The catalog names its Microsoft sources and holds few control mappings. A framework with no Microsoft source is labelled so.</li>
 <li><strong>Compliance.</strong> Forge doesn’t certify anything, and it doesn’t state that a framework has been attained.</li>
