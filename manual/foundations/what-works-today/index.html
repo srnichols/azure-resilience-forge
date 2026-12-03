@@ -98,7 +98,7 @@
 <tr>
 <td>Look around the operations portal</td>
 <td>The .NET 10 SDK and about 10 minutes. No Azure subscription.</td>
-<td>A running portal with sample data, the public release’s 55 MCP tools, GraphQL, events, and scan-surface views. The implemented source pending import has 63 tools in 15 domains. <a href="/azure-resilience-forge/manual/get-started/explore-the-portal/">Try Forge in 10 minutes</a>.</td>
+<td>A running portal with sample data, the public release’s 63 MCP tools in 15 domains, GraphQL, events, scan-surface views, the scenario picker, and the Recoverability page. <a href="/azure-resilience-forge/manual/get-started/explore-the-portal/">Try Forge in 10 minutes</a>.</td>
 <td>Yes</td>
 </tr>
 <tr>
@@ -118,6 +118,12 @@
 <td>The control plane and a saved manifest.</td>
 <td>Bounded <code dir="auto">spec.modules</code> validation, Forge Cell type defaults, resolved scan-module entries, skip reasons, and a Designer snippet. <a href="/azure-resilience-forge/manual/reference/manifest-schema/#scan-modules-in-the-manifest">Manifest schema</a>.</td>
 <td>Yes</td>
+</tr>
+<tr>
+<td>Print what a drill would run</td>
+<td>PowerShell 7.4 or later.</td>
+<td>The plan scripts <code dir="auto">Get-ScanPlan.ps1</code>, <code dir="auto">Get-StagePlan.ps1</code> and <code dir="auto">Get-ScenarioPlan.ps1</code> print which scan and stage modules a drill would run for a Forge Cell type, which it would skip and why, and the plan and diff of a scenario template. They read the catalogs and the files you give them, create no folder, and call no Azure API of their own. A module that is switched on but has no script reports <code dir="auto">not-implemented</code>; the scripts of the scan modules and of all but two of the other stage modules are a later import. Built and tested offline, not yet validated live.</td>
+<td>Yes. The resolvers, orchestrators and plan scripts are in <code dir="auto">src/scripts/dr-pipeline</code>. The drill driver and most module scripts are a later import.</td>
 </tr>
 <tr>
 <td>Read recorded drill rows</td>
@@ -145,7 +151,7 @@
 <li>Check a recovery with a signed, anchored evidence bundle. The evidence chain is in development, and its live validation hasn’t run.</li>
 <li>Use Forge for production recovery.</li>
 </ul>
-<p>The public release contains the control-plane deployment, its small development data-plane entry point, and the control-plane application. The larger Forge Cell, pipeline, plug-in, and Sentinel source sets are added through reviewed imports; a page that says “project source” is describing work outside this release tree, not a command you can run here.</p>
+<p>The public release contains the control-plane deployment, its small development data-plane entry point, the control-plane application, and the PowerShell resolvers, orchestrators and plan scripts of the drill pipeline (<code dir="auto">src/scripts/dr-pipeline</code>). The larger Forge Cell, the rest of the pipeline, and the plug-in and Sentinel source sets are added through reviewed imports; a page that says “project source” is describing work outside this release tree, not a command you can run here.</p>
 <div class="sl-heading-wrapper level-h2"><h2 id="which-workloads">Which workloads</h2><a class="sl-anchor-link" href="#which-workloads"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “Which workloads”</span></a></div>
 <p>Forge is designed to restore and validate a range of workloads. The recovery proof starts with one: a Linux virtual machine that runs a simple web application and is protected by Azure Backup. For virtual machines and managed disks, the Forge Cell infrastructure is in development and a real backup restore hasn’t been validated. File shares, databases on virtual machines, and Kubernetes workloads are planned. Microsoft 365 data, physical servers, and Azure PaaS services are future. <a href="/azure-resilience-forge/architecture/patterns/workload-coverage/">Workload coverage</a> has the detail.</p>
 <div class="sl-heading-wrapper level-h2"><h2 id="how-far-along-each-part-is">How far along each part is</h2><a class="sl-anchor-link" href="#how-far-along-each-part-is"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “How far along each part is”</span></a></div>
@@ -169,7 +175,7 @@
 <tr>
 <td>Validation drill pipeline (PowerShell)</td>
 <td>In development</td>
-<td>The six-stage project-source driver has been exercised with mock backup behavior. Its deploy and cleanup ends ran in a test subscription, but restored-data stages and scores were simulated. The full scripts, including stage modules and restore providers, remain pending public import.</td>
+<td>The six-stage project-source driver has been exercised with mock backup behavior. Its deploy and cleanup ends ran in a test subscription, but restored-data stages and scores were simulated. The drill driver, the six stage scripts, the restore providers and most module scripts remain pending public import. The public tree (<code dir="auto">src/scripts/dr-pipeline</code>) includes the scan, stage and scenario resolvers, the scan and stage orchestrators, the manifest extension validator, two stage modules and three plan scripts, all built and tested offline and not yet validated live.</td>
 </tr>
 <tr>
 <td>Scan modules</td>
@@ -179,7 +185,7 @@
 <tr>
 <td>Stage modules and restore providers</td>
 <td>In development</td>
-<td>The deploy, restore, scan, and score stages of the project-source drill can run switchable modules. The integrity and functional stages still call the plug-in until their modules are built. Stage 2 has provider adapters and cleanup handlers for several Azure recovery paths, all tested offline; the provider framework is fail-closed and role/scoped. Live end-to-end restore acceptance is not complete, and the source isn’t imported publicly.</td>
+<td>The deploy, restore, scan, and score stages of the project-source drill can run switchable modules. The integrity and functional stages still call the plug-in until their modules are built. Stage 2 has provider adapters and cleanup handlers for several Azure recovery paths, all tested offline; the provider framework is fail-closed and role/scoped. Live end-to-end restore acceptance is not complete. The restore providers and most module scripts aren’t imported publicly. The stage-profile resolver, the stage orchestrator and two stage modules are in the public tree, built and tested offline and not yet validated live.</td>
 </tr>
 <tr>
 <td>Integrity checks inside the recovered environment</td>
@@ -199,7 +205,7 @@
 <tr>
 <td>Control plane and operations portal (.NET)</td>
 <td>Preview</td>
-<td>Public source includes the operations portal, GraphQL API, MCP server with 55 tools in 12 domains, WebSocket events, 16 scan descriptors, scan-profile validation/resolution, drill scan coverage, and fail-closed role and persistence wiring. Demo mode uses in-memory sample data. The implemented 63-tool, 15-domain source with stage, scenario, protection, and recoverability surfaces is pending public import. Live Cosmos restart/scale-out, customer-delegated authorization, and production sign-in acceptance remain release gates.</td>
+<td>Public source includes the operations portal, GraphQL API, MCP server with 63 tools in 15 domains, WebSocket events, 16 scan descriptors, scan-profile validation/resolution, drill scan coverage, and fail-closed role and persistence wiring. Demo mode uses in-memory sample data. Eight of the 63 tools, the stage, scenario, protection, run-evidence, and recoverability tools, are In development: see the scenario and recoverability row below. Live Cosmos restart/scale-out, customer-delegated authorization, and production sign-in acceptance remain release gates.</td>
 </tr>
 <tr>
 <td>Recorded drill-results reader</td>
@@ -209,7 +215,7 @@
 <tr>
 <td>Manifests and scan-profile surfaces</td>
 <td>Preview</td>
-<td>The public control plane accepts saved manifests, validates <code dir="auto">spec.modules</code>, resolves Forge Cell type defaults plus overrides, and exposes the result in GraphQL, MCP, and the Manifest Designer. It doesn’t run the absent public PowerShell pipeline.</td>
+<td>The public control plane accepts saved manifests, validates <code dir="auto">spec.modules</code>, resolves Forge Cell type defaults plus overrides, and exposes the result in GraphQL, MCP, and the Manifest Designer. It doesn’t run a drill; the public PowerShell holds the resolvers, the orchestrators and the plan scripts, not the drill driver.</td>
 </tr>
 <tr>
 <td>Microsoft Sentinel content</td>
@@ -244,7 +250,7 @@
 <tr>
 <td>Scenario templates and Recoverability dashboard</td>
 <td>In development</td>
-<td>The project-source implementation validates five scenario templates, previews a diff, a plan, and cost meters (what is metered, never a price), and reads recorded score, RTO/RPO, stage results, and protection-posture values without source fallback. The portal still uses sample data, and the complete source is pending public import.</td>
+<td>The public release validates five scenario templates, previews a diff, a plan, and cost meters (what is metered, never a price), and reads recorded score, RTO/RPO, stage results, and protection-posture values without source fallback. Its surfaces are eight read-only MCP tools, seven GraphQL fields, the scenario picker of the Manifest Designer, and the Recoverability page. The portal still uses sample data. Built and tested offline, not yet validated live.</td>
 </tr>
 <tr>
 <td>Resiliency in Azure signal</td>
