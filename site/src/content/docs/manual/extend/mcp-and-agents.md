@@ -18,7 +18,7 @@ Forge also exposes GraphQL at `/graphql`, WebSocket events at `/ws/events`, and 
 
 ## MCP surface
 
-The public preview release runs the 55-tool, 12-domain catalog. The implemented project source pending public import registers **63 tools in 15 domains** through `platform_capabilities` (read 2026-12-01). The table below describes that implemented catalog; the new stage, scenario, protection, and recorded-result tools are therefore marked **In development** until the source import lands.
+The public preview release registers **63 tools in 15 domains**. `platform_capabilities` counts the tools that the server registered, so it reports the same figures. The table below describes that catalog. The stage, scenario, protection, and recorded-result tools are **In development**: they are built and tested offline and not yet validated live.
 
 | Domain | Tools | Example purpose |
 | --- | ---: | --- |
@@ -38,7 +38,7 @@ The public preview release runs the 55-tool, 12-domain catalog. The implemented 
 | `forensics` | 1 | Support forensic investigation actions |
 | `workflow` | 6 | Run composite onboarding, drill, incident, health, drift, and plug-in workflows |
 
-The scan additions are `scan_module_list`, `scan_module_get`, `scan_profile_resolve`, and `dr_scan_coverage`. The implemented-source additions are `stage_module_list`, `stage_module_get`, `stage_profile_resolve`, `scenario_list`, `scenario_resolve`, `protection_posture_get`, `dr_run_evidence`, and `dr_recoverability_list`. They are read-only: they use checked-in catalog data or one selected results source, which is sample data or the Log Analytics workspace that you configured. They never start a drill, and they never change Azure, a manifest, or a control-plane store. A workspace read never falls back to sample data. `dr_run_evidence` returns what a drill recorded, not a signed evidence bundle: its bundle pointer stays empty until an evidence index exists.
+The scan additions are `scan_module_list`, `scan_module_get`, `scan_profile_resolve`, and `dr_scan_coverage`. The stage, scenario, protection, and results additions are `stage_module_list`, `stage_module_get`, `stage_profile_resolve`, `scenario_list`, `scenario_resolve`, `protection_posture_get`, `dr_run_evidence`, and `dr_recoverability_list`. They are read-only: they use checked-in catalog data or one selected results source, which is sample data or the Log Analytics workspace that you configured. They never start a drill, and they never change Azure, a manifest, or a control-plane store. A workspace read never falls back to sample data. `dr_run_evidence` returns what a drill recorded, not a signed evidence bundle: its bundle pointer stays empty until an evidence index exists.
 
 Workflow tools include `workflow_full_onboarding`, `workflow_dr_drill`, `workflow_incident_response`, `workflow_health_audit`, `workflow_drift_remediation`, and `workflow_plugin_rollout`.
 

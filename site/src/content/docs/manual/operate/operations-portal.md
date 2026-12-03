@@ -104,7 +104,7 @@ To see the Pipeline view during a drill, see [Your first validation drill](/azur
 
 ### Scenario and recoverability previews
 
-**In development.** The project-source Manifest Designer includes a scenario template picker that previews applicability, module changes, conflicts, prerequisites, and cost meters before it offers a snippet. It doesn't change the manifest. The **Recoverability dashboard** and its detail blade show recorded score, score version, overall result, and measured RTO/RPO from the selected source. The public preview release still shows sample data; the full source is pending import.
+**In development.** The Manifest Designer includes a scenario template picker that previews applicability, module changes, conflicts, prerequisites, and cost meters before it offers a snippet. It doesn't change the manifest. The **Recoverability dashboard** and its detail blade show recorded score, score version, overall result, and measured RTO/RPO from the selected source. The public preview release still shows sample data. Both are built and tested offline and not yet validated live.
 
 The source badge remains part of the view. Workspace mode has no fallback to demo workloads, and a read failure is unavailable rather than an empty success. The optional Grafana dashboard is an importable file. Power BI is a link to a report the customer configures; no report is embedded.
 

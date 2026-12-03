@@ -48,7 +48,7 @@ MCP is the agent-first interface for Forge. It lets tools such as GitHub Copilot
 
 The preview MCP endpoint is `/mcp`. It uses the stateless Streamable HTTP transport: the server keeps no client sessions, so any control-plane replica can serve any request, and responses can stream as server-sent events within a single HTTP response. Tool metadata is available through normal MCP tool discovery. The generated Forge discovery document at `/.well-known/forge.json` lists the control-plane endpoints, while detailed capability metadata is returned by the `platform_capabilities` tool.
 
-The public release currently exposes 55 tools in 12 domains. The implemented 63-tool, 15-domain source catalog is pending public import and is marked In development below.
+The public release exposes 63 tools in 15 domains. `platform_capabilities` counts the tools that the server registered. The stage, scenario, protection, run-evidence, and recoverability tools are marked In development below.
 
 ### Tool conventions
 
@@ -181,7 +181,7 @@ GraphQL is the typed application interface used by the portal and automation cli
 | Plug-ins | `getPlugins`, `getPluginHealth`, `getPluginAudit` |
 | Recovery | `getRecoveryStatus`, `getRestorePoints` |
 
-The stage, scenario, protection posture, run evidence, and recoverability queries are In development and pending public import, like the MCP tools above.
+The stage, scenario, protection posture, run evidence, and recoverability queries are In development, like the MCP tools above.
 
 ### Mutations and subscriptions
 
