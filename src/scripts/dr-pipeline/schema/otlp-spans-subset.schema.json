@@ -1,0 +1,156 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/srnichols/azure-resilience-forge/main/src/scripts/dr-pipeline/schema/otlp-spans-subset.schema.json",
+  "title": "Forge OTLP/JSON spans subset",
+  "description": "The closed OTLP/JSON span subset emitted by the optional Forge evidence format module.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["resourceSpans"],
+  "properties": {
+    "resourceSpans": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 1,
+      "items": { "$ref": "#/$defs/resourceSpans" }
+    }
+  },
+  "$defs": {
+    "hex32": {
+      "type": "string",
+      "pattern": "^(?!0{32}$)[0-9a-f]{32}$"
+    },
+    "hex16": {
+      "type": "string",
+      "pattern": "^(?!0{16}$)[0-9a-f]{16}$"
+    },
+    "unixNano": {
+      "type": "string",
+      "pattern": "^[0-9]{1,19}$"
+    },
+    "attribute": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key", "value"],
+      "properties": {
+        "key": {
+          "enum": [
+            "forge.run.id",
+            "forge.cell.type",
+            "forge.stage",
+            "forge.module.id",
+            "forge.coverage.state"
+          ]
+        },
+        "value": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["stringValue"],
+          "properties": {
+            "stringValue": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            }
+          }
+        }
+      }
+    },
+    "attributes": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 5,
+      "items": { "$ref": "#/$defs/attribute" },
+      "allOf": [
+        { "contains": { "type": "object", "required": ["key"], "properties": { "key": { "const": "forge.run.id" } } } },
+        { "contains": { "type": "object", "required": ["key"], "properties": { "key": { "const": "forge.cell.type" } } } }
+      ],
+      "uniqueItems": true
+    },
+    "resource": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["attributes"],
+      "properties": {
+        "attributes": { "$ref": "#/$defs/attributes" }
+      }
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "version"],
+      "properties": {
+        "name": { "const": "forge.evidence-formats" },
+        "version": { "const": "1.0.0" }
+      }
+    },
+    "status": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code"],
+      "properties": {
+        "code": {
+          "type": "integer",
+          "enum": [0, 1, 2]
+        }
+      }
+    },
+    "span": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "traceId",
+        "spanId",
+        "name",
+        "kind",
+        "startTimeUnixNano",
+        "endTimeUnixNano",
+        "attributes",
+        "status"
+      ],
+      "properties": {
+        "traceId": { "$ref": "#/$defs/hex32" },
+        "spanId": { "$ref": "#/$defs/hex16" },
+        "parentSpanId": { "$ref": "#/$defs/hex16" },
+        "name": {
+          "type": "string",
+          "pattern": "^(stage|module):[a-z0-9][a-z0-9.-]{0,127}$"
+        },
+        "kind": {
+          "type": "integer",
+          "const": 1
+        },
+        "startTimeUnixNano": { "$ref": "#/$defs/unixNano" },
+        "endTimeUnixNano": { "$ref": "#/$defs/unixNano" },
+        "attributes": { "$ref": "#/$defs/attributes" },
+        "status": { "$ref": "#/$defs/status" }
+      }
+    },
+    "scopeSpans": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["scope", "spans"],
+      "properties": {
+        "scope": { "$ref": "#/$defs/scope" },
+        "spans": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/span" }
+        }
+      }
+    },
+    "resourceSpans": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["resource", "scopeSpans"],
+      "properties": {
+        "resource": { "$ref": "#/$defs/resource" },
+        "scopeSpans": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1,
+          "items": { "$ref": "#/$defs/scopeSpans" }
+        }
+      }
+    }
+  }
+}
