@@ -69,10 +69,10 @@ Four scan modules exist, and twelve more are planned.
 | Azure Backup threat detection | Reads the threat-detection verdict of each virtual machine restore point. It never turns the feature on. | Off, because the Azure feature is in preview. |
 | Microsoft Defender Threat Intelligence | Matches file hashes from the restored data against Microsoft Defender Threat Intelligence indicators. | On, as advisory. Off for Analytics Twins. |
 
-The scan profile resolver, the plan script `Get-ScanPlan.ps1` that prints the preview described above, and the scan orchestrator that runs the enabled modules in one process and builds the gate outcome are in the public tree, in `src/scripts/dr-pipeline` (`lib/ScanProfile.psm1` and `lib/ScanOrchestrator.psm1`). They are built and tested offline and not yet validated live. The scan module scripts themselves are not in the public tree yet.
+The scan profile resolver, the plan script `Get-ScanPlan.ps1` that prints the preview described above, and the scan orchestrator that runs the enabled modules in one process and builds the gate outcome are in the public tree, in `src/scripts/dr-pipeline` (`lib/ScanProfile.psm1` and `lib/ScanOrchestrator.psm1`). So are the scripts of the four modules, in `src/scripts/dr-pipeline/scan-engines`, with the two query libraries that they use (`lib/ScanQuery.psm1` and `lib/ScanThreatIntel.psm1`). All of it is built and tested offline and not yet validated live. The twelve planned modules have no script yet.
 
 :::caution[What has run]
-The scan modules are tested on recorded answers. They have run against Azure once, in a reduced check on a disposable account: read-only calls and one scan of a clean file. No malware detection has been verified. A drill still restores through the mock plug-in, which records no references to restored data, so the modules that read restored data answer `unavailable` in a drill today.
+The scan modules are tested offline against hand-written replies that have the shape of what the services answer and hold invented values. Their code was written against what live services answered to manual reads, and no recording of those reads is in the repository. No scan module has been validated live, and no malware detection has been verified. A drill still restores through the mock plug-in, which records no references to restored data, so the modules that read restored data answer `unavailable` in a drill today.
 :::
 
 ## Stage modules and restore providers
@@ -165,7 +165,7 @@ The confidence values in the current public preview still come from the control 
 
 ## Evidence after the score
 
-After stage 6, an operator can run the evidence pack. It's designed to seal the drill's results in a bundle, keep them in storage with a time-based retention policy, sign the bundle's hash with an Azure Key Vault key, and anchor it in Azure Confidential Ledger. It's in development, it doesn't run automatically after a drill, and its live validation hasn't run. [Evidence and verification](/azure-resilience-forge/architecture/platform/evidence-and-verification/) has the detail.
+After stage 6, an operator can run the evidence pack. It's designed to seal the drill's results in a bundle, keep them in storage with a time-based retention policy, sign the bundle's hash with an Azure Key Vault key, and anchor it in Azure Confidential Ledger. It's in development, it doesn't run automatically after a drill, and its live validation hasn't run. The evidence libraries and the ten `score` stage modules that write, seal and check the evidence of a drill are in the public tree, in `src/scripts/dr-pipeline`, built and tested offline and not yet validated live. The evidence pack script and the stand-alone verifier aren't in the public tree yet. [Evidence and verification](/azure-resilience-forge/architecture/platform/evidence-and-verification/) has the detail.
 
 ## Project-source drift detection
 

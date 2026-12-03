@@ -59,7 +59,7 @@ The `spec.modules` map switches the modules of a Forge Cell. An entry for a scan
 
 The public control plane extracts and validates scan entries wherever it reads a saved manifest. It resolves the Forge Cell type defaults, applies `spec.modules` overrides, and rejects entries that break the scan-module rules. The Manifest Designer, GraphQL, and `scan_profile_resolve` MCP tool all use that same resolution path.
 
-The public release doesn't include the PowerShell drill driver or the scan module scripts; it holds the resolvers, the scan orchestrator and the plan scripts, built and tested offline and not yet validated live. In the upstream drill driver, a resolved profile still has to be passed to Stage 4 with `-ScanProfilePath`; manifest resolution in the control plane doesn't execute a scan. See [scan modules](/azure-resilience-forge/manual/foundations/drill-pipeline/#scan-modules).
+The public release doesn't include the PowerShell drill driver; it holds the resolvers, the scan orchestrator, the plan scripts and the scripts of four scan modules, built and tested offline and not yet validated live. In the upstream drill driver, a resolved profile still has to be passed to Stage 4 with `-ScanProfilePath`; manifest resolution in the control plane doesn't execute a scan. See [scan modules](/azure-resilience-forge/manual/foundations/drill-pipeline/#scan-modules).
 
 ## Schema and template files
 
