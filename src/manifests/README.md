@@ -1,6 +1,6 @@
 # Forge Manifest Contract Subset
 
-This public release contains the manifest scan-module contract, the stage-module descriptors and the scenario templates used by the Forge control plane. It is intentionally narrower than the full product manifest design.
+This public release contains the manifest scan-module contract, the schema of the optional manifest sections that the stage modules add, the stage-module descriptors and the scenario templates used by the Forge control plane. It is intentionally narrower than the full product manifest design.
 
 ## Shipped Files
 
@@ -23,6 +23,7 @@ src/manifests/
 |       `-- <stage>/<stage-module descriptors>.json
 `-- schema/
     |-- bcdr-manifest.schema.json
+    |-- manifest-extension.schema.json
     |-- scan-engine-descriptor.schema.json
     |-- scan-module-entry.schema.json
     |-- scenario-template.schema.json
@@ -39,6 +40,7 @@ There are no recovery-cell templates, provider manifests, agent-state schemas, r
 | [`scan-module-entry.schema.json`](schema/scan-module-entry.schema.json) | Validates one `spec.modules` entry: `enabled`, `mode`, `required`, and module-specific `options`. |
 | [`scan-engine-descriptor.schema.json`](schema/scan-engine-descriptor.schema.json) | Validates the identity, status, class, defaults, prerequisites, billing, egress, roles, and documentation metadata of a scan-module descriptor. |
 | [`bcdr-manifest.schema.json`](schema/bcdr-manifest.schema.json) | Partially validates only the scan-module block of a BCDR manifest. The full manifest schema is not implemented here. |
+| [`manifest-extension.schema.json`](schema/manifest-extension.schema.json) | Validates the optional sections that the stage modules add to a manifest: `spec.source.backupProvider`, `spec.restore`, `spec.validation.integrity`, `.functional` and `.testPacks`, `spec.recovery.blueprint`, `spec.evidence`, `spec.schedule` and `spec.scenario`. Each added section is closed and the rest of a manifest stays open. `Test-ManifestExtension` in `src/scripts/dr-pipeline/lib/ManifestExtension.psm1` is the validator that gives a message for each error. |
 | [`stage-module-entry.schema.json`](schema/stage-module-entry.schema.json) | Validates one entry of a stage module in `spec.modules` or in a stage profile; the shape is that of a scan-module entry. |
 | [`stage-module-descriptor.schema.json`](schema/stage-module-descriptor.schema.json) | Validates a stage-module descriptor: the scan descriptor plus its stage, class, maturity, native flag, parity tags, reasons, licence, and tool. |
 | [`scenario-template.schema.json`](schema/scenario-template.schema.json) | Validates a scenario template: a bounded overlay of module entries per stage for a named recovery or validation purpose. |
