@@ -1,0 +1,35 @@
+{
+  "apiVersion": "bcdr/v1",
+  "kind": "CellManifest",
+  "metadata": {
+    "name": "example-cell-01",
+    "customer": "contoso",
+    "tier": "gold",
+    "created": "2026-03-29"
+  },
+  "spec": {
+    "source": {
+      "production": "prod-example-rg",
+      "backupProvider": "azure-backup"
+    },
+    "validation": {
+      "schedule": "weekly",
+      "smokeTests": ["ad-login", "sql-query"],
+      "integrity": {
+        "example-integrity-check": {
+          "enabled": true,
+          "mode": "gate",
+          "required": true,
+          "options": { "depth": 2 }
+        }
+      },
+      "functional": {
+        "example-functional-test": { "enabled": false }
+      },
+      "testPacks": [
+        { "id": "example-pack", "version": "v 1" },
+        { "id": "other-pack" }
+      ]
+    }
+  }
+}

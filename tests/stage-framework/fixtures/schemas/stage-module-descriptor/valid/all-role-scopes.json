@@ -1,0 +1,45 @@
+{
+  "id": "example-restore-provider",
+  "displayName": "Example restore provider",
+  "tier": "P1",
+  "group": "azure-backup-restore",
+  "status": "in-development",
+  "stage": "restore",
+  "class": "restore-provider",
+  "maturity": "ga",
+  "native": true,
+  "appliesTo": ["vm-disk"],
+  "verdictSource": "control-plane",
+  "weight": 0,
+  "prerequisites": [
+    { "id": "target-vnet", "kind": "network", "description": "The twin network is readable and lies in the twin resource group" }
+  ],
+  "defaults": {
+    "byCellType": {
+      "validation-twin": { "enabled": true, "mode": "advisory", "required": false },
+      "recovery-twin-ephemeral": { "enabled": true, "mode": "gate", "required": true },
+      "recovery-twin-persistent": { "enabled": true, "mode": "gate", "required": true },
+      "forensic": { "enabled": true, "mode": "gate", "required": true },
+      "analytics": { "enabled": false, "mode": "advisory", "required": false }
+    }
+  },
+  "options": {
+    "defaults": { "timeoutMinutes": 120 },
+    "schema": { "type": "object", "additionalProperties": false, "properties": { "timeoutMinutes": { "type": "integer", "minimum": 1, "maximum": 480 } } }
+  },
+  "billing": { "model": "episodic", "unit": "restore", "notes": "Billed for the restored resources while the twin exists" },
+  "egress": [],
+  "identityRoles": [
+    { "kind": "builtin", "name": "Reader", "scope": "twin-rg", "reason": "Read resource state of the twin" },
+    { "kind": "builtin", "name": "Log Analytics Reader", "scope": "workspace", "reason": "Read the drill logs" },
+    { "kind": "builtin", "name": "Reader", "scope": "subscription", "reason": "List the twin resource groups" },
+    { "kind": "builtin", "name": "Backup Reader", "scope": "vault", "reason": "Read the recovery points of the vault" },
+    { "kind": "builtin", "name": "Reader", "scope": "source", "reason": "Read the protected resource" },
+    { "kind": "builtin", "name": "Storage Blob Data Reader", "scope": "storage", "reason": "Read the restored blobs" },
+    { "kind": "builtin", "name": "Key Vault Crypto User", "scope": "key", "reason": "Use the key that encrypts the restored disk" },
+    { "kind": "builtin", "name": "Confidential Ledger Reader", "scope": "ledger", "reason": "Read the attestation ledger" }
+  ],
+  "reasons": ["in-place-only", "shell-incompatible"],
+  "docs": ["S05"],
+  "retires": []
+}

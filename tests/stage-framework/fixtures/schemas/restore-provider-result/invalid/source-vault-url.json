@@ -1,0 +1,33 @@
+{
+  "provider": { "id": "example-restore-provider", "version": "0.1.0", "kind": "native" },
+  "recoveryPoint": {
+    "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-source-example/providers/Microsoft.RecoveryServices/vaults/rsv-example/backupFabrics/Azure/protectionContainers/IaasVMContainer;iaasvmcontainerv2;rg-source-example;vm-source-example/protectedItems/VM;iaasvmcontainerv2;rg-source-example;vm-source-example/recoveryPoints/1103801683491530",
+    "createdAt": "2026-10-22T06:00:00Z",
+    "tier": "snapshot",
+    "tierNative": "InstantRP",
+    "consistency": "crash",
+    "source": "azure-backup"
+  },
+  "requestedAt": "2026-10-22T08:00:00Z",
+  "jobStartedAt": "2026-10-22T08:00:20Z",
+  "jobCompletedAt": "2026-10-22T08:10:12Z",
+  "dataReadyAt": "2026-10-22T08:10:30Z",
+  "restoredRefs": [
+    {
+      "kind": "vm",
+      "shape": "vm-disk",
+      "resourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-twin-example/providers/Microsoft.Compute/virtualMachines/vm-twin-example",
+      "restorePointId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-source-example/providers/Microsoft.RecoveryServices/vaults/rsv-example/backupFabrics/Azure/protectionContainers/IaasVMContainer;iaasvmcontainerv2;rg-source-example;vm-source-example/protectedItems/VM;iaasvmcontainerv2;rg-source-example;vm-source-example/recoveryPoints/1103801683491530",
+      "sourceVaultId": "https://vault-host.example/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-source-example/providers/Microsoft.RecoveryServices/vaults/rsv-example"
+    }
+  ],
+  "cleanupRefs": [
+    {
+      "kind": "vm",
+      "resourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-twin-example/providers/Microsoft.Compute/virtualMachines/vm-twin-example",
+      "createdByRunId": "dr-20261022-0a1b2c3d"
+    }
+  ],
+  "preflight": { "checks": [ { "id": "target-vnet", "state": "pass" } ] },
+  "cost": { "estimatedUsd": 0.25, "unit": "restore" }
+}

@@ -1,0 +1,38 @@
+{
+  "id": "example-restore-provider",
+  "displayName": "Example restore provider",
+  "tier": "P1",
+  "group": "azure-backup-restore",
+  "status": "in-development",
+  "stage": "restore",
+  "class": "restore-provider",
+  "maturity": "ga",
+  "native": true,
+  "appliesTo": ["vm-disk"],
+  "verdictSource": "control-plane",
+  "weight": 0,
+  "prerequisites": [
+    { "id": "target-vnet", "kind": "network", "description": "The twin network is readable and lies in the twin resource group" }
+  ],
+  "defaults": {
+    "byCellType": {
+      "validation-twin": { "enabled": true, "mode": "advisory", "required": false },
+      "recovery-twin-ephemeral": { "enabled": true, "mode": "gate", "required": true },
+      "recovery-twin-persistent": { "enabled": true, "mode": "gate", "required": true },
+      "forensic": { "enabled": true, "mode": "gate", "required": true },
+      "analytics": { "enabled": false, "mode": "advisory", "required": false }
+    }
+  },
+  "options": {
+    "defaults": { "timeoutMinutes": 120 },
+    "schema": { "type": "object", "additionalProperties": false, "properties": { "timeoutMinutes": { "type": "integer", "minimum": 1, "maximum": 480 } } }
+  },
+  "billing": { "model": "episodic", "unit": "restore", "notes": "Billed for the restored resources while the twin exists" },
+  "egress": [],
+  "identityRoles": [
+    { "kind": "builtin", "name": "Reader", "scope": "twin-rg", "reason": "Read resource state of the twin" }
+  ],
+  "reasons": ["in-place-only", "in-place-only"],
+  "docs": ["S05"],
+  "retires": []
+}

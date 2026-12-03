@@ -1,0 +1,62 @@
+{
+  "apiVersion": "bcdr/v1",
+  "kind": "CellManifest",
+  "metadata": {
+    "name": "example-cell-01",
+    "customer": "contoso",
+    "tier": "gold",
+    "created": "2026-03-29",
+    "lastModified": "2026-03-30"
+  },
+  "spec": {
+    "cell": {
+      "region": "eastus",
+      "secondaryRegion": "westus2",
+      "availabilityZones": 3,
+      "tenancy": "dedicated",
+      "recoveryMode": "persistent",
+      "cellSize": "large"
+    },
+    "pairing": {
+      "mode": "warm-standby",
+      "secondaryCellId": "example-cell-02",
+      "syncSchedule": "continuous",
+      "failoverRto": "15m",
+      "autoFailover": false
+    },
+    "modules": {
+      "cell-governance": { "enabled": true },
+      "defender-ti": { "enabled": true, "mode": "gate", "required": false },
+      "partner-ingest": { "enabled": true, "partner": "example-partner" }
+    },
+    "source": {
+      "production": "prod-example-rg",
+      "backupProvider": "azure-backup"
+    },
+    "backupPolicies": [
+      { "name": "gold-tier", "rpo": "1h", "rto": "15m", "targets": ["sql-primary", "app-tier-vms"] }
+    ],
+    "validation": {
+      "schedule": "weekly",
+      "smokeTests": ["ad-login", "sql-query", "app-health-endpoint"],
+      "chaosExperiments": ["network-partition", "vm-kill"]
+    },
+    "health": {
+      "lastValidation": "2026-03-28T14:30:00Z",
+      "lastResult": "pass",
+      "confidenceScore": 94
+    },
+    "compliance": {
+      "frameworks": ["HIPAA", "SOC2"],
+      "dataResidency": "eastus"
+    },
+    "blastRadius": {
+      "scope": "dedicated",
+      "affectedCustomers": ["contoso"]
+    },
+    "futureSection": {
+      "anything": [1, 2, 3],
+      "nested": { "open": true }
+    }
+  }
+}

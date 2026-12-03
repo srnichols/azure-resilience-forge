@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "description": "Oracle for the Azure Backup mapping of the restore-provider-result contract recoveryPoint.consistency (VM recovery points): the recoveryPointType word that the service reports, the consistency of the contract that it gives, and whether the provider adds an info finding that names the word. AppConsistent gives application, CrashConsistent gives crash and FileSystemConsistent gives file-system; any other word gives unknown, with an info finding that names the word. Every comparison is ordinal and case-sensitive.",
+  "cases": [
+    {
+      "name": "app-consistent",
+      "word": "AppConsistent",
+      "consistency": "application",
+      "infoFinding": false
+    },
+    {
+      "name": "crash-consistent",
+      "word": "CrashConsistent",
+      "consistency": "crash",
+      "infoFinding": false
+    },
+    {
+      "name": "file-system-consistent",
+      "word": "FileSystemConsistent",
+      "consistency": "file-system",
+      "infoFinding": false
+    },
+    {
+      "name": "invalid-word",
+      "word": "Invalid",
+      "consistency": "unknown",
+      "infoFinding": true
+    },
+    {
+      "name": "never-seen-word",
+      "word": "QuiescedConsistent",
+      "consistency": "unknown",
+      "infoFinding": true
+    },
+    {
+      "name": "letter-case-differs",
+      "word": "crashconsistent",
+      "consistency": "unknown",
+      "infoFinding": true
+    },
+    {
+      "name": "word-of-the-contract-is-not-a-word-of-the-service",
+      "word": "crash",
+      "consistency": "unknown",
+      "infoFinding": true
+    },
+    {
+      "name": "trailing-newline",
+      "word": "CrashConsistent\n",
+      "consistency": "unknown",
+      "infoFinding": true
+    },
+    {
+      "name": "trailing-space",
+      "word": "CrashConsistent ",
+      "consistency": "unknown",
+      "infoFinding": true
+    },
+    {
+      "name": "turkish-dotless-i",
+      "word": "F\u0131leSystemConsistent",
+      "consistency": "unknown",
+      "infoFinding": true
+    },
+    {
+      "name": "soft-hyphen-inside-word",
+      "word": "Crash\u00ADConsistent",
+      "consistency": "unknown",
+      "infoFinding": true
+    }
+  ]
+}

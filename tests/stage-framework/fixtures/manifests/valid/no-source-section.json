@@ -1,0 +1,22 @@
+{
+  "apiVersion": "bcdr/v1",
+  "kind": "CellManifest",
+  "spec": {
+    "cell": {
+      "availabilityZones": 1,
+      "tenancy": "shared",
+      "recoveryMode": "ephemeral",
+      "cellSize": "standard"
+    },
+    "modules": {
+      "defender-ti": { "enabled": true },
+      "chaos-studio": { "enabled": false },
+      "partner-scan": { "enabled": true, "partner": "example-partner" }
+    },
+    "validation": {
+      "schedule": "quarterly",
+      "smokeTests": ["ad-login", "sql-query"],
+      "autoValidateOnAnomaly": false
+    }
+  }
+}

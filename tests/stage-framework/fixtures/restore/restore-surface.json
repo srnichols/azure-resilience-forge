@@ -1,0 +1,201 @@
+{
+  "schemaVersion": 1,
+  "description": "The pinned surface of the restore contract of the stage-module framework. It is written before any code and the code makes it true, never the other way round: RestoreSurface.Tests.ps1 reads the exports of RestoreProvider.psm1 and ForgeRunTag.psm1 with Assert-ExportedSurface and fails when one differs (an extra, a missing, a renamed, a reordered or a retyped parameter, a flipped mandatory flag, a changed default, validation or allow attribute). Every parameter record holds the eight members of Get-ExportedSurface. A later group that needs another parameter changes the framework and never adds a wrapper.",
+  "modules": {
+    "RestoreProvider.psm1": [
+      "Resolve-RestorePlan",
+      "Invoke-RestoreProvider",
+      "Add-RestoreCleanupRef",
+      "Set-RestoreCleanupProof",
+      "Invoke-RestoreCleanup",
+      "Invoke-CleanupDelete",
+      "Test-RunTagProvenance",
+      "ConvertTo-RestoreModuleResult",
+      "Get-RestoreProtectedGroup"
+    ],
+    "ForgeRunTag.psm1": [
+      "Get-ForgeRunTag",
+      "Test-ForgeRunTag",
+      "Assert-OrchestratedRunId",
+      "Assert-ContainerMetadataName",
+      "ConvertTo-ContainerMetadata"
+    ]
+  },
+  "functions": [
+    {
+      "name": "Resolve-RestorePlan",
+      "module": "RestoreProvider.psm1",
+      "cmdletBinding": {},
+      "parameters": [
+        { "name": "Manifest", "type": "pscustomobject", "mandatory": true, "default": "none", "validateSet": [], "validatePattern": "", "validatePatternOptions": "", "allow": [] },
+        { "name": "Profile", "type": "object[]", "mandatory": true, "default": "none", "validateSet": [], "validatePattern": "", "validatePatternOptions": "", "allow": ["AllowEmptyCollection"] },
+        { "name": "Descriptor", "type": "object[]", "mandatory": false, "default": "@()", "validateSet": [], "validatePattern": "", "validatePatternOptions": "", "allow": [] }
+      ]
+    },
+    {
+      "name": "Invoke-RestoreProvider",
+      "module": "RestoreProvider.psm1",
+      "cmdletBinding": {},
+      "parameters": [
+        { "name": "Plan", "type": "pscustomobject", "mandatory": true, "default": "none", "validateSet": [], "validatePattern": "", "validatePatternOptions": "", "allow": [] },
+        { "name": "Context", "type": "pscustomobject", "mandatory": true, "default": "none", "validateSet": [], "validatePattern": "", "validatePatternOptions": "", "allow": [] },
+        { "name": "ProviderRoot", "type": "string", "mandatory": false, "default": "none", "validateSet": [], "validatePattern": "", "validatePatternOptions": "", "allow": [] }
+      ]
+    },
+    {
+      "name": "Add-RestoreCleanupRef",
+      "module": "RestoreProvider.psm1",
+      "cmdletBinding": {},
+      "parameters": [
+        { "name": "Context", "type": "pscustomobject", "mandatory": true, "default": "none", "validateSet": [], "validatePattern": "", "validatePatternOptions": "", "allow": [] },
+        { "name": "Kind", "type": "string", "mandatory": true, "default": "none", "validateSet": [], "validatePattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*\\z", "validatePatternOptions": "None", "allow": [] },
+        { "name": "ResourceId", "type": "string", "mandatory": true, "default": "none", "validateSet": [], "validatePattern": "", "validatePatternOptions": "", "allow": [] },
+        { "name": "Proof", "type": "hashtable", "mandatory": false, "default": "none", "validateSet": [], "validatePattern": "", "validatePatternOptions": "", "allow": [] }
+      ]
+    },
+    {
+      "name": "Set-RestoreCleanupProof",
+      "module": "RestoreProvider.psm1",
+      "cmdletBinding": {},
+      "parameters": [
+        { "name": "Context", "type": "pscustomobject", "mandatory": true, "default": "none", "validateSet": [], "validatePattern": "", "validatePatternOptions": "", "allow": [] },
+        { "name": "Kind", "type": "string", "mandatory": true, "default": "none", "validateSet": [], "validatePattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*\\z", "validatePatternOptions": "None", "allow": [] },
+        { "name": "ResourceId", "type": "string", "mandatory": true, "default": "none", "validateSet": [], "validatePattern": "", "validatePatternOptions": "", "allow": [] },
+        { "name": "Proof", "type": "hashtable", "mandatory": true, "default": "none", "validateSet": [], "validatePattern": "", "validatePatternOptions": "", "allow": [] }
+      ]
+    },
+    {
+      "name": "Invoke-RestoreCleanup",
+      "module": "RestoreProvider.psm1",
+      "cmdletBinding": { "SupportsShouldProcess": true },
+      "parameters": [
+        { "name": "CleanupRefs", "type": "object[]", "mandatory": true, "default": "none", "validateSet": [], "validatePattern": "", "validatePatternOptions": "", "allow": ["AllowEmptyCollection"] },
+        { "name": "Context", "type": "pscustomobject", "mandatory": true, "default": "none", "validateSet": [], "validatePattern": "", "validatePatternOptions": "", "allow": [] },
+        { "name": "HandlerRoot", "type": "string", "mandatory": false, "default": "none", "validateSet": [], "validatePattern": "", "validatePatternOptions": "", "allow": [] },
+        { "name": "ProtectedResourceGroup", "type": "string[]", "mandatory": false, "default": "none", "validateSet": [], "validatePattern": "", "validatePatternOptions": "", "allow": [] },
+        { "name": "BudgetSeconds", "type": "int", "mandatory": false, "default": "600", "validateSet": [], "validatePattern": "", "validatePatternOptions": "", "allow": [] }
+      ]
+    },
+    {
+      "name": "Invoke-CleanupDelete",
+      "module": "RestoreProvider.psm1",
+      "cmdletBinding": {},
+      "parameters": [
+        { "name": "ResourceId", "type": "string", "mandatory": true, "default": "none", "validateSet": [], "validatePattern": "", "validatePatternOptions": "", "allow": ["AllowEmptyString", "AllowNull"] },
+        { "name": "ApiVersion", "type": "string", "mandatory": true, "default": "none", "validateSet": [], "validatePattern": "", "validatePatternOptions": "", "allow": ["AllowEmptyString", "AllowNull"] },
+        { "name": "Context", "type": "pscustomobject", "mandatory": true, "default": "none", "validateSet": [], "validatePattern": "", "validatePatternOptions": "", "allow": [] }
+      ]
+    },
+    {
+      "name": "Test-RunTagProvenance",
+      "module": "RestoreProvider.psm1",
+      "cmdletBinding": {},
+      "parameters": [
+        { "name": "Ref", "type": "pscustomobject", "mandatory": true, "default": "none", "validateSet": [], "validatePattern": "", "validatePatternOptions": "", "allow": [] },
+        { "name": "Context", "type": "pscustomobject", "mandatory": true, "default": "none", "validateSet": [], "validatePattern": "", "validatePatternOptions": "", "allow": [] }
+      ]
+    },
+    {
+      "name": "ConvertTo-RestoreModuleResult",
+      "module": "RestoreProvider.psm1",
+      "cmdletBinding": {},
+      "parameters": [
+        { "name": "Result", "type": "pscustomobject", "mandatory": true, "default": "none", "validateSet": [], "validatePattern": "", "validatePatternOptions": "", "allow": [] },
+        { "name": "Mode", "type": "string", "mandatory": false, "default": "'gate'", "validateSet": ["gate", "advisory"], "validatePattern": "", "validatePatternOptions": "", "allow": [] },
+        { "name": "Required", "type": "bool", "mandatory": false, "default": "$false", "validateSet": [], "validatePattern": "", "validatePatternOptions": "", "allow": [] }
+      ]
+    },
+    {
+      "name": "Get-RestoreProtectedGroup",
+      "module": "RestoreProvider.psm1",
+      "cmdletBinding": {},
+      "parameters": [
+        { "name": "Context", "type": "pscustomobject", "mandatory": true, "default": "none", "validateSet": [], "validatePattern": "", "validatePatternOptions": "", "allow": [] },
+        { "name": "ProtectedResourceGroup", "type": "string[]", "mandatory": false, "default": "none", "validateSet": [], "validatePattern": "", "validatePatternOptions": "", "allow": [] }
+      ]
+    },
+    {
+      "name": "Get-ForgeRunTag",
+      "module": "ForgeRunTag.psm1",
+      "cmdletBinding": {},
+      "parameters": [
+        { "name": "RunId", "type": "string", "mandatory": true, "default": "none", "validateSet": [], "validatePattern": "^[a-z0-9][a-z0-9-]{0,39}\\z", "validatePatternOptions": "None", "allow": [] },
+        { "name": "TtlMinutes", "type": "int", "mandatory": true, "default": "none", "validateSet": [], "validatePattern": "", "validatePatternOptions": "", "allow": [] },
+        { "name": "Now", "type": "datetime", "mandatory": false, "default": "none", "validateSet": [], "validatePattern": "", "validatePatternOptions": "", "allow": [] },
+        { "name": "Role", "type": "string", "mandatory": false, "default": "none", "validateSet": [], "validatePattern": "^[a-z0-9][a-z0-9-]{0,62}\\z", "validatePatternOptions": "None", "allow": [] },
+        { "name": "Lab", "type": "string", "mandatory": false, "default": "none", "validateSet": [], "validatePattern": "^[a-z0-9][a-z0-9-]{0,62}\\z", "validatePatternOptions": "None", "allow": [] }
+      ]
+    },
+    {
+      "name": "Test-ForgeRunTag",
+      "module": "ForgeRunTag.psm1",
+      "cmdletBinding": {},
+      "parameters": [
+        { "name": "RunTag", "type": "object", "mandatory": true, "default": "none", "validateSet": [], "validatePattern": "", "validatePatternOptions": "", "allow": ["AllowNull"] },
+        { "name": "RunId", "type": "string", "mandatory": true, "default": "none", "validateSet": [], "validatePattern": "", "validatePatternOptions": "", "allow": ["AllowEmptyString", "AllowNull"] }
+      ]
+    },
+    {
+      "name": "Assert-OrchestratedRunId",
+      "module": "ForgeRunTag.psm1",
+      "cmdletBinding": {},
+      "parameters": [
+        { "name": "RunId", "type": "string", "mandatory": true, "default": "none", "validateSet": [], "validatePattern": "", "validatePatternOptions": "", "allow": ["AllowEmptyString", "AllowNull"] }
+      ]
+    },
+    {
+      "name": "Assert-ContainerMetadataName",
+      "module": "ForgeRunTag.psm1",
+      "cmdletBinding": {},
+      "parameters": [
+        { "name": "Name", "type": "string", "mandatory": true, "default": "none", "validateSet": [], "validatePattern": "", "validatePatternOptions": "", "allow": ["AllowEmptyString", "AllowNull"] }
+      ]
+    },
+    {
+      "name": "ConvertTo-ContainerMetadata",
+      "module": "ForgeRunTag.psm1",
+      "cmdletBinding": {},
+      "parameters": [
+        { "name": "RunTag", "type": "hashtable", "mandatory": true, "default": "none", "validateSet": [], "validatePattern": "", "validatePatternOptions": "", "allow": [] }
+      ]
+    }
+  ],
+  "handlerPair": {
+    "description": "Every cleanup handler file at src/scripts/dr-pipeline/stage-modules/restore/cleanup/<kind>.ps1 defines both functions, the kind in PascalCase (role-assignment gives Remove-RoleAssignmentResource and Test-RoleAssignmentProvenance), and only functions. The framework owns the four kinds listed; every other kind belongs to the group that creates it.",
+    "kinds": ["role-assignment", "storage-account", "private-endpoint", "private-dns-zone"],
+    "remove": {
+      "namePattern": "Remove-<Kind>Resource",
+      "cmdletBinding": {},
+      "parameters": [
+        { "name": "Ref", "type": "pscustomobject", "mandatory": true, "default": "none", "validateSet": [], "validatePattern": "", "validatePatternOptions": "", "allow": [] },
+        { "name": "Context", "type": "pscustomobject", "mandatory": true, "default": "none", "validateSet": [], "validatePattern": "", "validatePatternOptions": "", "allow": [] }
+      ]
+    },
+    "test": {
+      "namePattern": "Test-<Kind>Provenance",
+      "cmdletBinding": {},
+      "parameters": [
+        { "name": "Ref", "type": "pscustomobject", "mandatory": true, "default": "none", "validateSet": [], "validatePattern": "", "validatePatternOptions": "", "allow": [] },
+        { "name": "Context", "type": "pscustomobject", "mandatory": true, "default": "none", "validateSet": [], "validatePattern": "", "validatePatternOptions": "", "allow": [] }
+      ]
+    }
+  },
+  "containerMetadataMap": {
+    "drillId": "drillId",
+    "forge-expires-utc": "forge_expires_utc",
+    "forge-ttl-minutes": "forge_ttl_minutes",
+    "forge-role": "forge_role",
+    "forge-lab": "forge_lab"
+  },
+  "containerMetadataIgnored": ["forge-drill-id"],
+  "typedErrors": [
+    { "name": "ContainerMetadataNameInvalid", "module": "ForgeRunTag.psm1", "members": ["Reason", "Key"] },
+    { "name": "OrchestratedRunIdError", "module": "ForgeRunTag.psm1", "members": [] },
+    { "name": "RestoreProviderError", "module": "RestoreProvider.psm1", "members": ["Result", "Reason"] },
+    { "name": "RestoreProviderResultInvalid", "module": "RestoreProvider.psm1", "members": ["Member"] },
+    { "name": "RestoreCleanupRefNotFound", "module": "RestoreProvider.psm1", "members": [] },
+    { "name": "CleanupDeleteRefused", "module": "RestoreProvider.psm1", "members": ["Reason"] },
+    { "name": "CleanupDeleteFailed", "module": "RestoreProvider.psm1", "members": ["StatusCode", "ServiceErrorCode"] },
+    { "name": "RunOwnershipError", "module": "tests/stage-framework/_live.ps1", "members": ["Reason"] }
+  ]
+}

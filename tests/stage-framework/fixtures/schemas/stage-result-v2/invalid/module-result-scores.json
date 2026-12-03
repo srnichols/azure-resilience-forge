@@ -1,0 +1,33 @@
+{
+  "schemaVersion": "2.0",
+  "runId": "dr-20261022-0a1b2c3d",
+  "evidence": "live",
+  "stage": 0,
+  "status": "Pass",
+  "timestamp": "2026-10-22T07:00:05Z",
+  "durationMs": 4000,
+  "data": { "gate": { "outcome": "pass", "reasons": [] } },
+  "moduleResults": [
+    {
+      "schemaVersion": "2.0",
+      "stage": "protect",
+      "module": { "id": "example-vault-posture", "version": "0.1.0", "class": "protection-posture", "maturity": "ga" },
+      "mode": "advisory",
+      "required": false,
+      "startedAt": "2026-10-22T07:00:00Z",
+      "completedAt": "2026-10-22T07:00:04Z",
+      "durationMs": 4000,
+      "coverage": {
+        "state": "complete",
+        "scope": { "unit": "vaults", "total": 2, "inspected": 2, "skipped": 0, "timedOut": 0, "failed": 0 },
+        "fraction": 1
+      },
+      "findings": [
+        { "id": "f-001", "severity": "medium", "category": "configuration", "title": "Soft delete is off on one vault", "resourceRef": "rsv-example", "remediation": "Turn soft delete on" }
+      ],
+      "measurements": [],
+      "scores": { "securityScore": 1 }
+    }
+  ],
+  "coverage": { "fraction": 1, "recommended": [], "incomplete": [], "requiredIncomplete": [] }
+}

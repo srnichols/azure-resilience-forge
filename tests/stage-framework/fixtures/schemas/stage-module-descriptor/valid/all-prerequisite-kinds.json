@@ -1,0 +1,46 @@
+{
+  "id": "example-restore-provider",
+  "displayName": "Example restore provider",
+  "tier": "P1",
+  "group": "azure-backup-restore",
+  "status": "in-development",
+  "stage": "restore",
+  "class": "restore-provider",
+  "maturity": "ga",
+  "native": true,
+  "appliesTo": ["vm-disk"],
+  "verdictSource": "control-plane",
+  "weight": 0,
+  "prerequisites": [
+    { "id": "defender-plan", "kind": "defender-plan", "description": "The plan the module reads is enabled" },
+    { "id": "policy-assigned", "kind": "policy", "description": "The policy the module reads is assigned" },
+    { "id": "role-held", "kind": "rbac", "description": "The identity holds the role the module needs" },
+    { "id": "supported-region", "kind": "region", "description": "The region supports the operation", "values": ["westus3", "eastus2"] },
+    { "id": "licence-held", "kind": "license", "description": "The licence the module reads is held" },
+    { "id": "customer-config", "kind": "customer-config", "description": "The customer supplied the setting" },
+    { "id": "target-vnet", "kind": "network", "description": "The twin network is readable and lies in the twin resource group" },
+    { "id": "vcpu-quota", "kind": "quota", "description": "The twin region has enough vCPU quota" },
+    { "id": "tool-pin", "kind": "tool", "description": "The tool is pinned by digest" }
+  ],
+  "defaults": {
+    "byCellType": {
+      "validation-twin": { "enabled": true, "mode": "advisory", "required": false },
+      "recovery-twin-ephemeral": { "enabled": true, "mode": "gate", "required": true },
+      "recovery-twin-persistent": { "enabled": true, "mode": "gate", "required": true },
+      "forensic": { "enabled": true, "mode": "gate", "required": true },
+      "analytics": { "enabled": false, "mode": "advisory", "required": false }
+    }
+  },
+  "options": {
+    "defaults": { "timeoutMinutes": 120 },
+    "schema": { "type": "object", "additionalProperties": false, "properties": { "timeoutMinutes": { "type": "integer", "minimum": 1, "maximum": 480 } } }
+  },
+  "billing": { "model": "episodic", "unit": "restore", "notes": "Billed for the restored resources while the twin exists" },
+  "egress": [],
+  "identityRoles": [
+    { "kind": "builtin", "name": "Reader", "scope": "twin-rg", "reason": "Read resource state of the twin" }
+  ],
+  "reasons": ["in-place-only", "shell-incompatible"],
+  "docs": ["S05"],
+  "retires": []
+}

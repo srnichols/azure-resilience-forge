@@ -1,0 +1,39 @@
+{
+  "id": "example-malware",
+  "displayName": "Example malware scan",
+  "tier": "P1",
+  "group": "core-security",
+  "status": "in-development",
+  "stage": "scan",
+  "class": "restore-provider",
+  "maturity": "ga",
+  "native": true,
+  "appliesTo": ["files"],
+  "verdictSource": "cloud-side",
+  "weight": 3,
+  "prerequisites": [
+    { "id": "defender-plan", "kind": "defender-plan", "description": "The malware scan plan is enabled on the storage account" }
+  ],
+  "defaults": {
+    "byCellType": {
+      "validation-twin": { "enabled": true, "mode": "advisory", "required": false },
+      "recovery-twin-ephemeral": { "enabled": true, "mode": "gate", "required": true },
+      "recovery-twin-persistent": { "enabled": true, "mode": "gate", "required": true },
+      "forensic": { "enabled": true, "mode": "gate", "required": true },
+      "analytics": { "enabled": false, "mode": "advisory", "required": false }
+    }
+  },
+  "options": {
+    "defaults": { "timeoutMinutes": 30, "remediation": "none" },
+    "schema": { "type": "object", "additionalProperties": false, "properties": { "timeoutMinutes": { "type": "integer", "minimum": 1, "maximum": 240 } } }
+  },
+  "billing": { "model": "episodic", "unit": "GB scanned", "notes": "Billed per gigabyte scanned on demand" },
+  "egress": ["scanner.example.com"],
+  "identityRoles": [
+    { "kind": "builtin", "name": "Reader", "scope": "twin-rg", "reason": "Read resource state of the twin" },
+    { "kind": "builtin", "name": "Storage Blob Data Reader", "scope": "storage", "reason": "Read the restored blobs" }
+  ],
+  "implementation": { "script": "Invoke-ExampleMalware.ps1" },
+  "docs": ["S05", "S06"],
+  "retires": []
+}

@@ -1,0 +1,37 @@
+{
+  "id": "example-classification",
+  "displayName": "Example classification scan",
+  "tier": "P2",
+  "group": "data-governance",
+  "status": "planned",
+  "stage": "scan",
+  "class": "classification",
+  "maturity": "ga",
+  "native": true,
+  "appliesTo": ["files"],
+  "verdictSource": "cloud-side",
+  "weight": 1,
+  "prerequisites": [
+    { "id": "purview-account", "kind": "customer-config", "description": "A Purview account is registered" }
+  ],
+  "defaults": {
+    "byCellType": {
+      "validation-twin": { "enabled": false, "mode": "advisory", "required": false },
+      "recovery-twin-ephemeral": { "enabled": false, "mode": "advisory", "required": false },
+      "recovery-twin-persistent": { "enabled": false, "mode": "advisory", "required": false },
+      "forensic": { "enabled": true, "mode": "advisory", "required": false },
+      "analytics": { "enabled": true, "mode": "advisory", "required": false }
+    }
+  },
+  "options": {
+    "defaults": { "timeoutMinutes": 30 },
+    "schema": { "type": "object", "additionalProperties": false, "properties": { "timeoutMinutes": { "type": "integer", "minimum": 1, "maximum": 240 } } }
+  },
+  "billing": { "model": "episodic", "unit": "GB scanned", "notes": "Billed per gigabyte scanned on demand" },
+  "egress": [],
+  "identityRoles": [
+    { "kind": "builtin", "name": "Reader", "scope": "twin-rg", "reason": "Read resource state of the twin" }
+  ],
+  "docs": ["S05"],
+  "retires": []
+}

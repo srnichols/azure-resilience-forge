@@ -1,0 +1,47 @@
+{
+  "id": "example-oss-restore",
+  "displayName": "Example open-source restore provider",
+  "tier": "P3",
+  "group": "data-service-restore",
+  "status": "in-development",
+  "stage": "restore",
+  "class": "restore-provider",
+  "maturity": "oss",
+  "native": false,
+  "parity": ["NATIVE+OSS"],
+  "licence": { "spdx": "Apache-2.0", "class": "bundle", "invocation": "container" },
+  "tool": {},
+  "appliesTo": ["database"],
+  "verdictSource": "control-plane",
+  "weight": 0,
+  "prerequisites": [
+    { "id": "tool-pin", "kind": "tool", "description": "The tool is pinned by digest with an SBOM and a verified signature" }
+  ],
+  "defaults": {
+    "byCellType": {
+      "validation-twin": { "enabled": false, "mode": "advisory", "required": false },
+      "recovery-twin-ephemeral": { "enabled": false, "mode": "advisory", "required": false },
+      "recovery-twin-persistent": { "enabled": false, "mode": "advisory", "required": false },
+      "forensic": { "enabled": false, "mode": "advisory", "required": false },
+      "analytics": { "enabled": false, "mode": "advisory", "required": false }
+    }
+  },
+  "options": {
+    "defaults": { "timeoutMinutes": 120 },
+    "schema": { "type": "object", "additionalProperties": false, "properties": { "timeoutMinutes": { "type": "integer", "minimum": 1, "maximum": 480 } } }
+  },
+  "billing": { "model": "episodic", "unit": "restore", "notes": "Billed for the cluster time of the restore" },
+  "egress": ["registry.example.com"],
+  "identityRoles": [
+    { "kind": "builtin", "name": "Reader", "scope": "twin-rg", "reason": "Read resource state of the twin" },
+    {
+      "kind": "custom",
+      "name": "Example restore operator",
+      "scope": "storage",
+      "actions": ["Microsoft.Storage/storageAccounts/blobServices/containers/read"],
+      "reason": "Read the repository container"
+    }
+  ],
+  "docs": ["S05"],
+  "retires": []
+}

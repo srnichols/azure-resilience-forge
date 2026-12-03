@@ -1,0 +1,31 @@
+{
+  "provider": { "id": "example-repository-restore", "version": "0.1.0", "kind": "oss" },
+  "recoveryPoint": {
+    "id": "repository-snapshot-0001",
+    "createdAt": "2026-10-22T04:00:00Z",
+    "tier": "repository",
+    "tierNative": "RepositorySnapshot",
+    "consistency": "file-system",
+    "source": "example-backup-repository"
+  },
+  "requestedAt": "2026-10-22T08:00:00Z",
+  "jobStartedAt": "2026-10-22T08:00:20Z",
+  "jobCompletedAt": "2026-10-22T08:10:12Z",
+  "dataReadyAt": "2026-10-22T08:10:30Z",
+  "restoredRefs": [
+    {
+      "kind": "file-share",
+      "shape": "files",
+      "resourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-twin-example/providers/Microsoft.Storage/storageAccounts/sttwinexample/fileServices/default/shares/share-twin-example"
+    }
+  ],
+  "cleanupRefs": [
+    {
+      "kind": "file-share",
+      "resourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-twin-example/providers/Microsoft.Storage/storageAccounts/sttwinexample/fileServices/default/shares/share-twin-example",
+      "createdByRunId": "dr-20261022-0a1b2c3d"
+    }
+  ],
+  "preflight": { "checks": [ { "id": "target-storage", "state": "pass" } ] },
+  "cost": {}
+}

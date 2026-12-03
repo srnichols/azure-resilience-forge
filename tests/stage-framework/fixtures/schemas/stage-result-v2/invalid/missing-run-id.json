@@ -1,0 +1,11 @@
+{
+  "schemaVersion": "2.0",
+  "evidence": "mock",
+  "stage": 3,
+  "status": "Skip",
+  "timestamp": "2026-10-22T08:20:00Z",
+  "durationMs": 0,
+  "data": {},
+  "moduleResults": [],
+  "coverage": { "fraction": 0, "recommended": [], "incomplete": [], "requiredIncomplete": [] }
+}

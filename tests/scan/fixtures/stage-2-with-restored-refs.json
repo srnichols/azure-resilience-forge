@@ -1,0 +1,33 @@
+{
+  "stage": "restore",
+  "status": "success",
+  "timestamp": "2026-10-26T10:00:00Z",
+  "evidence": "mock",
+  "durationMs": 120,
+  "data": {
+    "itemsProcessed": 2,
+    "itemsFailed": 0,
+    "details": "Restored 2 items into the twin",
+    "restoredRefs": [
+      {
+        "kind": "blob-container",
+        "shape": "files",
+        "container": "restored",
+        "prefix": "2026-10-20/",
+        "resourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-twin-example/providers/Microsoft.Storage/storageAccounts/sttwinexample"
+      },
+      {
+        "kind": "vm",
+        "shape": "vm-disk",
+        "restorePointId": "rp-example-001",
+        "resourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-twin-example/providers/Microsoft.Compute/virtualMachines/vm-twin-example"
+      }
+    ]
+  },
+  "scores": {
+    "dataHealth": 0.95,
+    "infraHealth": 0.9,
+    "recoveryHealth": 0.9,
+    "securityHealth": 0.85
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "provider": { "id": "example-replication-restore", "version": "0.1.0", "kind": "partner" },
+  "recoveryPoint": {
+    "id": "replica-2026-10-22T05-59-00Z",
+    "createdAt": "2026-10-22T05:59:00Z",
+    "tier": "replica",
+    "tierNative": "ReplicaCopy",
+    "consistency": "crash",
+    "source": "example-replication-service"
+  },
+  "requestedAt": "2026-10-22T08:00:00Z",
+  "jobStartedAt": "2026-10-22T08:00:20Z",
+  "jobCompletedAt": "2026-10-22T08:10:12Z",
+  "dataReadyAt": "2026-10-22T08:10:30Z",
+  "restoredRefs": [
+    {
+      "kind": "vm",
+      "shape": "vm-disk",
+      "resourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-twin-example/providers/Microsoft.Compute/virtualMachines/vm-twin-example"
+    }
+  ],
+  "cleanupRefs": [
+    {
+      "kind": "vm",
+      "resourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-twin-example/providers/Microsoft.Compute/virtualMachines/vm-twin-example",
+      "createdByRunId": "dr-20261022-0a1b2c3d"
+    }
+  ],
+  "preflight": { "checks": [ { "id": "target-vnet", "state": "pass" } ] },
+  "cost": {}
+}

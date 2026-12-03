@@ -1,0 +1,7 @@
+{
+  "kind": "blob-container",
+  "shape": "files",
+  "container": "restored",
+  "prefix": "2026-10-20/",
+  "resourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-twin-example/providers/Microsoft.Storage/storageAccounts/sttwinexample"
+}

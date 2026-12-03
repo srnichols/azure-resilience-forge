@@ -1,0 +1,61 @@
+{
+  "provider": { "id": "example-restore-provider", "version": "0.1.0", "kind": "native" },
+  "recoveryPoint": {
+    "id": "00000000-0000-0000-0000-000000000000",
+    "createdAt": "2026-10-22T06:00:00Z",
+    "tier": "unknown",
+    "consistency": "unknown",
+    "source": "service-backup"
+  },
+  "requestedAt": "2026-10-22T08:00:00Z",
+  "jobStartedAt": "2026-10-22T08:00:20Z",
+  "jobCompletedAt": "2026-10-22T08:10:12Z",
+  "dataReadyAt": "2026-10-22T08:10:30Z",
+  "restoredRefs": [
+    {
+      "kind": "disk",
+      "shape": "vm-disk",
+      "resourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-twin-example/providers/Microsoft.Compute/disks/disk-twin-example"
+    },
+    {
+      "kind": "storage-account",
+      "shape": "files",
+      "resourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-twin-example/providers/Microsoft.Storage/storageAccounts/sttwinexample"
+    },
+    {
+      "kind": "sql-server",
+      "shape": "database",
+      "resourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-twin-example/providers/Microsoft.Sql/servers/sql-twin-example",
+      "container": "appdb"
+    },
+    {
+      "kind": "postgres-server",
+      "shape": "database",
+      "resourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-twin-example/providers/Microsoft.DBforPostgreSQL/flexibleServers/psql-twin-example"
+    },
+    {
+      "kind": "mysql-server",
+      "shape": "database",
+      "resourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-twin-example/providers/Microsoft.DBforMySQL/flexibleServers/mysql-twin-example"
+    },
+    {
+      "kind": "cosmos-account",
+      "shape": "database",
+      "resourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-twin-example/providers/Microsoft.DocumentDB/databaseAccounts/cosmos-twin-example"
+    },
+    {
+      "kind": "aks-cluster",
+      "shape": "container",
+      "resourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-twin-example/providers/Microsoft.ContainerService/managedClusters/aks-twin-example"
+    },
+    {
+      "kind": "sql-database",
+      "shape": "database",
+      "resourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-twin-example/providers/Microsoft.Compute/virtualMachines/vm-twin-example",
+      "container": "appdb"
+    }
+  ],
+  "cleanupRefs": [],
+  "preflight": { "checks": [] },
+  "cost": { "estimatedUsd": 1.5, "meteredUnits": 2, "unit": "restore" }
+}
