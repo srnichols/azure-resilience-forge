@@ -1,0 +1,38 @@
+{
+  "id": "example-classifier",
+  "displayName": "Example data classification",
+  "priority": "P2",
+  "group": "data-governance",
+  "status": "planned",
+  "class": "classification",
+  "appliesTo": ["files"],
+  "verdictSource": "cloud-side",
+  "weight": 1,
+  "prerequisites": [
+    { "id": "defender-plan", "kind": "defender-plan", "description": "The sensitive-data discovery plan is enabled" }
+  ],
+  "defaults": {
+    "byCellType": {
+      "validation-twin": { "enabled": false, "mode": "gate", "required": true },
+      "recovery-twin-ephemeral": { "enabled": false, "mode": "advisory", "required": false },
+      "recovery-twin-persistent": { "enabled": false, "mode": "advisory", "required": false },
+      "forensic": { "enabled": false, "mode": "advisory", "required": false },
+      "analytics": { "enabled": false, "mode": "advisory", "required": false }
+    }
+  },
+  "options": {
+    "defaults": { "remediation": "none" },
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "remediation": { "enum": ["none"] }
+      }
+    }
+  },
+  "billing": { "model": "episodic", "unit": "GB scanned", "notes": "Billed per gigabyte classified" },
+  "egress": [],
+  "identityRoles": [],
+  "docs": [],
+  "retires": []
+}

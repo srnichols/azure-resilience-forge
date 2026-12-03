@@ -11,7 +11,7 @@
     "displayName": { "type": "string", "minLength": 1 },
     "tier": { "enum": ["P1", "P2", "P3", "P4"] },
     "group": {
-      "enum": ["azure-backup-restore", "data-service-restore", "protection-posture", "recovery-score", "evidence", "drill-lifecycle", "replication-restore", "hybrid-connect", "twin-fidelity", "recoverability-surfaces", "integrity-checks", "functional-checks", "incident-response", "stage-framework"],
+      "enum": ["azure-backup-restore", "data-service-restore", "protection-posture", "recovery-score", "evidence", "drill-lifecycle", "replication-restore", "hybrid-connect", "twin-fidelity", "recoverability-surfaces", "integrity-checks", "functional-checks", "incident-response", "stage-framework", "core-security", "data-governance", "environment-assurance", "advanced-security"],
       "description": "The group of modules that the module belongs to."
     },
     "status": { "enum": ["planned", "spiked", "in-development", "available", "deprecated"] },
@@ -80,7 +80,7 @@
     "docs": {
       "type": "array",
       "uniqueItems": true,
-      "description": "Ids of the documentation surfaces this module affects.",
+      "description": "Ids of the public documentation surfaces this module affects. The catalog README defines the ids.",
       "items": { "type": "string", "pattern": "^S[0-9]{2}(?![\\s\\S])" }
     },
     "retires": {

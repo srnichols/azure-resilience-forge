@@ -1,0 +1,31 @@
+{
+  "provider": { "id": "example-database-restore", "version": "0.1.0", "kind": "oss" },
+  "recoveryPoint": {
+    "id": "pitr-2026-10-22T05-55-00Z",
+    "createdAt": "2026-10-22T05:55:00Z",
+    "tier": "pitr",
+    "tierNative": "PointInTimeRestore",
+    "consistency": "application",
+    "source": "example-database-service"
+  },
+  "requestedAt": "2026-10-22T08:00:00Z",
+  "jobStartedAt": "2026-10-22T08:00:20Z",
+  "jobCompletedAt": "2026-10-22T08:10:12Z",
+  "dataReadyAt": "2026-10-22T08:10:30Z",
+  "restoredRefs": [
+    {
+      "kind": "sql-database",
+      "shape": "database",
+      "resourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-twin-example/providers/Microsoft.Sql/servers/sql-twin-example/databases/db-twin-example"
+    }
+  ],
+  "cleanupRefs": [
+    {
+      "kind": "sql-database",
+      "resourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-twin-example/providers/Microsoft.Sql/servers/sql-twin-example/databases/db-twin-example",
+      "createdByRunId": "dr-20261022-0a1b2c3d"
+    }
+  ],
+  "preflight": { "checks": [ { "id": "target-server", "state": "pass" } ] },
+  "cost": {}
+}

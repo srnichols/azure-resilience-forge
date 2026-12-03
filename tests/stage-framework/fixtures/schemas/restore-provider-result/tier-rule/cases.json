@@ -1,0 +1,156 @@
+{
+  "schemaVersion": 1,
+  "description": "Oracle for the Azure Backup derivation of the restore-provider-result contract recoveryPoint.tier and recoveryPoint.tierNative (VM recovery points). A recovery point carries one tier entry per tier ({type, status}); the first entry whose status is Valid, taken in the order InstantRP, HardenedRP, ArchivedRP, decides: InstantRP gives snapshot with the native word InstantRP, HardenedRP gives vault with HardenedRP, ArchivedRP gives vault with ArchivedRP. A Valid entry of any other type gives unknown, with its type as the native word when that is a token of the schema (a letter, then letters, digits, underscores or dashes, 64 characters at most) and none otherwise; when several such words are Valid, the first in ordinal order is taken, so that the order of the entries is never read. No Valid entry gives unavailable and no native word. A native word of null means that tierNative is absent. Every comparison is ordinal and case-sensitive.",
+  "cases": [
+    {
+      "name": "both-valid",
+      "entries": [ { "type": "InstantRP", "status": "Valid" }, { "type": "HardenedRP", "status": "Valid" } ],
+      "expected": { "tier": "snapshot", "tierNative": "InstantRP" }
+    },
+    {
+      "name": "instant-deleted-hardened-valid",
+      "entries": [ { "type": "InstantRP", "status": "Deleted" }, { "type": "HardenedRP", "status": "Valid" } ],
+      "expected": { "tier": "vault", "tierNative": "HardenedRP" }
+    },
+    {
+      "name": "both-valid-order-reversed",
+      "entries": [ { "type": "HardenedRP", "status": "Valid" }, { "type": "InstantRP", "status": "Valid" } ],
+      "expected": { "tier": "snapshot", "tierNative": "InstantRP" }
+    },
+    {
+      "name": "instant-deleted-order-reversed",
+      "entries": [ { "type": "HardenedRP", "status": "Valid" }, { "type": "InstantRP", "status": "Deleted" } ],
+      "expected": { "tier": "vault", "tierNative": "HardenedRP" }
+    },
+    {
+      "name": "only-archived-valid",
+      "entries": [ { "type": "ArchivedRP", "status": "Valid" } ],
+      "expected": { "tier": "vault", "tierNative": "ArchivedRP" }
+    },
+    {
+      "name": "hardened-and-archived-valid",
+      "entries": [ { "type": "ArchivedRP", "status": "Valid" }, { "type": "HardenedRP", "status": "Valid" } ],
+      "expected": { "tier": "vault", "tierNative": "HardenedRP" }
+    },
+    {
+      "name": "all-three-valid",
+      "entries": [ { "type": "ArchivedRP", "status": "Valid" }, { "type": "HardenedRP", "status": "Valid" }, { "type": "InstantRP", "status": "Valid" } ],
+      "expected": { "tier": "snapshot", "tierNative": "InstantRP" }
+    },
+    {
+      "name": "archived-valid-after-two-deleted",
+      "entries": [ { "type": "InstantRP", "status": "Deleted" }, { "type": "HardenedRP", "status": "Deleted" }, { "type": "ArchivedRP", "status": "Valid" } ],
+      "expected": { "tier": "vault", "tierNative": "ArchivedRP" }
+    },
+    {
+      "name": "all-deleted",
+      "entries": [ { "type": "InstantRP", "status": "Deleted" }, { "type": "HardenedRP", "status": "Deleted" } ],
+      "expected": { "tier": "unavailable", "tierNative": null }
+    },
+    {
+      "name": "no-entries",
+      "entries": [],
+      "expected": { "tier": "unavailable", "tierNative": null }
+    },
+    {
+      "name": "status-invalid",
+      "entries": [ { "type": "InstantRP", "status": "Invalid" } ],
+      "expected": { "tier": "unavailable", "tierNative": null }
+    },
+    {
+      "name": "status-letter-case-differs",
+      "entries": [ { "type": "InstantRP", "status": "valid" } ],
+      "expected": { "tier": "unavailable", "tierNative": null }
+    },
+    {
+      "name": "type-letter-case-differs",
+      "entries": [ { "type": "instantrp", "status": "Valid" } ],
+      "expected": { "tier": "unknown", "tierNative": "instantrp" }
+    },
+    {
+      "name": "unseen-type-valid-only",
+      "entries": [ { "type": "FutureRP", "status": "Valid" } ],
+      "expected": { "tier": "unknown", "tierNative": "FutureRP" }
+    },
+    {
+      "name": "unseen-type-valid-with-hardened-valid",
+      "entries": [ { "type": "FutureRP", "status": "Valid" }, { "type": "HardenedRP", "status": "Valid" } ],
+      "expected": { "tier": "vault", "tierNative": "HardenedRP" }
+    },
+    {
+      "name": "unseen-type-valid-with-known-deleted",
+      "entries": [ { "type": "InstantRP", "status": "Deleted" }, { "type": "FutureRP", "status": "Valid" } ],
+      "expected": { "tier": "unknown", "tierNative": "FutureRP" }
+    },
+    {
+      "name": "iasnapshotrp-valid-only",
+      "entries": [ { "type": "IASnapshotRP", "status": "Valid" } ],
+      "expected": { "tier": "unknown", "tierNative": "IASnapshotRP" }
+    },
+    {
+      "name": "unseen-type-deleted-only",
+      "entries": [ { "type": "FutureRP", "status": "Deleted" } ],
+      "expected": { "tier": "unavailable", "tierNative": null }
+    },
+    {
+      "name": "duplicate-type-one-valid",
+      "entries": [ { "type": "InstantRP", "status": "Deleted" }, { "type": "InstantRP", "status": "Valid" } ],
+      "expected": { "tier": "snapshot", "tierNative": "InstantRP" }
+    },
+    {
+      "name": "unseen-type-with-space",
+      "entries": [ { "type": "Future RP", "status": "Valid" } ],
+      "expected": { "tier": "unknown", "tierNative": null }
+    },
+    {
+      "name": "unseen-type-starts-with-digit",
+      "entries": [ { "type": "9FutureRP", "status": "Valid" } ],
+      "expected": { "tier": "unknown", "tierNative": null }
+    },
+    {
+      "name": "unseen-type-with-underscore-and-dash",
+      "entries": [ { "type": "Future_RP-2", "status": "Valid" } ],
+      "expected": { "tier": "unknown", "tierNative": "Future_RP-2" }
+    },
+    {
+      "name": "unseen-type-64-characters",
+      "entries": [ { "type": "Abbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "status": "Valid" } ],
+      "expected": { "tier": "unknown", "tierNative": "Abbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb" }
+    },
+    {
+      "name": "unseen-type-65-characters",
+      "entries": [ { "type": "Abbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "status": "Valid" } ],
+      "expected": { "tier": "unknown", "tierNative": null }
+    },
+    {
+      "name": "instantrp-with-trailing-newline",
+      "entries": [ { "type": "InstantRP\n", "status": "Valid" } ],
+      "expected": { "tier": "unknown", "tierNative": null }
+    },
+    {
+      "name": "turkish-dotless-i-type",
+      "entries": [ { "type": "\u0131nstantRP", "status": "Valid" } ],
+      "expected": { "tier": "unknown", "tierNative": null }
+    },
+    {
+      "name": "soft-hyphen-inside-type",
+      "entries": [ { "type": "Instant\u00ADRP", "status": "Valid" } ],
+      "expected": { "tier": "unknown", "tierNative": null }
+    },
+    {
+      "name": "two-unseen-types-valid",
+      "entries": [ { "type": "FutureRP", "status": "Valid" }, { "type": "AnotherRP", "status": "Valid" } ],
+      "expected": { "tier": "unknown", "tierNative": "AnotherRP" }
+    },
+    {
+      "name": "two-unseen-types-ordinal-not-culture-order",
+      "entries": [ { "type": "alpha", "status": "Valid" }, { "type": "Zeta", "status": "Valid" } ],
+      "expected": { "tier": "unknown", "tierNative": "Zeta" }
+    },
+    {
+      "name": "unseen-type-that-is-not-a-token-beside-one-that-is",
+      "entries": [ { "type": "Future RP", "status": "Valid" }, { "type": "FutureRP", "status": "Valid" } ],
+      "expected": { "tier": "unknown", "tierNative": "FutureRP" }
+    }
+  ]
+}

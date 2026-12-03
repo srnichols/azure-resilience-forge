@@ -1,0 +1,24 @@
+{
+  "value": [
+    {
+      "type": "Microsoft.Compute/virtualMachines",
+      "properties": {
+        "provisioningState": "Succeeded",
+        "zonalResiliency": "Enabled",
+        "highAvailability": "Enabled",
+        "disasterRecovery": "Enabled",
+        "attestation": "Confirmed"
+      }
+    },
+    {
+      "type": "Microsoft.Storage/storageAccounts",
+      "properties": {
+        "provisioningState": "Succeeded",
+        "zonalResiliency": "NotApplicable",
+        "highAvailability": "Enabled",
+        "disasterRecovery": "Disabled",
+        "attestation": "Confirmed"
+      }
+    }
+  ]
+}

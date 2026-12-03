@@ -1,0 +1,293 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/srnichols/azure-resilience-forge/main/src/scripts/dr-pipeline/schema/restore-provider-result.schema.json",
+  "title": "Restore provider result",
+  "description": "The restore-provider-result contract: what one restore provider returns for one call: the recovery point it used, four timings, the refs it restored and the refs it created (the cleanup refs that the end-of-drill executor removes), a failure when the call did not complete, the pre-flight checks, optional measurements and findings that the conversion copies into the stage result, an optional resolution record and a cost. When any pre-flight check is unavailable, the recovery point and the four timings must be null: the restore was not started. The rule judges these five members and nothing else; that such a call creates nothing is checked by the generic provider test and not by this schema. The restored ref is the scan-module-context contract shape of restored-ref.schema.json, inlined, except that sourceVaultId must be the resource id of a vault and never the URL that the service returns as vaultId. Definitions that the stage-result contract or the scan specification already have are the same text here, and a test keeps the copies equal.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["provider", "recoveryPoint", "requestedAt", "jobStartedAt", "jobCompletedAt", "dataReadyAt", "restoredRefs", "cleanupRefs", "preflight", "cost"],
+  "properties": {
+    "provider": { "$ref": "#/$defs/provider" },
+    "recoveryPoint": {
+      "$ref": "#/$defs/recoveryPoint",
+      "description": "The point the provider restored from; null when any pre-flight check is unavailable, and null when no point was chosen."
+    },
+    "requestedAt": {
+      "$ref": "#/$defs/nullableTimestamp",
+      "description": "When the restore was requested; null when any pre-flight check is unavailable."
+    },
+    "jobStartedAt": {
+      "$ref": "#/$defs/nullableTimestamp",
+      "description": "When the platform job started, from the platform's own record; null when there is none, and always null when any pre-flight check is unavailable."
+    },
+    "jobCompletedAt": {
+      "$ref": "#/$defs/nullableTimestamp",
+      "description": "When the platform job completed; null when it did not, and always null when any pre-flight check is unavailable."
+    },
+    "dataReadyAt": {
+      "$ref": "#/$defs/nullableTimestamp",
+      "description": "When the restored data could first be read; null when it never could, and always null when any pre-flight check is unavailable."
+    },
+    "restoredRefs": {
+      "type": "array",
+      "description": "What the twin now holds, for a scan or integrity module to inspect. A database inside a restored VM carries its database name in container.",
+      "items": { "$ref": "#/$defs/restoredRef" }
+    },
+    "cleanupRefs": {
+      "type": "array",
+      "description": "Everything the call created, including on failure, so that the cleanup executor can prove it was created by this run and remove it.",
+      "items": { "$ref": "#/$defs/cleanupRef" }
+    },
+    "failure": {
+      "$ref": "#/$defs/failure",
+      "description": "Present only when the call did not complete."
+    },
+    "measurements": {
+      "type": "array",
+      "description": "Provider-specific stage-result measurements that the conversion copies into the stage result.",
+      "items": { "$ref": "#/$defs/measurement" }
+    },
+    "findings": {
+      "type": "array",
+      "description": "stage-result findings that a provider reports next to its measurements, for example a non-fatal tagging failure or an operator-managed note; the conversion copies them unchanged.",
+      "items": { "$ref": "#/$defs/finding" }
+    },
+    "preflight": { "$ref": "#/$defs/preflight" },
+    "resolution": {
+      "$ref": "#/$defs/resolution",
+      "description": "Which provider the native-first resolution chose and which it skipped; written by the caller that holds the plan."
+    },
+    "cost": { "$ref": "#/$defs/cost" }
+  },
+  "if": {
+    "required": ["preflight"],
+    "properties": {
+      "preflight": {
+        "required": ["checks"],
+        "properties": {
+          "checks": {
+            "contains": { "type": "object", "required": ["state"], "properties": { "state": { "const": "unavailable" } } }
+          }
+        }
+      }
+    }
+  },
+  "then": {
+    "properties": {
+      "recoveryPoint": { "type": "null" },
+      "requestedAt": { "type": "null" },
+      "jobStartedAt": { "type": "null" },
+      "jobCompletedAt": { "type": "null" },
+      "dataReadyAt": { "type": "null" }
+    }
+  },
+  "$defs": {
+    "provider": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "version", "kind"],
+      "properties": {
+        "id": { "$ref": "#/$defs/token", "description": "The descriptor id of the provider." },
+        "version": { "type": "string", "minLength": 1 },
+        "kind": { "enum": ["native", "oss", "partner"], "description": "Taken from the descriptor (native, a native field; oss, an open-source tool; partner, a partner adapter), never from the id." }
+      }
+    },
+    "recoveryPoint": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["id", "createdAt", "tier", "consistency", "source"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The id of the REST recovery point: its full ARM resource id, which starts with the id of its protected item or backup instance. restorePointId of a restored ref repeats it."
+        },
+        "createdAt": { "$ref": "#/$defs/timestamp" },
+        "tier": {
+          "enum": ["snapshot", "vault", "pitr", "replica", "repository", "unknown", "unavailable"],
+          "description": "What kind of copy the restore read, so that a report can say honestly that a time measured from a snapshot is not a time measured from the vault: snapshot, vault, pitr (a point in time of a database or a log), replica or repository, or one of the two states unknown and unavailable. The own word of the service for it is tierNative. For Azure Backup (VM recovery points) the derivation is the default, the best Valid tier: a recovery point carries one tier entry per tier ({type, status}), and the tier is that of the first entry whose status is Valid, taken in the order InstantRP, HardenedRP, ArchivedRP; InstantRP gives snapshot, HardenedRP gives vault and ArchivedRP gives vault; a Valid entry of any other type gives unknown; no Valid entry gives unavailable. The order of the entries is never read. A provider that restores from a tier it selected reports that tier, and every restore result says which tier it read; the schema cannot check it. A word that the service adds later never makes a result invalid."
+        },
+        "tierNative": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}(?![\\s\\S])",
+          "description": "The own word of the service for the tier that was read, for example InstantRP, HardenedRP or ArchivedRP for Azure Backup: a token of 1 to 64 characters that starts with a letter, and not an enum, so that a word that the service adds later never makes a result invalid. It is absent when tier is unavailable."
+        },
+        "consistency": {
+          "enum": ["application", "file-system", "crash", "unknown"],
+          "description": "The consistency of the point, in the words of the contract: application, file-system, crash or unknown. For Azure Backup, AppConsistent gives application, CrashConsistent gives crash and FileSystemConsistent gives file-system; any other word gives unknown, and the provider adds an info finding that names the word."
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Where the point lives, as the provider names it, for example azure-backup or azure-site-recovery."
+        }
+      },
+      "if": { "type": "object", "properties": { "tier": { "const": "unavailable" } }, "required": ["tier"] },
+      "then": { "not": { "required": ["tierNative"] } }
+    },
+    "nullableTimestamp": {
+      "oneOf": [
+        { "type": "null" },
+        { "$ref": "#/$defs/timestamp" }
+      ]
+    },
+    "restoredRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "shape", "resourceId"],
+      "properties": {
+        "kind": { "enum": ["blob-container", "file-share", "vm", "sql-database", "container-registry", "ai-corpus", "disk", "storage-account", "sql-server", "postgres-server", "mysql-server", "cosmos-account", "aks-cluster"] },
+        "shape": {
+          "enum": ["files", "vm-disk", "database", "container", "environment", "ai-content"],
+          "description": "The data shape the reference can be inspected as (an applies-to value of a descriptor)."
+        },
+        "resourceId": { "type": "string", "minLength": 1 },
+        "container": { "type": "string", "minLength": 1 },
+        "prefix": { "type": "string" },
+        "restorePointId": { "type": "string", "minLength": 1 },
+        "sourceVaultId": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^(?i:/subscriptions/)[^/\\s]+(?i:/resourceGroups/)[^/\\s]+(?i:/providers/Microsoft\\.(?:RecoveryServices/vaults|DataProtection/backupVaults)/)[^/\\s]+(?![\\s\\S])"
+        }
+      }
+    },
+    "cleanupRef": {
+      "type": "object",
+      "description": "kind, resourceId and createdByRunId are required. Any other member is a scalar provenance proof that the handler of the kind checks (a job id, a request time, a vault id): a string of at most 256 characters, a number or a boolean, never an object, an array or null.",
+      "required": ["kind", "resourceId", "createdByRunId"],
+      "properties": {
+        "kind": { "type": "string", "minLength": 1 },
+        "resourceId": { "type": "string", "minLength": 1 },
+        "createdByRunId": { "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": { "type": ["string", "number", "boolean"], "maxLength": 256 }
+    },
+    "failure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["reason", "detail"],
+      "properties": {
+        "reason": { "type": "string", "minLength": 1, "description": "The reason token that becomes unavailable(<reason>) in the coverage of the stage result." },
+        "detail": { "type": "string", "description": "A bounded, redacted explanation; never raw backup content, a secret or a token." }
+      }
+    },
+    "preflight": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["checks"],
+      "properties": {
+        "checks": { "type": "array", "items": { "$ref": "#/$defs/check" } }
+      }
+    },
+    "check": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "state"],
+      "properties": {
+        "id": { "$ref": "#/$defs/token" },
+        "state": { "enum": ["pass", "unavailable"] },
+        "reason": { "type": ["string", "null"], "description": "Required when the state is unavailable: it names the missing item." }
+      },
+      "if": { "properties": { "state": { "const": "unavailable" } }, "required": ["state"] },
+      "then": { "required": ["reason"], "properties": { "reason": { "type": "string", "minLength": 1 } } }
+    },
+    "resolution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["chosen", "skipped"],
+      "properties": {
+        "chosen": {
+          "description": "The id of the provider that was chosen, or null when none was.",
+          "oneOf": [
+            { "type": "null" },
+            { "$ref": "#/$defs/token" }
+          ]
+        },
+        "skipped": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "reason"],
+            "properties": {
+              "id": { "$ref": "#/$defs/token" },
+              "reason": { "type": "string", "minLength": 1 }
+            }
+          }
+        }
+      }
+    },
+    "cost": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "estimatedUsd": { "type": "number", "minimum": 0 },
+        "meteredUnits": { "type": "number", "minimum": 0 },
+        "unit": { "type": "string", "minLength": 1 }
+      }
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?(Z|[+-][0-9]{2}:[0-9]{2})(?![\\s\\S])"
+    },
+    "token": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,63}(?![\\s\\S])" },
+    "measurement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "value", "unit", "source", "observedAt"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*(\\.[a-z0-9]+)+(?![\\s\\S])",
+          "description": "Lowercase and dotted, for example restore.job.duration. The registry of the stage-module framework holds the canonical names."
+        },
+        "value": {
+          "type": ["number", "string"],
+          "description": "A number, except that when the unit is utc the value is an ISO 8601 UTC string: a timestamp of this schema whose zone is the letter Z, for example 2026-10-22T08:00:00Z. The unit utc takes nothing else: not a number, and not an offset (+02:00 and +00:00 included). The unit is compared exactly, so UTC, Utc and utc followed by a space are other units, which take a number. A string with any other unit is refused."
+        },
+        "unit": { "type": "string", "minLength": 1 },
+        "source": {
+          "enum": ["platform", "forge-timer", "in-guest"],
+          "description": "platform: a value the Azure service reports. forge-timer: a clock of the orchestrator. in-guest: a probe inside the restored machine."
+        },
+        "observedAt": { "$ref": "#/$defs/timestamp" }
+      },
+      "if": { "properties": { "unit": { "const": "utc" } }, "required": ["unit"] },
+      "then": {
+        "properties": {
+          "value": {
+            "allOf": [
+              { "$ref": "#/$defs/timestamp" },
+              { "pattern": "Z", "description": "The zone is the letter Z. The timestamp definition has no other letter Z, so an offset, +00:00 included, is refused." }
+            ]
+          }
+        }
+      },
+      "else": { "properties": { "value": { "type": "number" } } }
+    },
+    "severity": { "enum": ["critical", "high", "medium", "low", "info"] },
+    "category": {
+      "enum": ["malware", "posture", "threat-intel", "classification", "isolation", "vulnerability", "secret", "anomaly", "policy", "ai-safety", "advisory",
+        "integrity", "availability", "performance", "configuration", "recovery", "compliance"]
+    },
+    "finding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "severity", "category", "title"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "severity": { "$ref": "#/$defs/severity" },
+        "category": { "$ref": "#/$defs/category" },
+        "title": { "type": "string", "minLength": 1 },
+        "resourceRef": { "type": "string", "minLength": 1 },
+        "evidenceRef": { "type": "string", "minLength": 1 },
+        "remediation": { "type": "string", "minLength": 1 },
+        "confidence": { "type": "number", "minimum": 0, "maximum": 1 }
+      },
+      "if": { "properties": { "category": { "const": "advisory" } }, "required": ["category"] },
+      "then": { "properties": { "severity": { "const": "info" } } }
+    }
+  }
+}

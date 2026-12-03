@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "capturedOn": "2026-11-30",
+  "apiVersion": "2026-08-31-preview",
+  "listPath": "/providers/Microsoft.AzureResilienceManagement/goalAssignments",
+  "resourcePath": "/providers/Microsoft.AzureResilienceManagement/goalAssignments/{goalAssignmentName}/goalResources",
+  "goalAssignment": {
+    "count": 1,
+    "properties": ["id", "name", "properties"]
+  },
+  "goalResource": {
+    "count": 2,
+    "devOwnedCount": 1,
+    "properties": ["id", "name", "type", "properties", "provisioningState", "zonalResiliency", "highAvailability", "disasterRecovery", "attestation"]
+  },
+  "statusClasses": {
+    "ok": 1,
+    "denied": 0,
+    "other": 0
+  }
+}

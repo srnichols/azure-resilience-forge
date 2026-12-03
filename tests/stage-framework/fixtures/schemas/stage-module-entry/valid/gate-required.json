@@ -1,0 +1,6 @@
+{
+  "enabled": true,
+  "mode": "gate",
+  "required": true,
+  "options": { "restoreTimeoutMinutes": 60 }
+}

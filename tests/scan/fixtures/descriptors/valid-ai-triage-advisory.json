@@ -1,0 +1,38 @@
+{
+  "id": "example-triage",
+  "displayName": "Example AI triage",
+  "priority": "P3",
+  "group": "advanced-security",
+  "status": "planned",
+  "class": "ai-triage",
+  "appliesTo": ["environment"],
+  "verdictSource": "control-plane",
+  "weight": 0,
+  "prerequisites": [
+    { "id": "customer-config", "kind": "customer-config", "description": "The customer has configured the AI service" }
+  ],
+  "defaults": {
+    "byCellType": {
+      "validation-twin": { "enabled": false, "mode": "advisory", "required": false },
+      "recovery-twin-ephemeral": { "enabled": false, "mode": "advisory", "required": false },
+      "recovery-twin-persistent": { "enabled": false, "mode": "advisory", "required": false },
+      "forensic": { "enabled": false, "mode": "advisory", "required": false },
+      "analytics": { "enabled": false, "mode": "advisory", "required": false }
+    }
+  },
+  "options": {
+    "defaults": { "remediation": "none" },
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "remediation": { "enum": ["none"] }
+      }
+    }
+  },
+  "billing": { "model": "standing", "unit": "units", "notes": "Billed per provisioned unit" },
+  "egress": [],
+  "identityRoles": [],
+  "docs": [],
+  "retires": []
+}

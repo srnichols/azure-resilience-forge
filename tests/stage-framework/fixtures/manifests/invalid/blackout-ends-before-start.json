@@ -1,0 +1,28 @@
+{
+  "apiVersion": "bcdr/v1",
+  "kind": "CellManifest",
+  "metadata": {
+    "name": "example-cell-01",
+    "customer": "contoso",
+    "tier": "gold",
+    "created": "2026-03-29"
+  },
+  "spec": {
+    "source": {
+      "production": "prod-example-rg",
+      "backupProvider": "azure-backup"
+    },
+    "schedule": {
+      "cron": "0 3 * * 1",
+      "blackoutWindows": [
+        {
+          "start": "2026-12-24T00:00:00Z",
+          "end": "2026-12-23T00:00:00Z",
+          "reason": "holiday freeze"
+        }
+      ],
+      "budgetUsd": 250,
+      "ttlMinutes": 480
+    }
+  }
+}

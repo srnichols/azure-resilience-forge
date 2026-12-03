@@ -1,0 +1,37 @@
+{
+  "id": "example-ai-triage",
+  "displayName": "Example AI triage",
+  "tier": "P3",
+  "group": "advanced-security",
+  "status": "planned",
+  "stage": "scan",
+  "class": "ai-triage",
+  "maturity": "preview",
+  "native": true,
+  "appliesTo": ["environment"],
+  "verdictSource": "control-plane",
+  "weight": 1,
+  "prerequisites": [
+    { "id": "ai-service", "kind": "customer-config", "description": "An AI service is registered" }
+  ],
+  "defaults": {
+    "byCellType": {
+      "validation-twin": { "enabled": false, "mode": "advisory", "required": false },
+      "recovery-twin-ephemeral": { "enabled": false, "mode": "advisory", "required": false },
+      "recovery-twin-persistent": { "enabled": false, "mode": "advisory", "required": false },
+      "forensic": { "enabled": true, "mode": "advisory", "required": false },
+      "analytics": { "enabled": false, "mode": "advisory", "required": false }
+    }
+  },
+  "options": {
+    "defaults": { "timeoutMinutes": 10 },
+    "schema": { "type": "object", "additionalProperties": false, "properties": { "timeoutMinutes": { "type": "integer", "minimum": 1, "maximum": 60 } } }
+  },
+  "billing": { "model": "episodic", "unit": "1K tokens", "notes": "Billed per thousand tokens" },
+  "egress": [],
+  "identityRoles": [
+    { "kind": "builtin", "name": "Reader", "scope": "twin-rg", "reason": "Read resource state of the twin" }
+  ],
+  "docs": ["S05"],
+  "retires": []
+}

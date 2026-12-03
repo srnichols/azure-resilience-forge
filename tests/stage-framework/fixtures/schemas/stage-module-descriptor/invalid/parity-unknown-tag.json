@@ -1,0 +1,38 @@
+{
+  "id": "example-partner-recovery",
+  "displayName": "Example partner recovery adapter",
+  "tier": "P3",
+  "group": "replication-restore",
+  "status": "planned",
+  "stage": "restore",
+  "class": "restore-provider",
+  "maturity": "ga",
+  "native": false,
+  "parity": ["EXACT"],
+  "appliesTo": ["vm-disk"],
+  "verdictSource": "control-plane",
+  "weight": 0,
+  "prerequisites": [
+    { "id": "customer-config", "kind": "customer-config", "description": "The customer registered the adapter and its settings" }
+  ],
+  "defaults": {
+    "byCellType": {
+      "validation-twin": { "enabled": false, "mode": "advisory", "required": false },
+      "recovery-twin-ephemeral": { "enabled": false, "mode": "advisory", "required": false },
+      "recovery-twin-persistent": { "enabled": false, "mode": "advisory", "required": false },
+      "forensic": { "enabled": false, "mode": "advisory", "required": false },
+      "analytics": { "enabled": false, "mode": "advisory", "required": false }
+    }
+  },
+  "options": {
+    "defaults": { "timeoutMinutes": 120 },
+    "schema": { "type": "object", "additionalProperties": false, "properties": { "timeoutMinutes": { "type": "integer", "minimum": 1, "maximum": 480 } } }
+  },
+  "billing": { "model": "none", "unit": "none", "notes": "Billed by the customer's own vendor agreement" },
+  "egress": [],
+  "identityRoles": [
+    { "kind": "builtin", "name": "Reader", "scope": "twin-rg", "reason": "Read resource state of the twin" }
+  ],
+  "docs": ["S05"],
+  "retires": []
+}

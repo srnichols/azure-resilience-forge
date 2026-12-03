@@ -1,0 +1,27 @@
+{
+  "apiVersion": "bcdr/v1",
+  "kind": "CellManifest",
+  "metadata": {
+    "name": "example-cell-01",
+    "customer": "contoso",
+    "tier": "gold",
+    "created": "2026-03-29"
+  },
+  "spec": {
+    "source": {
+      "production": "prod-example-rg",
+      "backupProvider": "azure-backup"
+    },
+    "evidence": {
+      "export": {},
+      "signing": "cosign-keyvault",
+      "ledger": {
+        "name": "example-ledger",
+        "collectionId": "example-evidence",
+        "uri": "example"
+      },
+      "retentionDays": 365,
+      "frameworks": ["example-framework", "ISO 27001:2022"]
+    }
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "kind": "redis-cache",
+  "shape": "vm-disk",
+  "resourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-twin-example/providers/Microsoft.Compute/virtualMachines/vm-twin-example",
+  "restorePointId": "1103801683491530",
+  "sourceVaultId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-source-example/providers/Microsoft.RecoveryServices/vaults/rsv-example"
+}

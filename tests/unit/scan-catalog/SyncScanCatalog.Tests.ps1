@@ -1,8 +1,8 @@
 #Requires -Version 7.4
 #Requires -Modules Pester
 
-# scripts/Sync-ScanCatalog.ps1 is the only writer of the descriptor copy that the control plane ships
-#. What it guards: the copy is made byte for
+# scripts/Sync-ScanCatalog.ps1, the only writer of the descriptor copy that the control plane ships
+# (src/control-plane/src/Forge.ControlPlane/Catalog/scan-engines). What it guards: the copy is made byte for
 # byte (line endings and a BOM included, because -Check compares hashes), a descriptor that left the source leaves the copy,
 # -WhatIf and -Check never write, -Check exits 1 and names each file that differs, is missing or is extra (and 0 when the
 # copy is current), an empty or missing source is refused so a wrong path cannot wipe the copy, and the copy committed in
@@ -21,6 +21,8 @@ BeforeAll {
     }
 
     function New-Workspace {
+        [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseShouldProcessForStateChangingFunctions', '')]
+        param()
         # A folder of its own: TestDrive keeps the files of one case for the next.
         $root = Join-Path $TestDrive ([guid]::NewGuid().ToString('N'))
         $src = Join-Path $root 'src'
@@ -30,6 +32,8 @@ BeforeAll {
     }
 
     function Set-FileBytes {
+        [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseShouldProcessForStateChangingFunctions', '')]
+        [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSingularNouns', '')]
         param([Parameter(Mandatory)][string]$Path, [Parameter(Mandatory)][byte[]]$Byte)
         $parent = Split-Path -Parent $Path
         if (-not (Test-Path -LiteralPath $parent -PathType Container)) { New-Item -ItemType Directory -Path $parent -Force | Out-Null }

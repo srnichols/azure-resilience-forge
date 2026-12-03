@@ -1,0 +1,40 @@
+{
+  "id": "example-posture",
+  "displayName": "Example posture check",
+  "priority": "P1",
+  "group": "core-security",
+  "status": "planned",
+  "class": "posture",
+  "appliesTo": ["environment"],
+  "verdictSource": "control-plane",
+  "weight": 2,
+  "prerequisites": [
+    { "id": "defender-plan", "kind": "defender-plan", "description": "The Defender plan the check reads is enabled on the subscription" }
+  ],
+  "defaults": {
+    "byCellType": {
+      "validation-twin": { "enabled": true, "mode": "advisory", "required": false },
+      "recovery-twin-ephemeral": { "enabled": true, "mode": "advisory", "required": false },
+      "recovery-twin-persistent": { "enabled": true, "mode": "advisory", "required": false },
+      "forensic": { "enabled": true, "mode": "advisory", "required": false }
+    }
+  },
+  "options": {
+    "defaults": { "timeoutMinutes": 10, "remediation": "none" },
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "timeoutMinutes": { "type": "integer", "minimum": 1, "maximum": 120 },
+        "remediation": { "enum": ["none"] }
+      }
+    }
+  },
+  "billing": { "model": "none", "unit": "none", "notes": "No cost beyond plans the baseline already enables" },
+  "egress": [],
+  "identityRoles": [
+    { "kind": "builtin", "name": "Reader", "scope": "twin-resource-group", "reason": "Read resource state of the twin" }
+  ],
+  "docs": ["S05"],
+  "retires": []
+}

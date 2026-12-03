@@ -1,0 +1,16 @@
+{
+  "apiVersion": "bcdr/v1",
+  "kind": "CellManifest",
+  "metadata": {
+    "name": "example-cell-01",
+    "customer": "contoso",
+    "tier": "gold",
+    "created": "2026-03-29"
+  },
+  "spec": {
+    "source": {
+      "production": "prod-example-rg",
+      "backupPartner": "contoso-backup"
+    }
+  }
+}

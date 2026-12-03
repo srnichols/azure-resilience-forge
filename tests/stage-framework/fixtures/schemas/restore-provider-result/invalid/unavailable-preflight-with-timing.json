@@ -1,0 +1,17 @@
+{
+  "provider": { "id": "example-restore-provider", "version": "0.1.0", "kind": "native" },
+  "recoveryPoint": null,
+  "requestedAt": "2026-10-22T08:00:00Z",
+  "jobStartedAt": null,
+  "jobCompletedAt": null,
+  "dataReadyAt": null,
+  "restoredRefs": [],
+  "cleanupRefs": [],
+  "preflight": {
+    "checks": [
+      { "id": "target-vnet", "state": "unavailable", "reason": "target-vnet" },
+      { "id": "region", "state": "pass" }
+    ]
+  },
+  "cost": {}
+}

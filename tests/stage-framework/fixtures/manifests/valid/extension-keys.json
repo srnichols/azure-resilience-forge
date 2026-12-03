@@ -1,0 +1,57 @@
+{
+  "apiVersion": "bcdr/v1",
+  "kind": "CellManifest",
+  "metadata": {
+    "name": "example-cell-01",
+    "customer": "contoso",
+    "tier": "gold",
+    "created": "2026-03-29"
+  },
+  "spec": {
+    "source": {
+      "production": "prod-example-rg",
+      "backupProvider": "azure-backup"
+    },
+    "restore": {
+      "x-owner": "platform-team",
+      "recoveryPoint": {
+        "x-note": "pinned for the audit",
+        "selection": "latest"
+      }
+    },
+    "validation": {
+      "testPacks": [
+        { "id": "example-pack", "x-source": "catalog" }
+      ]
+    },
+    "recovery": {
+      "x-owner": "platform-team",
+      "blueprint": {
+        "name": "example-application",
+        "x-reviewed": true
+      }
+    },
+    "evidence": {
+      "x-ticket": "TICKET-1",
+      "ledger": {
+        "name": "example-ledger",
+        "x-region": "eastus"
+      }
+    },
+    "schedule": {
+      "x-owner": "platform-team",
+      "frequency": "monthly",
+      "blackoutWindows": [
+        {
+          "x-approved-by": "change-board",
+          "start": "2026-12-24T00:00:00Z",
+          "end": "2026-12-26T00:00:00Z"
+        }
+      ]
+    },
+    "scenario": {
+      "id": "example-scenario",
+      "x-title": "Example"
+    }
+  }
+}
