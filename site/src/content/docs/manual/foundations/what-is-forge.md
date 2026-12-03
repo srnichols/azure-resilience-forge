@@ -6,7 +6,7 @@ sidebar:
 ---
 
 :::caution[Public release boundary]
-The Forge Cell Bicep and drill pipeline are implemented in project source but are pending public import. This public preview can run the portal and its sample workflows only; it cannot run that full Bicep/drill pipeline. [What works today](/azure-resilience-forge/manual/foundations/what-works-today/) has the release inventory, while this page describes the target design.
+The Forge Cell Bicep and drill pipeline are implemented in project source but are pending public import. This public preview can run the portal, its sample workflows, and the plan scripts that print what a drill would run; it cannot run that full Bicep/drill pipeline. [What works today](/azure-resilience-forge/manual/foundations/what-works-today/) has the release inventory, while this page describes the target design.
 :::
 
 Azure Resilience Forge (Forge for short) is a free, native-first resilience layer intended to help you find out, before a bad day, whether you can really recover a workload. Its goal is a recovery proof: a real recovery of one workload in a disposable environment, with evidence that someone else can check. It's designed to drive your own Azure Backup and Azure Site Recovery services, to read Microsoft's resiliency services as optional, read-only signals that it never acts on, and to use open-source tools in defined gaps when those tools write to your own storage with a time-based retention policy.

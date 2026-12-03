@@ -69,6 +69,8 @@ Four scan modules exist, and twelve more are planned.
 | Azure Backup threat detection | Reads the threat-detection verdict of each virtual machine restore point. It never turns the feature on. | Off, because the Azure feature is in preview. |
 | Microsoft Defender Threat Intelligence | Matches file hashes from the restored data against Microsoft Defender Threat Intelligence indicators. | On, as advisory. Off for Analytics Twins. |
 
+The scan profile resolver, the plan script `Get-ScanPlan.ps1` that prints the preview described above, and the scan orchestrator that runs the enabled modules in one process and builds the gate outcome are in the public tree, in `src/scripts/dr-pipeline` (`lib/ScanProfile.psm1` and `lib/ScanOrchestrator.psm1`). They are built and tested offline and not yet validated live. The scan module scripts themselves are not in the public tree yet.
+
 :::caution[What has run]
 The scan modules are tested on recorded answers. They have run against Azure once, in a reduced check on a disposable account: read-only calls and one scan of a clean file. No malware detection has been verified. A drill still restores through the mock plug-in, which records no references to restored data, so the modules that read restored data answer `unavailable` in a drill today.
 :::

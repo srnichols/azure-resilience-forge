@@ -51,7 +51,7 @@ The Forge manifest describes the intended shape of a Forge Cell and the policies
 
 `backupPartner` is deprecated. It still validates, with a warning. When a manifest has both fields, `backupProvider` has to be `partner:` followed by the `backupPartner` value. A `spec.source` that names neither field is rejected.
 
-The manifest also accepts optional `spec.restore`, `spec.validation.integrity`, `spec.validation.functional` (with `testPacks`), `spec.recovery.blueprint`, `spec.evidence`, `spec.schedule`, and `spec.scenario` sections. They're accepted so that a manifest you write today stays valid. The capabilities behind them are in development or planned.
+The manifest also accepts optional `spec.restore`, `spec.validation.integrity`, `spec.validation.functional` (with `testPacks`), `spec.recovery.blueprint`, `spec.evidence`, `spec.schedule`, and `spec.scenario` sections. They're accepted so that a manifest you write today stays valid. The capabilities behind them are in development or planned. The public repository holds their schema, `src/manifests/schema/manifest-extension.schema.json`, and a PowerShell validator, `Test-ManifestExtension` in `src/scripts/dr-pipeline/lib/ManifestExtension.psm1`; both are built and tested offline and not yet validated live. Each added section is closed, so an unknown key is an error and a key that starts with `x-` passes (the validator adds a warning), while the rest of a manifest stays open.
 
 ## Scan modules in the manifest
 
@@ -59,7 +59,7 @@ The `spec.modules` map switches the modules of a Forge Cell. An entry for a scan
 
 The public control plane extracts and validates scan entries wherever it reads a saved manifest. It resolves the Forge Cell type defaults, applies `spec.modules` overrides, and rejects entries that break the scan-module rules. The Manifest Designer, GraphQL, and `scan_profile_resolve` MCP tool all use that same resolution path.
 
-The public release doesn't include the PowerShell drill pipeline. In that upstream path, a resolved profile still has to be passed to Stage 4 with `-ScanProfilePath`; manifest resolution in the control plane doesn't execute a scan. See [scan modules](/azure-resilience-forge/manual/foundations/drill-pipeline/#scan-modules).
+The public release doesn't include the PowerShell drill driver or the scan module scripts; it holds the resolvers, the scan orchestrator and the plan scripts, built and tested offline and not yet validated live. In the upstream drill driver, a resolved profile still has to be passed to Stage 4 with `-ScanProfilePath`; manifest resolution in the control plane doesn't execute a scan. See [scan modules](/azure-resilience-forge/manual/foundations/drill-pipeline/#scan-modules).
 
 ## Schema and template files
 
