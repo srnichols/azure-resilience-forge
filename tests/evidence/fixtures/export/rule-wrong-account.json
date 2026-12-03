@@ -1,0 +1,14 @@
+{
+  "value": [
+    {
+      "name": "forge-evidence-export",
+      "properties": {
+        "enable": true,
+        "destination": {
+          "resourceId": "/subscriptions/synthetic/resourceGroups/rg-other/providers/Microsoft.Storage/storageAccounts/stevidence0002"
+        },
+        "tableNames": ["BCDRValidationResult_CL"]
+      }
+    }
+  ]
+}

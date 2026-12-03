@@ -1,0 +1,8 @@
+{
+  "schema": "forge.evidence-ledger/1",
+  "state": "failed",
+  "ledger": { "name": "synthetic-ledger", "collectionId": "forge-evidence" },
+  "apiVersion": "2026-02-23",
+  "subject": { "sha256": "3333333333333333333333333333333333333333333333333333333333333333", "bytes": 1530 },
+  "error": { "code": "ledger-tags-unavailable", "message": "the ledger does not answer a tag lookup" }
+}

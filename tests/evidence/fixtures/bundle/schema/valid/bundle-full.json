@@ -1,0 +1,35 @@
+{
+  "schemaVersion": "1.0",
+  "run": { "id": "drill-synthetic-0001", "cellType": "validation-twin", "startedAt": "2026-10-20T10:00:00Z", "completedAt": "2026-10-20T10:42:00Z", "manifestName": "synthetic-manifest" },
+  "measurements": [
+    { "module": "restore-provider", "name": "restore.job.duration", "value": 1260, "unit": "s", "source": "platform", "observedAt": "2026-10-20T10:21:00Z" },
+    { "module": "restore-provider", "name": "restore.job.completed", "value": "2026-10-20T10:21:00Z", "unit": "utc", "source": "platform", "observedAt": "2026-10-20T10:21:00Z" }
+  ],
+  "coverage": {
+    "modules": [
+      { "id": "restore-provider", "stage": "restore", "state": "complete", "fraction": 1 },
+      { "id": "advisor-signal", "stage": "score", "state": "unavailable", "fraction": 0, "reason": "customer-config" }
+    ]
+  },
+  "measured": { "schemaVersion": "1.0", "t0": "2026-10-20T10:05:00Z", "clocks": { "rtoData": { "valueSeconds": 1260 } }, "comparison": [], "drill": { "rto": null, "rpo": null } },
+  "score": { "scoreVersion": "2.0", "overall": 91.2, "grade": "Excellent", "pass": true, "overallResult": "pass", "dataHealth": 0.9, "infraHealth": 0.9, "recoveryHealth": 0.95, "securityHealth": 0.9, "dimensions": [], "caps": [], "reasons": [], "corroboration": [] },
+  "mappings": [
+    {
+      "id": "dora",
+      "label": "DORA",
+      "microsoftSource": true,
+      "sources": [ { "kind": "azure-policy", "standardId": "synthetic-initiative-name", "displayName": "DORA 2022 2554", "version": "1.6.0", "retrievedOn": "2026-10-20", "url": "https://learn.microsoft.com/en-us/azure/governance/policy/samples/built-in-initiatives" } ],
+      "controls": [ { "id": "synthetic-group-name", "source": "azure-policy", "title": "Backup and recovery testing", "evidence": [ { "kind": "stage-result", "ref": "results/restore-restore-provider.json" } ], "reviewStatus": "unreviewed" } ],
+      "evidenceCategories": [ "recovery-testing" ],
+      "note": "Evidence mapped to the named initiative; no statement about the framework as a whole."
+    }
+  ],
+  "export": { "state": "verified", "checkedAt": "2026-10-20T10:43:00Z", "channel": "blob-list", "tables": [ "BCDRValidationResult_CL" ], "observedAt": "2026-10-20T10:40:00Z" },
+  "artifacts": [
+    { "path": "cloudevents.ndjson", "sha256": "3333333333333333333333333333333333333333333333333333333333333333", "bytes": 300 },
+    { "path": "oscal/assessment-results.json", "sha256": "4444444444444444444444444444444444444444444444444444444444444444", "bytes": 2048 },
+    { "path": "report.html", "sha256": "1111111111111111111111111111111111111111111111111111111111111111", "bytes": 4096 },
+    { "path": "results/restore-restore-provider.json", "sha256": "2222222222222222222222222222222222222222222222222222222222222222", "bytes": 812 }
+  ],
+  "integrity": { "algorithm": "SHA-256" }
+}

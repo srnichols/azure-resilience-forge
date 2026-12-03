@@ -1,0 +1,13 @@
+{
+  "RunId": "drill-synthetic-compliance-0001",
+  "Manifest": {
+    "spec": {
+      "evidence": {
+        "frameworks": ["NIS2", "ISO 27001:2022", "SOC 2"]
+      },
+      "compliance": {
+        "frameworks": ["PCI DSS v4", "HIPAA", "DORA", "ISO 22301:2019"]
+      }
+    }
+  }
+}

@@ -1,0 +1,65 @@
+[
+  {
+    "id": "G1",
+    "description": "trigger id: Get-EvidenceHash -InputObject @{source; subject; eventId} (124 bytes)",
+    "input": {"subject":"incidents/synthetic-0001","source":"urn:forge:aire:source:defender-xdr-incident","eventId":"synthetic-evt-0001"},
+    "canonicalJson": "{\"eventId\":\"synthetic-evt-0001\",\"source\":\"urn:forge:aire:source:defender-xdr-incident\",\"subject\":\"incidents/synthetic-0001\"}",
+    "sha256": "0e04a7d468b997e580fa543f15f65633b7c74b8033a758abc2d762fb40df9475"
+  },
+  {
+    "id": "G2",
+    "description": "incident key: Get-EvidenceHash -InputObject @{incidentId = <id>} (31 bytes); its first 16 hex characters are the suffix of the container name and of the ledger tag (container aire-5ed378f0c2d4201c)",
+    "input": {"incidentId":"synthetic-0001"},
+    "canonicalJson": "{\"incidentId\":\"synthetic-0001\"}",
+    "sha256": "5ed378f0c2d4201c6b91d023198955226e9ee3d8d061a067fb88060c96342317"
+  },
+  {
+    "id": "G3a",
+    "description": "evidence item incident.json (70 bytes)",
+    "input": {"title":"Synthetic incident","severity":"high","id":"synthetic-0001"},
+    "canonicalJson": "{\"id\":\"synthetic-0001\",\"severity\":\"high\",\"title\":\"Synthetic incident\"}",
+    "sha256": "430a05700b7457e20e5c81b7c51d5893d10682f21122821503ffbce64938fbea"
+  },
+  {
+    "id": "G3b",
+    "description": "evidence item alerts.json (81 bytes)",
+    "input": {"alerts":[{"severity":"high","id":"alert-1"},{"severity":"low","id":"alert-2"}]},
+    "canonicalJson": "{\"alerts\":[{\"id\":\"alert-1\",\"severity\":\"high\"},{\"id\":\"alert-2\",\"severity\":\"low\"}]}",
+    "sha256": "d9b8075b2fba0daa743eddcdb106a85e7bd1a39a0e976a4852197f4d353d65e0"
+  },
+  {
+    "id": "G3",
+    "description": "evidence manifest of G3a and G3b (manifestSha256; 381 bytes)",
+    "input": {"schemaVersion":"1.0","items":[{"sha256":"430a05700b7457e20e5c81b7c51d5893d10682f21122821503ffbce64938fbea","name":"incident.json","kind":"incident-json","bytes":70},{"sha256":"d9b8075b2fba0daa743eddcdb106a85e7bd1a39a0e976a4852197f4d353d65e0","name":"alerts.json","kind":"incident-json","bytes":81}],"itemCount":2,"incidentId":"synthetic-0001","container":"aire-5ed378f0c2d4201c"},
+    "canonicalJson": "{\"container\":\"aire-5ed378f0c2d4201c\",\"incidentId\":\"synthetic-0001\",\"itemCount\":2,\"items\":[{\"bytes\":70,\"kind\":\"incident-json\",\"name\":\"incident.json\",\"sha256\":\"430a05700b7457e20e5c81b7c51d5893d10682f21122821503ffbce64938fbea\"},{\"bytes\":81,\"kind\":\"incident-json\",\"name\":\"alerts.json\",\"sha256\":\"d9b8075b2fba0daa743eddcdb106a85e7bd1a39a0e976a4852197f4d353d65e0\"}],\"schemaVersion\":\"1.0\"}",
+    "sha256": "f20948daef91c8d53a168c2d57577e4d916175c8a3b26450ea464539ba724ca1"
+  },
+  {
+    "id": "G4",
+    "description": "incident record projection (bundleSha256; 1084 bytes; the approval reason holds non-ASCII text, escaped as \\u00e9)",
+    "input": {"trigger":{"type":"io.forge.aire.trigger.v1","time":"2026-10-20T12:00:00Z","subject":"incidents/synthetic-0001","specversion":"1.0","source":"urn:forge:aire:source:defender-xdr-incident","id":"0e04a7d468b997e580fa543f15f65633b7c74b8033a758abc2d762fb40df9475","datacontenttype":"application/json","data":{"signals":[{"severity":"high","observedAt":"2026-10-20T11:58:00Z","kind":"alert"}],"severity":"high","scope":{"subscriptionIds":["sub-synthetic-1"],"resourceIds":[],"resourceGroupIds":[]},"incidentId":"synthetic-0001"}},"schemaVersion":"1.0","evidence":{"manifestSha256":"f20948daef91c8d53a168c2d57577e4d916175c8a3b26450ea464539ba724ca1","itemCount":2,"container":"aire-5ed378f0c2d4201c"},"candidates":{"selected":"rp-001","candidates":[{"score":92,"reasons":["class:clean","created-before-compromise:34h"],"pointId":"rp-001","createdAt":"2026-10-19T02:00:00Z","class":"clean"}],"algorithmVersion":"1.0"},"approval":{"reason":"v\u00e9rifi\u00e9","pointId":"rp-001","decision":"approved","channel":"github-environment","at":"2026-10-20T12:30:00Z","approver":"synthetic.approver"}},
+    "canonicalJson": "{\"approval\":{\"approver\":\"synthetic.approver\",\"at\":\"2026-10-20T12:30:00Z\",\"channel\":\"github-environment\",\"decision\":\"approved\",\"pointId\":\"rp-001\",\"reason\":\"v\\u00e9rifi\\u00e9\"},\"candidates\":{\"algorithmVersion\":\"1.0\",\"candidates\":[{\"class\":\"clean\",\"createdAt\":\"2026-10-19T02:00:00Z\",\"pointId\":\"rp-001\",\"reasons\":[\"class:clean\",\"created-before-compromise:34h\"],\"score\":92}],\"selected\":\"rp-001\"},\"evidence\":{\"container\":\"aire-5ed378f0c2d4201c\",\"itemCount\":2,\"manifestSha256\":\"f20948daef91c8d53a168c2d57577e4d916175c8a3b26450ea464539ba724ca1\"},\"schemaVersion\":\"1.0\",\"trigger\":{\"data\":{\"incidentId\":\"synthetic-0001\",\"scope\":{\"resourceGroupIds\":[],\"resourceIds\":[],\"subscriptionIds\":[\"sub-synthetic-1\"]},\"severity\":\"high\",\"signals\":[{\"kind\":\"alert\",\"observedAt\":\"2026-10-20T11:58:00Z\",\"severity\":\"high\"}]},\"datacontenttype\":\"application/json\",\"id\":\"0e04a7d468b997e580fa543f15f65633b7c74b8033a758abc2d762fb40df9475\",\"source\":\"urn:forge:aire:source:defender-xdr-incident\",\"specversion\":\"1.0\",\"subject\":\"incidents/synthetic-0001\",\"time\":\"2026-10-20T12:00:00Z\",\"type\":\"io.forge.aire.trigger.v1\"}}",
+    "sha256": "74fe005384fedd4d3a22a809a0a4f54b5e16dd3eda4d4d02775691e563bcd107"
+  },
+  {
+    "id": "S1",
+    "description": "evidence-only negative control: the bare string 'synthetic-0001' (a JSON string with its quotes, 16 bytes); it is never an incident key and never equals G2",
+    "input": "synthetic-0001",
+    "canonicalJson": "\"synthetic-0001\"",
+    "sha256": "8f556012475a6846abe700b3c9247e3edd2168a87b739c3d003e0d3a60076857"
+  },
+  {
+    "id": "E1",
+    "description": "evidence-only escapes (130 bytes): a quote and a backslash, the five short-form characters, U+0001, U+007F, an accented letter and an astral character",
+    "input": {"z":"a\"b\\c","y":"tab:\t nl:\n cr:\r bs:\b ff:\f","x":"\u007f","w":"\u0001","v":"\u00e9","u":"\ud83d\ude00"},
+    "canonicalJson": "{\"u\":\"\\ud83d\\ude00\",\"v\":\"\\u00e9\",\"w\":\"\\u0001\",\"x\":\"\\u007f\",\"y\":\"tab:\\u0009 nl:\\u000a cr:\\u000d bs:\\u0008 ff:\\u000c\",\"z\":\"a\\\"b\\\\c\"}",
+    "sha256": "833a49754533b399e0d7e5288447ef2df850c91f90b52b6f2f77f5303bc6e82d"
+  },
+  {
+    "id": "N1",
+    "description": "evidence-only numbers (77 bytes): an integer beyond 2^53, plain doubles, an integral double and a negative zero",
+    "input": {"zero":-0.0,"whole":100.0,"ratio":0.5667,"overall":91.2,"count":9007199254740993},
+    "canonicalJson": "{\"count\":9007199254740993,\"overall\":91.2,\"ratio\":0.5667,\"whole\":100,\"zero\":0}",
+    "sha256": "fb780daff9148587ad9ecaddda40a740542103a73d54252022c7ac5700af9385"
+  }
+]

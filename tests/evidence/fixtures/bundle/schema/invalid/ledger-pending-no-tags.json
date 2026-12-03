@@ -1,0 +1,9 @@
+{
+  "schema": "forge.evidence-ledger/1",
+  "state": "pending",
+  "ledger": { "name": "synthetic-ledger", "collectionId": "forge-evidence" },
+  "apiVersion": "2026-02-23",
+  "subject": { "sha256": "3333333333333333333333333333333333333333333333333333333333333333", "bytes": 1530 },
+  "entry": { "schema": "forge.evidence-anchor/1", "drillId": "drill-synthetic-0001", "bundleSha256": "3333333333333333333333333333333333333333333333333333333333333333", "bundleBytes": 1530, "createdAt": "2026-10-20T10:51:00Z" },
+  "createdAt": "2026-10-20T10:51:00Z"
+}
