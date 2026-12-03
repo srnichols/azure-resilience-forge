@@ -1,0 +1,287 @@
+{
+  "schemaVersion": "1.0",
+  "description": "Hand-computed cases of the coverage-aware security score and the verdict of a drill. Each case gives the rows of the scan modules of a drill, the overall score of the drill, and what Get-CoverageAwareSecurityHealth and Get-DrillOverallResult return for them. A row has the members Id, Weight, Recommended, Enabled, State, Fraction, Score, Mode, Required and BlockingFinding. securityHealth is the sum of weight x coverage x score over D divided by the sum of the weights, where D is the rows that are recommended or enabled, are not not-applicable and have a weight above 0; the coverage factor is 1 for complete, the fraction for partial, and 0 for skipped, unavailable and for a recommended row that is not enabled. The numbers are written out from the formula by hand. Later groups read this file: the scan-only equivalence of the score v2 and the shape of the stage 6 result.",
+  "cases": [
+    {
+      "name": "recommended-module-switched-off",
+      "description": "Weights 3, 2 and 1; the malware module is clean (1.0), the posture module has one medium finding (0.6) and the threat-intel module is recommended but switched off, so it counts 0: (3 + 1.2 + 0) / 6 = 0.7. The drill passed, but a module in D is not complete: partial.",
+      "modules": [
+        { "Id": "example-malware", "Weight": 3, "Recommended": true, "Enabled": true, "State": "complete", "Fraction": 1, "Score": 1.0, "Mode": "gate", "Required": true, "BlockingFinding": false },
+        { "Id": "example-posture", "Weight": 2, "Recommended": true, "Enabled": true, "State": "complete", "Fraction": 1, "Score": 0.6, "Mode": "advisory", "Required": false, "BlockingFinding": false },
+        { "Id": "example-ti", "Weight": 1, "Recommended": true, "Enabled": false, "State": "skipped", "Fraction": 0, "Score": 1.0, "Mode": "advisory", "Required": false, "BlockingFinding": false }
+      ],
+      "overallScore": 86.4,
+      "securityHealth": 0.7,
+      "overallResult": "partial"
+    },
+    {
+      "name": "every-module-complete",
+      "description": "The same drill with the threat-intel module switched on and complete (1.0): (3 + 1.2 + 1) / 6 = 5.2 / 6. Everything in D is complete: pass.",
+      "modules": [
+        { "Id": "example-malware", "Weight": 3, "Recommended": true, "Enabled": true, "State": "complete", "Fraction": 1, "Score": 1.0, "Mode": "gate", "Required": true, "BlockingFinding": false },
+        { "Id": "example-posture", "Weight": 2, "Recommended": true, "Enabled": true, "State": "complete", "Fraction": 1, "Score": 0.6, "Mode": "advisory", "Required": false, "BlockingFinding": false },
+        { "Id": "example-ti", "Weight": 1, "Recommended": true, "Enabled": true, "State": "complete", "Fraction": 1, "Score": 1.0, "Mode": "advisory", "Required": false, "BlockingFinding": false }
+      ],
+      "overallScore": 86.4,
+      "securityHealth": 0.8666666666666667,
+      "overallResult": "pass"
+    },
+    {
+      "name": "one-module-half-covered",
+      "description": "The threat-intel module finished partial with a fraction of 0.5 and a score of 1.0: (3 + 1.2 + 0.5) / 6 = 4.7 / 6. A module in D is not complete: partial.",
+      "modules": [
+        { "Id": "example-malware", "Weight": 3, "Recommended": true, "Enabled": true, "State": "complete", "Fraction": 1, "Score": 1.0, "Mode": "gate", "Required": true, "BlockingFinding": false },
+        { "Id": "example-posture", "Weight": 2, "Recommended": true, "Enabled": true, "State": "complete", "Fraction": 1, "Score": 0.6, "Mode": "advisory", "Required": false, "BlockingFinding": false },
+        { "Id": "example-ti", "Weight": 1, "Recommended": true, "Enabled": true, "State": "partial", "Fraction": 0.5, "Score": 1.0, "Mode": "advisory", "Required": false, "BlockingFinding": false }
+      ],
+      "overallScore": 86.4,
+      "securityHealth": 0.7833333333333333,
+      "overallResult": "partial"
+    },
+    {
+      "name": "zero-weight-module-is-outside-d",
+      "description": "An advisory-only AI summary has weight 0, so it is outside D and changes neither the score nor the verdict: 5.2 / 6 as in every-module-complete.",
+      "modules": [
+        { "Id": "example-malware", "Weight": 3, "Recommended": true, "Enabled": true, "State": "complete", "Fraction": 1, "Score": 1.0, "Mode": "gate", "Required": true, "BlockingFinding": false },
+        { "Id": "example-posture", "Weight": 2, "Recommended": true, "Enabled": true, "State": "complete", "Fraction": 1, "Score": 0.6, "Mode": "advisory", "Required": false, "BlockingFinding": false },
+        { "Id": "example-ti", "Weight": 1, "Recommended": true, "Enabled": true, "State": "complete", "Fraction": 1, "Score": 1.0, "Mode": "advisory", "Required": false, "BlockingFinding": false },
+        { "Id": "example-summary", "Weight": 0, "Recommended": true, "Enabled": true, "State": "complete", "Fraction": 1, "Score": 1.0, "Mode": "advisory", "Required": false, "BlockingFinding": false }
+      ],
+      "overallScore": 86.4,
+      "securityHealth": 0.8666666666666667,
+      "overallResult": "pass"
+    },
+    {
+      "name": "zero-weight-module-unavailable-never-blocks",
+      "description": "The same AI summary is unavailable. It is outside D and it is advisory, so the score and the verdict are those of every-module-complete.",
+      "modules": [
+        { "Id": "example-malware", "Weight": 3, "Recommended": true, "Enabled": true, "State": "complete", "Fraction": 1, "Score": 1.0, "Mode": "gate", "Required": true, "BlockingFinding": false },
+        { "Id": "example-posture", "Weight": 2, "Recommended": true, "Enabled": true, "State": "complete", "Fraction": 1, "Score": 0.6, "Mode": "advisory", "Required": false, "BlockingFinding": false },
+        { "Id": "example-ti", "Weight": 1, "Recommended": true, "Enabled": true, "State": "complete", "Fraction": 1, "Score": 1.0, "Mode": "advisory", "Required": false, "BlockingFinding": false },
+        { "Id": "example-summary", "Weight": 0, "Recommended": true, "Enabled": true, "State": "unavailable", "Fraction": 0, "Score": 0.0, "Mode": "advisory", "Required": false, "BlockingFinding": false }
+      ],
+      "overallScore": 86.4,
+      "securityHealth": 0.8666666666666667,
+      "overallResult": "pass"
+    },
+    {
+      "name": "empty-d",
+      "description": "No module at all: D is empty, securityHealth is 0 and the drill can never be a pass.",
+      "modules": [],
+      "overallScore": 91.0,
+      "securityHealth": 0.0,
+      "overallResult": "partial"
+    },
+    {
+      "name": "only-a-not-applicable-module",
+      "description": "The one module is not-applicable, so it leaves D: D is empty, securityHealth is 0 and the verdict is partial.",
+      "modules": [
+        { "Id": "example-isolation", "Weight": 3, "Recommended": true, "Enabled": true, "State": "not-applicable", "Fraction": 0, "Score": 0.0, "Mode": "advisory", "Required": false, "BlockingFinding": false }
+      ],
+      "overallScore": 91.0,
+      "securityHealth": 0.0,
+      "overallResult": "partial"
+    },
+    {
+      "name": "not-applicable-leaves-the-denominator",
+      "description": "The posture module (weight 2) is not-applicable and leaves D, so the malware module alone is the score: (3 x 1 x 1) / 3 = 1. D is not empty and complete: pass.",
+      "modules": [
+        { "Id": "example-malware", "Weight": 3, "Recommended": true, "Enabled": true, "State": "complete", "Fraction": 1, "Score": 1.0, "Mode": "gate", "Required": true, "BlockingFinding": false },
+        { "Id": "example-posture", "Weight": 2, "Recommended": true, "Enabled": true, "State": "not-applicable", "Fraction": 0, "Score": 0.0, "Mode": "advisory", "Required": false, "BlockingFinding": false }
+      ],
+      "overallScore": 91.0,
+      "securityHealth": 1.0,
+      "overallResult": "pass"
+    },
+    {
+      "name": "unavailable-advisory-module-counts-zero",
+      "description": "An advisory module of weight 3 is unavailable and the posture module (weight 2) is clean: (0 + 2) / 5 = 0.4. It never fails the drill, but a module in D is not complete: partial.",
+      "modules": [
+        { "Id": "example-scan", "Weight": 3, "Recommended": true, "Enabled": true, "State": "unavailable", "Fraction": 0, "Score": 0.0, "Mode": "advisory", "Required": false, "BlockingFinding": false },
+        { "Id": "example-posture", "Weight": 2, "Recommended": true, "Enabled": true, "State": "complete", "Fraction": 1, "Score": 1.0, "Mode": "advisory", "Required": false, "BlockingFinding": false }
+      ],
+      "overallScore": 91.0,
+      "securityHealth": 0.4,
+      "overallResult": "partial"
+    },
+    {
+      "name": "gate-module-with-a-high-finding-fails-the-drill",
+      "description": "The malware module is in gate mode with one high finding (score 0.25): (3 x 0.25 + 2 x 1) / 5 = 0.55, and the finding fails the drill whatever the overall score.",
+      "modules": [
+        { "Id": "example-malware", "Weight": 3, "Recommended": true, "Enabled": true, "State": "complete", "Fraction": 1, "Score": 0.25, "Mode": "gate", "Required": true, "BlockingFinding": true },
+        { "Id": "example-posture", "Weight": 2, "Recommended": true, "Enabled": true, "State": "complete", "Fraction": 1, "Score": 1.0, "Mode": "advisory", "Required": false, "BlockingFinding": false }
+      ],
+      "overallScore": 91.0,
+      "securityHealth": 0.55,
+      "overallResult": "fail"
+    },
+    {
+      "name": "required-module-of-weight-zero-unavailable-fails",
+      "description": "The adapted partner scan has weight 0 (outside D), is a required gate module and is unavailable: the score is the malware module alone (1), and the drill fails, because the weight of a module has no say in blocking.",
+      "modules": [
+        { "Id": "example-malware", "Weight": 3, "Recommended": true, "Enabled": true, "State": "complete", "Fraction": 1, "Score": 1.0, "Mode": "gate", "Required": true, "BlockingFinding": false },
+        { "Id": "partner-scan", "Weight": 0, "Recommended": false, "Enabled": true, "State": "unavailable", "Fraction": 0, "Score": 0.0, "Mode": "gate", "Required": true, "BlockingFinding": false }
+      ],
+      "overallScore": 91.0,
+      "securityHealth": 1.0,
+      "overallResult": "fail"
+    },
+    {
+      "name": "required-module-not-applicable-is-neither-met-nor-failed",
+      "description": "A required gate module that is not-applicable leaves D and never blocks: the score is the malware module alone (1) and the drill is a pass.",
+      "modules": [
+        { "Id": "example-malware", "Weight": 3, "Recommended": true, "Enabled": true, "State": "complete", "Fraction": 1, "Score": 1.0, "Mode": "gate", "Required": true, "BlockingFinding": false },
+        { "Id": "example-isolation", "Weight": 2, "Recommended": true, "Enabled": true, "State": "not-applicable", "Fraction": 0, "Score": 0.0, "Mode": "gate", "Required": true, "BlockingFinding": false }
+      ],
+      "overallScore": 91.0,
+      "securityHealth": 1.0,
+      "overallResult": "pass"
+    },
+    {
+      "name": "advisory-module-incomplete-is-partial-never-fail",
+      "description": "An advisory module of weight 1 is unavailable next to a clean module of weight 3: 3 / 4 = 0.75, partial.",
+      "modules": [
+        { "Id": "example-malware", "Weight": 3, "Recommended": true, "Enabled": true, "State": "complete", "Fraction": 1, "Score": 1.0, "Mode": "gate", "Required": true, "BlockingFinding": false },
+        { "Id": "example-ti", "Weight": 1, "Recommended": true, "Enabled": true, "State": "unavailable", "Fraction": 0, "Score": 0.0, "Mode": "advisory", "Required": false, "BlockingFinding": false }
+      ],
+      "overallScore": 91.0,
+      "securityHealth": 0.75,
+      "overallResult": "partial"
+    },
+    {
+      "name": "enabled-but-not-recommended-module-counts",
+      "description": "An operator switched on a module that the CELL type does not recommend (weight 1, score 0.5): it joins D, (3 + 0.5) / 4 = 0.875, and it is complete: pass.",
+      "modules": [
+        { "Id": "example-malware", "Weight": 3, "Recommended": true, "Enabled": true, "State": "complete", "Fraction": 1, "Score": 1.0, "Mode": "gate", "Required": true, "BlockingFinding": false },
+        { "Id": "example-extra", "Weight": 1, "Recommended": false, "Enabled": true, "State": "complete", "Fraction": 1, "Score": 0.5, "Mode": "advisory", "Required": false, "BlockingFinding": false }
+      ],
+      "overallScore": 91.0,
+      "securityHealth": 0.875,
+      "overallResult": "pass"
+    },
+    {
+      "name": "neither-recommended-nor-enabled-is-outside-d",
+      "description": "A module that nobody recommended and nobody switched on is outside D: the malware module alone is the score (1), and the drill is a pass.",
+      "modules": [
+        { "Id": "example-malware", "Weight": 3, "Recommended": true, "Enabled": true, "State": "complete", "Fraction": 1, "Score": 1.0, "Mode": "gate", "Required": true, "BlockingFinding": false },
+        { "Id": "example-extra", "Weight": 1, "Recommended": false, "Enabled": false, "State": "skipped", "Fraction": 0, "Score": 0.0, "Mode": "advisory", "Required": false, "BlockingFinding": false }
+      ],
+      "overallScore": 91.0,
+      "securityHealth": 1.0,
+      "overallResult": "pass"
+    },
+    {
+      "name": "score-at-the-threshold",
+      "description": "Two modules complete, with scores 1.0 (weight 3) and 0.6 (weight 2): (3 + 1.2) / 5 = 0.84. An overall score of exactly 70.0 is not below 70: pass.",
+      "modules": [
+        { "Id": "example-malware", "Weight": 3, "Recommended": true, "Enabled": true, "State": "complete", "Fraction": 1, "Score": 1.0, "Mode": "gate", "Required": true, "BlockingFinding": false },
+        { "Id": "example-posture", "Weight": 2, "Recommended": true, "Enabled": true, "State": "complete", "Fraction": 1, "Score": 0.6, "Mode": "advisory", "Required": false, "BlockingFinding": false }
+      ],
+      "overallScore": 70.0,
+      "securityHealth": 0.84,
+      "overallResult": "pass"
+    },
+    {
+      "name": "score-below-the-threshold",
+      "description": "The same drill with an overall score of 69.9, which is below 70: fail.",
+      "modules": [
+        { "Id": "example-malware", "Weight": 3, "Recommended": true, "Enabled": true, "State": "complete", "Fraction": 1, "Score": 1.0, "Mode": "gate", "Required": true, "BlockingFinding": false },
+        { "Id": "example-posture", "Weight": 2, "Recommended": true, "Enabled": true, "State": "complete", "Fraction": 1, "Score": 0.6, "Mode": "advisory", "Required": false, "BlockingFinding": false }
+      ],
+      "overallScore": 69.9,
+      "securityHealth": 0.84,
+      "overallResult": "fail"
+    },
+    {
+      "name": "partial-fraction-times-score",
+      "description": "The posture module (weight 2) finished partial with a fraction of 0.25 and a score of 0.8 next to a clean malware module (weight 3): (3 + 2 x 0.25 x 0.8) / 5 = 3.4 / 5 = 0.68. Partial.",
+      "modules": [
+        { "Id": "example-malware", "Weight": 3, "Recommended": true, "Enabled": true, "State": "complete", "Fraction": 1, "Score": 1.0, "Mode": "gate", "Required": true, "BlockingFinding": false },
+        { "Id": "example-posture", "Weight": 2, "Recommended": true, "Enabled": true, "State": "partial", "Fraction": 0.25, "Score": 0.8, "Mode": "advisory", "Required": false, "BlockingFinding": false }
+      ],
+      "overallScore": 91.0,
+      "securityHealth": 0.68,
+      "overallResult": "partial"
+    },
+    {
+      "name": "every-module-skipped",
+      "description": "Two advisory modules in D were both skipped: nothing was covered, so securityHealth is 0 (D is not empty, the coverage factor of each is 0). Partial, not pass.",
+      "modules": [
+        { "Id": "example-scan", "Weight": 3, "Recommended": true, "Enabled": true, "State": "skipped", "Fraction": 0, "Score": 1.0, "Mode": "advisory", "Required": false, "BlockingFinding": false },
+        { "Id": "example-posture", "Weight": 2, "Recommended": true, "Enabled": true, "State": "skipped", "Fraction": 0, "Score": 1.0, "Mode": "advisory", "Required": false, "BlockingFinding": false }
+      ],
+      "overallScore": 91.0,
+      "securityHealth": 0.0,
+      "overallResult": "partial"
+    },
+    {
+      "name": "required-module-switched-off-fails",
+      "description": "The malware module is required, in gate mode and recommended, and the profile switched it off: it counts 0 in the score, (0 + 2) / 5 = 0.4, and it fails the drill.",
+      "modules": [
+        { "Id": "example-malware", "Weight": 3, "Recommended": true, "Enabled": false, "State": "skipped", "Fraction": 0, "Score": 1.0, "Mode": "gate", "Required": true, "BlockingFinding": false },
+        { "Id": "example-posture", "Weight": 2, "Recommended": true, "Enabled": true, "State": "complete", "Fraction": 1, "Score": 1.0, "Mode": "advisory", "Required": false, "BlockingFinding": false }
+      ],
+      "overallScore": 91.0,
+      "securityHealth": 0.4,
+      "overallResult": "fail"
+    },
+    {
+      "name": "required-module-partial-fails",
+      "description": "The malware module is required and finished partial with a fraction of 0.5: (3 x 0.5 + 2) / 5 = 0.7, and it fails the drill.",
+      "modules": [
+        { "Id": "example-malware", "Weight": 3, "Recommended": true, "Enabled": true, "State": "partial", "Fraction": 0.5, "Score": 1.0, "Mode": "gate", "Required": true, "BlockingFinding": false },
+        { "Id": "example-posture", "Weight": 2, "Recommended": true, "Enabled": true, "State": "complete", "Fraction": 1, "Score": 1.0, "Mode": "advisory", "Required": false, "BlockingFinding": false }
+      ],
+      "overallScore": 91.0,
+      "securityHealth": 0.7,
+      "overallResult": "fail"
+    },
+    {
+      "name": "advisory-module-with-a-high-finding-never-fails",
+      "description": "An advisory module reports a high finding (score 0.25, weight 2): (3 + 2 x 0.25) / 5 = 0.7. Advisory modules never block: pass.",
+      "modules": [
+        { "Id": "example-malware", "Weight": 3, "Recommended": true, "Enabled": true, "State": "complete", "Fraction": 1, "Score": 1.0, "Mode": "gate", "Required": true, "BlockingFinding": false },
+        { "Id": "example-posture", "Weight": 2, "Recommended": true, "Enabled": true, "State": "complete", "Fraction": 1, "Score": 0.25, "Mode": "advisory", "Required": false, "BlockingFinding": true }
+      ],
+      "overallScore": 91.0,
+      "securityHealth": 0.7,
+      "overallResult": "pass"
+    },
+    {
+      "name": "gate-module-of-weight-zero-with-a-high-finding-fails",
+      "description": "A gate module of weight 0 reports a high finding: it is outside D, so the score is the malware module alone (1), and the finding still fails the drill.",
+      "modules": [
+        { "Id": "example-malware", "Weight": 3, "Recommended": true, "Enabled": true, "State": "complete", "Fraction": 1, "Score": 1.0, "Mode": "gate", "Required": true, "BlockingFinding": false },
+        { "Id": "example-extra", "Weight": 0, "Recommended": false, "Enabled": true, "State": "complete", "Fraction": 1, "Score": 0.25, "Mode": "gate", "Required": false, "BlockingFinding": true }
+      ],
+      "overallScore": 91.0,
+      "securityHealth": 1.0,
+      "overallResult": "fail"
+    },
+    {
+      "name": "a-failed-stage-beats-partial",
+      "description": "The drill of recommended-module-switched-off, in which some stage failed: fail, not partial.",
+      "stageFailed": true,
+      "modules": [
+        { "Id": "example-malware", "Weight": 3, "Recommended": true, "Enabled": true, "State": "complete", "Fraction": 1, "Score": 1.0, "Mode": "gate", "Required": true, "BlockingFinding": false },
+        { "Id": "example-posture", "Weight": 2, "Recommended": true, "Enabled": true, "State": "complete", "Fraction": 1, "Score": 0.6, "Mode": "advisory", "Required": false, "BlockingFinding": false },
+        { "Id": "example-ti", "Weight": 1, "Recommended": true, "Enabled": false, "State": "skipped", "Fraction": 0, "Score": 1.0, "Mode": "advisory", "Required": false, "BlockingFinding": false }
+      ],
+      "overallScore": 86.4,
+      "securityHealth": 0.7,
+      "overallResult": "fail"
+    },
+    {
+      "name": "an-orchestrator-error-beats-everything",
+      "description": "The orchestrator itself failed, on top of a failed stage, a gate finding and a score of 10: error comes first.",
+      "stageFailed": true,
+      "orchestratorError": true,
+      "modules": [
+        { "Id": "example-malware", "Weight": 3, "Recommended": true, "Enabled": true, "State": "complete", "Fraction": 1, "Score": 0.25, "Mode": "gate", "Required": true, "BlockingFinding": true }
+      ],
+      "overallScore": 10.0,
+      "securityHealth": 0.25,
+      "overallResult": "error"
+    }
+  ]
+}
