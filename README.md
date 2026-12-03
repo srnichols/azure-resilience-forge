@@ -11,7 +11,7 @@ It's designed to restore a backup into a temporary, sealed environment in your o
 ![A backup is restored into a temporary Forge Cell that has no network path to production. In the cell the restore is scanned and tested, recovery time is measured, and a score is produced. The score and a report go to your own workspace, and a cleanup script removes the cell afterwards.](site/src/assets/diagrams/forge-big-picture-1.svg)
 
 > [!IMPORTANT]
-> **Status: pre-MVP, shared for early feedback.** Interfaces, templates, and documentation can still change. Don't use it for production recovery yet. The control plane, its Azure Container Apps template, Cosmos adapters, role and tenant boundary, 55-tool/12-domain MCP surface, and scan-profile surfaces are implemented and tested. A real dev control-plane deployment completed its 6/6 read-only smoke checks, but no real backup has been restored end to end and the default drill still uses simulated evidence until a restore provider feeds it measured results. [What works today](site/src/content/docs/manual/foundations/what-works-today.md) has the detail.
+> **Status: pre-MVP, shared for early feedback.** Interfaces, templates, and documentation can still change. Don't use it for production recovery yet. The control plane, its Azure Container Apps template, Cosmos adapters, role and tenant boundary, 63-tool/15-domain MCP surface, and scan-profile surfaces are implemented and tested. A real dev control-plane deployment completed its 6/6 read-only smoke checks, but no real backup has been restored end to end and the default drill still uses simulated evidence until a restore provider feeds it measured results. [What works today](site/src/content/docs/manual/foundations/what-works-today.md) has the detail.
 >
 > The public repository contains the preview source and manual; production-recovery claims remain governed by [docs/release-model.md](docs/release-model.md) and the content gate.
 
@@ -26,7 +26,7 @@ A backup tells you that you have a copy. It doesn't tell you that the copy resto
 
 | Capability | Description | Status |
 |---|---|---|
-| Recoverability dashboard | Shows each Forge Cell's recorded score, recovery time, and recovery point, with a label that says whether the data is sample data, recorded results, or not configured. The project-source version is pending public import. | In development |
+| Recoverability dashboard | Shows each Forge Cell's recorded score, recovery time, and recovery point, with a label that says whether the data is sample data, recorded results, or not configured. It is built and tested offline and not yet validated live. | In development |
 | Isolated recovery drills | Restores into an ephemeral, network-isolated **Forge Cell**, runs your smoke tests, measures recovery time and recovery point, then a cleanup script removes the cell. Drills start on demand. | In development |
 | Clean-restore checks | Checks restored data for integrity problems and asks Microsoft Defender for Cloud about it before it's trusted | In development |
 | Drill evidence | Drill reports, an optional read-only feed of recorded `BCDRValidationResult_CL` rows from an external Log Analytics workspace, and telemetry in your own monitoring environment. The feed does not publish evidence or prove a restore by itself. | In development |

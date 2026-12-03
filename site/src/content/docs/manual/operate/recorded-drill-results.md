@@ -94,7 +94,7 @@ A role assignment can take several minutes to propagate. Do not broaden the role
 ## What else reads these rows
 
 :::note[In development]
-The reader in the public release feeds the **DR Reports**, confidence, and **Scan coverage** views. The project source that's pending import reads more of the same table: the optional stage-result, measured recovery time, measured recovery point, and score-version columns. The **Recoverability dashboard**, the stage queries, and the `dr_run_evidence` and `dr_recoverability_list` tools use them through the same reader and the same source badge.
+The reader in the public release feeds the **DR Reports**, confidence, and **Scan coverage** views. It also reads the optional stage-result, measured recovery time, measured recovery point, and score-version columns of the same table. The **Recoverability dashboard**, the stage queries, and the `dr_run_evidence` and `dr_recoverability_list` tools use them through the same reader and the same source badge.
 :::
 
 Those views copy the recorded score, score version, and measured recovery time and recovery point exactly as stored, and they never recompute them. A row written before those columns existed stays visible, and the view says that no stage results or measurements were recorded. A workspace failure is unavailable, never sample data.
