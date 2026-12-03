@@ -1,0 +1,36 @@
+{
+  "id": "/subscriptions/<guid-1>/resourceGroups/<name-3>/providers/Microsoft.DataProtection/backupVaults/<name-5>/backupJobs/<guid-31>",
+  "name": "<guid-31>",
+  "type": "Microsoft.DataProtection/backupVaults/backupJobs",
+  "properties": {
+    "activityID": "<guid-32>",
+    "backupInstanceFriendlyName": "<name-6>",
+    "backupInstanceId": "/subscriptions/<guid-1>/resourceGroups/<name-3>/providers/Microsoft.DataProtection/backupVaults/<name-5>/backupInstances/<name-7>",
+    "dataSourceId": "/subscriptions/<guid-1>/resourceGroups/<name-8>/providers/Microsoft.Storage/storageAccounts/<name-9>",
+    "dataSourceLocation": "westus",
+    "dataSourceName": "<name-9>",
+    "dataSourceSetName": "<name-9>",
+    "dataSourceType": "Microsoft.Storage/storageAccounts/blobServices",
+    "duration": "00:25:03.5",
+    "endTime": "2026-11-03T16:05:08.6000000Z",
+    "extendedInfo": {
+      "sourceRecoverPoint": {
+        "recoveryPointID": "/subscriptions/<guid-1>/resourceGroups/<name-3>/providers/Microsoft.DataProtection/backupVaults/<name-5>/backupInstances/<name-7>/recoveryPoints/<guid-34>",
+        "recoveryPointTime": "2026-11-03T14:09:19.4822901Z"
+      }
+    },
+    "isUserTriggered": true,
+    "operation": "Restore",
+    "operationCategory": "Restore",
+    "policyId": "/subscriptions/<guid-1>/resourceGroups/<name-3>/providers/Microsoft.DataProtection/backupVaults/<name-5>/backupPolicies/<name-10>",
+    "policyName": "<name-10>",
+    "restoreType": "AlternateLocation",
+    "sourceResourceGroup": "<name-8>",
+    "sourceSubscriptionID": "<guid-1>",
+    "startTime": "2026-11-03T15:40:05.1000000Z",
+    "status": "Completed",
+    "subscriptionId": "<guid-1>",
+    "supportedActions": [],
+    "vaultName": "<name-5>"
+  }
+}

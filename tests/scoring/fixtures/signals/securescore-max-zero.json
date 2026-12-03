@@ -1,0 +1,18 @@
+{
+  "value": [
+    {
+      "id": "/subscriptions/<guid-1>/providers/Microsoft.Security/secureScores/ascScore",
+      "name": "ascScore",
+      "type": "Microsoft.Security/secureScores",
+      "properties": {
+        "displayName": "ASC score",
+        "score": {
+          "max": 0,
+          "current": 0,
+          "percentage": 0
+        },
+        "weight": 0
+      }
+    }
+  ]
+}

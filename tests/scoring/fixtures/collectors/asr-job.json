@@ -1,0 +1,16 @@
+{
+  "id": "/subscriptions/<guid-1>/resourceGroups/<name-3>/providers/Microsoft.RecoveryServices/vaults/<name-4>/replicationJobs/<guid-41>",
+  "name": "<guid-41>",
+  "type": "Microsoft.RecoveryServices/vaults/replicationJobs",
+  "properties": {
+    "activityId": "<guid-43>",
+    "endTime": "2026-11-03T15:55:30Z",
+    "friendlyName": "Test failover",
+    "scenarioName": "TestFailover",
+    "startTime": "2026-11-03T15:50:00.1234567Z",
+    "state": "Succeeded",
+    "stateDescription": "Completed",
+    "targetInstanceType": "ReplicationProtectedItem",
+    "targetObjectName": "<name-13>"
+  }
+}

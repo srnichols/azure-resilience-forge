@@ -1,0 +1,71 @@
+{
+  "schemaVersion": "1",
+  "labels": [
+    "documented",
+    "derived",
+    "observed-shape"
+  ],
+  "provenance": "Where a fixture says observed-shape, the member paths were read once, read-only, from live answers on 2026-11-11 and 2026-11-12 (the two Azure reads, shape only, with no name, id or number kept; on 2026-11-12 the Advisor list was read again with the api-version of the library and answered with the same members as with the older api-version of the first read); every value in every fixture is synthetic: names and ids are placeholders that the test support expands into invented names, and texts and numbers are invented. No fixture holds a value that a live answer held. No Well-Architected sample exists, so the files of that format are derived from the definition that the module gives. The reliability category word and the member paths are constants of the library and are checked again by the first enabled run, which is also the first that can show whether the built-in role Reader suffices: the identity of the reads was not a Reader-only identity, so that role was not observed.",
+  "fixtures": {
+    "advisor-page1.json": {
+      "label": "observed-shape",
+      "basis": "The shape of a page of the Advisor recommendations list: id, name, type, properties with category, impact, impactedField, impactedValue, lastUpdated, recommendationTypeId, resourceMetadata, shortDescription and extendedProperties, and an absolute nextLink. The values are invented; the api-version in the link is the constant of the library, which was observed read-only on 2026-11-12 to give the same members as the older api-version of the first read."
+    },
+    "advisor-page2.json": {
+      "label": "observed-shape",
+      "basis": "The last page of the same list: no nextLink, an item with an empty impactedField and an item of another category."
+    },
+    "advisor-empty.json": {
+      "label": "derived",
+      "basis": "A list with no recommendation, built from the shape of the first page."
+    },
+    "advisor-no-value.json": {
+      "label": "derived",
+      "basis": "A body that is an object and has no value array, built to meet the format rule of the module."
+    },
+    "advisor-edge-items.json": {
+      "label": "derived",
+      "basis": "Items that break a rule of the module one by one (not an object, no properties, no category, an unknown impact word, a title shaped like an id, a title with a URL, another category, the category in other letter case, a name in the type field, no description), built from the observed shape."
+    },
+    "securescore-list.json": {
+      "label": "observed-shape",
+      "basis": "The shape of the secure scores list: one item named ascScore with properties.score.current, max and percentage, where percentage is a fraction between 0 and 1. The numbers are invented."
+    },
+    "securescore-percentage-contradicts.json": {
+      "label": "derived",
+      "basis": "The same item with a percentage that contradicts current and max, to show that the module computes the figure from the two numbers and never reads the field."
+    },
+    "securescore-no-ascscore.json": {
+      "label": "derived",
+      "basis": "A list whose only item has another name."
+    },
+    "securescore-max-zero.json": {
+      "label": "derived",
+      "basis": "The item with a maximum of zero."
+    },
+    "role-failure.json": {
+      "label": "documented",
+      "basis": "The status and the service code of an authorization failure as Azure Resource Manager documents them; no live failure was observed for either read."
+    },
+    "wara-valid.json": {
+      "label": "derived",
+      "basis": "A file of the benchmark-summary format that the module defines (schema, assessedAt, source and items with id, title, impact and status), with one item of each status."
+    },
+    "wara-all-not-assessed.json": {
+      "label": "derived",
+      "basis": "A file whose items are all not assessed."
+    },
+    "wara-unknown-status.json": {
+      "label": "derived",
+      "basis": "A file with an item whose status is a word that the format does not list."
+    },
+    "wara-wrong-schema.json": {
+      "label": "derived",
+      "basis": "A file whose schema text is not the one that the module recognises."
+    },
+    "wara-empty-items.json": {
+      "label": "derived",
+      "basis": "A recognised file with an empty items array."
+    }
+  }
+}

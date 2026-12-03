@@ -1,0 +1,79 @@
+{
+  "schemaVersion": "1",
+  "labels": [
+    "observed-shape",
+    "documented",
+    "derived"
+  ],
+  "provenance": "Every value in every fixture is invented, and the files are written by hand for this repository. Where a fixture says observed-shape, its members follow the shape of a live answer that was read once, read-only; the recording is not part of this repository. Where it says documented, the members follow the Microsoft Learn page that is named. Where it says derived, it is built from another fixture of this folder. No collector was validated live.",
+  "fixtures": {
+    "rs-job-backup.json": {
+      "label": "observed-shape",
+      "how": "A completed Backup job of a Recovery Services vault for a virtual machine (an operation Backup, not a restore): the members of a live answer, written by hand with invented values and a duration that agrees with the start and the end."
+    },
+    "rs-recovery-point.json": {
+      "label": "observed-shape",
+      "how": "A recovery point of a virtual machine (CrashConsistent, two tier entries): the members of a live answer, written by hand with invented values; the recovery point time is the instant that the tests expect."
+    },
+    "rs-jobs-empty.json": {
+      "label": "observed-shape",
+      "how": "The Restore-filtered jobs list of a vault that holds no restore job: an empty list, which is how a live read answered it."
+    },
+    "asr-replicated-items-empty.json": {
+      "label": "observed-shape",
+      "how": "The replicated items list of a vault that replicates nothing: an empty list with a null nextLink, which is how a live read answered it."
+    },
+    "rs-job-restore-completed.json": {
+      "label": "derived",
+      "source": "rs-job-backup.json",
+      "how": "the Backup job with operation changed to Restore, other start and end times (750.5 seconds apart) and a duration that agrees with them; no restore job has been observed, so the shape of a restore job is an assumption"
+    },
+    "rs-jobs-restore-list.json": {
+      "label": "derived",
+      "source": "rs-job-restore-completed.json",
+      "how": "a list of three jobs built from the Backup job and the derived restore job: a Restore of the restored VM, a Restore of another VM and a Backup of the restored VM"
+    },
+    "dp-job-restore.json": {
+      "label": "documented",
+      "page": "Learn: Jobs - Get, Microsoft.DataProtection, rest-dataprotection-2026-07-01",
+      "read": "2026-10-22 (not read again since)",
+      "how": "the members of the documented sample and of the documented list of members (operationCategory, restoreType, backupInstanceId, extendedInfo.sourceRecoverPoint); every value is invented; no Backup vault was available to read"
+    },
+    "dp-jobs-page1.json": {
+      "label": "documented",
+      "page": "Learn: Jobs - List, Microsoft.DataProtection, rest-dataprotection-2026-07-01",
+      "read": "2026-10-22 (not read again since)",
+      "how": "a first page of the documented list: a Backup job, a Restore job with a sourceRecoverPoint, and a nextLink whose host is a placeholder; every value is invented"
+    },
+    "dp-jobs-page2.json": {
+      "label": "documented",
+      "page": "Learn: Jobs - List, Microsoft.DataProtection, rest-dataprotection-2026-07-01",
+      "read": "2026-10-22 (not read again since)",
+      "how": "the last page of the documented list: a Restore job of another backup instance, and no nextLink; every value is invented"
+    },
+    "dp-recovery-points.json": {
+      "label": "documented",
+      "page": "Learn: Recovery Points - List, Microsoft.DataProtection, rest-dataprotection-2026-07-01",
+      "read": "2026-10-20 (not read again since)",
+      "how": "the documented members recoveryPointTime, recoveryPointType and recoveryPointDataStoresDetails[] of the recovery points of one backup instance; the page documents no consistency level; every value is invented"
+    },
+    "asr-job.json": {
+      "label": "documented",
+      "page": "Learn: Replication Jobs - Get, Microsoft.RecoveryServices, rest-site-recovery-2026-07-01",
+      "read": "2026-10-22 (not read again since)",
+      "how": "the members state, startTime and endTime of the documented sample (endTime without fraction, startTime with seven digits), with invented values"
+    },
+    "asr-jobs.json": {
+      "label": "documented",
+      "page": "Learn: Replication Jobs - List, Microsoft.RecoveryServices, rest-site-recovery-2026-07-01",
+      "read": "2026-10-20 (not read again since)",
+      "how": "a list of two replication jobs with the documented members; the read of the list is unverified; every value is invented"
+    },
+    "asr-replicated-items.json": {
+      "label": "documented",
+      "page": "Learn: Replication Protected Items - List, Microsoft.RecoveryServices, rest-site-recovery-2026-07-01",
+      "read": "2026-10-20 (not read again since)",
+      "how": "two replicated items with the documented provider-specific members rpoInSeconds and lastRpoCalculatedTime; every value is invented"
+    }
+  }
+}

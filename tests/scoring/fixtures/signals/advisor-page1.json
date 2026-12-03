@@ -1,0 +1,80 @@
+{
+  "value": [
+    {
+      "id": "/subscriptions/<guid-1>/resourceGroups/<name-3>/providers/Microsoft.Compute/virtualMachines/<name-31>/providers/Microsoft.Advisor/recommendations/<guid-21>",
+      "name": "<guid-21>",
+      "type": "Microsoft.Advisor/recommendations",
+      "properties": {
+        "category": "HighAvailability",
+        "impact": "High",
+        "impactedField": "Microsoft.Compute/virtualMachines",
+        "impactedValue": "<name-31>",
+        "lastUpdated": "2026-11-10T08:15:30.0000000Z",
+        "recommendationTypeId": "<guid-41>",
+        "resourceMetadata": {
+          "resourceId": "/subscriptions/<guid-1>/resourceGroups/<name-3>/providers/Microsoft.Compute/virtualMachines/<name-31>"
+        },
+        "shortDescription": {
+          "problem": "Deploy the virtual machine across availability zones",
+          "solution": "Move the virtual machine to a zonal deployment"
+        },
+        "extendedProperties": {
+          "maturityLevel": "GA",
+          "recommendationOfferingId": "<guid-51>",
+          "recommendationSubCategory": "Zone redundancy"
+        }
+      }
+    },
+    {
+      "id": "/subscriptions/<guid-1>/resourceGroups/<name-3>/providers/Microsoft.Network/virtualNetworks/<name-32>/providers/Microsoft.Advisor/recommendations/<guid-22>",
+      "name": "<guid-22>",
+      "type": "Microsoft.Advisor/recommendations",
+      "properties": {
+        "category": "HighAvailability",
+        "impact": "Medium",
+        "impactedField": "MICROSOFT.NETWORK/VIRTUALNETWORKS",
+        "impactedValue": "<name-32>",
+        "lastUpdated": "2026-11-10T08:16:02.0000000Z",
+        "recommendationTypeId": "<guid-42>",
+        "resourceMetadata": {
+          "resourceId": "/subscriptions/<guid-1>/resourceGroups/<name-3>/providers/Microsoft.Network/virtualNetworks/<name-32>"
+        },
+        "shortDescription": {
+          "problem": "Add a second gateway to the virtual network",
+          "solution": "Create a redundant gateway in a second zone"
+        },
+        "extendedProperties": {
+          "maturityLevel": "GA",
+          "recommendationOfferingId": "<guid-52>",
+          "recommendationSubCategory": "Gateway redundancy"
+        }
+      }
+    },
+    {
+      "id": "/subscriptions/<guid-1>/resourceGroups/<name-3>/providers/Microsoft.Storage/storageAccounts/<name-33>/providers/Microsoft.Advisor/recommendations/<guid-23>",
+      "name": "<guid-23>",
+      "type": "Microsoft.Advisor/recommendations",
+      "properties": {
+        "category": "HighAvailability",
+        "impact": "Low",
+        "impactedField": "Microsoft.Storage/storageAccounts",
+        "impactedValue": "<name-33>",
+        "lastUpdated": "2026-11-10T08:17:45.0000000Z",
+        "recommendationTypeId": "<guid-43>",
+        "resourceMetadata": {
+          "resourceId": "/subscriptions/<guid-1>/resourceGroups/<name-3>/providers/Microsoft.Storage/storageAccounts/<name-33>"
+        },
+        "shortDescription": {
+          "problem": "Enable geo-redundant storage for the storage account",
+          "solution": "Change the replication setting of the account"
+        },
+        "extendedProperties": {
+          "maturityLevel": "GA",
+          "recommendationOfferingId": "<guid-53>",
+          "recommendationSubCategory": "Storage redundancy"
+        }
+      }
+    }
+  ],
+  "nextLink": "https://<host-1>/subscriptions/<guid-1>/providers/Microsoft.Advisor/recommendations?api-version=2025-01-01&$skiptoken=<name-90>"
+}

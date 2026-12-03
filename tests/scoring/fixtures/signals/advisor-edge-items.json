@@ -1,0 +1,117 @@
+{
+  "value": [
+    "not an object",
+    42,
+    {
+      "id": "/subscriptions/<guid-1>/providers/Microsoft.Advisor/recommendations/<guid-61>",
+      "name": "<guid-61>",
+      "type": "Microsoft.Advisor/recommendations"
+    },
+    {
+      "id": "/subscriptions/<guid-1>/providers/Microsoft.Advisor/recommendations/<guid-62>",
+      "name": "<guid-62>",
+      "type": "Microsoft.Advisor/recommendations",
+      "properties": {
+        "impact": "High",
+        "impactedField": "Microsoft.Compute/virtualMachines",
+        "impactedValue": "<name-37>",
+        "shortDescription": { "problem": "A recommendation that names no category", "solution": "None" }
+      }
+    },
+    {
+      "id": "/subscriptions/<guid-1>/providers/Microsoft.Advisor/recommendations/<guid-63>",
+      "name": "<guid-63>",
+      "type": "Microsoft.Advisor/recommendations",
+      "properties": {
+        "category": "HighAvailability",
+        "impact": "Critical",
+        "impactedField": "Microsoft.Compute/virtualMachines",
+        "impactedValue": "<name-37>",
+        "shortDescription": { "problem": "Replicate the workload to a second region", "solution": "None" }
+      }
+    },
+    {
+      "id": "/subscriptions/<guid-1>/providers/Microsoft.Advisor/recommendations/<guid-64>",
+      "name": "<guid-64>",
+      "type": "Microsoft.Advisor/recommendations",
+      "properties": {
+        "category": "HighAvailability",
+        "impact": "high",
+        "impactedField": "Microsoft.Network/virtualNetworkGateways",
+        "impactedValue": "<name-37>",
+        "shortDescription": { "problem": "Review the failover plan for the gateway", "solution": "None" }
+      }
+    },
+    {
+      "id": "/subscriptions/<guid-1>/providers/Microsoft.Advisor/recommendations/<guid-65>",
+      "name": "<guid-65>",
+      "type": "Microsoft.Advisor/recommendations",
+      "properties": {
+        "category": "HighAvailability",
+        "impact": "Medium",
+        "impactedField": "Microsoft.Sql/servers",
+        "impactedValue": "<name-37>",
+        "shortDescription": { "problem": "<guid-66>", "solution": "None" }
+      }
+    },
+    {
+      "id": "/subscriptions/<guid-1>/providers/Microsoft.Advisor/recommendations/<guid-67>",
+      "name": "<guid-67>",
+      "type": "Microsoft.Advisor/recommendations",
+      "properties": {
+        "category": "HighAvailability",
+        "impact": "Low",
+        "impactedField": "Microsoft.Web/sites",
+        "impactedValue": "<name-37>",
+        "shortDescription": { "problem": "Read https://<host-1>/page before the change", "solution": "None" }
+      }
+    },
+    {
+      "id": "/subscriptions/<guid-1>/providers/Microsoft.Advisor/recommendations/<guid-68>",
+      "name": "<guid-68>",
+      "type": "Microsoft.Advisor/recommendations",
+      "properties": {
+        "category": "Security",
+        "impact": "High",
+        "impactedField": "Microsoft.Compute/virtualMachines",
+        "impactedValue": "<name-37>",
+        "shortDescription": { "problem": "A security recommendation that is not about reliability", "solution": "None" }
+      }
+    },
+    {
+      "id": "/subscriptions/<guid-1>/providers/Microsoft.Advisor/recommendations/<guid-69>",
+      "name": "<guid-69>",
+      "type": "Microsoft.Advisor/recommendations",
+      "properties": {
+        "category": "highavailability",
+        "impact": "Low",
+        "impactedField": "MICROSOFT.STORAGE/STORAGEACCOUNTS",
+        "impactedValue": "<name-37>",
+        "shortDescription": { "problem": "Enable backup for the storage account", "solution": "None" }
+      }
+    },
+    {
+      "id": "/subscriptions/<guid-1>/providers/Microsoft.Advisor/recommendations/<guid-70>",
+      "name": "<guid-70>",
+      "type": "Microsoft.Advisor/recommendations",
+      "properties": {
+        "category": "HighAvailability",
+        "impact": "Medium",
+        "impactedField": "<name-37>",
+        "impactedValue": "<name-37>",
+        "shortDescription": { "problem": "Check the replication health of the resource", "solution": "None" }
+      }
+    },
+    {
+      "id": "/subscriptions/<guid-1>/providers/Microsoft.Advisor/recommendations/<guid-71>",
+      "name": "<guid-71>",
+      "type": "Microsoft.Advisor/recommendations",
+      "properties": {
+        "category": "HighAvailability",
+        "impact": "High",
+        "impactedField": "",
+        "impactedValue": "<name-37>"
+      }
+    }
+  ]
+}

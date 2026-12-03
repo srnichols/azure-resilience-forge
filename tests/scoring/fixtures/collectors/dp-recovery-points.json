@@ -1,0 +1,46 @@
+{
+  "value": [
+    {
+      "id": "/subscriptions/<guid-1>/resourceGroups/<name-3>/providers/Microsoft.DataProtection/backupVaults/<name-5>/backupInstances/<name-7>/recoveryPoints/<guid-38>",
+      "name": "<guid-38>",
+      "type": "Microsoft.DataProtection/backupVaults/backupInstances/recoveryPoints",
+      "properties": {
+        "objectType": "AzureBackupDiscreteRecoveryPoint",
+        "recoveryPointDataStoresDetails": [
+          {
+            "creationTime": "2026-11-02T14:09:19.0000000Z",
+            "id": "<guid-39>",
+            "state": "COMMITTED",
+            "type": "OperationalStore"
+          }
+        ],
+        "recoveryPointTime": "2026-11-02T14:09:18.0000000Z",
+        "recoveryPointType": "Full"
+      }
+    },
+    {
+      "id": "/subscriptions/<guid-1>/resourceGroups/<name-3>/providers/Microsoft.DataProtection/backupVaults/<name-5>/backupInstances/<name-7>/recoveryPoints/<guid-34>",
+      "name": "<guid-34>",
+      "type": "Microsoft.DataProtection/backupVaults/backupInstances/recoveryPoints",
+      "properties": {
+        "objectType": "AzureBackupDiscreteRecoveryPoint",
+        "recoveryPointDataStoresDetails": [
+          {
+            "creationTime": "2026-11-03T14:09:21.0000000Z",
+            "id": "<guid-40>",
+            "state": "COMMITTED",
+            "type": "OperationalStore"
+          },
+          {
+            "creationTime": "2026-11-03T14:30:00.0000000Z",
+            "id": "<guid-42>",
+            "state": "COMMITTED",
+            "type": "VaultStore"
+          }
+        ],
+        "recoveryPointTime": "2026-11-03T14:09:19.4822901Z",
+        "recoveryPointType": "Full"
+      }
+    }
+  ]
+}

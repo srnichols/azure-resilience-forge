@@ -1,0 +1,33 @@
+{
+  "value": [
+    {
+      "id": "/subscriptions/<guid-1>/resourceGroups/<name-3>/providers/Microsoft.RecoveryServices/vaults/<name-4>/replicationFabrics/<name-17>/replicationProtectionContainers/<name-18>/replicationProtectedItems/<name-13>",
+      "name": "<name-13>",
+      "type": "Microsoft.RecoveryServices/vaults/replicationFabrics/replicationProtectionContainers/replicationProtectedItems",
+      "properties": {
+        "friendlyName": "<name-13>",
+        "providerSpecificDetails": {
+          "instanceType": "A2A",
+          "lastRpoCalculatedTime": "2026-11-03T15:49:30.0000000Z",
+          "rpoInSeconds": 25
+        },
+        "replicationHealth": "Normal"
+      }
+    },
+    {
+      "id": "/subscriptions/<guid-1>/resourceGroups/<name-3>/providers/Microsoft.RecoveryServices/vaults/<name-4>/replicationFabrics/<name-17>/replicationProtectionContainers/<name-18>/replicationProtectedItems/<name-19>",
+      "name": "<name-19>",
+      "type": "Microsoft.RecoveryServices/vaults/replicationFabrics/replicationProtectionContainers/replicationProtectedItems",
+      "properties": {
+        "friendlyName": "<name-19>",
+        "providerSpecificDetails": {
+          "instanceType": "A2A",
+          "lastRpoCalculatedTime": "2026-11-03T15:49:31.0000000Z",
+          "rpoInSeconds": 900
+        },
+        "replicationHealth": "Normal"
+      }
+    }
+  ],
+  "nextLink": null
+}
