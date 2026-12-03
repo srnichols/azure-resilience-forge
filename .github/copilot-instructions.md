@@ -18,7 +18,7 @@ Product principles:
 | `src/bicep/` | Bicep modules for Forge Cells and drill workflows |
 | `src/control-plane/` | .NET control plane: dashboard, APIs, and MCP tools |
 | `src/plugins/` | Plug-in contract and adapters |
-| `src/scripts/` | PowerShell automation, including the drill pipeline |
+| `src/scripts/` | PowerShell resolvers, orchestrators, and plan scripts of the drill pipeline (the drill driver is not in this tree) |
 | `src/sentinel/` | Sentinel tables, analytics rules, and workbooks |
 | `src/manifests/` | Manifest schemas and templates |
 | `infra/` | Platform deployment entry points |

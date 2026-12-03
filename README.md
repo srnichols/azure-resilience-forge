@@ -63,7 +63,7 @@ Azure Resilience Forge complements first-party services rather than replacing th
 | `src/bicep/` | Bicep modules for Forge Cells and drill workflows |
 | `src/control-plane/` | .NET control plane: dashboard, APIs, and agent (MCP) tools |
 | `src/plugins/` | Plug-in contract and adapters |
-| `src/scripts/` | PowerShell automation, including the drill pipeline |
+| `src/scripts/` | PowerShell resolvers, orchestrators, and plan scripts of the drill pipeline (the drill driver is not in this tree) |
 | `src/sentinel/` | Sentinel tables, analytics rules, and workbooks |
 | `src/manifests/` | Drill and cell manifest schemas and templates |
 | `infra/` | Platform deployment entry points |
