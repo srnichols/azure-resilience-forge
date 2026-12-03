@@ -4,6 +4,7 @@ obj/
 out/
 dist/
 TestResults/
+pester-results/
 testResults.xml
 coverage/
 *.log
