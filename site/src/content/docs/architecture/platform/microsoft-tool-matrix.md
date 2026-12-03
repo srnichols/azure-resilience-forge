@@ -50,7 +50,7 @@ Forensics helps operators inspect a recovered copy or incident dataset without c
 | [Microsoft Sentinel and Log Analytics](https://learn.microsoft.com/azure/sentinel/overview) | Provides the investigation workspace for drill logs, analytics rules, hunting queries, and workbooks. | In development |
 | Microsoft Security Copilot | Drafts investigation summaries and helps explain findings. Forge currently simulates these responses. | In development |
 | [Azure Key Vault](https://learn.microsoft.com/azure/key-vault/general/overview) | Protects keys, secrets, and signing material used by the forensic workflow. | In development |
-| [Azure Confidential Ledger](https://learn.microsoft.com/azure/confidential-ledger/overview) | Records important forensic events in a tamper-evident evidence trail. | In development |
+| [Azure Confidential Ledger](https://learn.microsoft.com/azure/confidential-ledger/overview) | Holds the one entry for each drill that the evidence chain writes, with the hash of the evidence bundle. No forensic event is written to it. | In development |
 | Microsoft Entra ID | Provides identity boundaries and managed identities for forensic tooling and operator access. | In development |
 
 ## Validate
@@ -75,7 +75,7 @@ Recover uses validated evidence to support a restoration decision. Forge can coo
 | [Azure Site Recovery](https://learn.microsoft.com/azure/site-recovery/site-recovery-overview) | Supports failover and failback patterns for replicated workloads. Forge integration for these flows is planned. | Planned |
 | [Microsoft Defender for Cloud](https://learn.microsoft.com/azure/defender-for-cloud/defender-for-cloud-introduction) | Checks posture of recovered resources before they are trusted. | In development |
 | [Azure Key Vault](https://learn.microsoft.com/azure/key-vault/general/overview) | Protects signing keys, credentials, and controlled recovery secrets. | In development |
-| [Azure Confidential Ledger](https://learn.microsoft.com/azure/confidential-ledger/overview) | Stores recovery events and evidence references in a tamper-evident log. | In development |
+| [Azure Confidential Ledger](https://learn.microsoft.com/azure/confidential-ledger/overview) | Holds the one entry for each drill that the evidence chain writes, with the hash of the evidence bundle. No recovery event is written to it. | In development |
 | Microsoft Entra ID | Controls access to recovery actions through Azure identity and managed identities. | In development |
 
 ## Cross-station platform tools
@@ -100,7 +100,7 @@ After a drill is scored, the evidence chain is designed to seal its results. It 
 | [Azure Blob Storage](https://learn.microsoft.com/azure/storage/blobs/storage-blobs-introduction) | Keep the exported table and the evidence bundle in a storage account that is separate from the twin, with a time-based retention policy that Forge creates unlocked and never locks. | In development |
 | [Azure Key Vault](https://learn.microsoft.com/azure/key-vault/general/overview) | Sign the bundle hash with an ES256 key. Forge never holds the private key. | In development |
 | [Azure Confidential Ledger](https://learn.microsoft.com/azure/confidential-ledger/overview) | Hold one entry for each drill with the bundle hash, with a receipt that is checked offline. | In development |
-| [Microsoft Defender for Cloud](https://learn.microsoft.com/azure/defender-for-cloud/defender-for-cloud-introduction), [Azure Policy](https://learn.microsoft.com/azure/governance/policy/overview), and [Microsoft Purview](https://learn.microsoft.com/purview/compliance-manager) | Supply the control identifiers that categories of evidence are mapped to. A mapping supports review. It doesn't state that a framework has been attained. | In development |
+| [Azure Policy](https://learn.microsoft.com/azure/governance/policy/overview) and [Microsoft Purview](https://learn.microsoft.com/purview/compliance-manager) | Azure Policy supplies the control identifiers that categories of evidence are mapped to. Microsoft Purview assessments are portal-only and carry no identifiers here. A mapping supports review. It doesn't state that a framework has been attained. | In development |
 
 ## Related
 
