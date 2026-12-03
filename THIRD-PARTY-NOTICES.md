@@ -1,6 +1,6 @@
 # Third-party notices
 
-Azure Resilience Forge is built from software made by other people and projects. This file lists the components that the control plane and the documentation site are built from, and the license each one is used under. Every component stays under its own license. Nothing here changes that.
+Azure Resilience Forge is built from software made by other people and projects. This file lists the components that the control plane and the documentation site are built from, and the license each one is used under. It also names two schema files that the repository carries as copies. Every component stays under its own license. Nothing here changes that.
 
 This file is an inventory, not legal advice. The container image carries its own notices file for the .NET packages, with the full text of every license they use: [`src/control-plane/THIRD-PARTY-NOTICES.md`](src/control-plane/THIRD-PARTY-NOTICES.md), which the app publishes at `/app/THIRD-PARTY-NOTICES.md`. Before the first public release, check both files again and have them reviewed.
 
@@ -27,6 +27,20 @@ The website build uses two tools with copyleft licenses: `sharp`, whose platform
 ## What else is in the container image
 
 Besides the packages listed below, the container image contains the .NET runtime and ASP.NET Core (MIT) and a Linux base layer. They carry their own notices inside the image. The packages themselves are covered by the image's own [notices file](src/control-plane/THIRD-PARTY-NOTICES.md), which also reproduces the license texts. Some of them, for example `Microsoft.Azure.Cosmos` and the OpenTelemetry packages, include a notice file of their own for code they incorporate. `dotnet publish` doesn't copy those files, so they are in the packages on nuget.org and not in the image.
+
+## Files copied into the repository
+
+Two files in [`src/scripts/dr-pipeline/schema/vendored`](src/scripts/dr-pipeline/schema/vendored/) are schema files that other projects publish. The drill pipeline scripts use them to check the optional OSCAL and CloudEvents outputs of an evidence bundle. They aren't part of the container image or the website. The MIT license of this repository doesn't replace the license of either file. Each copy is byte for byte the file of the release named below, and the [README beside them](src/scripts/dr-pipeline/schema/vendored/README.md) records where each one came from, when it was retrieved, and its SHA-256 value. The license file next to each schema is an unchanged copy of the license file of the upstream repository.
+
+| File | Project and release | Source | License named by its license file |
+| --- | --- | --- | --- |
+| `oscal_assessment-results_schema.json` | OSCAL v1.2.3, the assessment results JSON schema | National Institute of Standards and Technology (NIST) | Public domain in the United States, and public domain worldwide under the CC0 1.0 Universal dedication. License file: [`OSCAL-LICENSE.md`](src/scripts/dr-pipeline/schema/vendored/OSCAL-LICENSE.md) |
+| `cloudevents.json` | CloudEvents specification v1.0.2, the JSON format schema | CloudEvents Authors | Apache License, Version 2.0. License file: [`CLOUDEVENTS-LICENSE`](src/scripts/dr-pipeline/schema/vendored/CLOUDEVENTS-LICENSE) |
+
+What the two license files say:
+
+- **OSCAL.** The work is in the public domain in the United States because NIST, an agency of the federal government, made it, and NIST also makes it available in the public domain worldwide under CC0 1.0 Universal. The file says the work may be subject to copyright in other countries. To the extent that NIST holds copyright there, NIST grants a non-exclusive, irrevocable, unconditional, royalty-free right to print, publish, prepare derivative works from, and distribute it. NIST provides it "AS IS" and makes no warranty. The file asks users to acknowledge NIST as the source, makes permission to use the data contingent on that acknowledgment, and asks that a modified copy carry a notice that says what changed and when. The copy here is not modified.
+- **CloudEvents.** The file is the full text of the Apache License, Version 2.0, January 2004, with the notice "Copyright 2018 CloudEvents Authors" in its appendix. It grants a perpetual, worldwide, royalty-free copyright license to use, copy, modify, and distribute the work, and a patent license that ends for a user who starts patent litigation claiming that the work infringes a patent. Anyone who passes on copies has to give the recipient a copy of the license, mark a changed file with a prominent notice, and keep the copyright, patent, trademark, and attribution notices. It grants no right to use the names or marks of the licensor, and it provides the work "AS IS", without warranty. The copy here is not modified.
 
 ## How this file is made
 
