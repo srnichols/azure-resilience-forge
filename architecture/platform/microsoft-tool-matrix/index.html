@@ -171,7 +171,7 @@
 </tr>
 <tr>
 <td><a href="https://learn.microsoft.com/azure/confidential-ledger/overview">Azure Confidential Ledger</a></td>
-<td>Records important forensic events in a tamper-evident evidence trail.</td>
+<td>Holds the one entry for each drill that the evidence chain writes, with the hash of the evidence bundle. No forensic event is written to it.</td>
 <td>In development</td>
 </tr>
 <tr>
@@ -252,7 +252,7 @@
 </tr>
 <tr>
 <td><a href="https://learn.microsoft.com/azure/confidential-ledger/overview">Azure Confidential Ledger</a></td>
-<td>Stores recovery events and evidence references in a tamper-evident log.</td>
+<td>Holds the one entry for each drill that the evidence chain writes, with the hash of the evidence bundle. No recovery event is written to it.</td>
 <td>In development</td>
 </tr>
 <tr>
@@ -338,8 +338,8 @@
 <td>In development</td>
 </tr>
 <tr>
-<td><a href="https://learn.microsoft.com/azure/defender-for-cloud/defender-for-cloud-introduction">Microsoft Defender for Cloud</a>, <a href="https://learn.microsoft.com/azure/governance/policy/overview">Azure Policy</a>, and <a href="https://learn.microsoft.com/purview/compliance-manager">Microsoft Purview</a></td>
-<td>Supply the control identifiers that categories of evidence are mapped to. A mapping supports review. It doesn’t state that a framework has been attained.</td>
+<td><a href="https://learn.microsoft.com/azure/governance/policy/overview">Azure Policy</a> and <a href="https://learn.microsoft.com/purview/compliance-manager">Microsoft Purview</a></td>
+<td>Azure Policy supplies the control identifiers that categories of evidence are mapped to. Microsoft Purview assessments are portal-only and carry no identifiers here. A mapping supports review. It doesn’t state that a framework has been attained.</td>
 <td>In development</td>
 </tr>
 </tbody>

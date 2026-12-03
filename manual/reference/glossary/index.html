@@ -85,6 +85,8 @@
 : The record a drill leaves behind: results, scores, timings, and findings, kept in your own Log Analytics or Microsoft Sentinel workspace. The evidence chain is designed to seal a drill’s results into an evidence bundle that you can check offline. In development.</p>
 <p><strong>Evidence bundle</strong>
 : The files and hashes that record one drill. The evidence chain is designed to sign the bundle’s hash with an Azure Key Vault key, anchor it in Azure Confidential Ledger, and keep the bundle in storage with a time-based retention policy, so that you can check it offline. Its live validation hasn’t run. See <a href="/azure-resilience-forge/architecture/platform/evidence-and-verification/">Evidence and verification</a>. In development.</p>
+<p><strong>Evidence pack</strong>
+: What an operator builds after a drill: the evidence bundle, its signature, a ledger entry that holds the bundle’s hash, a mapping of evidence to Microsoft control identifiers, an auditor report, and a copy in storage that has a time-based retention policy. A drill doesn’t build one by itself. The pack is implemented in project source and tested offline; the script that builds it isn’t in the public tree yet. In development.</p>
 <p><strong>Forensic Twin</strong>
 : An isolated investigation environment with read-only mounts, zero egress, audit logging, and evidence packaging.</p>
 <p><strong>Forge</strong>
@@ -141,6 +143,8 @@
 : One script in the PowerShell drill pipeline. There are six. A stage isn’t the same as a station. Stage modules run inside a stage.</p>
 <p><strong>Stage module</strong>
 : A switchable module that runs inside one stage of the drill pipeline and returns measurements, findings, and coverage. A scan module is a stage module for stage 4. A stage module isn’t a plug-in. In development.</p>
+<p><strong>Stand-alone verifier</strong>
+: A single PowerShell script that checks an evidence bundle without any Forge code: the file hashes, the signature against a public key that you give it, and the ledger receipt against the ledger’s identity certificate. It makes no network call, and a check that it can’t make is reported as <code dir="auto">not-checked</code>, which isn’t a pass. It’s implemented in project source and tested offline; it isn’t in the public tree yet, and it hasn’t checked a receipt from a real ledger. In development.</p>
 <p><strong>Station</strong>
 : One of five jobs a plug-in can do in the control plane’s pipeline view: Ingest, Scan, Forensics, Validate, and Recover.</p>
 <p><strong>Twin</strong>

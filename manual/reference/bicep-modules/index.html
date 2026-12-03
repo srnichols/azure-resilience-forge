@@ -90,12 +90,12 @@
 </tr>
 <tr>
 <td><code dir="auto">foundation/confidential-ledger/</code></td>
-<td>Tamper-evident recovery audit ledger</td>
+<td>An Azure Confidential Ledger of type Public for the evidence chain, which writes one entry to it for each drill. The module deploys the ledger, access through Microsoft Entra ID for an operator identity and an optional read-only auditor, and diagnostic settings when you give it a workspace. It writes nothing to the ledger. In project source. Built and tested offline; not yet validated live.</td>
 <td><code dir="auto">location</code>, <code dir="auto">cellId</code>, <code dir="auto">operatorPrincipalId</code>, <code dir="auto">tenantId</code>, <code dir="auto">auditorPrincipalId</code>, <code dir="auto">logAnalyticsWorkspaceId</code>, <code dir="auto">tags</code></td>
 </tr>
 <tr>
 <td><code dir="auto">foundation/evidence/</code></td>
-<td>Log Analytics data export of the Forge result table to a separate storage account with a time-based retention policy, for evidence bundles. The policy is created unlocked. Linted and built offline; not deployed.</td>
+<td>Log Analytics data export of the Forge result table to a separate storage account with a time-based retention policy, for evidence bundles. The policy is created unlocked and Forge never locks it. In project source. Linted, built and tested offline; not deployed and not yet validated live.</td>
 <td><code dir="auto">workspaceResourceId</code>, <code dir="auto">retentionDays</code>, <code dir="auto">allowedIpRanges</code>, <code dir="auto">privateEndpointSubnetId</code>, <code dir="auto">tables</code>, <code dir="auto">tags</code></td>
 </tr>
 <tr>

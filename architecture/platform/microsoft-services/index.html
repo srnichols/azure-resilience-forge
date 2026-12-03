@@ -161,7 +161,7 @@
 <tr>
 <td><a href="https://learn.microsoft.com/azure/confidential-ledger/overview">Azure Confidential Ledger</a></td>
 <td>Provides an append-only ledger for tamper-evident records.</td>
-<td>Forge uses ledger modules to record recovery evidence and important drill events in a tamper-evident path. In the evidence chain, one entry for each drill is designed to hold the hash of the drill’s bundle, and Forge is designed to check its receipt offline. That step writes to a ledger that already exists.</td>
+<td>In the evidence chain, Forge is designed to write one entry for each drill that holds the hash of the drill’s evidence bundle, and to check the entry’s receipt offline. That step writes to a ledger that already exists. It’s built and tested offline and hasn’t written to a real ledger yet.</td>
 <td>In development</td>
 </tr>
 <tr>
