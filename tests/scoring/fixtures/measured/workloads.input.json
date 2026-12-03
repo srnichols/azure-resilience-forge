@@ -1,0 +1,52 @@
+{
+  "description": "Workloads with targets of their own. web has results of its own and two policies (the strictest target per metric wins: 30 minutes over 1 hour for rto, and the null of the second policy leaves its 30 minute rpo alone); db is not listed and cache is listed with no result, so both take the drill-level results. The measured value of db is exactly its target (met). The worst case of rto is the missed web row, and of rpo the only row, unknown.",
+  "results": [
+    {
+      "schemaVersion": "2.0",
+      "stage": "restore",
+      "module": { "id": "restore-provider", "version": "1.0.0", "class": "restore-provider", "maturity": "ga", "sources": [] },
+      "mode": "advisory",
+      "required": false,
+      "startedAt": "2026-10-22T10:00:00Z",
+      "completedAt": "2026-10-22T10:20:00Z",
+      "durationMs": 1200000,
+      "coverage": { "state": "complete", "scope": { "unit": "restore", "total": 1, "inspected": 1, "skipped": 0, "timedOut": 0, "failed": 0 }, "fraction": 1 },
+      "findings": [],
+      "measurements": [
+        { "name": "restore.requested", "value": "2026-10-22T10:00:00Z", "unit": "utc", "source": "forge-timer", "observedAt": "2026-10-22T10:00:00Z" },
+        { "name": "restore.data.ready", "value": "2026-10-22T10:20:00Z", "unit": "utc", "source": "platform", "observedAt": "2026-10-22T10:20:00Z" }
+      ]
+    }
+  ],
+  "workloads": [
+    {
+      "workload": "web",
+      "results": [
+        {
+          "schemaVersion": "2.0",
+          "stage": "restore",
+          "module": { "id": "restore-provider", "version": "1.0.0", "class": "restore-provider", "maturity": "ga", "sources": [] },
+          "mode": "advisory",
+          "required": false,
+          "startedAt": "2026-10-22T10:00:00Z",
+          "completedAt": "2026-10-22T10:45:00Z",
+          "durationMs": 2700000,
+          "coverage": { "state": "complete", "scope": { "unit": "restore", "total": 1, "inspected": 1, "skipped": 0, "timedOut": 0, "failed": 0 }, "fraction": 1 },
+          "findings": [],
+          "measurements": [
+            { "name": "restore.requested", "value": "2026-10-22T10:00:00Z", "unit": "utc", "source": "forge-timer", "observedAt": "2026-10-22T10:00:00Z" },
+            { "name": "restore.data.ready", "value": "2026-10-22T10:30:00Z", "unit": "utc", "source": "platform", "observedAt": "2026-10-22T10:30:00Z" },
+            { "name": "app.ready", "value": "2026-10-22T10:45:00Z", "unit": "utc", "source": "forge-timer", "observedAt": "2026-10-22T10:45:00Z" }
+          ]
+        }
+      ]
+    },
+    { "workload": "cache", "results": [] }
+  ],
+  "targets": [
+    { "workload": "web", "rto": "PT1H", "rpo": "30m" },
+    { "workload": "web", "rto": "30m", "rpo": null },
+    { "workload": "db", "rto": "20m", "rpo": null },
+    { "workload": "cache", "rto": "1h", "rpo": null }
+  ]
+}

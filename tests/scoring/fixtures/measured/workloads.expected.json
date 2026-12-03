@@ -1,0 +1,19 @@
+{
+  "schemaVersion": "1.0",
+  "t0": "2026-10-22T10:00:00Z",
+  "clocks": {
+    "rtoData": { "valueSeconds": 1200, "startedAt": "2026-10-22T10:00:00Z", "endedAt": "2026-10-22T10:20:00Z", "source": "forge-timer", "confidence": "medium", "bound": "exact" },
+    "rtoApp": { "valueSeconds": null, "source": "none", "confidence": "none", "bound": "none", "reason": "not-measured" },
+    "rpo": { "valueSeconds": null, "source": "none", "confidence": "none", "bound": "none", "reason": "not-measured" }
+  },
+  "comparison": [
+    { "workload": "cache", "metric": "rto", "basis": "rto-data", "targetSeconds": 3600, "valueSeconds": 1200, "verdict": "met", "source": "forge-timer", "confidence": "medium", "bound": "exact" },
+    { "workload": "db", "metric": "rto", "basis": "rto-data", "targetSeconds": 1200, "valueSeconds": 1200, "verdict": "met", "source": "forge-timer", "confidence": "medium", "bound": "exact" },
+    { "workload": "web", "metric": "rpo", "basis": "rpo", "targetSeconds": 1800, "valueSeconds": null, "verdict": "unknown", "reason": "not-measured", "source": "none", "confidence": "none", "bound": "none" },
+    { "workload": "web", "metric": "rto", "basis": "rto-app", "targetSeconds": 1800, "valueSeconds": 2700, "verdict": "missed", "source": "forge-timer", "confidence": "medium", "bound": "exact" }
+  ],
+  "drill": {
+    "rto": { "workload": "web", "metric": "rto", "basis": "rto-app", "targetSeconds": 1800, "valueSeconds": 2700, "verdict": "missed", "source": "forge-timer", "confidence": "medium", "bound": "exact" },
+    "rpo": { "workload": "web", "metric": "rpo", "basis": "rpo", "targetSeconds": 1800, "valueSeconds": null, "verdict": "unknown", "reason": "not-measured", "source": "none", "confidence": "none", "bound": "none" }
+  }
+}

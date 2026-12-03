@@ -1,0 +1,17 @@
+{
+  "schemaVersion": "1.0",
+  "t0": "2026-10-22T10:00:30Z",
+  "clocks": {
+    "rtoData": { "valueSeconds": 630, "startedAt": "2026-10-22T10:00:30Z", "endedAt": "2026-10-22T10:11:00Z", "source": "platform", "confidence": "high", "bound": "exact" },
+    "rtoApp": { "valueSeconds": null, "source": "none", "confidence": "none", "bound": "none", "reason": "not-measured" },
+    "rpo": { "valueSeconds": 300, "startedAt": "2026-10-22T09:55:30Z", "endedAt": "2026-10-22T10:00:30Z", "source": "platform", "confidence": "high", "bound": "exact" }
+  },
+  "comparison": [
+    { "workload": "drill", "metric": "rpo", "basis": "rpo", "targetSeconds": 600, "valueSeconds": 300, "verdict": "met", "source": "platform", "confidence": "high", "bound": "exact" },
+    { "workload": "drill", "metric": "rto", "basis": "rto-data", "targetSeconds": 900, "valueSeconds": 630, "verdict": "met", "source": "platform", "confidence": "high", "bound": "exact" }
+  ],
+  "drill": {
+    "rto": { "workload": "drill", "metric": "rto", "basis": "rto-data", "targetSeconds": 900, "valueSeconds": 630, "verdict": "met", "source": "platform", "confidence": "high", "bound": "exact" },
+    "rpo": { "workload": "drill", "metric": "rpo", "basis": "rpo", "targetSeconds": 600, "valueSeconds": 300, "verdict": "met", "source": "platform", "confidence": "high", "bound": "exact" }
+  }
+}

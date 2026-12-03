@@ -13,6 +13,7 @@
     "scan": 230,
     "scan-catalog": 32,
     "scan-parity": 75,
+    "scoring": 250,
     "stage-catalog": 36,
     "stage-framework": 612,
     "stage-surfaces": 573,

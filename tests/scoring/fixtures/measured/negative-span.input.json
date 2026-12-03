@@ -1,0 +1,44 @@
+{
+  "description": "Two inverted pairs: the application is ready before T0 and the recovery point is created after T0. Each inverted clock is unknown with the reason clock-order, keeps its two instants and is never 0, and an estimate for it is ignored because the clock has a measurement. The rto target then falls to the RTO-data clock, which has a value.",
+  "results": [
+    {
+      "schemaVersion": "2.0",
+      "stage": "restore",
+      "module": { "id": "restore-provider", "version": "1.0.0", "class": "restore-provider", "maturity": "ga", "sources": [] },
+      "mode": "advisory",
+      "required": false,
+      "startedAt": "2026-10-22T10:00:00Z",
+      "completedAt": "2026-10-22T10:15:00Z",
+      "durationMs": 900000,
+      "coverage": { "state": "complete", "scope": { "unit": "restore", "total": 1, "inspected": 1, "skipped": 0, "timedOut": 0, "failed": 0 }, "fraction": 1 },
+      "findings": [],
+      "measurements": [
+        { "name": "restore.requested", "value": "2026-10-22T10:00:00Z", "unit": "utc", "source": "forge-timer", "observedAt": "2026-10-22T10:00:00Z" },
+        { "name": "restore.data.ready", "value": "2026-10-22T10:15:00Z", "unit": "utc", "source": "platform", "observedAt": "2026-10-22T10:15:00Z" },
+        { "name": "restore.recoverypoint.created", "value": "2026-10-22T10:30:00Z", "unit": "utc", "source": "platform", "observedAt": "2026-10-22T10:15:00Z" }
+      ]
+    },
+    {
+      "schemaVersion": "2.0",
+      "stage": "functional",
+      "module": { "id": "functional-probes", "version": "1.0.0", "class": "functional-test", "maturity": "ga", "sources": [] },
+      "mode": "advisory",
+      "required": false,
+      "startedAt": "2026-10-22T09:58:00Z",
+      "completedAt": "2026-10-22T09:59:00Z",
+      "durationMs": 60000,
+      "coverage": { "state": "complete", "scope": { "unit": "probe", "total": 1, "inspected": 1, "skipped": 0, "timedOut": 0, "failed": 0 }, "fraction": 1 },
+      "findings": [],
+      "measurements": [
+        { "name": "app.ready", "value": "2026-10-22T09:59:00Z", "unit": "utc", "source": "forge-timer", "observedAt": "2026-10-22T09:59:00Z" }
+      ]
+    }
+  ],
+  "estimates": [
+    { "clock": "rtoApp", "valueSeconds": 100 },
+    { "clock": "rpo", "valueSeconds": 100 }
+  ],
+  "targets": [
+    { "workload": "drill", "rto": "30m", "rpo": "1h" }
+  ]
+}

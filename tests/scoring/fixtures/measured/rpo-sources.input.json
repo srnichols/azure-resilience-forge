@@ -1,0 +1,76 @@
+{
+  "description": "Three workloads, each with its own results and each with an RPO target of its own. The age reported by the platform wins over the pair (request minus creation) and the pair wins over the replication RPO, whatever their sources. Nothing is attributed to the drill as a whole, so the drill-level clocks have no value and drill.rto is null.",
+  "results": [],
+  "workloads": [
+    {
+      "workload": "w-age",
+      "results": [
+        {
+          "schemaVersion": "2.0",
+          "stage": "restore",
+          "module": { "id": "restore-provider", "version": "1.0.0", "class": "restore-provider", "maturity": "ga", "sources": [] },
+          "mode": "advisory",
+          "required": false,
+          "startedAt": "2026-10-22T10:00:00Z",
+          "completedAt": "2026-10-22T10:20:00Z",
+          "durationMs": 1200000,
+          "coverage": { "state": "complete", "scope": { "unit": "restore", "total": 1, "inspected": 1, "skipped": 0, "timedOut": 0, "failed": 0 }, "fraction": 1 },
+          "findings": [],
+          "measurements": [
+            { "name": "restore.recoverypoint.age", "value": 1200, "unit": "s", "source": "platform", "observedAt": "2026-10-22T10:20:00Z" },
+            { "name": "restore.recoverypoint.created", "value": "2026-10-22T09:30:00Z", "unit": "utc", "source": "platform", "observedAt": "2026-10-22T10:20:00Z" },
+            { "name": "restore.requested", "value": "2026-10-22T10:00:00Z", "unit": "utc", "source": "forge-timer", "observedAt": "2026-10-22T10:00:00Z" },
+            { "name": "replication.rpo", "value": 300, "unit": "s", "source": "platform", "observedAt": "2026-10-22T10:20:00Z" }
+          ]
+        }
+      ]
+    },
+    {
+      "workload": "w-pair",
+      "results": [
+        {
+          "schemaVersion": "2.0",
+          "stage": "restore",
+          "module": { "id": "restore-provider", "version": "1.0.0", "class": "restore-provider", "maturity": "ga", "sources": [] },
+          "mode": "advisory",
+          "required": false,
+          "startedAt": "2026-10-22T10:00:00Z",
+          "completedAt": "2026-10-22T10:20:00Z",
+          "durationMs": 1200000,
+          "coverage": { "state": "complete", "scope": { "unit": "restore", "total": 1, "inspected": 1, "skipped": 0, "timedOut": 0, "failed": 0 }, "fraction": 1 },
+          "findings": [],
+          "measurements": [
+            { "name": "restore.requested", "value": "2026-10-22T10:00:00Z", "unit": "utc", "source": "forge-timer", "observedAt": "2026-10-22T10:00:00Z" },
+            { "name": "restore.recoverypoint.created", "value": "2026-10-22T09:30:00Z", "unit": "utc", "source": "platform", "observedAt": "2026-10-22T10:20:00Z" },
+            { "name": "replication.rpo", "value": 300, "unit": "s", "source": "platform", "observedAt": "2026-10-22T10:20:00Z" }
+          ]
+        }
+      ]
+    },
+    {
+      "workload": "w-repl",
+      "results": [
+        {
+          "schemaVersion": "2.0",
+          "stage": "restore",
+          "module": { "id": "replication-reader", "version": "1.0.0", "class": "restore-provider", "maturity": "ga", "sources": [] },
+          "mode": "advisory",
+          "required": false,
+          "startedAt": "2026-10-22T10:00:00Z",
+          "completedAt": "2026-10-22T10:20:00Z",
+          "durationMs": 1200000,
+          "coverage": { "state": "complete", "scope": { "unit": "restore", "total": 1, "inspected": 1, "skipped": 0, "timedOut": 0, "failed": 0 }, "fraction": 1 },
+          "findings": [],
+          "measurements": [
+            { "name": "replication.rpo", "value": 540, "unit": "s", "source": "platform", "observedAt": "2026-10-22T10:20:00Z" }
+          ]
+        }
+      ]
+    }
+  ],
+  "targets": [
+    { "workload": "w-age", "rto": null, "rpo": "30m" },
+    { "workload": "w-pair", "rpo": "30m" },
+    { "workload": "w-repl", "rpo": "10m" }
+  ]
+}
