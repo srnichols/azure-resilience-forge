@@ -1,0 +1,20 @@
+{
+  "framework": {
+    "id": "dora",
+    "label": "DORA",
+    "aliases": ["DORA", "Digital Operational Resilience Act", "DORA 2022 2554"]
+  },
+  "sources": [
+    {
+      "kind": "none",
+      "standardId": "not-observed",
+      "displayName": "DORA",
+      "version": "not-observed",
+      "retrievedOn": "2026-12-01",
+      "url": "https://raw.githubusercontent.com/srnichols/azure-resilience-forge/main/tests/evidence/fixtures/api/outcome.json"
+    }
+  ],
+  "controls": [],
+  "evidenceCategories": ["manual"],
+  "retentionHints": []
+}

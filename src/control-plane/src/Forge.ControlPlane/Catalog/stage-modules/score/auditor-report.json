@@ -1,0 +1,37 @@
+{
+  "id": "auditor-report",
+  "displayName": "Auditor report: scope, recovery targets, evidence, findings and sign-off",
+  "tier": "P1",
+  "group": "evidence",
+  "status": "in-development",
+  "stage": "score",
+  "class": "evidence-exporter",
+  "maturity": "ga",
+  "native": true,
+  "appliesTo": ["environment"],
+  "verdictSource": "control-plane",
+  "weight": 0,
+  "prerequisites": [
+    { "id": "customer-config", "kind": "customer-config", "description": "The stage context names an artifacts folder with recorded run results; the module takes no option" }
+  ],
+  "defaults": {
+    "byCellType": {
+      "validation-twin": { "enabled": false, "mode": "advisory", "required": false },
+      "recovery-twin-ephemeral": { "enabled": false, "mode": "advisory", "required": false },
+      "recovery-twin-persistent": { "enabled": false, "mode": "advisory", "required": false },
+      "forensic": { "enabled": false, "mode": "advisory", "required": false },
+      "analytics": { "enabled": false, "mode": "advisory", "required": false }
+    }
+  },
+  "options": {
+    "defaults": {},
+    "schema": { "type": "object", "additionalProperties": false, "properties": {} }
+  },
+  "billing": { "model": "none", "unit": "none", "notes": "Renders one local HTML file and makes no service call" },
+  "egress": [],
+  "identityRoles": [],
+  "implementation": { "script": "auditor-report.ps1" },
+  "reasons": ["whatif"],
+  "docs": ["S12", "S13"],
+  "retires": []
+}

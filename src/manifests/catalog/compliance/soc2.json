@@ -1,0 +1,28 @@
+{
+  "framework": {
+    "id": "soc2",
+    "label": "SOC 2",
+    "aliases": ["SOC2", "SOC 2", "SOC 2 Type 2"]
+  },
+  "sources": [
+    {
+      "kind": "azure-policy",
+      "standardId": "by-name:SOC 2 Type 2",
+      "displayName": "SOC 2 Type 2",
+      "version": "1.13.0",
+      "retrievedOn": "2026-12-01",
+      "url": "https://raw.githubusercontent.com/srnichols/azure-resilience-forge/main/tests/evidence/fixtures/api/compliance/policy-initiatives.json"
+    },
+    {
+      "kind": "purview-portal-only",
+      "standardId": "portal-only",
+      "displayName": "Microsoft Purview Compliance Manager: SOC 2",
+      "version": "portal-only",
+      "retrievedOn": "2026-12-01",
+      "url": "https://raw.githubusercontent.com/srnichols/azure-resilience-forge/main/tests/evidence/fixtures/api/outcome.json"
+    }
+  ],
+  "controls": [],
+  "evidenceCategories": ["backup", "recovery", "continuity", "testing"],
+  "retentionHints": []
+}

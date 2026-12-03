@@ -1,0 +1,39 @@
+{
+  "framework": {
+    "id": "nis2",
+    "label": "NIS2",
+    "aliases": ["NIS2", "EU 2022 2555", "NIS2 Directive (EU) 2022/2555"]
+  },
+  "sources": [
+    {
+      "kind": "azure-policy",
+      "standardId": "by-name:NIS2",
+      "displayName": "NIS2",
+      "version": "1.2.0",
+      "retrievedOn": "2026-12-01",
+      "url": "https://raw.githubusercontent.com/srnichols/azure-resilience-forge/main/tests/evidence/fixtures/api/compliance/policy-initiatives.json"
+    },
+    {
+      "kind": "purview-portal-only",
+      "standardId": "portal-only",
+      "displayName": "Microsoft Purview Compliance Manager: NIS2",
+      "version": "portal-only",
+      "retrievedOn": "2026-12-01",
+      "url": "https://raw.githubusercontent.com/srnichols/azure-resilience-forge/main/tests/evidence/fixtures/api/outcome.json"
+    }
+  ],
+  "controls": [
+    {
+      "id": "NIS2_BR._Backup_and_Recovery_3",
+      "source": "azure-policy",
+      "title": "NIS2_BR._Backup_and_Recovery_3",
+      "evidence": [
+        { "kind": "result", "ref": "results/restore-azure-backup-vm.json" }
+      ],
+      "selection": "keyword-candidate",
+      "reviewStatus": "unreviewed"
+    }
+  ],
+  "evidenceCategories": ["backup", "recovery", "restoration", "continuity", "resilience", "testing"],
+  "retentionHints": []
+}

@@ -1,0 +1,28 @@
+{
+  "framework": {
+    "id": "pci-dss",
+    "label": "PCI DSS v4",
+    "aliases": ["PCI-DSS", "PCI DSS", "PCI DSS v4", "PCI DSS v4.0", "PCI DSS 4.0"]
+  },
+  "sources": [
+    {
+      "kind": "azure-policy",
+      "standardId": "by-name:PCI DSS v4",
+      "displayName": "PCI DSS v4",
+      "version": "1.8.0",
+      "retrievedOn": "2026-12-01",
+      "url": "https://raw.githubusercontent.com/srnichols/azure-resilience-forge/main/tests/evidence/fixtures/api/compliance/policy-initiatives.json"
+    },
+    {
+      "kind": "purview-portal-only",
+      "standardId": "portal-only",
+      "displayName": "Microsoft Purview Compliance Manager: PCI DSS",
+      "version": "portal-only",
+      "retrievedOn": "2026-12-01",
+      "url": "https://raw.githubusercontent.com/srnichols/azure-resilience-forge/main/tests/evidence/fixtures/api/outcome.json"
+    }
+  ],
+  "controls": [],
+  "evidenceCategories": ["backup", "recovery", "testing"],
+  "retentionHints": []
+}

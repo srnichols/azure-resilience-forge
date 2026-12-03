@@ -1,0 +1,28 @@
+{
+  "framework": {
+    "id": "iso-27001",
+    "label": "ISO/IEC 27001:2022",
+    "aliases": ["ISO 27001", "ISO 27001:2022", "ISO/IEC 27001 2022", "ISO/IEC 27001:2022"]
+  },
+  "sources": [
+    {
+      "kind": "azure-policy",
+      "standardId": "by-name:ISO/IEC 27001 2022",
+      "displayName": "ISO/IEC 27001 2022",
+      "version": "1.3.0",
+      "retrievedOn": "2026-12-01",
+      "url": "https://raw.githubusercontent.com/srnichols/azure-resilience-forge/main/tests/evidence/fixtures/api/compliance/policy-initiatives.json"
+    },
+    {
+      "kind": "purview-portal-only",
+      "standardId": "portal-only",
+      "displayName": "Microsoft Purview Compliance Manager: ISO/IEC 27001:2022",
+      "version": "portal-only",
+      "retrievedOn": "2026-12-01",
+      "url": "https://raw.githubusercontent.com/srnichols/azure-resilience-forge/main/tests/evidence/fixtures/api/outcome.json"
+    }
+  ],
+  "controls": [],
+  "evidenceCategories": ["continuity", "resilience", "testing"],
+  "retentionHints": []
+}
