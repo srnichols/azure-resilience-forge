@@ -100,7 +100,7 @@ After a drill is scored, the evidence chain is designed to seal its results. It 
 | [Azure Blob Storage](https://learn.microsoft.com/azure/storage/blobs/storage-blobs-introduction) | Keep the exported table and the evidence bundle in a storage account that is separate from the twin, with a time-based retention policy that Forge creates unlocked and never locks. | In development |
 | [Azure Key Vault](https://learn.microsoft.com/azure/key-vault/general/overview) | Sign the bundle hash with an ES256 key. Forge never holds the private key. | In development |
 | [Azure Confidential Ledger](https://learn.microsoft.com/azure/confidential-ledger/overview) | Hold one entry for each drill with the bundle hash, with a receipt that is checked offline. | In development |
-| [Microsoft Defender for Cloud](https://learn.microsoft.com/azure/defender-for-cloud/defender-for-cloud-introduction), [Azure Policy](https://learn.microsoft.com/azure/governance/policy/overview), and [Microsoft Purview](https://learn.microsoft.com/purview/compliance-manager) | Supply the control identifiers that categories of evidence are mapped to. A mapping supports review. It doesn't state that a framework has been attained. | In development |
+| [Azure Policy](https://learn.microsoft.com/azure/governance/policy/overview) and [Microsoft Purview](https://learn.microsoft.com/purview/compliance-manager) | Azure Policy supplies the control identifiers that categories of evidence are mapped to. Microsoft Purview assessments are portal-only and carry no identifiers here. A mapping supports review. It doesn't state that a framework has been attained. | In development |
 
 ## Related
 
