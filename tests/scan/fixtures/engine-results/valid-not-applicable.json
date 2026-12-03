@@ -1,0 +1,11 @@
+{
+  "schemaVersion": "1.0",
+  "engine": { "id": "example-posture", "version": "1.0.0", "sources": [] },
+  "mode": "advisory",
+  "required": false,
+  "startedAt": "2026-10-26T10:00:00Z",
+  "completedAt": "2026-10-26T10:00:01Z",
+  "durationMs": 1000,
+  "coverage": { "state": "not-applicable", "reason": "no-matching-workload", "fraction": 0 },
+  "findings": []
+}

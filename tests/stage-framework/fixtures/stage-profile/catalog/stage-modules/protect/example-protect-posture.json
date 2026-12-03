@@ -1,0 +1,43 @@
+{
+  "id": "example-protect-posture",
+  "displayName": "Example protection posture reader",
+  "tier": "P1",
+  "group": "protection-posture",
+  "status": "available",
+  "stage": "protect",
+  "class": "protection-posture",
+  "maturity": "ga",
+  "native": true,
+  "appliesTo": ["environment"],
+  "verdictSource": "control-plane",
+  "weight": 0,
+  "prerequisites": [
+    { "id": "rbac", "kind": "rbac", "description": "The runner can read the protection settings of the source" }
+  ],
+  "defaults": {
+    "byCellType": {
+      "validation-twin": { "enabled": true, "mode": "advisory", "required": false },
+      "recovery-twin-ephemeral": { "enabled": true, "mode": "advisory", "required": false },
+      "recovery-twin-persistent": { "enabled": true, "mode": "advisory", "required": false },
+      "forensic": { "enabled": true, "mode": "advisory", "required": false },
+      "analytics": { "enabled": true, "mode": "advisory", "required": false }
+    }
+  },
+  "options": {
+    "defaults": { "timeoutMinutes": 15 },
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "timeoutMinutes": { "type": "integer", "minimum": 1, "maximum": 240 }
+      }
+    }
+  },
+  "billing": { "model": "none", "unit": "none", "notes": "Reads settings only" },
+  "egress": [],
+  "identityRoles": [
+    { "kind": "builtin", "name": "Reader", "scope": "subscription", "reason": "Read the protection settings of the source" }
+  ],
+  "docs": ["S05"],
+  "retires": []
+}

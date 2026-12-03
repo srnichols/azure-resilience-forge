@@ -1,0 +1,17 @@
+{
+  "spec": {
+    "modules": {
+      "example-restore-provider": { "enabled": true, "mode": "gate", "required": true, "options": { "retainCopies": 1 } },
+      "defender-ti": { "enabled": false }
+    },
+    "validation": {
+      "integrity": {
+        "example-integrity-check": { "enabled": true, "mode": "gate", "required": true, "options": { "maxItems": 500, "packs": ["files@1"] } },
+        "testPacks": [ { "id": "files", "version": "1" } ]
+      },
+      "functional": {
+        "example-functional-test": { "enabled": false }
+      }
+    }
+  }
+}

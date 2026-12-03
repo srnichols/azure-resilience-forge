@@ -1,0 +1,30 @@
+{
+  "schemaVersion": "2.0",
+  "stage": "restore",
+  "module": {
+    "id": "example-restore-provider",
+    "version": "0.1.0",
+    "class": "restore-provider",
+    "maturity": "ga",
+    "sources": ["backup rest api 2026-10-01"]
+  },
+  "mode": "gate",
+  "required": true,
+  "startedAt": "2026-10-22T08:00:00Z",
+  "completedAt": "2026-10-22T08:10:12Z",
+  "durationMs": 612400,
+  "coverage": {
+    "state": "complete",
+    "scope": { "unit": "restored-ref", "total": 1, "inspected": 1, "skipped": 0, "timedOut": 0, "failed": 0 },
+    "fraction": 1
+  },
+  "findings": [
+    { "id": "f-001", "severity": "info", "category": "recovery", "title": "Restored from the vault tier", "resourceRef": "restored/vm-twin-example", "confidence": 1 }
+  ],
+  "measurements": [
+    { "name": "restore.job.duration", "value": 612.4, "unit": "s", "source": "platform", "observedAt": "2026-10-22T08:10:12Z" },
+    { "name": "restore.recoverypoint.age", "value": 7200, "unit": "s", "source": "forge-timer", "observedAt": "2026-10-22T08:00:00Z" }
+  ],
+  "evidence": { "artifactPath": "stage-2-result.json", "queryIds": [] },
+  "cost": { "estimatedUsd": 0.25, "measuredUsd": 0.31, "meteredUnits": 1, "unit": "restore" }
+}

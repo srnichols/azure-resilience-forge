@@ -14,3 +14,11 @@
 # Microsoft.AspNetCore.DataProtection and AddDataProtection) contain a short private
 # literal as a substring. The framework term is generic and can't be renamed.
 token:[\w.-]*DataProtection[\w.-]*
+
+# Synthetic ids of the tests: the all-zero GUID with one hexadecimal digit as a counter in
+# its last position (for example 00000000-0000-0000-0000-000000000002). A real GUID never
+# looks like this, and a test that refuses an id of another subscription needs two or three
+# distinct ids. The expression is tested against the matched text, which ends with the GUID
+# in each form that a rule reads (a resource id, subscriptionId and --subscription), so it
+# has no anchor at the start.
+(?<![0-9a-f])0{8}-0{4}-0{4}-0{4}-0{11}[0-9a-f]$

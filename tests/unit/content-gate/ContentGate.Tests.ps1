@@ -111,6 +111,23 @@ Describe 'Test-ContentGate' {
         $findings[0].File | Should -Be 'infra/real.bicepparam'
     }
 
+    It 'allows the all-zero placeholder GUID with a one-digit counter in every form of a subscription id, and flags any other GUID' {
+        $counterGuid = '00000000-0000-0000-0000-' + '000000000002'
+        $twoDigitCounterGuid = '00000000-0000-0000-0000-' + '0000000000a2'
+        $leadingDigitGuid = '10000000-0000-0000-0000-' + '000000000002'
+        $script:Fixture = Initialize-GateFixture -File @{
+            'infra/resource-id.bicepparam'   = "param vmId = '/subscriptions/$counterGuid/resourceGroups/rg-demo'"
+            'infra/member.bicepparam'        = "param settings = { subscriptionId: '$counterGuid' }"
+            'scripts/account.ps1'            = "az account set --subscription $counterGuid"
+            'infra/two-digits.bicepparam'    = "param vmId = '/subscriptions/$twoDigitCounterGuid/resourceGroups/rg-demo'"
+            'infra/leading-digit.bicepparam' = "param vmId = '/subscriptions/$leadingDigitGuid/resourceGroups/rg-demo'"
+        }
+
+        $findings = Invoke-Gate -Root $script:Fixture
+
+        @($findings | ForEach-Object { $_.File } | Sort-Object) | Should -Be @('infra/leading-digit.bicepparam', 'infra/two-digits.bicepparam')
+    }
+
     It 'flags hardcoded tenant IDs' {
         $script:Fixture = Initialize-GateFixture -File @{ 'scripts/env.psm1' = "TenantId = '$($script:FakeGuid)'" }
 

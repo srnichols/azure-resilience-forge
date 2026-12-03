@@ -1,0 +1,11 @@
+{
+  "schemaVersion": "1.0",
+  "engine": { "id": "example-malware", "version": "1.0.0", "sources": [] },
+  "mode": "gate",
+  "required": true,
+  "startedAt": "2026-10-26T10:00:00Z",
+  "completedAt": "2026-10-26T10:30:00Z",
+  "durationMs": 1800000,
+  "coverage": { "state": "partial", "reason": "timeout", "fraction": 0.75 },
+  "findings": []
+}

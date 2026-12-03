@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0",
+  "engine": { "id": "example-triage", "version": "1.0.0", "sources": [] },
+  "mode": "advisory",
+  "required": false,
+  "startedAt": "2026-10-26T10:00:00Z",
+  "completedAt": "2026-10-26T10:00:05Z",
+  "durationMs": 5000,
+  "coverage": {
+    "state": "complete",
+    "scope": { "unit": "results", "total": 3, "inspected": 3, "skipped": 0, "timedOut": 0, "failed": 0 },
+    "fraction": 1
+  },
+  "findings": [
+    {
+      "id": "f-001",
+      "severity": "high",
+      "category": "advisory",
+      "title": "Summary of the drill findings"
+    }
+  ]
+}

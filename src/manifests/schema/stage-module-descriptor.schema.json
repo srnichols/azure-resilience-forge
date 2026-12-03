@@ -11,7 +11,7 @@
     "displayName": { "type": "string", "minLength": 1 },
     "tier": { "enum": ["P1", "P2", "P3", "P4"] },
     "group": {
-      "enum": ["azure-backup-restore", "data-service-restore", "protection-posture", "recovery-score", "evidence", "drill-lifecycle", "replication-restore", "hybrid-connect", "twin-fidelity", "recoverability-surfaces"],
+      "enum": ["azure-backup-restore", "data-service-restore", "protection-posture", "recovery-score", "evidence", "drill-lifecycle", "replication-restore", "hybrid-connect", "twin-fidelity", "recoverability-surfaces", "integrity-checks", "functional-checks", "incident-response", "stage-framework"],
       "description": "The group of modules that the module belongs to."
     },
     "status": { "enum": ["planned", "spiked", "in-development", "available", "deprecated"] },

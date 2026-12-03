@@ -1,0 +1,39 @@
+{
+  "id": "example-functional-test",
+  "displayName": "Example functional test",
+  "tier": "P2",
+  "group": "functional-checks",
+  "status": "available",
+  "stage": "functional",
+  "class": "functional-test",
+  "maturity": "ga",
+  "native": true,
+  "appliesTo": ["environment"],
+  "verdictSource": "in-guest",
+  "weight": 1,
+  "prerequisites": [],
+  "defaults": {
+    "byCellType": {
+      "validation-twin": { "enabled": true, "mode": "advisory", "required": false },
+      "recovery-twin-ephemeral": { "enabled": true, "mode": "gate", "required": false },
+      "recovery-twin-persistent": { "enabled": true, "mode": "gate", "required": false },
+      "forensic": { "enabled": false, "mode": "advisory", "required": false },
+      "analytics": { "enabled": false, "mode": "advisory", "required": false }
+    }
+  },
+  "options": {
+    "defaults": { "timeoutMinutes": 20 },
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "timeoutMinutes": { "type": "integer", "minimum": 1, "maximum": 240 }
+      }
+    }
+  },
+  "billing": { "model": "episodic", "unit": "test", "notes": "Runs inside the restored machine, so there is no extra service cost" },
+  "egress": [],
+  "identityRoles": [],
+  "docs": ["S05"],
+  "retires": []
+}

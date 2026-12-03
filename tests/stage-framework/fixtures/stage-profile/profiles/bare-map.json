@@ -1,0 +1,5 @@
+{
+  "example-integrity-check": { "enabled": true, "mode": "advisory", "options": { "maxItems": 250 } },
+  "defender-ti": { "enabled": false },
+  "example-restore-provider": { "enabled": true, "options": { "retainCopies": 2 } }
+}

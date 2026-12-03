@@ -1,0 +1,14 @@
+{
+  "schemaVersion": "2.0",
+  "stage": "respond",
+  "module": { "id": "example-attestation", "version": "0.1.0", "class": "respond-step", "maturity": "preview" },
+  "mode": "advisory",
+  "required": false,
+  "startedAt": "2026-10-22T12:00:00Z",
+  "completedAt": "2026-10-22T12:00:03Z",
+  "durationMs": 3000,
+  "coverage": { "state": "not-applicable", "reason": "no-incident", "fraction": 0 },
+  "findings": [],
+  "measurements": [],
+  "evidence": { "artifactPath": "respond/attestation.json", "queryIds": ["q-001"] }
+}

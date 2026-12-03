@@ -1,0 +1,24 @@
+{
+  "schemaVersion": "1.0",
+  "engine": { "id": "example-malware", "version": "1.0.0", "sources": ["definitions 2026.10.20"] },
+  "mode": "gate",
+  "required": true,
+  "startedAt": "2026-10-26T10:00:00Z",
+  "completedAt": "2026-10-26T10:12:30Z",
+  "durationMs": 750000,
+  "coverage": {
+    "state": "complete",
+    "scope": { "unit": "blobs", "total": 40, "inspected": 40, "skipped": 0, "timedOut": 0, "failed": 0 },
+    "fraction": 1
+  },
+  "findings": [
+    {
+      "id": "f-001",
+      "severity": "high",
+      "category": "malware",
+      "title": "Malicious file detected",
+      "resourceRef": "restored/invoice.zip",
+      "confidence": 0.9
+    }
+  ]
+}

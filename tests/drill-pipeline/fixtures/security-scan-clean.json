@@ -1,0 +1,21 @@
+{
+  "stage": "security-scan",
+  "status": "success",
+  "timestamp": "2026-04-20T12:10:00Z",
+  "evidence": "mock",
+  "durationMs": 8700,
+  "data": {
+    "checksRun": 42,
+    "checksPassed": 42,
+    "itemsProcessed": 42,
+    "itemsFailed": 0,
+    "details": "Security posture scan clean. No critical or high findings. TLS 1.2 enforced, public access disabled, NSG rules verified.",
+    "findings": []
+  },
+  "scores": {
+    "dataHealth": 0.85,
+    "infraHealth": 0.90,
+    "recoveryHealth": 0.80,
+    "securityHealth": 0.95
+  }
+}

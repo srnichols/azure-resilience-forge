@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/srnichols/azure-resilience-forge/main/src/scripts/dr-pipeline/schema/restored-ref.schema.json",
+  "title": "Restored reference",
+  "description": "The scan-module-context contract: one element of data.restoredRefs[] in the restore stage result: a pointer to something the twin now holds, so a scan module knows what to inspect. No refs means a module reports unavailable(no-restored-refs).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["kind", "shape", "resourceId"],
+  "properties": {
+    "kind": { "enum": ["blob-container", "file-share", "vm", "sql-database", "container-registry", "ai-corpus", "disk", "storage-account", "sql-server", "postgres-server", "mysql-server", "cosmos-account", "aks-cluster"] },
+    "shape": {
+      "enum": ["files", "vm-disk", "database", "container", "environment", "ai-content"],
+      "description": "The data shape the reference can be inspected as (an applies-to value of a descriptor)."
+    },
+    "resourceId": { "type": "string", "minLength": 1 },
+    "container": { "type": "string", "minLength": 1 },
+    "prefix": { "type": "string" },
+    "restorePointId": { "type": "string", "minLength": 1 },
+    "sourceVaultId": { "type": "string", "minLength": 1 }
+  }
+}

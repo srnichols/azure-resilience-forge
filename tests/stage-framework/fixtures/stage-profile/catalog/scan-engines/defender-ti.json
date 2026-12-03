@@ -1,0 +1,45 @@
+{
+  "id": "defender-ti",
+  "displayName": "Threat-intelligence hash and indicator match",
+  "priority": "P1",
+  "group": "core-security",
+  "status": "planned",
+  "class": "threat-intel",
+  "appliesTo": ["files"],
+  "verdictSource": "cloud-side",
+  "weight": 1,
+  "prerequisites": [
+    { "id": "rbac", "kind": "rbac", "description": "The scan runner can read the workspace that stores the indicators" }
+  ],
+  "defaults": {
+    "byCellType": {
+      "validation-twin": { "enabled": true, "mode": "advisory", "required": false },
+      "recovery-twin-ephemeral": { "enabled": true, "mode": "advisory", "required": false },
+      "recovery-twin-persistent": { "enabled": true, "mode": "advisory", "required": false },
+      "forensic": { "enabled": true, "mode": "advisory", "required": false },
+      "analytics": { "enabled": false, "mode": "advisory", "required": false }
+    }
+  },
+  "options": {
+    "defaults": { "remediation": "none", "timeoutMinutes": 15 },
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "remediation": { "enum": ["none"] },
+        "timeoutMinutes": { "type": "integer", "minimum": 1, "maximum": 480 }
+      }
+    }
+  },
+  "billing": {
+    "model": "standing",
+    "unit": "GB ingested",
+    "notes": "Stored indicators are billed as log ingestion; the standard connector needs no extra licence"
+  },
+  "egress": [],
+  "identityRoles": [
+    { "kind": "builtin", "name": "Log Analytics Reader", "scope": "workspace", "reason": "Query the stored threat-intelligence indicators" }
+  ],
+  "docs": ["S01", "S05", "S06", "S10", "S12"],
+  "retires": []
+}
