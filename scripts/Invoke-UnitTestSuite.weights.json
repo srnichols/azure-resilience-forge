@@ -1,0 +1,19 @@
+{
+  "default": 60,
+  "unit": "seconds",
+  "measured": "2026-12-02: the run time of the test containers of each folder in one pwsh process on a shared Windows development machine, with the tests of the stage-module framework in place (the folders scan, stage-framework and stage-surfaces are the largest). Planning figures for the deal of the shards, not limits. A name that no folder has is ignored, so a figure can be added before its folder arrives.",
+  "chunks": {
+    "content-gate": 156,
+    "control-plane": 55,
+    "deploy": 14,
+    "dr-pipeline": 9,
+    "notices": 30,
+    "scan": 230,
+    "scan-catalog": 32,
+    "scan-parity": 75,
+    "stage-catalog": 36,
+    "stage-framework": 612,
+    "stage-surfaces": 573,
+    "test-suite": 142
+  }
+}
