@@ -9,7 +9,7 @@ sidebar:
 ---
 
 :::caution[Public release boundary]
-The evidence chain is implemented in project source and tested offline against fixtures and recorded API answers. It's pending public import, and its end-to-end live validation hasn't run: no live drill has produced a real export, signature, or ledger entry yet. A bundle records what a drill produced. It doesn't turn a drill that used a mock stage into a recovery proof.
+The evidence libraries and the ten stage modules that write, seal and check a drill's evidence are in the public tree, in `src/scripts/dr-pipeline`, built and tested offline against fixtures. The evidence pack script, the stand-alone verifier and the Bicep template for the export aren't in the public tree yet, and the chain's end-to-end live validation hasn't run: no live drill has produced a real export, signature, or ledger entry yet. A bundle records what a drill produced. It doesn't turn a drill that used a mock stage into a recovery proof.
 :::
 
 A drill's result counts as proof when someone who doesn't trust the people who ran it can check it. The evidence chain has that goal. It's designed to turn a drill's results into one bundle, keep a copy in storage that has a retention policy, sign the bundle's hash, anchor the hash in a ledger, and let you check each part offline.
@@ -41,7 +41,7 @@ The chain needs a Log Analytics workspace that holds the result table, a Key Vau
 ## What hasn't run, and what isn't covered
 
 - **Live validation.** The chain has been tested offline. A bounded live run with a real export, a real signature, and an entry in a disposable ledger hasn't happened yet.
-- **Automatic packs.** A drill doesn't create an evidence pack by itself. An operator runs the pack after a drill.
+- **Automatic packs.** A drill doesn't create an evidence pack by itself. An operator runs the pack after a drill, and the pack script isn't in the public tree yet.
 - **A stand-alone verifier.** Today the offline check uses Forge's own PowerShell modules. A single script that uses no Forge code, so that an auditor doesn't have to trust Forge to check Forge, is planned.
 - **Portal and MCP views of a bundle.** The control plane doesn't read bundles yet. `dr_run_evidence` returns what a drill recorded, and its evidence-bundle pointer is empty because no evidence index exists. See [Interfaces](/azure-resilience-forge/architecture/reference/interfaces/#validation-tools).
 - **Control mappings.** The catalog names its Microsoft sources and holds few control mappings. A framework with no Microsoft source is labelled so.

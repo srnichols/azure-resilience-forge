@@ -1,7 +1,7 @@
 # Scan Catalog and Profile Operator Guide
 
 > **Audience:** operators and integrators evaluating the control plane's scan catalog, profile-resolution, and drill-coverage surfaces.
-> **Status:** public preview. The catalog and read-only control-plane interfaces are implemented. The PowerShell scan profile resolver, scan orchestrator and plan script are in the repository, built and tested offline and not yet validated live. The scan module scripts, the drill driver and live Azure scan evidence are not part of this release.
+> **Status:** public preview. The catalog and read-only control-plane interfaces are implemented. The PowerShell scan profile resolver, scan orchestrator and plan script, and the scripts of four core-security scan modules, are in the repository, built and tested offline and not yet validated live. The other twelve scan modules have no script yet. The drill driver and live Azure scan evidence are not part of this release.
 
 ## Public Release Boundary
 
@@ -14,8 +14,9 @@ This repository ships the following scan surfaces:
 - Read-only MCP and GraphQL catalog/profile/coverage surfaces
 - Portal views for profile selection and demo drill coverage
 - The PowerShell scan profile resolver, the scan orchestrator and the plan script `Get-ScanPlan.ps1` in [`src/scripts/dr-pipeline`](../../src/scripts/dr-pipeline/), built and tested offline and not yet validated live
+- The scripts of four scan modules (`backup-threat-verdict`, `defender-posture`, `defender-storage-scan` and `defender-ti`) in [`src/scripts/dr-pipeline/scan-engines`](../../src/scripts/dr-pipeline/scan-engines/), with the query libraries that they use. They are built and tested offline against hand-written replies and not yet validated live
 
-It does not ship the drill driver, the scan module scripts, partner scan implementations, live Azure RBAC grant scripts, or acceptance evidence from an operational customer environment.
+It does not ship the drill driver, scripts for the other twelve scan modules, partner scan implementations, live Azure RBAC grant scripts, or acceptance evidence from an operational customer environment.
 
 ## Descriptor Status
 
@@ -129,7 +130,7 @@ The application fails startup when a copied descriptor cannot be read, and the t
 | Unknown module | Compare the profile key with the descriptor file name and the catalog list response. |
 | `required` validation error | Set `required: false` for an advisory module or change `mode` to `gate`. |
 | Advisory-only class error | Use `mode: advisory` and `required: false` for `classification` or `ai-triage`. |
-| `not-implemented` | The descriptor is planned and does not name an implementation, or `Get-ScanPlan.ps1` found no script for the module: the scan module scripts aren't in this repository yet. Enabling it does not create an executable scan. |
+| `not-implemented` | The descriptor is planned and does not name an implementation, or `Get-ScanPlan.ps1` found no script for the module. The twelve planned scan modules have no script in this repository yet. Enabling one does not create an executable scan. |
 | `willRun: true` but a real drill cannot run | `willRun` does not validate runtime files, identity, network, or service configuration. |
 | No scan coverage | The succeeded operation may not contain scan evidence. Demo operation IDs do not represent real scans. |
 | Catalog copy drift | Run `Sync-ScanCatalog.ps1`, then verify with `-Check`. |

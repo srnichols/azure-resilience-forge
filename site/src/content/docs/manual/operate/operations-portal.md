@@ -39,7 +39,7 @@ The navigation groups pages by task:
 | --- | --- | --- |
 | Dashboard | Dashboard | See Forge Cell counts, health, and recent alerts |
 | Customers | Customers | Track the organizations or business units whose workloads Forge protects |
-| Twins & CELLs | CELLs, Operations, Pipeline, DR Reports, Clean Room | Run and follow drills and recovery sessions |
+| Twins & CELLs | CELLs, Operations, Pipeline, DR Reports, Recoverability, Clean Room | Run and follow drills and recovery sessions, and see recorded recoverability |
 | Platform | Infrastructure, Plugins, Manifest Templates, Manifest Designer | Manage what drills run against and with |
 | Capabilities | Partners, Modules | Review the plug-in catalog |
 | Intelligence | Agents, Memory, Quarantine | Agent features (in development; see [MCP and agents](/azure-resilience-forge/manual/extend/mcp-and-agents/)) |

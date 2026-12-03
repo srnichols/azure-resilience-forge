@@ -34,10 +34,10 @@ Scan evaluates restored or staged content before Forge treats it as trustworthy.
 
 | Tool | What it does at this station | Forge integration status |
 | --- | --- | --- |
-| [Defender for Storage malware scanning](https://learn.microsoft.com/azure/defender-for-cloud/defender-for-storage-introduction) | A scan module starts an on-demand malware scan of the restored storage accounts and reads the verdict, where the feature is configured. It has run once against Azure, on a clean file. No malware detection has been verified. | In development |
+| [Defender for Storage malware scanning](https://learn.microsoft.com/azure/defender-for-cloud/defender-for-storage-introduction) | A scan module starts an on-demand malware scan of the restored storage accounts and reads the verdict, where the feature is configured. The module is built and tested offline against hand-written replies and not yet validated live. No malware detection has been verified. | In development |
 | [Microsoft Defender for Cloud](https://learn.microsoft.com/azure/defender-for-cloud/defender-for-cloud-introduction) | Provides workload protection and security posture signals for restored resources. A scan module reads the assessments, the Azure Policy states, and the alerts for the twin, and a resource that hasn't been assessed yet makes the result partial. Forge can include those findings in drill evidence. | In development |
 | Azure Backup threat detection (preview) | Reports a threat-detection verdict for each virtual machine restore point. A scan module reads it and never turns the feature on. It's off by default because the Azure feature is in preview. | In development |
-| Microsoft Defender Threat Intelligence | Provides threat indicators. A scan module matches file hashes from the restored data against them. It hasn't matched anything in a real workspace yet. | In development |
+| Microsoft Defender Threat Intelligence | Provides threat indicators. A scan module matches file hashes from the restored data against them. The module is built and tested offline against hand-written replies and not yet validated live, so it hasn't matched anything in a real workspace. | In development |
 | [Microsoft Sentinel and Log Analytics](https://learn.microsoft.com/azure/sentinel/overview) | Stores scan events, findings, and station outcomes so operators can review them with drill telemetry. | In development |
 | Microsoft Security Copilot | Summarizes security findings for review. Current Forge responses are simulated in the preview control plane. | In development |
 
