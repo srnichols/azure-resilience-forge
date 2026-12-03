@@ -1,0 +1,127 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/srnichols/azure-resilience-forge/main/src/scripts/dr-pipeline/schema/score-v2-result.schema.json",
+  "title": "ScoreV2 result",
+  "description": "The score-v2-result contract: the result of Get-ScoreV2, definition 2.0. Every object is closed. The four dimension values are 0 to 1 after the cap and the rounding to 4 decimals, the overall is 0 to 100 with one decimal, the grade follows the overall alone and overallResult is the verdict (Get-ScoreV2 returns pass, partial or fail, and Stage 6 writes error when scoring throws). A reason is one of the codes of the score definition (definition.json holds their grammar), at most 25 of them in ordinal order and then one reasons-truncated entry that counts the rest. This file keeps the whole vocabulary; the constants of the engine live in tests/scoring/fixtures/score/definition.json.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["scoreVersion", "overall", "grade", "pass", "overallResult", "dataHealth", "infraHealth", "recoveryHealth", "securityHealth", "dimensions", "caps", "reasons", "corroboration"],
+  "properties": {
+    "scoreVersion": { "const": "2.0", "description": "The version of the definition." },
+    "overall": { "type": "number", "minimum": 0, "maximum": 100, "description": "round(100 x (0.30 x data + 0.20 x infra + 0.30 x recovery + 0.20 x security), 1) over the four rounded dimension values, midpoint to even." },
+    "grade": { "enum": ["Excellent", "Good", "Fair", "Poor"], "description": "Excellent from 85, Good from 70, Fair from 50, otherwise Poor; the grade follows the overall alone." },
+    "pass": { "type": "boolean", "description": "The legacy meaning: the overall is at least 70. The verdict is overallResult." },
+    "overallResult": { "enum": ["pass", "partial", "fail", "error"], "description": "The verdict. Get-ScoreV2 never returns error." },
+    "dataHealth": { "$ref": "#/$defs/unit" },
+    "infraHealth": { "$ref": "#/$defs/unit" },
+    "recoveryHealth": { "$ref": "#/$defs/unit" },
+    "securityHealth": { "$ref": "#/$defs/unit" },
+    "dimensions": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "description": "The four dimensions in the order data, infra, recovery, security.",
+      "items": { "$ref": "#/$defs/dimension" }
+    },
+    "caps": {
+      "type": "array",
+      "maxItems": 1,
+      "description": "One entry whenever any verdict is missed; applied is true when the uncapped value was above the cap.",
+      "items": { "$ref": "#/$defs/cap" }
+    },
+    "reasons": {
+      "type": "array",
+      "maxItems": 26,
+      "description": "The codes of the score definition, sorted ordinally, at most 25, then reasons-truncated:<n> when more were produced.",
+      "items": {
+        "type": "string",
+        "anyOf": [
+          { "pattern": "^ignored:self-reported-scores:(?:protect|deploy|restore|integrity|scan|functional|score|respond)\\z" },
+          { "pattern": "^incomplete:[a-z0-9][a-z0-9-]{0,63}\\z" },
+          { "pattern": "^recommended-not-run:[a-z0-9][a-z0-9-]{0,63}\\z" },
+          { "pattern": "^required-incomplete:[a-z0-9][a-z0-9-]{0,63}\\z" },
+          { "pattern": "^gate-finding:[a-z0-9][a-z0-9-]{0,63}\\z" },
+          { "pattern": "^stage-gate-failed:(?:protect|deploy|restore|integrity|scan|functional|score|respond)\\z" },
+          { "pattern": "^empty-dimension:(?:dataHealth|infraHealth|recoveryHealth|securityHealth)\\z" },
+          { "pattern": "^target-missed:[^/]{1,128}:(?:rto|rpo)\\z" },
+          { "pattern": "^target-unknown:[^/]{1,128}:(?:rto|rpo):(?:not-measured|no-target|estimate|lower-bound|clock-order|invalid-target)\\z" },
+          { "pattern": "^below-threshold\\z" },
+          { "pattern": "^reasons-truncated:[1-9][0-9]*\\z" }
+        ]
+      }
+    },
+    "corroboration": {
+      "type": "array",
+      "description": "The stage score results of the corroboration modules, sorted by module id. They change no number and no verdict.",
+      "items": { "$ref": "#/$defs/corroboration" }
+    }
+  },
+  "$defs": {
+    "unit": { "type": "number", "minimum": 0, "maximum": 1 },
+    "token": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,63}\\z" },
+    "dimension": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "weight", "value", "capped", "components"],
+      "properties": {
+        "name": { "enum": ["dataHealth", "infraHealth", "recoveryHealth", "securityHealth"] },
+        "weight": { "type": "number", "minimum": 0, "maximum": 1 },
+        "value": { "$ref": "#/$defs/unit", "description": "The value after the cap and the rounding." },
+        "capped": { "type": "boolean", "description": "True exactly when the cap lowered the value." },
+        "components": {
+          "type": "array",
+          "description": "The module and recommended components by stage order and module id, then the target components by workload and metric.",
+          "items": { "$ref": "#/$defs/component" }
+        }
+      }
+    },
+    "component": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "id", "weight", "coverage", "score", "included"],
+      "properties": {
+        "kind": { "enum": ["module", "recommended", "target"] },
+        "id": { "type": "string", "minLength": 1, "maxLength": 200, "description": "The module id, or <workload>:<metric> for a target component." },
+        "stage": { "enum": ["protect", "deploy", "restore", "integrity", "scan", "functional"] },
+        "weight": { "type": "number", "minimum": 0 },
+        "coverage": { "$ref": "#/$defs/unit" },
+        "score": { "$ref": "#/$defs/unit" },
+        "included": { "type": "boolean", "description": "True exactly when the component is in the set D and so enters the sums." }
+      },
+      "if": { "properties": { "kind": { "const": "target" } }, "required": ["kind"] },
+      "then": { "not": { "required": ["stage"] } },
+      "else": { "required": ["stage"] }
+    },
+    "cap": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["dimension", "cap", "applied"],
+      "properties": {
+        "dimension": { "const": "recoveryHealth" },
+        "cap": { "const": 0.5 },
+        "applied": { "type": "boolean" }
+      }
+    },
+    "corroboration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["module", "coverage", "findingCounts"],
+      "properties": {
+        "module": { "$ref": "#/$defs/token" },
+        "coverage": { "enum": ["complete", "partial", "skipped", "unavailable", "not-applicable"], "description": "The coverage state word of the result." },
+        "findingCounts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["critical", "high", "medium", "low", "info"],
+          "properties": {
+            "critical": { "type": "integer", "minimum": 0 },
+            "high": { "type": "integer", "minimum": 0 },
+            "medium": { "type": "integer", "minimum": 0 },
+            "low": { "type": "integer", "minimum": 0 },
+            "info": { "type": "integer", "minimum": 0 }
+          }
+        }
+      }
+    }
+  }
+}
