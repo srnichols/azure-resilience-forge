@@ -131,17 +131,17 @@ Plug-ins run behind a sandbox boundary and should not reach production directly.
 
 ## Recovery confidence score
 
-The scoring module is deterministic and uses four dimensions:
+The scoring module (`lib/ConfidenceScore.psm1` in `src/scripts/dr-pipeline`) is deterministic and uses four dimensions:
 
-![Six drill stages from deployment through scoring, the four project-source score weights pending public import, and an evidence gate that keeps simulated, unverified, or partial results from being called a pass](../../../../assets/diagrams/drill-stage-score-1.svg)
+![Six drill stages from deployment through scoring, the four score weights, and an evidence gate that keeps simulated, unverified, or partial results from being called a pass](../../../../assets/diagrams/drill-stage-score-1.svg)
 
 _Figure: The project-source stage flow produces a number, while live evidence and complete coverage determine whether that number can be used as a pass. The public preview does not run this pipeline._
 
-| Dimension | Weight in the project-source module | What it represents |
+| Dimension | Weight in the scoring module | What it represents |
 | --- | --- | --- |
 | `dataHealth` | 30% | Restore success, data integrity, and clean backup signals. |
 | `infraHealth` | 20% | Recovery environment readiness and infrastructure checks. |
-| `recoveryHealth` | 30% | Recovery and functional outcomes that the stages report. Measured RTO and RPO aren't an input yet. |
+| `recoveryHealth` | 30% | Recovery and functional outcomes that the stages report. Measured RTO and RPO aren't an input to this formula; the opt-in engine below takes them. |
 | `securityHealth` | 20% | Identity, network, and security scan posture. |
 
 Scores are returned on a 0-100 scale with grades:
@@ -153,14 +153,22 @@ Scores are returned on a 0-100 scale with grades:
 | 50-69.9 | Fair |
 | 0-49.9 | Poor |
 
-The project-source pass threshold is 70. A missing dimension fails closed instead of returning a misleading success. A score of 70 or more on live evidence is a pass, but a pass doesn't by itself mean that every recovery target was met, because the score blends several dimensions. The pending public source path does not measure recovery time or recovery point, so a pass says nothing about them.
+The pass threshold is 70. A missing dimension fails closed instead of returning a misleading success. A score of 70 or more on live evidence is a pass, but a pass doesn't by itself mean that every recovery target was met, because the score blends several dimensions. The pending public source path does not measure recovery time or recovery point, so a pass says nothing about them.
 
 A score is quotable only when every stage that feeds it used live evidence. When the mock plug-in supplied the evidence, the score is graded **Simulated**. When a plug-in didn't mark its evidence as live, it's graded **Unverified**. Neither is a pass or a recovery result, whatever the number says. The last line of a project-source drill's output says which case applies: see [Interpret the result](/azure-resilience-forge/manual/recovery/first-validation-drill/#interpret-the-result).
 
 When stage 4 runs scan modules, `securityHealth` comes from the scan result and is coverage-aware: a module that is off, skipped, or only partly covered can lower it and never raises it. The stage 6 result file also records an overall result of `pass`, `partial`, `fail`, or `error`. `partial` means that nothing failed but a scored scan module wasn't complete, and it's never a pass.
 
+### The opt-in score engine
+
+The public tree also has the engine of the evidence-derived score, built and tested offline and not yet validated live. `lib/MeasuredRecovery.psm1` turns the clock readings in the results of a drill into the recovery clocks (the start, the time until the restored data is ready, the time until the application is ready, and the age of the recovery point), each with its source, confidence and bound, and compares them with the recovery targets in the manifest. A value that isn't known is `null`, never 0, and an estimate never counts as met. `lib/ScoreInput.psm1` turns the records of a run into the inputs of the engine, and `lib/ScoreV2.psm1` computes the same four dimensions from the findings, the coverage and the measured verdicts of every stage. No stage supplies its own dimension score. A recommended module that didn't run, a module that ran without full coverage, and a target whose verdict is unknown never raise the score, and a missed target caps `recoveryHealth` at 0.5 and fails the drill.
+
+Two stage modules belong to the engine. `target-comparison` turns each missed or unknown recovery target into a finding, and it's on and advisory in every Forge Cell type by default. `score-v2` calls the engine and writes its result to a file, and it's off in every Forge Cell type.
+
+The engine runs on the inputs that a test gives it. The Stage 6 script that hands it its inputs and the publisher that writes a drill result to Azure Monitor aren't in the public tree, and no live drill has produced clock readings, so no score that this code has computed describes a real recovery.
+
 :::note[Portal scores]
-The confidence values in the current public preview still come from the control plane's interim formula (RTO 30%, RPO 30%, and application test pass rate 40%) with simulated inputs. The control plane also has an evidence-based score behind an opt-in `Forge:Scoring:Engine` setting, and that path is off by default. It derives recovery health from measured times, findings, and coverage, and an unknown recovery measurement is never counted as met.
+The confidence values in the current public preview still come from the control plane's interim formula (RTO 30%, RPO 30%, and application test pass rate 40%) with simulated inputs. The control plane also has an evidence-based score behind an opt-in `Forge:Scoring:Engine` setting, and that path is off by default. It derives recovery health from measured times, findings, and coverage, and an unknown recovery measurement is never counted as met. It follows the PowerShell engine described above rule by rule.
 :::
 
 ## Evidence after the score
