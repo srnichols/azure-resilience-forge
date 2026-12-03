@@ -3,11 +3,256 @@
 # Shared helpers of the offline unit tests of the stage-module framework. Dot-source this file; it is not a module. It defines functions only: nothing
 # else runs when it is loaded and it changes no environment variable.
 #
+#   Get-ExportedSurface         the exports of a module and, for each function, its parameters with the eight members that the pinned surface holds
+#   Assert-ExportedSurface      compares that surface with a pinned fixture and fails when one differs
 #   Assert-NoForbiddenPatterns  the pattern scan that the tests run over the scripts and modules they guard: Write-Host in a library function, an empty
 #                               catch block, a token handed to a log or a file, Test-Json in a file without #Requires -Version 7.4, and the rules for the
 #                               mocks of a test file.
 
 Set-StrictMode -Version Latest
+
+function ConvertTo-SurfaceValue {
+    <#
+    .SYNOPSIS
+        The value of one named attribute argument: true for a bare switch, the constant when it is one, else the text as written.
+    #>
+    [CmdletBinding()]
+    param([Parameter(Mandatory)][System.Management.Automation.Language.NamedAttributeArgumentAst]$Argument)
+
+    if ($Argument.ExpressionOmitted) { return $true }
+    try { $value = $Argument.Argument.SafeGetValue() }
+    catch { return $Argument.Argument.Extent.Text }
+    if ($value -is [bool] -or $value -is [string]) { return $value }
+    [string]$value
+}
+
+function Get-SurfaceAttributeName {
+    [CmdletBinding()]
+    [OutputType([string])]
+    param([Parameter(Mandatory)][System.Management.Automation.Language.AttributeAst]$Attribute)
+
+    $name = $Attribute.TypeName.Name
+    if ($name.EndsWith('Attribute', [System.StringComparison]::OrdinalIgnoreCase) -and $name.Length -gt 'Attribute'.Length) { $name = $name.Substring(0, $name.Length - 'Attribute'.Length) }
+    $name
+}
+
+function Get-ExportedSurface {
+    <#
+    .SYNOPSIS
+        The surface of a function as its parameter block declares it, for Assert-ExportedSurface.
+
+    .DESCRIPTION
+        Reads the function's script block, so what it returns is what is written and not what a call would accept. Returns an ordered
+        dictionary with two members. cmdletBinding holds the options of [CmdletBinding()] (SupportsShouldProcess, PositionalBinding, ...)
+        by name, ordered, a bare option as true. parameters holds one record per parameter in declaration order, a parameter of an inline
+        list included: name; type as written (string, pscustomobject, Nullable[datetime], string[]; none when there is none);
+        mandatory (true when any [Parameter()] attribute says Mandatory); default as written (none when there is none); validateSet (the
+        values, in order); validatePattern (the pattern text, empty when there is no attribute); validatePatternOptions (the Options
+        value as written, IgnoreCase when the attribute gives none, the attribute's own default, and empty when there is no
+        attribute); allow (AllowNull, AllowEmptyString and AllowEmptyCollection, those present, ordered).
+
+    .PARAMETER Name
+        A function that is defined in this session, a module function included.
+    #>
+    [CmdletBinding()]
+    [OutputType([System.Collections.Specialized.OrderedDictionary])]
+    param([Parameter(Mandatory)][string]$Name)
+
+    $command = Get-Command -Name $Name -CommandType Function -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($null -eq $command) { throw [System.ArgumentException]::new("'$Name' is not a function that is defined here.", 'Name') }
+
+    $tree = $command.ScriptBlock.Ast
+    $paramBlock = $null
+    $inline = @()
+    if ($tree -is [System.Management.Automation.Language.FunctionDefinitionAst]) {
+        $paramBlock = $tree.Body.ParamBlock
+        if ($null -ne $tree.Parameters) { $inline = @($tree.Parameters) }
+    }
+    else { $paramBlock = $tree.ParamBlock }
+
+    $binding = [ordered]@{}
+    $declared = @()
+    if ($null -ne $paramBlock) {
+        $declared = @($paramBlock.Parameters)
+        $attribute = @($paramBlock.Attributes | Where-Object { (Get-SurfaceAttributeName -Attribute $_) -ieq 'CmdletBinding' }) | Select-Object -First 1
+        if ($null -ne $attribute) {
+            foreach ($argument in @($attribute.NamedArguments | Sort-Object -Property ArgumentName)) {
+                $binding[$argument.ArgumentName] = ConvertTo-SurfaceValue -Argument $argument
+            }
+        }
+    }
+
+    $records = [System.Collections.Generic.List[object]]::new()
+    foreach ($parameter in @($declared) + @($inline)) {
+        $typeName = @($parameter.Attributes | Where-Object { $_ -is [System.Management.Automation.Language.TypeConstraintAst] } | ForEach-Object { $_.TypeName.Name })
+        $mandatory = $false
+        $validateSet = [System.Collections.Generic.List[string]]::new()
+        $pattern = ''
+        $options = ''
+        $allow = [System.Collections.Generic.List[string]]::new()
+        foreach ($attribute in @($parameter.Attributes | Where-Object { $_ -is [System.Management.Automation.Language.AttributeAst] })) {
+            switch -Regex (Get-SurfaceAttributeName -Attribute $attribute) {
+                '^Parameter$' {
+                    foreach ($argument in @($attribute.NamedArguments | Where-Object { $_.ArgumentName -ieq 'Mandatory' })) {
+                        if ((ConvertTo-SurfaceValue -Argument $argument) -eq $true) { $mandatory = $true }
+                    }
+                }
+                '^ValidateSet$' {
+                    foreach ($argument in @($attribute.PositionalArguments)) {
+                        try { foreach ($value in @($argument.SafeGetValue())) { $validateSet.Add([string]$value) } }
+                        catch { $validateSet.Add($argument.Extent.Text) }
+                    }
+                }
+                '^ValidatePattern$' {
+                    $first = @($attribute.PositionalArguments) | Select-Object -First 1
+                    if ($null -ne $first) {
+                        try { $pattern = [string]$first.SafeGetValue() }
+                        catch { $pattern = $first.Extent.Text }
+                    }
+                    $options = 'IgnoreCase'
+                    foreach ($argument in @($attribute.NamedArguments | Where-Object { $_.ArgumentName -ieq 'Options' })) {
+                        $options = ([string](ConvertTo-SurfaceValue -Argument $argument)) -replace '^\[System\.Text\.RegularExpressions\.RegexOptions\]::', ''
+                    }
+                }
+                '^Allow(?:Null|EmptyString|EmptyCollection)$' { $allow.Add((Get-SurfaceAttributeName -Attribute $attribute)) }
+            }
+        }
+        $records.Add([ordered]@{
+                name                   = $parameter.Name.VariablePath.UserPath
+                type                   = $(if ($typeName.Count -gt 0) { $typeName -join ',' } else { 'none' })
+                mandatory              = $mandatory
+                default                = $(if ($null -ne $parameter.DefaultValue) { $parameter.DefaultValue.Extent.Text } else { 'none' })
+                validateSet            = [string[]]$validateSet.ToArray()
+                validatePattern        = $pattern
+                validatePatternOptions = $options
+                allow                  = [string[]]@($allow | Sort-Object -Unique -CaseSensitive)
+            })
+    }
+
+    [ordered]@{ cmdletBinding = $binding; parameters = $records.ToArray() }
+}
+
+function Get-SurfaceMember {
+    <#
+    .SYNOPSIS
+        A member of a dictionary or an object by name, or $null when it has none (a JSON round trip turns a dictionary into an object).
+    #>
+    [CmdletBinding()]
+    param([AllowNull()][object]$InputObject, [Parameter(Mandatory)][string]$Name)
+
+    if ($null -eq $InputObject) { return $null }
+    if ($InputObject -is [System.Collections.IDictionary]) {
+        if ($InputObject.Contains($Name)) { return $InputObject[$Name] }
+        return $null
+    }
+    $property = $InputObject.PSObject.Properties[$Name]
+    if ($null -eq $property) { return $null }
+    $property.Value
+}
+
+function Get-SurfaceMemberName {
+    [CmdletBinding()]
+    [OutputType([string[]])]
+    param([AllowNull()][object]$InputObject)
+
+    if ($null -eq $InputObject) { return [string[]]@() }
+    if ($InputObject -is [System.Collections.IDictionary]) { return [string[]]@($InputObject.Keys | ForEach-Object { [string]$_ }) }
+    [string[]]@($InputObject.PSObject.Properties | ForEach-Object { $_.Name })
+}
+
+function Format-SurfaceValue {
+    <#
+    .SYNOPSIS
+        A value as one short line for a message and for a comparison: a list joined with a bar, a boolean in lower case.
+    #>
+    [CmdletBinding()]
+    [OutputType([string])]
+    param([AllowNull()][object]$Value)
+
+    if ($null -eq $Value) { return '' }
+    if ($Value -is [bool]) { return $Value.ToString().ToLowerInvariant() }
+    if ($Value -is [System.Collections.IEnumerable] -and $Value -isnot [string]) { return (@($Value | ForEach-Object { Format-SurfaceValue -Value $_ }) -join '|') }
+    $text = [string]$Value
+    if ($text.Length -gt 80) { $text = $text.Substring(0, 80) + '...' }
+    $text
+}
+
+function Assert-ExportedSurface {
+    <#
+    .SYNOPSIS
+        Fails when the surface of a function is not the expected one.
+
+    .DESCRIPTION
+        Compares Get-ExportedSurface with the expected surface and throws once, with one line for every difference: an extra, a missing,
+        a renamed or a reordered parameter, a retyped one, a flipped mandatory flag, a changed default, ValidateSet, ValidatePattern
+        (text and Options) or Allow attribute, and a changed CmdletBinding option. Only the cmdletBinding and parameters members of the
+        expected entry count, so an entry of a fixture may carry other members such as the module name. Every parameter record of the
+        expected entry must hold all eight members that Get-ExportedSurface writes. The expected surface may be the output of
+        Get-ExportedSurface or what ConvertFrom-Json made of it.
+
+    .PARAMETER Name
+        The function to read.
+
+    .PARAMETER Expected
+        The surface it must have.
+    #>
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory)][string]$Name,
+        [Parameter(Mandatory)][object]$Expected
+    )
+
+    $actual = Get-ExportedSurface -Name $Name
+    $difference = [System.Collections.Generic.List[string]]::new()
+
+    $expectedBinding = Get-SurfaceMember -InputObject $Expected -Name 'cmdletBinding'
+    $optionName = @(@(Get-SurfaceMemberName -InputObject $expectedBinding) + @(Get-SurfaceMemberName -InputObject $actual.cmdletBinding) | Sort-Object -Unique)
+    foreach ($option in $optionName) {
+        $wanted = Get-SurfaceMember -InputObject $expectedBinding -Name $option
+        $found = Get-SurfaceMember -InputObject $actual.cmdletBinding -Name $option
+        $wantedText = if ($null -eq $wanted -and $option -notin @(Get-SurfaceMemberName -InputObject $expectedBinding)) { '(absent)' } else { Format-SurfaceValue -Value $wanted }
+        $foundText = if ($null -eq $found -and $option -notin @(Get-SurfaceMemberName -InputObject $actual.cmdletBinding)) { '(absent)' } else { Format-SurfaceValue -Value $found }
+        if ($wantedText -cne $foundText) { $difference.Add("CmdletBinding option '$option' differs (expected $wantedText, found $foundText)") }
+    }
+
+    $expectedRaw = Get-SurfaceMember -InputObject $Expected -Name 'parameters'
+    $expectedParameter = @()
+    if ($null -ne $expectedRaw) { $expectedParameter = @($expectedRaw) }
+    $foundParameter = @($actual.parameters)
+    if ($expectedParameter.Count -ne $foundParameter.Count) {
+        $difference.Add(('the number of parameters differs (expected {0}: {1}; found {2}: {3})' -f $expectedParameter.Count, ((@($expectedParameter | ForEach-Object { Get-SurfaceMember -InputObject $_ -Name 'name' })) -join ', '), $foundParameter.Count, ((@($foundParameter | ForEach-Object { $_.name })) -join ', ')))
+    }
+    $members = @('type', 'mandatory', 'default', 'validateSet', 'validatePattern', 'validatePatternOptions', 'allow')
+    for ($index = 0; $index -lt [math]::Min($expectedParameter.Count, $foundParameter.Count); $index++) {
+        $wantedRecord = $expectedParameter[$index]
+        $foundRecord = $foundParameter[$index]
+        $position = $index + 1
+        $wantedName = [string](Get-SurfaceMember -InputObject $wantedRecord -Name 'name')
+        if ($wantedName -cne $foundRecord.name) {
+            $difference.Add("parameter $position`: the name differs (expected '$wantedName', found '$($foundRecord.name)')")
+            continue
+        }
+        foreach ($member in $members) {
+            $names = Get-SurfaceMemberName -InputObject $wantedRecord
+            if ($member -notin $names) {
+                $difference.Add("parameter '$wantedName': the expected entry has no member '$member'")
+                continue
+            }
+            $wanted = Get-SurfaceMember -InputObject $wantedRecord -Name $member
+            $found = $foundRecord[$member]
+            if ($member -ceq 'allow') {
+                $wanted = @(@($wanted) | Sort-Object -Unique -CaseSensitive)
+            }
+            $wantedText = Format-SurfaceValue -Value $wanted
+            $foundText = Format-SurfaceValue -Value $found
+            if ($wantedText -cne $foundText) { $difference.Add("parameter '$wantedName' (position $position): $member differs (expected '$wantedText', found '$foundText')") }
+        }
+    }
+
+    if ($difference.Count -gt 0) {
+        throw [System.InvalidOperationException]::new("The surface of '$Name' is not the expected one:`n  " + ($difference -join "`n  "))
+    }
+}
 
 function Get-MockCallInfo {
     <#
