@@ -132,7 +132,7 @@
 <p><strong>Recovery Twin</strong>
 : A Forge Cell used to restore a workload for recovery or for a recovery rehearsal. It may be persistent or ephemeral.</p>
 <p><strong>Restore provider</strong>
-: The part of Forge that restores a recovery point into the Validation Twin in stage 2. The manifest’s <code dir="auto">source.backupProvider</code> picks a specific provider and never silently falls through to another kind. Adapters and the fail-closed framework exist in project source, but live restore acceptance and the public import are incomplete. In development.</p>
+: The part of Forge that restores a recovery point into the Validation Twin in stage 2. The manifest’s <code dir="auto">source.backupProvider</code> picks a specific provider and never silently falls through to another kind. The fail-closed framework that chooses and runs a provider is in the public tree, built and tested offline and not yet validated live. The adapters are in project source, and live restore acceptance and their public import are incomplete. In development.</p>
 <p><strong>Sample scenario</strong>
 : A set of sample data that the control plane loads in demo mode, such as <strong>Default — mixed fleet</strong> or <strong>Ransomware — active incident</strong>. Select one with the portal’s <strong>Scenario</strong> picker.</p>
 <p><strong>Scan module</strong>
