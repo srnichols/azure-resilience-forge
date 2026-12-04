@@ -1,0 +1,27 @@
+{
+  "fixture": {
+    "grade": "synthetic",
+    "basis": "job-restore-completed.json that ended Failed with one error detail (a code and a text, as the Recovery Services job error info has)",
+    "unverified": "the error codes of a failed Azure Files restore job: the code here is a made-up number"
+  },
+  "body": {
+    "id": "/subscriptions/00000000-0000-0000-0000-000000000003/resourceGroups/rg-bkp-vault/providers/Microsoft.RecoveryServices/vaults/rsv-files-01/backupJobs/job-f0001",
+    "name": "job-f0001",
+    "type": "Microsoft.RecoveryServices/vaults/backupJobs",
+    "properties": {
+      "jobType": "AzureStorageJob",
+      "activityId": "act-f0001",
+      "backupManagementType": "AzureStorage",
+      "entityFriendlyName": "share-src-01",
+      "storageAccountName": "stsrc01",
+      "operation": "Restore",
+      "status": "Failed",
+      "startTime": "2099-01-01T00:00:05Z",
+      "endTime": "2099-01-01T00:03:05Z",
+      "duration": "00:03:00",
+      "errorDetails": [
+        { "errorCode": 400111, "errorString": "synthetic failure text that no provider may copy" }
+      ]
+    }
+  }
+}

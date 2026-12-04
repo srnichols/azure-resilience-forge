@@ -1,0 +1,252 @@
+{
+  "label": "golden",
+  "note": "The expected results of Select-AzureBackupRecoveryPoint, written from the contract before the function: points names a point of points.json, at and now are instants, recoveryPointId names a point, and expected.point is the name of the point that has to be chosen. The consistency and the tier come from the point: the selected tier is the tier that the preference reads, which is not always the default tier of the point. vaultTierForcedRestore is unknown, so vault-only chooses a point whose snapshot is gone.",
+  "cases": [
+    {
+      "name": "S01 the newest point that has a snapshot, snapshot-first, no bound",
+      "points": ["p10", "p09", "p08", "p07", "p06", "p05", "x-archive", "x-deleted", "x-unknown", "x-notiers"],
+      "preference": "snapshot-first",
+      "expected": { "available": true, "reason": null, "point": "p10", "tier": "snapshot", "tierNative": "InstantRP", "consistency": "crash", "fellBack": false, "candidateCount": 6, "findings": [] }
+    },
+    {
+      "name": "S02 a point created exactly at the bound is chosen: the bound is not-after",
+      "points": ["p10", "p09", "p08", "p07", "p06", "p05"],
+      "preference": "snapshot-first",
+      "at": "2026-11-09T08:00:00.0000000Z",
+      "expected": { "available": true, "reason": null, "point": "p09", "tier": "snapshot", "tierNative": "InstantRP", "consistency": "application", "fellBack": false, "candidateCount": 5, "findings": [] }
+    },
+    {
+      "name": "S03 a bound one tick before a point leaves that point out",
+      "points": ["p10", "p09", "p08", "p07", "p06", "p05"],
+      "preference": "snapshot-first",
+      "at": "2026-11-09T07:59:59.9999999Z",
+      "expected": { "available": true, "reason": null, "point": "p08", "tier": "snapshot", "tierNative": "InstantRP", "consistency": "file-system", "fellBack": false, "candidateCount": 4, "findings": [] }
+    },
+    {
+      "name": "S04 a bound one tick after a point keeps that point and leaves the newer out",
+      "points": ["p10", "p09", "p08", "p07", "p06", "p05"],
+      "preference": "snapshot-first",
+      "at": "2026-11-09T08:00:00.0000001Z",
+      "expected": { "available": true, "reason": null, "point": "p09", "tier": "snapshot", "tierNative": "InstantRP", "consistency": "application", "fellBack": false, "candidateCount": 5, "findings": [] }
+    },
+    {
+      "name": "S05 a bound before every point is unavailable(retention)",
+      "points": ["p10", "p09", "p08", "p07", "p06", "p05"],
+      "preference": "snapshot-first",
+      "at": "2026-10-01T00:00:00Z",
+      "expected": {
+        "available": false, "reason": "retention", "point": null, "tier": null, "tierNative": null, "consistency": null, "fellBack": false, "candidateCount": 0,
+        "findings": [
+          { "id": "recovery-point-unavailable", "severity": "medium", "category": "recovery", "title": "No recovery point can be restored under the preference snapshot-first: none is at or before the requested time." }
+        ]
+      }
+    },
+    {
+      "name": "S06 snapshot-first falls back to the vault tier when no snapshot is left, and says so",
+      "points": ["p10", "p09", "p08", "p07", "p06", "p05"],
+      "preference": "snapshot-first",
+      "at": "2026-11-07T08:00:00Z",
+      "expected": {
+        "available": true, "reason": null, "point": "p07", "tier": "vault", "tierNative": "HardenedRP", "consistency": "crash", "fellBack": true, "candidateCount": 3,
+        "findings": [
+          { "id": "snapshot-retention-expired", "severity": "info", "category": "recovery", "title": "No recovery point of the snapshot tier is left among the 3 candidate point(s), so the restore reads the vault tier (HardenedRP) of the point created at 2026-11-07T08:00:00.0000000Z; a vault-tier restore takes longer than a snapshot restore, so the measured RTO is that of the vault tier." }
+        ]
+      }
+    },
+    {
+      "name": "S07 snapshot-only takes the newest point that has a snapshot",
+      "points": ["p10", "p09", "p08", "p07", "p06", "p05"],
+      "preference": "snapshot-only",
+      "expected": { "available": true, "reason": null, "point": "p10", "tier": "snapshot", "tierNative": "InstantRP", "consistency": "crash", "fellBack": false, "candidateCount": 6, "findings": [] }
+    },
+    {
+      "name": "S08 snapshot-only with no snapshot left is unavailable(retention)",
+      "points": ["p10", "p09", "p08", "p07", "p06", "p05"],
+      "preference": "snapshot-only",
+      "at": "2026-11-07T08:00:00Z",
+      "expected": {
+        "available": false, "reason": "retention", "point": null, "tier": null, "tierNative": null, "consistency": null, "fellBack": false, "candidateCount": 3,
+        "findings": [
+          { "id": "recovery-point-unavailable", "severity": "medium", "category": "recovery", "title": "No recovery point can be restored under the preference snapshot-only: none of the 3 candidate point(s) has a valid snapshot copy." }
+        ]
+      }
+    },
+    {
+      "name": "S09 vault-only takes the newest vault copy whose snapshot is gone, never a point that still has its snapshot",
+      "points": ["p10", "p09", "p08", "p07", "p06", "p05"],
+      "preference": "vault-only",
+      "expected": { "available": true, "reason": null, "point": "p07", "tier": "vault", "tierNative": "HardenedRP", "consistency": "crash", "fellBack": false, "candidateCount": 6, "findings": [] }
+    },
+    {
+      "name": "S10 vault-only when every vault copy still has its snapshot is unavailable(retention)",
+      "points": ["p10", "p09", "p08"],
+      "preference": "vault-only",
+      "expected": {
+        "available": false, "reason": "retention", "point": null, "tier": null, "tierNative": null, "consistency": null, "fellBack": false, "candidateCount": 3,
+        "findings": [
+          { "id": "recovery-point-unavailable", "severity": "medium", "category": "recovery", "title": "No recovery point can be restored under the preference vault-only: every vault copy belongs to a point that still has its snapshot, and a restore cannot be forced to the vault tier." }
+        ]
+      }
+    },
+    {
+      "name": "S11 vault-only when no point has a vault copy is unavailable(retention)",
+      "points": ["p10"],
+      "preference": "vault-only",
+      "expected": {
+        "available": false, "reason": "retention", "point": null, "tier": null, "tierNative": null, "consistency": null, "fellBack": false, "candidateCount": 1,
+        "findings": [
+          { "id": "recovery-point-unavailable", "severity": "medium", "category": "recovery", "title": "No recovery point can be restored under the preference vault-only: none of the 1 candidate point(s) has a valid vault copy." }
+        ]
+      }
+    },
+    {
+      "name": "S12 an exact id wins over a newer point, and the preference still picks its tier",
+      "points": ["p10", "p09", "p08", "p07", "p06", "p05"],
+      "preference": "snapshot-first",
+      "recoveryPointId": "p06",
+      "expected": {
+        "available": true, "reason": null, "point": "p06", "tier": "vault", "tierNative": "HardenedRP", "consistency": "unknown", "fellBack": true, "candidateCount": 1,
+        "findings": [
+          { "id": "snapshot-retention-expired", "severity": "info", "category": "recovery", "title": "No recovery point of the snapshot tier is left among the 1 candidate point(s), so the restore reads the vault tier (HardenedRP) of the point created at 2026-11-06T08:00:00.0000000Z; a vault-tier restore takes longer than a snapshot restore, so the measured RTO is that of the vault tier." }
+        ]
+      }
+    },
+    {
+      "name": "S13 an exact id with snapshot-only reads its snapshot",
+      "points": ["p10", "p09", "p08", "p07", "p06", "p05"],
+      "preference": "snapshot-only",
+      "recoveryPointId": "p09",
+      "expected": { "available": true, "reason": null, "point": "p09", "tier": "snapshot", "tierNative": "InstantRP", "consistency": "application", "fellBack": false, "candidateCount": 1, "findings": [] }
+    },
+    {
+      "name": "S14 an exact id with snapshot-only and no snapshot left is unavailable(retention)",
+      "points": ["p10", "p09", "p08", "p07", "p06", "p05"],
+      "preference": "snapshot-only",
+      "recoveryPointId": "p07",
+      "expected": {
+        "available": false, "reason": "retention", "point": null, "tier": null, "tierNative": null, "consistency": null, "fellBack": false, "candidateCount": 1,
+        "findings": [
+          { "id": "recovery-point-unavailable", "severity": "medium", "category": "recovery", "title": "No recovery point can be restored under the preference snapshot-only: none of the 1 candidate point(s) has a valid snapshot copy." }
+        ]
+      }
+    },
+    {
+      "name": "S15 an exact id that is not among the points is unavailable(retention)",
+      "points": ["p09", "p08", "p07"],
+      "preference": "snapshot-first",
+      "recoveryPointId": "p10",
+      "expected": {
+        "available": false, "reason": "retention", "point": null, "tier": null, "tierNative": null, "consistency": null, "fellBack": false, "candidateCount": 0,
+        "findings": [
+          { "id": "recovery-point-unavailable", "severity": "medium", "category": "recovery", "title": "No recovery point can be restored under the preference snapshot-first: the requested one is not among those given." }
+        ]
+      }
+    },
+    {
+      "name": "S16 an exact id whose point has only an archive copy is unavailable(retention)",
+      "points": ["p09", "x-archive"],
+      "preference": "snapshot-first",
+      "recoveryPointId": "x-archive",
+      "expected": {
+        "available": false, "reason": "retention", "point": null, "tier": null, "tierNative": null, "consistency": null, "fellBack": false, "candidateCount": 0,
+        "findings": [
+          { "id": "recovery-point-unavailable", "severity": "medium", "category": "recovery", "title": "No recovery point can be restored under the preference snapshot-first: the requested one has no valid snapshot or vault copy." }
+        ]
+      }
+    },
+    {
+      "name": "S17 an exact id wins over the bound",
+      "points": ["p10", "p09", "p08"],
+      "preference": "snapshot-first",
+      "recoveryPointId": "p10",
+      "at": "2026-11-08T08:00:00Z",
+      "expected": { "available": true, "reason": null, "point": "p10", "tier": "snapshot", "tierNative": "InstantRP", "consistency": "crash", "fellBack": false, "candidateCount": 1, "findings": [] }
+    },
+    {
+      "name": "S19 two snapshot points of the same instant: the smaller id wins, whatever the order of the list",
+      "points": ["p08", "t2", "p07", "t1"],
+      "preference": "snapshot-first",
+      "expected": { "available": true, "reason": null, "point": "t1", "tier": "snapshot", "tierNative": "InstantRP", "consistency": "crash", "fellBack": false, "candidateCount": 4, "findings": [] }
+    },
+    {
+      "name": "S20 two vault points of the same instant: the smaller id wins, whatever the order of the list",
+      "points": ["v2", "v1"],
+      "preference": "vault-only",
+      "expected": { "available": true, "reason": null, "point": "v1", "tier": "vault", "tierNative": "HardenedRP", "consistency": "crash", "fellBack": false, "candidateCount": 2, "findings": [] }
+    },
+    {
+      "name": "S21 the archive copy of a point is never the copy that is chosen",
+      "points": ["p05", "x-archive"],
+      "preference": "vault-only",
+      "expected": { "available": true, "reason": null, "point": "p05", "tier": "vault", "tierNative": "HardenedRP", "consistency": "crash", "fellBack": false, "candidateCount": 1, "findings": [] }
+    },
+    {
+      "name": "S22 points that have no snapshot or vault copy are unavailable(retention)",
+      "points": ["x-archive", "x-deleted", "x-unknown", "x-notiers"],
+      "preference": "snapshot-first",
+      "expected": {
+        "available": false, "reason": "retention", "point": null, "tier": null, "tierNative": null, "consistency": null, "fellBack": false, "candidateCount": 0,
+        "findings": [
+          { "id": "recovery-point-unavailable", "severity": "medium", "category": "recovery", "title": "No recovery point can be restored under the preference snapshot-first: none of the 4 point(s) in the requested window has a valid snapshot or vault copy." }
+        ]
+      }
+    },
+    {
+      "name": "S23 now bounds the newest point when no time is asked for",
+      "points": ["p10", "p09", "p08", "p07", "p06", "p05"],
+      "preference": "snapshot-first",
+      "now": "2026-11-09T09:00:00Z",
+      "expected": { "available": true, "reason": null, "point": "p09", "tier": "snapshot", "tierNative": "InstantRP", "consistency": "application", "fellBack": false, "candidateCount": 5, "findings": [] }
+    },
+    {
+      "name": "S24 a bound later than now is cut by now",
+      "points": ["p10", "p09", "p08", "p07", "p06", "p05"],
+      "preference": "snapshot-first",
+      "at": "2026-11-10T12:00:00Z",
+      "now": "2026-11-08T09:00:00Z",
+      "expected": { "available": true, "reason": null, "point": "p08", "tier": "snapshot", "tierNative": "InstantRP", "consistency": "file-system", "fellBack": false, "candidateCount": 4, "findings": [] }
+    },
+    {
+      "name": "S25 a bound earlier than now is the bound",
+      "points": ["p10", "p09", "p08", "p07", "p06", "p05"],
+      "preference": "snapshot-first",
+      "at": "2026-11-08T09:00:00Z",
+      "now": "2026-11-10T12:00:00Z",
+      "expected": { "available": true, "reason": null, "point": "p08", "tier": "snapshot", "tierNative": "InstantRP", "consistency": "file-system", "fellBack": false, "candidateCount": 4, "findings": [] }
+    },
+    {
+      "name": "S26 no point at all is unavailable(retention)",
+      "points": [],
+      "preference": "snapshot-first",
+      "expected": {
+        "available": false, "reason": "retention", "point": null, "tier": null, "tierNative": null, "consistency": null, "fellBack": false, "candidateCount": 0,
+        "findings": [
+          { "id": "recovery-point-unavailable", "severity": "medium", "category": "recovery", "title": "No recovery point can be restored under the preference snapshot-first: none that can be read was given." }
+        ]
+      }
+    },
+    {
+      "name": "S27 a managed-disk instance: the operational store is the snapshot tier",
+      "points": ["d3", "d2", "d1"],
+      "preference": "snapshot-first",
+      "expected": { "available": true, "reason": null, "point": "d3", "tier": "snapshot", "tierNative": "OperationalStore", "consistency": "unknown", "fellBack": false, "candidateCount": 3, "findings": [] }
+    },
+    {
+      "name": "S28 a managed-disk instance with vault-only: the vault store of a point that has no operational copy",
+      "points": ["d3", "d2", "d1"],
+      "preference": "vault-only",
+      "expected": { "available": true, "reason": null, "point": "d1", "tier": "vault", "tierNative": "VaultStore", "consistency": "unknown", "fellBack": false, "candidateCount": 3, "findings": [] }
+    },
+    {
+      "name": "S29 a vaulted instance with snapshot-first falls back to the vault store and says so",
+      "points": ["d1"],
+      "preference": "snapshot-first",
+      "expected": {
+        "available": true, "reason": null, "point": "d1", "tier": "vault", "tierNative": "VaultStore", "consistency": "unknown", "fellBack": true, "candidateCount": 1,
+        "findings": [
+          { "id": "snapshot-retention-expired", "severity": "info", "category": "recovery", "title": "No recovery point of the snapshot tier is left among the 1 candidate point(s), so the restore reads the vault tier (VaultStore) of the point created at 2026-11-07T08:00:00.0000000Z; a vault-tier restore takes longer than a snapshot restore, so the measured RTO is that of the vault tier." }
+        ]
+      }
+    }
+  ]
+}

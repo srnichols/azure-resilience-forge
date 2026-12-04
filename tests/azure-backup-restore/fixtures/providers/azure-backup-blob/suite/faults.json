@@ -1,0 +1,11 @@
+{
+  "provenance": {
+    "grade": "synthetic",
+    "basis": "the faults of the Blob restore in the generic suite: a permissions read that is refused, a read of the restore job that fails, a PUT of the target account whose answer is lost after it made the account, and a refused delete of the account (the cases of the failure scenarios of tests/unit/azure-backup-restore/AzureBackupBlob.Tests.ps1)",
+    "unverified": "the answers of the real services to these failures: a fault is a method, a pattern of the url, a status and optionally a code, a number of times and afterEffect"
+  },
+  "permissions-refused": { "method": "GET", "pattern": "/providers/Microsoft\\.Authorization/permissions\\?api-version=", "status": 403, "code": "AuthorizationFailed" },
+  "job-read-fails": { "method": "GET", "pattern": "/backupVaults/bv-example/jobs/job0001\\?api-version=", "status": 500, "code": "InternalServerError" },
+  "account-put-times-out": { "method": "PUT", "pattern": "/storageAccounts/blb[a-z0-9]+\\?api-version=", "status": 0, "afterEffect": true, "times": 1 },
+  "account-delete-refused": { "method": "DELETE", "pattern": "/storageAccounts/blb[a-z0-9]+\\?api-version=", "status": 403, "code": "AuthorizationFailed" }
+}

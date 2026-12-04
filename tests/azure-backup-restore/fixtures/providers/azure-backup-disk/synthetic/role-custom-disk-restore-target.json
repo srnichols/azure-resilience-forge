@@ -1,0 +1,38 @@
+{
+  "fixture": {
+    "grade": "synthetic",
+    "basis": "the vault identity gets a CUSTOM role, read by its name through the twin door and passed to Invoke-WithRestoreRole exactly as read. The list answers the roleDefinitions read with the filter roleName eq 'Forge Backup Disk Restore Target'; its shape is that of a role definition list and its actions are the concrete actions of the built-in Disk Restore Operator, without the star Microsoft.Authorization/*/read that the helper refuses and without any action of Microsoft.Authorization that is not a read",
+    "unverified": "that the role is defined with exactly these actions and at this scope (the id here is that of a role definition of the subscription), and that the service restores a managed disk with them: the built-in role also holds Microsoft.Authorization/*/read, which the real service may need as explicit read actions"
+  },
+  "body": {
+    "value": [
+      {
+        "id": "/subscriptions/00000000-0000-0000-0000-000000000003/providers/Microsoft.Authorization/roleDefinitions/<guid-5>",
+        "name": "<guid-5>",
+        "properties": {
+          "assignableScopes": [
+            "/subscriptions/00000000-0000-0000-0000-000000000003"
+          ],
+          "description": "Lets the system identity of a Backup vault restore a managed disk into the twin group of a Forge drill.",
+          "permissions": [
+            {
+              "actions": [
+                "Microsoft.Resources/subscriptions/resourceGroups/read",
+                "Microsoft.Compute/disks/write",
+                "Microsoft.Compute/disks/read",
+                "Microsoft.Compute/disks/beginGetAccess/action",
+                "Microsoft.Compute/disks/endGetAccess/action"
+              ],
+              "dataActions": [],
+              "notActions": [],
+              "notDataActions": []
+            }
+          ],
+          "roleName": "Forge Backup Disk Restore Target",
+          "type": "CustomRole"
+        },
+        "type": "Microsoft.Authorization/roleDefinitions"
+      }
+    ]
+  }
+}

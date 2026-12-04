@@ -1,0 +1,25 @@
+{
+  "fixture": {
+    "grade": "synthetic",
+    "basis": "job-restore-completed.json with the status CompletedWithWarnings, the word that Learn lists for a Backup job that completed and had warnings",
+    "unverified": "that an Azure Files restore job ends with this word"
+  },
+  "body": {
+    "id": "/subscriptions/00000000-0000-0000-0000-000000000003/resourceGroups/rg-bkp-vault/providers/Microsoft.RecoveryServices/vaults/rsv-files-01/backupJobs/job-f0001",
+    "name": "job-f0001",
+    "type": "Microsoft.RecoveryServices/vaults/backupJobs",
+    "properties": {
+      "jobType": "AzureStorageJob",
+      "activityId": "act-f0001",
+      "backupManagementType": "AzureStorage",
+      "entityFriendlyName": "share-src-01",
+      "storageAccountName": "stsrc01",
+      "operation": "Restore",
+      "status": "CompletedWithWarnings",
+      "startTime": "2099-01-01T00:00:05Z",
+      "endTime": "2099-01-01T00:12:10Z",
+      "duration": "00:12:05",
+      "errorDetails": []
+    }
+  }
+}

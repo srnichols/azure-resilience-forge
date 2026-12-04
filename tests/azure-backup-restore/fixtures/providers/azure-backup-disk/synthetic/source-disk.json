@@ -1,0 +1,22 @@
+{
+  "fixture": {
+    "grade": "synthetic",
+    "basis": "Learn, Disks - Get (the standard ARM shape: id, name, location, properties.diskState, properties.encryption.type, managedBy); the source disk of backup-instance.json",
+    "unverified": "nothing about Azure Backup: this is a Compute answer, but no disk was read for it"
+  },
+  "body": {
+    "id": "/subscriptions/00000000-0000-0000-0000-000000000003/resourceGroups/rg-source/providers/Microsoft.Compute/disks/disk-src-01",
+    "name": "disk-src-01",
+    "type": "Microsoft.Compute/disks",
+    "location": "westus",
+    "sku": { "name": "Premium_LRS" },
+    "properties": {
+      "diskState": "Attached",
+      "diskSizeGB": 128,
+      "encryption": { "type": "EncryptionAtRestWithPlatformKey" },
+      "provisioningState": "Succeeded",
+      "timeCreated": "2026-10-01T10:00:00Z"
+    },
+    "managedBy": "/subscriptions/00000000-0000-0000-0000-000000000003/resourceGroups/rg-source/providers/Microsoft.Compute/virtualMachines/vm-src-01"
+  }
+}

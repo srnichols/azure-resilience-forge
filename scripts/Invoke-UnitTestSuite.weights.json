@@ -1,9 +1,9 @@
 {
   "default": 20,
   "unit": "seconds",
-  "measured": "Planning figures for the deal of the shards, not limits. Each figure is the number of seconds that Pester reported for the folder in the shard jobs of GitHub-hosted Linux runners, rounded up: the mean of the CI runs (on pull requests and on main) that were made with the folder at its present size, which is four runs, three for protection-posture and one for evidence, the folder that grew most recently. A shard also spends about 25 seconds on set-up. The figures of stage-framework (115 seconds measured before the restore-provider tests were added, and about 145 for them) and of azure-backup-restore are estimates: the seconds that Pester took in one process on the shared development machine (1,025 and 75) divided by seven, the ratio of the hosted runners to that machine in the last batches. CI corrects them. The default is for a folder that the file does not name. A name that no folder has is ignored, so a figure can be added before its folder arrives.",
+  "measured": "Planning figures for the deal of the shards, not limits. Each figure is the number of seconds that Pester reported for the folder in the shard jobs of GitHub-hosted Linux runners, rounded up: the mean of the CI runs (on pull requests and on main) that were made with the folder at its present size, which is four runs, three for protection-posture, one for evidence and two for stage-framework and azure-backup-restore, the folders that the restore-provider batch grew most recently (its pull-request run and the run on main after its merge: 430 and 527 seconds for stage-framework, 18 and 20 for azure-backup-restore). A shard also spends about 25 seconds on set-up. The figure for azure-backup-restore is an estimate until a hosted run replaces it: the folder grew by twenty test files after the runs above, and the figure is the 20 seconds of those runs plus the local time of the new files (674 seconds) divided by 3.2, the ratio of the local to the hosted time of the file that was there before (65 against 20 seconds). The default is for a folder that the file does not name. A name that no folder has is ignored, so a figure can be added before its folder arrives.",
   "chunks": {
-    "azure-backup-restore": 11,
+    "azure-backup-restore": 231,
     "content-gate": 14,
     "control-plane": 19,
     "core-security": 88,
@@ -17,7 +17,7 @@
     "scan-parity": 15,
     "scoring": 106,
     "stage-catalog": 8,
-    "stage-framework": 260,
+    "stage-framework": 479,
     "stage-surfaces": 57,
     "test-suite": 25
   }

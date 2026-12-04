@@ -1,0 +1,22 @@
+{
+  "source": "synthetic",
+  "basis": "Built by hand: the same Backup vault as vault-system-identity.json with only a user-assigned identity, so that the provider must answer unavailable(vault-identity) and never enable a system-assigned one. Documented only.",
+  "body": {
+    "id": "/subscriptions/00000000-0000-0000-0000-000000000003/resourceGroups/rg-bv-example/providers/Microsoft.DataProtection/backupVaults/bv-example",
+    "name": "bv-example",
+    "type": "Microsoft.DataProtection/backupVaults",
+    "location": "westus",
+    "identity": {
+      "type": "UserAssigned",
+      "userAssignedIdentities": {
+        "/subscriptions/00000000-0000-0000-0000-000000000003/resourceGroups/rg-bv-example/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-example": {
+          "principalId": "<guid-principal>",
+          "clientId": "<guid-client>"
+        }
+      }
+    },
+    "properties": {
+      "provisioningState": "Succeeded"
+    }
+  }
+}

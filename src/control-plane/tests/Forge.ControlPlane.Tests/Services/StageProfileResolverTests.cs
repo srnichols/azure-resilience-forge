@@ -209,7 +209,7 @@ public sealed class StageProfileResolverTests
     // ----- The scan stage -----
 
     [Fact]
-    public void TheScanStage_IsTheScanProfileOfThePlanOfPhase12_AndReadsTheProfileAloneNeverTheManifest()
+    public void TheScanStage_IsTheScanProfileOfTheScanPlans_AndReadsTheProfileAloneNeverTheManifest()
     {
         var manifest = """{ "spec": { "modules": { "defender-ti": { "enabled": true, "mode": "advisory" } } } }""";
         var profile = """{ "spec": { "modules": { "defender-posture": { "enabled": false } } } }""";

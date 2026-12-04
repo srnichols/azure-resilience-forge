@@ -1,0 +1,62 @@
+{
+  "description": "synthetic: three entries of the Compute resource SKU list for westus in the shape of the real answer (resourceType, name, capabilities, locationInfo, restrictions), plus a disk entry that a search for a VM size must skip. The capability values of Standard_D4s_v5 are those that the SKU list reports for it; Standard_B2ms and Standard_D2_v5 are made up with no premium storage and no ultra disk.",
+  "value": [
+    {
+      "resourceType": "disks",
+      "name": "Premium_LRS",
+      "size": "P10",
+      "tier": "Premium",
+      "locations": ["westus"],
+      "capabilities": [ { "name": "MaxSizeGiB", "value": "128" } ],
+      "restrictions": []
+    },
+    {
+      "resourceType": "virtualMachines",
+      "name": "Standard_D4s_v5",
+      "size": "D4s_v5",
+      "tier": "Standard",
+      "family": "standardDSv5Family",
+      "locations": ["westus"],
+      "capabilities": [
+        { "name": "vCPUs", "value": "4" },
+        { "name": "HyperVGenerations", "value": "V1,V2" },
+        { "name": "PremiumIO", "value": "True" },
+        { "name": "EncryptionAtHostSupported", "value": "True" },
+        { "name": "UltraSSDAvailable", "value": "True" }
+      ],
+      "locationInfo": [ { "location": "westus", "zones": [], "zoneDetails": [] } ],
+      "restrictions": []
+    },
+    {
+      "resourceType": "virtualMachines",
+      "name": "Standard_B2ms",
+      "size": "B2ms",
+      "tier": "Standard",
+      "family": "standardBSFamily",
+      "locations": ["westus"],
+      "capabilities": [
+        { "name": "vCPUs", "value": "2" },
+        { "name": "HyperVGenerations", "value": "V1,V2" },
+        { "name": "PremiumIO", "value": "False" },
+        { "name": "UltraSSDAvailable", "value": "False" }
+      ],
+      "locationInfo": [ { "location": "westus", "zones": [], "zoneDetails": [] } ],
+      "restrictions": []
+    },
+    {
+      "resourceType": "virtualMachines",
+      "name": "Standard_D2_v5",
+      "size": "D2_v5",
+      "tier": "Standard",
+      "family": "standardDv5Family",
+      "locations": ["westus"],
+      "capabilities": [
+        { "name": "vCPUs", "value": "2" },
+        { "name": "HyperVGenerations", "value": "V1,V2" },
+        { "name": "PremiumIO", "value": "True" }
+      ],
+      "locationInfo": [ { "location": "westus", "zones": [], "zoneDetails": [] } ],
+      "restrictions": []
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "fixture": {
+    "grade": "synthetic",
+    "basis": "the Microsoft.Storage/storageAccounts resource that the Storage resource provider answers for the run-scoped target account once it is created: no tags in the template (a test sets them from the PUT), provisioningState Succeeded, the location of the vault",
+    "unverified": "nothing about Azure Backup: the shape is the Storage resource provider's"
+  },
+  "body": {
+    "id": "/subscriptions/00000000-0000-0000-0000-000000000003/resourceGroups/rg-forge-dt-test/providers/Microsoft.Storage/storageAccounts/rsf0000r202611050a1b2c3d",
+    "name": "rsf0000r202611050a1b2c3d",
+    "type": "Microsoft.Storage/storageAccounts",
+    "location": "eastus",
+    "kind": "StorageV2",
+    "sku": { "name": "Standard_LRS" },
+    "properties": {
+      "provisioningState": "Succeeded",
+      "allowSharedKeyAccess": false,
+      "minimumTlsVersion": "TLS1_2",
+      "supportsHttpsTrafficOnly": true
+    }
+  }
+}

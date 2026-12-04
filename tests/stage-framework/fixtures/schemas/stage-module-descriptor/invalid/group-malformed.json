@@ -2,7 +2,7 @@
   "id": "example-restore-provider",
   "displayName": "Example restore provider",
   "tier": "P1",
-  "group": "13b",
+  "group": "Azure-Backup-Restore",
   "status": "in-development",
   "stage": "restore",
   "class": "restore-provider",

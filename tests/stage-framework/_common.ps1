@@ -5,6 +5,7 @@
 #
 #   Enter-OfflineEnvironment    the offline guard: a temporary Azure configuration folder with no sign-in, an empty kubeconfig, and no Azure, Resource Manager, Terraform or
 #                               GitHub token variable, for a test that could reach a service by accident; Exit-OfflineEnvironment puts everything back
+#   Invoke-OfflineHarness       runs a script in a child pwsh inside that guard, with az replaced by a stub that records every call and refuses all but az bicep and az version
 #   Get-ExportedSurface         the exports of a module and, for each function, its parameters with the eight members that the pinned surface holds
 #   Assert-ExportedSurface      compares that surface with a pinned fixture and fails when one differs
 #   Assert-NoForbiddenPatterns  the pattern scan that the tests run over the scripts and modules they guard: Write-Host in a library function, an empty
@@ -188,6 +189,161 @@ function Exit-OfflineEnvironment {
     catch {
         Write-Warning ('Exit-OfflineEnvironment did not finish ({0}); check the environment of this process.' -f $_.Exception.GetType().Name)
     }
+}
+
+function Write-OfflineAzShim {
+    <#
+    .SYNOPSIS
+        Writes the recording az stub into a folder: it logs every call, hands az bicep and az version to the real CLI and refuses
+        everything else with exit code 99. The real CLI and the log come from two variables of the child process.
+    #>
+    [CmdletBinding()]
+    param([Parameter(Mandatory)][string]$Directory)
+
+    $null = New-Item -ItemType Directory -Path $Directory -Force
+    $utf8 = [System.Text.UTF8Encoding]::new($false)
+    if ($IsWindows) {
+        $lines = @(
+            '@echo off'
+            'setlocal'
+            '>>"%FORGE_OFFLINE_AZ_LOG%" echo az %*'
+            'if /i "%~1"=="bicep" goto passthrough'
+            'if /i "%~1"=="version" goto passthrough'
+            'echo az is refused inside the offline harness 1>&2'
+            'exit /b 99'
+            ':passthrough'
+            'if not defined FORGE_OFFLINE_REAL_AZ ('
+            '  echo the offline harness knows no real az 1>&2'
+            '  exit /b 99'
+            ')'
+            'call "%FORGE_OFFLINE_REAL_AZ%" %*'
+            'exit /b %ERRORLEVEL%'
+        )
+        [System.IO.File]::WriteAllText((Join-Path $Directory 'az.cmd'), (($lines -join "`r`n") + "`r`n"), $utf8)
+        return
+    }
+    $lines = @(
+        '#!/bin/sh'
+        'printf ''az %s\n'' "$*" >> "$FORGE_OFFLINE_AZ_LOG"'
+        'case "$1" in'
+        '  bicep|version)'
+        '    if [ -n "$FORGE_OFFLINE_REAL_AZ" ]; then exec "$FORGE_OFFLINE_REAL_AZ" "$@"; fi'
+        '    echo "the offline harness knows no real az" >&2'
+        '    exit 99'
+        '    ;;'
+        'esac'
+        'echo "az is refused inside the offline harness" >&2'
+        'exit 99'
+    )
+    $path = Join-Path $Directory 'az'
+    [System.IO.File]::WriteAllText($path, (($lines -join "`n") + "`n"), $utf8)
+    [System.IO.File]::SetUnixFileMode($path, [System.IO.UnixFileMode]'UserRead, UserWrite, UserExecute, GroupRead, GroupExecute, OtherRead, OtherExecute')
+}
+
+function Split-OfflineOutput {
+    [CmdletBinding()]
+    [OutputType([string[]])]
+    param([AllowNull()][AllowEmptyString()][string]$Text)
+
+    if ([string]::IsNullOrEmpty($Text)) { return [string[]]@() }
+    $lines = @($Text -split '\r?\n')
+    if ($lines.Count -gt 0 -and $lines[$lines.Count - 1].Length -eq 0) { $lines = @($lines | Select-Object -SkipLast 1) }
+    [string[]]$lines
+}
+
+function Invoke-OfflineHarness {
+    <#
+    .SYNOPSIS
+        Runs a harness script in a child pwsh inside the offline guard, with az replaced by a recording stub.
+
+    .DESCRIPTION
+        The guard is Enter-OfflineEnvironment, called for this process so that the child inherits it (the redirected configuration
+        directory, an empty cluster configuration file, no credential variables, telemetry off), and Exit-OfflineEnvironment in finally: this
+        function holds no second implementation of it. The child is started with -NoProfile -NonInteractive -File, the arguments as
+        separate tokens, and a folder with the stub az first on its PATH: the stub logs every call, passes az bicep and az version
+        to the real CLI (-RealAzPath, else the first az on the PATH) and refuses everything else with exit code 99. A child that
+        outlives -TimeoutSeconds is killed with its processes and the call throws; the guard is left either way.
+
+    .PARAMETER Script
+        The script to run; it must exist (checked before the guard is entered).
+
+    .PARAMETER ScriptArgument
+        The arguments of the script, for example -Base and a commit.
+
+    .PARAMETER WorkingDirectory
+        The working directory of the child; the current one by default.
+
+    .PARAMETER RealAzPath
+        The az that az bicep and az version reach; the first az on the PATH of this process when it is not given.
+
+    .PARAMETER TimeoutSeconds
+        How long the child may run.
+
+    .OUTPUTS
+        ExitCode, Output (the standard output of the child, one string per line), ErrorOutput (its standard error, kept apart because
+        a caller parses Output) and AzCalls (one string per az call that the stub saw, in order).
+    #>
+    [CmdletBinding()]
+    [OutputType([pscustomobject])]
+    param(
+        [Parameter(Mandatory)][string]$Script,
+        [string[]]$ScriptArgument = @(),
+        [string]$WorkingDirectory = (Get-Location).Path,
+        [string]$RealAzPath,
+        [ValidateRange(1, 86400)][int]$TimeoutSeconds = 3600
+    )
+
+    if (-not (Test-Path -LiteralPath $Script -PathType Leaf)) { throw [System.IO.FileNotFoundException]::new('The harness script does not exist.', $Script) }
+    $scriptPath = (Resolve-Path -LiteralPath $Script).Path
+    $realAz = $RealAzPath
+    if ([string]::IsNullOrWhiteSpace($realAz)) {
+        $found = Get-Command -Name 'az' -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+        if ($null -ne $found) { $realAz = $found.Source }
+    }
+
+    $guard = Enter-OfflineEnvironment
+    try {
+        $shimDirectory = Join-Path $guard.Root 'az-shim'
+        $logPath = Join-Path $guard.Root 'az-calls.log'
+        Write-OfflineAzShim -Directory $shimDirectory
+        [System.IO.File]::WriteAllText($logPath, '')
+
+        $start = [System.Diagnostics.ProcessStartInfo]::new((Join-Path $PSHOME ($IsWindows ? 'pwsh.exe' : 'pwsh')))
+        foreach ($argument in @('-NoProfile', '-NonInteractive', '-File', $scriptPath) + @($ScriptArgument)) { $start.ArgumentList.Add($argument) }
+        $start.WorkingDirectory = $WorkingDirectory
+        $start.UseShellExecute = $false
+        $start.CreateNoWindow = $true
+        $start.RedirectStandardInput = $true
+        $start.RedirectStandardOutput = $true
+        $start.RedirectStandardError = $true
+        $start.Environment['PATH'] = $shimDirectory + [System.IO.Path]::PathSeparator + $start.Environment['PATH']
+        $start.Environment['FORGE_OFFLINE_AZ_LOG'] = $logPath
+        if (-not [string]::IsNullOrWhiteSpace($realAz)) { $start.Environment['FORGE_OFFLINE_REAL_AZ'] = $realAz }
+
+        $process = [System.Diagnostics.Process]::new()
+        $process.StartInfo = $start
+        try {
+            if (-not $process.Start()) { throw [System.InvalidOperationException]::new('The harness child process did not start.') }
+            $process.StandardInput.Close()
+            $standardOutput = $process.StandardOutput.ReadToEndAsync()
+            $standardError = $process.StandardError.ReadToEndAsync()
+            if (-not $process.WaitForExit($TimeoutSeconds * 1000)) {
+                $process.Kill($true)
+                $null = $process.WaitForExit(10000)
+                throw [System.TimeoutException]::new("The harness script did not finish within $TimeoutSeconds seconds and was stopped.")
+            }
+            $process.WaitForExit()
+            if (-not ($standardOutput.Wait(30000) -and $standardError.Wait(30000))) { throw [System.TimeoutException]::new('The output of the harness script did not close.') }
+            $exitCode = $process.ExitCode
+            $output = [string[]]@(Split-OfflineOutput -Text $standardOutput.GetAwaiter().GetResult())
+            $errorOutput = [string[]]@(Split-OfflineOutput -Text $standardError.GetAwaiter().GetResult())
+        }
+        finally { $process.Dispose() }
+
+        $azCalls = [string[]]@(Get-Content -LiteralPath $logPath | ForEach-Object { $_.Trim() } | Where-Object { $_.Length -gt 0 })
+        [pscustomobject]@{ ExitCode = $exitCode; Output = $output; ErrorOutput = $errorOutput; AzCalls = $azCalls }
+    }
+    finally { Exit-OfflineEnvironment -State $guard }
 }
 
 function ConvertTo-SurfaceValue {

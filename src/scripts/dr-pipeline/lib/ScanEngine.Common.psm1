@@ -19,7 +19,7 @@
     It returns the parsed JSON body only ($null when the body is empty): az rest prints neither the status code nor a
     header. The body, the headers and the query parameters reach az only as one-line temporary JSON files that are removed
     in a finally block. -Uri is checked for the characters that the Windows az.cmd shim damages and for nothing else; the
-    help of Invoke-ScanAzRest says what the wrapper enforces and what it leaves to 12B. A context without DeadlineUtc has no
+    help of Invoke-ScanAzRest says what the wrapper enforces and what it leaves to the core-security group. A context without DeadlineUtc has no
     deadline.
     It throws only these typed errors (throw <ErrorRecord>, so the FullyQualifiedErrorId is the name), each with a
     fixed-template message that holds no text of the service answer and no identity:

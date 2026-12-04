@@ -1,0 +1,234 @@
+{
+  "provenance": {
+    "grade": "synthetic",
+    "basis": "the answers of the vault, the backup instance, the operational-store recovery point, the source disk and the restore jobs are the bodies of the synthetic fixtures backup-vault.json, backup-instance.json, recovery-point-operational.json, source-disk.json, job-restore-completed.json and job-restore-in-progress.json under tests/azure-backup-restore/fixtures/providers/azure-backup-disk/synthetic (the subscription, principal and tenant ids and the role id are placeholders, and the times of the jobs are time tokens instead of the year 2099); the role definitions answer is role-custom-disk-restore-target.json of the same folder; the permissions answer is the allow-everything answer of the world of tests/unit/azure-backup-restore/AzureBackupDisk.Tests.ps1; the answer of the tags API of the twin group has the shape that FakeArm.ps1 gives for the tags API of a stored resource; the validateRestore POST answers nothing, as the world of the provider tests does",
+    "unverified": "that a Backup vault answers an identity member with a principal id, the words of the jobs (operation, operationCategory, status, backupInstanceId) and the custom role (it exists in no subscription): no Backup vault was available to read. {{now}} is the instant of the fake service at the moment of the read, so a restore job always started at or after the request of the provider"
+  },
+  "responses": [
+    {
+      "method": "GET",
+      "pattern": "/backupVaults/bv-disk-01\\?api-version=",
+      "body": {
+        "id": "/subscriptions/<subscription>/resourceGroups/rg-bkp-vault/providers/Microsoft.DataProtection/backupVaults/bv-disk-01",
+        "name": "bv-disk-01",
+        "type": "Microsoft.DataProtection/backupVaults",
+        "location": "westus",
+        "identity": { "type": "SystemAssigned", "principalId": "<principal>", "tenantId": "<tenant>" },
+        "properties": {
+          "provisioningState": "Succeeded",
+          "storageSettings": [ { "datastoreType": "VaultStore", "type": "LocallyRedundant" } ]
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "pattern": "/backupInstances/bi-disk-01\\?api-version=",
+      "body": {
+        "id": "/subscriptions/<subscription>/resourceGroups/rg-bkp-vault/providers/Microsoft.DataProtection/backupVaults/bv-disk-01/backupInstances/bi-disk-01",
+        "name": "bi-disk-01",
+        "type": "Microsoft.DataProtection/backupVaults/backupInstances",
+        "properties": {
+          "objectType": "BackupInstance",
+          "friendlyName": "disk-src-01",
+          "dataSourceInfo": {
+            "objectType": "Datasource",
+            "datasourceType": "Microsoft.Compute/disks",
+            "resourceID": "/subscriptions/<subscription>/resourceGroups/rg-source/providers/Microsoft.Compute/disks/disk-src-01",
+            "resourceLocation": "westus",
+            "resourceName": "disk-src-01",
+            "resourceType": "Microsoft.Compute/disks"
+          },
+          "policyInfo": {
+            "policyId": "/subscriptions/<subscription>/resourceGroups/rg-bkp-vault/providers/Microsoft.DataProtection/backupVaults/bv-disk-01/backupPolicies/pol-disk",
+            "policyParameters": {
+              "dataStoreParametersList": [
+                {
+                  "objectType": "AzureOperationalStoreParameters",
+                  "dataStoreType": "OperationalStore",
+                  "resourceGroupId": "/subscriptions/<subscription>/resourceGroups/rg-snap"
+                }
+              ]
+            }
+          },
+          "protectionStatus": { "status": "ProtectionConfigured" },
+          "currentProtectionState": "ProtectionConfigured"
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "pattern": "/recoveryPoints/rp-0001\\?api-version=",
+      "body": {
+        "id": "/subscriptions/<subscription>/resourceGroups/rg-bkp-vault/providers/Microsoft.DataProtection/backupVaults/bv-disk-01/backupInstances/bi-disk-01/recoveryPoints/rp-0001",
+        "name": "rp-0001",
+        "type": "Microsoft.DataProtection/backupVaults/backupInstances/recoveryPoints",
+        "properties": {
+          "objectType": "AzureBackupDiscreteRecoveryPoint",
+          "friendlyName": "rp-0001",
+          "recoveryPointId": "rp-0001",
+          "recoveryPointTime": "2026-11-09T20:00:00Z",
+          "recoveryPointType": "Incremental",
+          "recoveryPointState": "Completed",
+          "recoveryPointDataStoresDetails": [ { "type": "OperationalStore", "state": "COMMITTED", "id": "ds-0001", "visible": true } ]
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "pattern": "/disks/disk-src-01\\?api-version=",
+      "body": {
+        "id": "/subscriptions/<subscription>/resourceGroups/rg-source/providers/Microsoft.Compute/disks/disk-src-01",
+        "name": "disk-src-01",
+        "type": "Microsoft.Compute/disks",
+        "location": "westus",
+        "sku": { "name": "Premium_LRS" },
+        "properties": {
+          "diskState": "Attached",
+          "diskSizeGB": 128,
+          "encryption": { "type": "EncryptionAtRestWithPlatformKey" },
+          "provisioningState": "Succeeded",
+          "timeCreated": "2026-10-01T10:00:00Z"
+        },
+        "managedBy": "/subscriptions/<subscription>/resourceGroups/rg-source/providers/Microsoft.Compute/virtualMachines/vm-src-01"
+      }
+    },
+    {
+      "method": "GET",
+      "pattern": "/resourceGroups/rg-twin/providers/Microsoft\\.Authorization/roleDefinitions\\?api-version=",
+      "body": {
+        "value": [
+          {
+            "id": "/subscriptions/<subscription>/providers/Microsoft.Authorization/roleDefinitions/<role-definition>",
+            "name": "<role-definition>",
+            "type": "Microsoft.Authorization/roleDefinitions",
+            "properties": {
+              "assignableScopes": [ "/subscriptions/<subscription>" ],
+              "description": "Lets the system identity of a Backup vault restore a managed disk into the twin group of a Forge drill.",
+              "permissions": [
+                {
+                  "actions": [
+                    "Microsoft.Resources/subscriptions/resourceGroups/read",
+                    "Microsoft.Compute/disks/write",
+                    "Microsoft.Compute/disks/read",
+                    "Microsoft.Compute/disks/beginGetAccess/action",
+                    "Microsoft.Compute/disks/endGetAccess/action"
+                  ],
+                  "dataActions": [],
+                  "notActions": [],
+                  "notDataActions": []
+                }
+              ],
+              "roleName": "Forge Backup Disk Restore Target",
+              "type": "CustomRole"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "method": "GET",
+      "pattern": "/providers/Microsoft\\.Authorization/permissions\\?api-version=",
+      "body": { "value": [ { "actions": [ "*" ], "notActions": [], "dataActions": [], "notDataActions": [] } ] }
+    },
+    {
+      "method": "GET",
+      "pattern": "/resourceGroups/rg-twin/providers/Microsoft\\.Resources/tags/default\\?api-version=",
+      "body": {
+        "id": "/subscriptions/<subscription>/resourceGroups/rg-twin/providers/Microsoft.Resources/tags/default",
+        "name": "default",
+        "type": "Microsoft.Resources/tags",
+        "properties": { "tags": {} }
+      }
+    },
+    {
+      "method": "POST",
+      "pattern": "/backupInstances/bi-disk-01/validateRestore\\?api-version=",
+      "body": null
+    },
+    {
+      "method": "GET",
+      "pattern": "/backupVaults/bv-disk-01/jobs\\?api-version=",
+      "when": { "restore": "started" },
+      "body": {
+        "value": [
+          {
+            "id": "/subscriptions/<subscription>/resourceGroups/rg-bkp-vault/providers/Microsoft.DataProtection/backupVaults/bv-disk-01/jobs/job-0001",
+            "name": "job-0001",
+            "type": "Microsoft.DataProtection/backupVaults/jobs",
+            "properties": {
+              "activityID": "act-0001",
+              "backupInstanceFriendlyName": "disk-src-01",
+              "backupInstanceId": "/subscriptions/<subscription>/resourceGroups/rg-bkp-vault/providers/Microsoft.DataProtection/backupVaults/bv-disk-01/backupInstances/bi-disk-01",
+              "dataSourceId": "/subscriptions/<subscription>/resourceGroups/rg-source/providers/Microsoft.Compute/disks/disk-src-01",
+              "dataSourceName": "disk-src-01",
+              "dataSourceType": "Microsoft.Compute/disks",
+              "startTime": "{{now}}",
+              "isUserTriggered": true,
+              "operation": "Restore",
+              "operationCategory": "Restore",
+              "restoreType": "ALR",
+              "status": "InProgress",
+              "errorDetails": []
+            }
+          }
+        ]
+      }
+    },
+    {
+      "method": "GET",
+      "pattern": "/backupVaults/bv-disk-01/jobs\\?api-version=",
+      "body": { "value": [] }
+    },
+    {
+      "method": "GET",
+      "pattern": "/backupVaults/bv-disk-01/jobs/job-0001\\?api-version=",
+      "bodies": [
+        {
+          "id": "/subscriptions/<subscription>/resourceGroups/rg-bkp-vault/providers/Microsoft.DataProtection/backupVaults/bv-disk-01/jobs/job-0001",
+          "name": "job-0001",
+          "type": "Microsoft.DataProtection/backupVaults/jobs",
+          "properties": {
+            "activityID": "act-0001",
+            "backupInstanceFriendlyName": "disk-src-01",
+            "backupInstanceId": "/subscriptions/<subscription>/resourceGroups/rg-bkp-vault/providers/Microsoft.DataProtection/backupVaults/bv-disk-01/backupInstances/bi-disk-01",
+            "dataSourceId": "/subscriptions/<subscription>/resourceGroups/rg-source/providers/Microsoft.Compute/disks/disk-src-01",
+            "dataSourceName": "disk-src-01",
+            "dataSourceType": "Microsoft.Compute/disks",
+            "startTime": "{{now}}",
+            "isUserTriggered": true,
+            "operation": "Restore",
+            "operationCategory": "Restore",
+            "restoreType": "ALR",
+            "status": "InProgress",
+            "errorDetails": []
+          }
+        },
+        {
+          "id": "/subscriptions/<subscription>/resourceGroups/rg-bkp-vault/providers/Microsoft.DataProtection/backupVaults/bv-disk-01/jobs/job-0001",
+          "name": "job-0001",
+          "type": "Microsoft.DataProtection/backupVaults/jobs",
+          "properties": {
+            "activityID": "act-0001",
+            "backupInstanceFriendlyName": "disk-src-01",
+            "backupInstanceId": "/subscriptions/<subscription>/resourceGroups/rg-bkp-vault/providers/Microsoft.DataProtection/backupVaults/bv-disk-01/backupInstances/bi-disk-01",
+            "dataSourceId": "/subscriptions/<subscription>/resourceGroups/rg-source/providers/Microsoft.Compute/disks/disk-src-01",
+            "dataSourceName": "disk-src-01",
+            "dataSourceType": "Microsoft.Compute/disks",
+            "duration": "PT1S",
+            "startTime": "{{now}}",
+            "endTime": "{{now+1s}}",
+            "isUserTriggered": true,
+            "operation": "Restore",
+            "operationCategory": "Restore",
+            "restoreType": "ALR",
+            "status": "Completed",
+            "errorDetails": [],
+            "extendedInfo": {
+              "recoveryDestination": "/subscriptions/<subscription>/resourceGroups/rg-twin/providers/Microsoft.Compute/disks/disk-restored-0001"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

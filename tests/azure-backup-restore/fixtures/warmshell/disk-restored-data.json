@@ -1,0 +1,15 @@
+{
+  "description": "synthetic: a restored managed data disk (no osType) in the twin group; built from the Learn reference, not observed.",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000003/resourceGroups/rg-forge-dt-test/providers/Microsoft.Compute/disks/restored-data-1",
+  "name": "restored-data-1",
+  "type": "Microsoft.Compute/disks",
+  "location": "westus",
+  "sku": { "name": "Premium_LRS", "tier": "Premium" },
+  "properties": {
+    "hyperVGeneration": "V2",
+    "diskSizeGB": 256,
+    "diskState": "Unattached",
+    "encryption": { "type": "EncryptionAtRestWithPlatformKey" }
+  },
+  "tags": { "drillId": "dr-20261105-0a1b2c3d" }
+}

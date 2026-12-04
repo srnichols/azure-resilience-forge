@@ -1,0 +1,29 @@
+{
+  "fixture": {
+    "grade": "synthetic",
+    "basis": "a restore job of another backup instance of the same vault that started at the same time: the shape of job-restore-completed.json with another backupInstanceId and dataSourceId, so that a provider that picks a job by time alone takes the wrong one",
+    "unverified": "the same members as job-restore-completed.json"
+  },
+  "body": {
+    "id": "/subscriptions/00000000-0000-0000-0000-000000000003/resourceGroups/rg-bkp-vault/providers/Microsoft.DataProtection/backupVaults/bv-disk-01/jobs/job-0099",
+    "name": "job-0099",
+    "type": "Microsoft.DataProtection/backupVaults/jobs",
+    "properties": {
+      "activityID": "act-0099",
+      "backupInstanceFriendlyName": "disk-other-01",
+      "backupInstanceId": "/subscriptions/00000000-0000-0000-0000-000000000003/resourceGroups/rg-bkp-vault/providers/Microsoft.DataProtection/backupVaults/bv-disk-01/backupInstances/bi-disk-99",
+      "dataSourceId": "/subscriptions/00000000-0000-0000-0000-000000000003/resourceGroups/rg-other/providers/Microsoft.Compute/disks/disk-other-01",
+      "dataSourceName": "disk-other-01",
+      "dataSourceType": "Microsoft.Compute/disks",
+      "duration": "PT2M",
+      "startTime": "2099-01-01T00:00:06Z",
+      "endTime": "2099-01-01T00:02:06Z",
+      "isUserTriggered": true,
+      "operation": "Restore",
+      "operationCategory": "Restore",
+      "restoreType": "ALR",
+      "status": "Completed",
+      "errorDetails": []
+    }
+  }
+}

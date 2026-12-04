@@ -1,0 +1,249 @@
+{
+  "provenance": {
+    "grade": "synthetic",
+    "basis": "Built by hand from the documented shape of the service; every value is made up.",
+    "unverified": "the restore job (its words, entityFriendlyName and where extendedInfo lists the restored disks: documented only, no restore job was available to read) and the names of the restored disks (nobody observed them); that the vault of a customer answers no identity member (the vault that was read does not, and Forge never enables one). {{now}} is the instant of the fake service at the moment of the read, so a restore job always started at or after the request of the provider"
+  },
+  "responses": [
+    {
+      "method": "GET",
+      "pattern": "/recoveryPoints/1103801683491530\\?api-version=",
+      "body": {
+        "id": "/subscriptions/<subscription>/resourceGroups/rg-vault/providers/Microsoft.RecoveryServices/vaults/rsv-test-01/backupFabrics/Azure/protectionContainers/IaasVMContainer;iaasvmcontainerv2;rg-source;vm-source-01/protectedItems/VM;iaasvmcontainerv2;rg-source;vm-source-01/recoveryPoints/1103801683491530",
+        "name": "1103801683491530",
+        "properties": {
+          "createdWithPolicyType": "V1",
+          "isInstantIlrSessionActive": false,
+          "isManagedVirtualMachine": true,
+          "isPrivateAccessEnabledOnAnyDisk": false,
+          "isSourceVMEncrypted": false,
+          "objectType": "IaasVMRecoveryPoint",
+          "originalStorageAccountOption": false,
+          "osType": "Linux",
+          "recoveryPointAdditionalInfo": "",
+          "recoveryPointMoveReadinessInfo": {
+            "ArchivedRP": {
+              "additionalInfo": "Recovery point cannot be moved to Archive tier due to insufficient retention duration specified in policy.. Update policy on the protected item with appropriate retention setting and try again.",
+              "isReadyForMove": false
+            }
+          },
+          "recoveryPointProperties": { "isSoftDeleted": false },
+          "recoveryPointTierDetails": [
+            { "status": "Valid", "type": "InstantRP" },
+            { "status": "Valid", "type": "HardenedRP" }
+          ],
+          "recoveryPointTime": "2026-11-03T14:09:19.4822901Z",
+          "recoveryPointType": "CrashConsistent",
+          "securityType": "None",
+          "sourceVMStorageType": "NormalStorage",
+          "threatStatus": "NotAvailable",
+          "virtualMachineSize": "Standard_D4s_v5"
+        },
+        "type": "Microsoft.RecoveryServices/vaults/backupFabrics/protectionContainers/protectedItems/recoveryPoints"
+      }
+    },
+    {
+      "method": "GET",
+      "pattern": "/vaults/rsv-test-01\\?api-version=",
+      "body": {
+        "id": "/subscriptions/<subscription>/resourceGroups/rg-vault/providers/Microsoft.RecoveryServices/vaults/rsv-test-01",
+        "location": "westus",
+        "name": "rsv-test-01",
+        "properties": {
+          "backupStorageVersion": "Unassigned",
+          "bcdrSecurityLevel": "Good",
+          "privateEndpointStateForBackup": "None",
+          "privateEndpointStateForSiteRecovery": "None",
+          "provisioningState": "Succeeded",
+          "publicNetworkAccess": "Enabled",
+          "redundancySettings": { "crossRegionRestore": "Disabled", "standardTierStorageRedundancy": "GeoRedundant" },
+          "regionOfChoiceSettings": { "status": "Disabled" },
+          "restoreSettings": { "crossSubscriptionRestoreSettings": { "crossSubscriptionRestoreState": "Enabled" } },
+          "secureScore": "Adequate",
+          "securitySettings": {
+            "multiUserAuthorization": "Disabled",
+            "softDeleteSettings": { "enhancedSecurityState": "Enabled", "softDeleteRetentionPeriodInDays": 14, "softDeleteState": "Enabled" },
+            "sourceScanConfiguration": { "state": "Disabled" }
+          }
+        },
+        "sku": { "name": "RS0", "tier": "Standard" },
+        "tags": {},
+        "type": "Microsoft.RecoveryServices/vaults"
+      }
+    },
+    {
+      "method": "GET",
+      "pattern": "/providers/Microsoft\\.Authorization/permissions\\?api-version=",
+      "body": { "value": [ { "actions": [ "*" ], "dataActions": [], "notActions": [], "notDataActions": [] } ] }
+    },
+    {
+      "method": "GET",
+      "pattern": "/resourceGroups/rg-twin/providers/Microsoft\\.Resources/tags/default\\?api-version=",
+      "body": {
+        "id": "/subscriptions/<subscription>/resourceGroups/rg-twin/providers/Microsoft.Resources/tags/default",
+        "name": "default",
+        "type": "Microsoft.Resources/tags",
+        "properties": { "tags": {} }
+      }
+    },
+    {
+      "method": "GET",
+      "pattern": "/providers/Microsoft\\.Compute/skus\\?api-version=",
+      "body": {
+        "value": [
+          {
+            "capabilities": [
+              { "name": "vCPUs", "value": "4" },
+              { "name": "MemoryGB", "value": "16" },
+              { "name": "MaxDataDiskCount", "value": "8" },
+              { "name": "MaxNetworkInterfaces", "value": "2" }
+            ],
+            "family": "standardDSv5Family",
+            "locationInfo": [ { "location": "westus", "zoneDetails": [], "zones": [] } ],
+            "locations": [ "westus" ],
+            "name": "Standard_D4s_v5",
+            "resourceType": "virtualMachines",
+            "restrictions": [],
+            "size": "D4s_v5",
+            "tier": "Standard"
+          }
+        ]
+      }
+    },
+    {
+      "method": "GET",
+      "pattern": "/providers/Microsoft\\.Compute/locations/westus/usages\\?api-version=",
+      "body": {
+        "value": [
+          { "currentValue": 4, "limit": 100, "name": { "localizedValue": "Standard DSv5 Family vCPUs", "value": "standardDSv5Family" }, "unit": "Count" },
+          { "currentValue": 4, "limit": 100, "name": { "localizedValue": "Total Regional vCPUs", "value": "cores" }, "unit": "Count" }
+        ]
+      }
+    },
+    {
+      "method": "GET",
+      "pattern": "/virtualNetworks/vnet-twin\\?api-version=",
+      "body": {
+        "id": "/subscriptions/<subscription>/resourceGroups/rg-twin/providers/Microsoft.Network/virtualNetworks/vnet-twin",
+        "name": "vnet-twin",
+        "type": "Microsoft.Network/virtualNetworks",
+        "location": "westus",
+        "properties": {
+          "provisioningState": "Succeeded",
+          "subnets": [
+            {
+              "name": "snet-compute",
+              "id": "/subscriptions/<subscription>/resourceGroups/rg-twin/providers/Microsoft.Network/virtualNetworks/vnet-twin/subnets/snet-compute",
+              "properties": { "provisioningState": "Succeeded" }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "pattern": "/resourceGroups/rg-twin/providers/Microsoft\\.Compute/disks\\?api-version=",
+      "when": { "restore": "started" },
+      "body": {
+        "value": [
+          {
+            "id": "/subscriptions/<subscription>/resourceGroups/rg-twin/providers/Microsoft.Compute/disks/disk-twin-old",
+            "name": "disk-twin-old",
+            "type": "Microsoft.Compute/disks",
+            "location": "westus",
+            "properties": { "diskState": "Unattached", "timeCreated": "{{now-1h}}" }
+          },
+          {
+            "id": "/subscriptions/<subscription>/resourceGroups/rg-twin/providers/Microsoft.Compute/disks/disk-twin-late",
+            "name": "disk-twin-late",
+            "type": "Microsoft.Compute/disks",
+            "location": "westus",
+            "properties": { "diskState": "Unattached", "timeCreated": "{{now+5m}}" }
+          },
+          {
+            "id": "/subscriptions/<subscription>/resourceGroups/rg-twin/providers/Microsoft.Compute/disks/vm-source-01_osdisk_1_a1b2c3",
+            "name": "vm-source-01_osdisk_1_a1b2c3",
+            "type": "Microsoft.Compute/disks",
+            "location": "westus",
+            "properties": { "diskState": "Unattached", "timeCreated": "{{now}}", "osType": "Linux" }
+          },
+          {
+            "id": "/subscriptions/<subscription>/resourceGroups/rg-twin/providers/Microsoft.Compute/disks/vm-source-01_datadisk_0_d4e5f6",
+            "name": "vm-source-01_datadisk_0_d4e5f6",
+            "type": "Microsoft.Compute/disks",
+            "location": "westus",
+            "properties": { "diskState": "Unattached", "timeCreated": "{{now}}" }
+          }
+        ]
+      }
+    },
+    {
+      "method": "GET",
+      "pattern": "/resourceGroups/rg-twin/providers/Microsoft\\.Compute/disks\\?api-version=",
+      "body": { "value": [] }
+    },
+    {
+      "method": "GET",
+      "pattern": "/vaults/rsv-test-01/backupJobs\\?api-version=",
+      "when": { "restore": "started" },
+      "body": {
+        "value": [
+          {
+            "id": "/subscriptions/<subscription>/resourceGroups/rg-vault/providers/Microsoft.RecoveryServices/vaults/rsv-test-01/backupJobs/job-restore-01",
+            "name": "job-restore-01",
+            "type": "Microsoft.RecoveryServices/vaults/backupJobs",
+            "properties": {
+              "jobType": "AzureIaaSVMJob",
+              "operation": "Restore",
+              "status": "InProgress",
+              "entityFriendlyName": "vm-source-01",
+              "startTime": "{{now}}"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "method": "GET",
+      "pattern": "/vaults/rsv-test-01/backupJobs\\?api-version=",
+      "body": { "value": [] }
+    },
+    {
+      "method": "GET",
+      "pattern": "/vaults/rsv-test-01/backupJobs/job-restore-01\\?api-version=",
+      "bodies": [
+        {
+          "id": "/subscriptions/<subscription>/resourceGroups/rg-vault/providers/Microsoft.RecoveryServices/vaults/rsv-test-01/backupJobs/job-restore-01",
+          "name": "job-restore-01",
+          "type": "Microsoft.RecoveryServices/vaults/backupJobs",
+          "properties": {
+            "jobType": "AzureIaaSVMJob",
+            "operation": "Restore",
+            "status": "InProgress",
+            "entityFriendlyName": "vm-source-01",
+            "startTime": "{{now}}"
+          }
+        },
+        {
+          "id": "/subscriptions/<subscription>/resourceGroups/rg-vault/providers/Microsoft.RecoveryServices/vaults/rsv-test-01/backupJobs/job-restore-01",
+          "name": "job-restore-01",
+          "type": "Microsoft.RecoveryServices/vaults/backupJobs",
+          "properties": {
+            "jobType": "AzureIaaSVMJob",
+            "operation": "Restore",
+            "status": "Completed",
+            "entityFriendlyName": "vm-source-01",
+            "startTime": "{{now}}",
+            "endTime": "{{now+1s}}",
+            "extendedInfo": {
+              "propertyBag": {
+                "Restored Disk 0": "/subscriptions/<subscription>/resourceGroups/rg-twin/providers/Microsoft.Compute/disks/vm-source-01_osdisk_1_a1b2c3",
+                "Restored Disk 1": "/subscriptions/<subscription>/resourceGroups/rg-twin/providers/Microsoft.Compute/disks/vm-source-01_datadisk_0_d4e5f6"
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

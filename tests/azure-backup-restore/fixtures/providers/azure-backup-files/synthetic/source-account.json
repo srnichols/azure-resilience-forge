@@ -1,0 +1,21 @@
+{
+  "fixture": {
+    "grade": "synthetic",
+    "basis": "the Microsoft.Storage/storageAccounts resource (read through the twin door) of the source account of a protected Azure Files share: kind StorageV2, a location, properties.allowSharedKeyAccess left out (shared-key access is on by default)",
+    "unverified": "nothing about Azure Backup: the shape is the Storage resource provider's"
+  },
+  "body": {
+    "id": "/subscriptions/00000000-0000-0000-0000-000000000003/resourceGroups/rg-source/providers/Microsoft.Storage/storageAccounts/stsrc01",
+    "name": "stsrc01",
+    "type": "Microsoft.Storage/storageAccounts",
+    "location": "eastus",
+    "kind": "StorageV2",
+    "sku": { "name": "Standard_LRS" },
+    "properties": {
+      "provisioningState": "Succeeded",
+      "minimumTlsVersion": "TLS1_2",
+      "supportsHttpsTrafficOnly": true,
+      "publicNetworkAccess": "Enabled"
+    }
+  }
+}

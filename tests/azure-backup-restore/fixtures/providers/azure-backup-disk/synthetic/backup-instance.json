@@ -1,0 +1,38 @@
+{
+  "fixture": {
+    "grade": "synthetic",
+    "basis": "Learn, Backup Instances of Data Protection: friendlyName, dataSourceInfo with datasourceType, resourceID and resourceType, policyInfo with the snapshot resource group as a policy parameter, protectionStatus and currentProtectionState; the resourceID is the full ARM id of the source disk",
+    "unverified": "the datasourceType text of a managed disk (Learn has it only inside code samples), the shape of the snapshot resource group parameter, and the resourceLocation member"
+  },
+  "body": {
+    "id": "/subscriptions/00000000-0000-0000-0000-000000000003/resourceGroups/rg-bkp-vault/providers/Microsoft.DataProtection/backupVaults/bv-disk-01/backupInstances/bi-disk-01",
+    "name": "bi-disk-01",
+    "type": "Microsoft.DataProtection/backupVaults/backupInstances",
+    "properties": {
+      "objectType": "BackupInstance",
+      "friendlyName": "disk-src-01",
+      "dataSourceInfo": {
+        "objectType": "Datasource",
+        "datasourceType": "Microsoft.Compute/disks",
+        "resourceID": "/subscriptions/00000000-0000-0000-0000-000000000003/resourceGroups/rg-source/providers/Microsoft.Compute/disks/disk-src-01",
+        "resourceLocation": "westus",
+        "resourceName": "disk-src-01",
+        "resourceType": "Microsoft.Compute/disks"
+      },
+      "policyInfo": {
+        "policyId": "/subscriptions/00000000-0000-0000-0000-000000000003/resourceGroups/rg-bkp-vault/providers/Microsoft.DataProtection/backupVaults/bv-disk-01/backupPolicies/pol-disk",
+        "policyParameters": {
+          "dataStoreParametersList": [
+            {
+              "objectType": "AzureOperationalStoreParameters",
+              "dataStoreType": "OperationalStore",
+              "resourceGroupId": "/subscriptions/00000000-0000-0000-0000-000000000003/resourceGroups/rg-snap"
+            }
+          ]
+        }
+      },
+      "protectionStatus": { "status": "ProtectionConfigured" },
+      "currentProtectionState": "ProtectionConfigured"
+    }
+  }
+}

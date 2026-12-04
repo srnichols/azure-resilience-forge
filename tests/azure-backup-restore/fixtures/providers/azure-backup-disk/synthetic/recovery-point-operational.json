@@ -1,0 +1,23 @@
+{
+  "fixture": {
+    "grade": "synthetic",
+    "basis": "Built by hand from the documented shape of the service; every value is made up.",
+    "unverified": "the value list of recoveryPointType, the state words of a datastore entry and the OperationalStore type of a managed-disk point"
+  },
+  "body": {
+    "id": "/subscriptions/00000000-0000-0000-0000-000000000003/resourceGroups/rg-bkp-vault/providers/Microsoft.DataProtection/backupVaults/bv-disk-01/backupInstances/bi-disk-01/recoveryPoints/rp-0001",
+    "name": "rp-0001",
+    "type": "Microsoft.DataProtection/backupVaults/backupInstances/recoveryPoints",
+    "properties": {
+      "objectType": "AzureBackupDiscreteRecoveryPoint",
+      "friendlyName": "rp-0001",
+      "recoveryPointId": "rp-0001",
+      "recoveryPointTime": "2026-11-09T20:00:00Z",
+      "recoveryPointType": "Incremental",
+      "recoveryPointState": "Completed",
+      "recoveryPointDataStoresDetails": [
+        { "type": "OperationalStore", "state": "COMMITTED", "id": "ds-0001", "visible": true }
+      ]
+    }
+  }
+}

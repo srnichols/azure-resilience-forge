@@ -1,0 +1,28 @@
+{
+  "fixture": {
+    "grade": "synthetic",
+    "basis": "the shape of a Recovery Services vault (a vault is the same resource for every workload) with synthetic names and the location eastus, which is not the region of the twin (westus) so that a test can tell the region of the vault from the region of the twin",
+    "unverified": "that an Azure Files item is protected in a vault of this shape: no Azure Files item was available to read"
+  },
+  "body": {
+    "id": "/subscriptions/00000000-0000-0000-0000-000000000003/resourceGroups/rg-bkp-vault/providers/Microsoft.RecoveryServices/vaults/rsv-files-01",
+    "location": "eastus",
+    "name": "rsv-files-01",
+    "properties": {
+      "privateEndpointStateForBackup": "None",
+      "privateEndpointStateForSiteRecovery": "None",
+      "provisioningState": "Succeeded",
+      "publicNetworkAccess": "Enabled",
+      "redundancySettings": {
+        "crossRegionRestore": "Disabled",
+        "standardTierStorageRedundancy": "GeoRedundant"
+      }
+    },
+    "sku": {
+      "name": "RS0",
+      "tier": "Standard"
+    },
+    "tags": {},
+    "type": "Microsoft.RecoveryServices/vaults"
+  }
+}

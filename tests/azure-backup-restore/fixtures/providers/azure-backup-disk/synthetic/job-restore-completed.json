@@ -1,0 +1,32 @@
+{
+  "fixture": {
+    "grade": "synthetic",
+    "basis": "Learn, Jobs - Get of Data Protection: backupInstanceId, dataSourceId, dataSourceType, duration, endTime, errorDetails, extendedInfo with recoveryDestination, operation, operationCategory, restoreType, startTime and status; the times lie in 2099 so that they are later than the clock of the provider under test (the provider asks for a job that started at or after its own request)",
+    "unverified": "the operation and restoreType words of a restore job (the quote gives Restore:ALR/OLR), the status word set (an example set on Learn), and the datasource type text of a managed disk"
+  },
+  "body": {
+    "id": "/subscriptions/00000000-0000-0000-0000-000000000003/resourceGroups/rg-bkp-vault/providers/Microsoft.DataProtection/backupVaults/bv-disk-01/jobs/job-0001",
+    "name": "job-0001",
+    "type": "Microsoft.DataProtection/backupVaults/jobs",
+    "properties": {
+      "activityID": "act-0001",
+      "backupInstanceFriendlyName": "disk-src-01",
+      "backupInstanceId": "/subscriptions/00000000-0000-0000-0000-000000000003/resourceGroups/rg-bkp-vault/providers/Microsoft.DataProtection/backupVaults/bv-disk-01/backupInstances/bi-disk-01",
+      "dataSourceId": "/subscriptions/00000000-0000-0000-0000-000000000003/resourceGroups/rg-source/providers/Microsoft.Compute/disks/disk-src-01",
+      "dataSourceName": "disk-src-01",
+      "dataSourceType": "Microsoft.Compute/disks",
+      "duration": "PT12M5S",
+      "startTime": "2099-01-01T00:00:05Z",
+      "endTime": "2099-01-01T00:12:10Z",
+      "isUserTriggered": true,
+      "operation": "Restore",
+      "operationCategory": "Restore",
+      "restoreType": "ALR",
+      "status": "Completed",
+      "errorDetails": [],
+      "extendedInfo": {
+        "recoveryDestination": "/subscriptions/00000000-0000-0000-0000-000000000003/resourceGroups/rg-forge-dt-test/providers/Microsoft.Compute/disks/rst-0000-dr202611050a1b2c3d"
+      }
+    }
+  }
+}

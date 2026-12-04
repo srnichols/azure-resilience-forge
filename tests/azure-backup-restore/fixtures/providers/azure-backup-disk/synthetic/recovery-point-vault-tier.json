@@ -1,0 +1,23 @@
+{
+  "fixture": {
+    "grade": "synthetic",
+    "basis": "recovery-point-operational.json with a VaultStore entry only: the same documented shape with the other store type that AzureBackupRest.psm1 maps (vault tier)",
+    "unverified": "that a managed-disk backup keeps a vault-tier point at all"
+  },
+  "body": {
+    "id": "/subscriptions/00000000-0000-0000-0000-000000000003/resourceGroups/rg-bkp-vault/providers/Microsoft.DataProtection/backupVaults/bv-disk-01/backupInstances/bi-disk-01/recoveryPoints/rp-0002",
+    "name": "rp-0002",
+    "type": "Microsoft.DataProtection/backupVaults/backupInstances/recoveryPoints",
+    "properties": {
+      "objectType": "AzureBackupDiscreteRecoveryPoint",
+      "friendlyName": "rp-0002",
+      "recoveryPointId": "rp-0002",
+      "recoveryPointTime": "2026-11-08T20:00:00Z",
+      "recoveryPointType": "Incremental",
+      "recoveryPointState": "Completed",
+      "recoveryPointDataStoresDetails": [
+        { "type": "VaultStore", "state": "COMMITTED", "id": "ds-0002", "visible": true }
+      ]
+    }
+  }
+}

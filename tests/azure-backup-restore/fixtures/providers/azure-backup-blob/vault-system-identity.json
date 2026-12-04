@@ -1,0 +1,17 @@
+{
+  "source": "synthetic",
+  "basis": "Built by hand. The Backup vault (Data Protection) read has no observed shape: no Backup vault was available to read. The members id, name, location and identity (type, principalId) follow the vault read of the Azure Backup documentation; the principal is the placeholder <guid-principal>, which a test replaces by a made-up GUID. Documented only, never counted as observed.",
+  "body": {
+    "id": "/subscriptions/00000000-0000-0000-0000-000000000003/resourceGroups/rg-bv-example/providers/Microsoft.DataProtection/backupVaults/bv-example",
+    "name": "bv-example",
+    "type": "Microsoft.DataProtection/backupVaults",
+    "location": "westus",
+    "identity": {
+      "type": "SystemAssigned",
+      "principalId": "<guid-principal>"
+    },
+    "properties": {
+      "provisioningState": "Succeeded"
+    }
+  }
+}

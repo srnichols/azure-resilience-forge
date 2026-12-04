@@ -1,0 +1,74 @@
+{
+  "provenance": {
+    "grade": "synthetic",
+    "basis": "Built by hand from the documented shape of the service; every value is made up.",
+    "unverified": "everything about the service: no Backup vault was available to read and no restore of a managed disk was ever seen to work; that the validateRestore and restore POSTs answer nothing that a provider needs (the wrapper reads a body only); that the Backup service creates the disk with no tags",
+    "template": "the placeholders in angle brackets (subscription, principal, tenant, role-definition) are filled by Expand-SuiteFixture, so that a committed file holds no GUID, URL or host"
+  },
+  "provider": { "kind": "native" },
+  "model": {
+    "readOnlyPost": [ "/validateRestore\\?" ],
+    "state": { "restore": "idle" },
+    "posts": [
+      {
+        "name": "restore",
+        "pattern": "/backupInstances/bi-disk-01/restore\\?",
+        "sourceTrigger": true,
+        "maxPerCall": 1,
+        "set": { "restore": "started" },
+        "creates": [
+          {
+            "id": "/subscriptions/<subscription>/resourceGroups/rg-twin/providers/Microsoft.Compute/disks/disk-restored-0001",
+            "mustBeTagged": true,
+            "properties": {
+              "diskState": "Unattached",
+              "diskSizeGB": 128,
+              "encryption": { "type": "EncryptionAtRestWithPlatformKey" },
+              "provisioningState": "Succeeded"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "context": {
+    "runId": "dr-20261110-6a7b8c9d",
+    "subscriptionId": "<subscription>",
+    "region": "westus",
+    "sourceCellRg": "rg-bcdr-cell-k1",
+    "twinRg": "rg-twin",
+    "extension": { "TtlMinutes": 480 }
+  },
+  "manifest": {
+    "spec": {
+      "restore": {
+        "options": {
+          "vaultId": "/subscriptions/<subscription>/resourceGroups/rg-bkp-vault/providers/Microsoft.DataProtection/backupVaults/bv-disk-01",
+          "sourceDiskId": "/subscriptions/<subscription>/resourceGroups/rg-source/providers/Microsoft.Compute/disks/disk-src-01",
+          "targetDiskName": "disk-restored-0001",
+          "recoveryPoint": {
+            "id": "/subscriptions/<subscription>/resourceGroups/rg-bkp-vault/providers/Microsoft.DataProtection/backupVaults/bv-disk-01/backupInstances/bi-disk-01/recoveryPoints/rp-0001"
+          }
+        }
+      }
+    }
+  },
+  "sourceScopes": [ "rg-bcdr-cell-k1", "rg-source", "rg-bkp-vault" ],
+  "expected": {
+    "sourceVaultId": "/subscriptions/<subscription>/resourceGroups/rg-bkp-vault/providers/Microsoft.DataProtection/backupVaults/bv-disk-01",
+    "untaggable": [
+      {
+        "pattern": "/providers/Microsoft\\.Authorization/roleAssignments/[^/]+\\z",
+        "reason": "a role assignment carries no tag; its description (drillId= followed by the run id) proves it, and the role helper of the stage-module framework writes that description"
+      }
+    ]
+  },
+  "scenarios": [
+    { "name": "completed restore of a managed disk", "kind": "completed" },
+    { "name": "pre-flight unavailable: the twin group is not there", "kind": "unavailable", "faults": [ "group-missing" ] },
+    { "name": "the tag write fails after the service made the disk", "kind": "throws-after-creating", "faults": [ "tag-write-fails" ] },
+    { "name": "deadline passes after the restore request", "kind": "deadline-passes-after-creating", "deadlineAfterPost": "/backupInstances/bi-disk-01/restore\\?" },
+    { "name": "the answer of the restore request is lost", "kind": "creation-call-times-out", "faults": [ "restore-answer-lost" ] },
+    { "name": "the tag write fails and the delete of the disk is refused", "kind": "delete-refused", "faults": [ "tag-write-fails", "disk-delete-refused" ] }
+  ]
+}

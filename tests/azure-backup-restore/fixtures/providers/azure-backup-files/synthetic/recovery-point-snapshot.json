@@ -1,0 +1,25 @@
+{
+  "fixture": {
+    "grade": "synthetic",
+    "basis": "Learn, Recovery Points - List for an Azure File Share: objectType AzureFileShareRecoveryPoint, recoveryPointTime, recoveryPointType, recoveryPointSizeInGB, recoveryPointTierDetails with type and status, recoveryPointProperties; the snapshot URL of the share (fileShareSnapshotUri) is left out on purpose",
+    "unverified": "the word of recoveryPointType of a share point (FileSystemConsistent here) and that a point of the instant tier is listed with the single entry InstantRP"
+  },
+  "body": {
+    "id": "/subscriptions/00000000-0000-0000-0000-000000000003/resourceGroups/rg-bkp-vault/providers/Microsoft.RecoveryServices/vaults/rsv-files-01/backupFabrics/Azure/protectionContainers/storagecontainer;Storage;rg-source;stsrc01/protectedItems/azurefileshare;shareitem01/recoveryPoints/rp-f0001",
+    "name": "rp-f0001",
+    "type": "Microsoft.RecoveryServices/vaults/backupFabrics/protectionContainers/protectedItems/recoveryPoints",
+    "properties": {
+      "objectType": "AzureFileShareRecoveryPoint",
+      "recoveryPointType": "FileSystemConsistent",
+      "recoveryPointTime": "2026-11-09T20:00:00Z",
+      "recoveryPointSizeInGB": 12,
+      "recoveryPointTierDetails": [
+        { "type": "InstantRP", "status": "Valid" }
+      ],
+      "recoveryPointProperties": {
+        "ruleName": "daily",
+        "isSoftDeleted": false
+      }
+    }
+  }
+}

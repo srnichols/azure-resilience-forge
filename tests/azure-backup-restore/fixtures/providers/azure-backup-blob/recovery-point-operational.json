@@ -1,0 +1,24 @@
+{
+  "source": "synthetic",
+  "basis": "Built by hand: the same recovery point as recovery-point-vaulted.json whose only data store is OperationalStore, so that ConvertTo-RestoreRecoveryPoint gives the tier snapshot and the provider must not take it for a vaulted point. Documented only.",
+  "body": {
+    "id": "/subscriptions/00000000-0000-0000-0000-000000000003/resourceGroups/rg-bv-example/providers/Microsoft.DataProtection/backupVaults/bv-example/backupInstances/bi-example/recoveryPoints/rp0001",
+    "name": "rp0001",
+    "type": "Microsoft.DataProtection/backupVaults/backupInstances/recoveryPoints",
+    "properties": {
+      "objectType": "AzureBackupDiscreteRecoveryPoint",
+      "recoveryPointId": "rp0001",
+      "recoveryPointTime": "2026-11-09T18:30:00.0000000Z",
+      "recoveryPointType": "Discrete",
+      "recoveryPointDataStoresDetails": [
+        {
+          "id": "ds-operational-0001",
+          "type": "OperationalStore",
+          "state": "COMMITTED",
+          "creationTime": "2026-11-09T18:30:00.0000000Z",
+          "visible": true
+        }
+      ]
+    }
+  }
+}

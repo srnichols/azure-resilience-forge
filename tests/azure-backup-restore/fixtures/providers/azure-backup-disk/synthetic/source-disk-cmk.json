@@ -1,0 +1,25 @@
+{
+  "fixture": {
+    "grade": "synthetic",
+    "basis": "source-disk.json encrypted with a customer-managed key (Learn, Disks - Get: encryption.type EncryptionAtRestWithCustomerKey and the disk encryption set id); Learn also says that cross-subscription restore is unsupported for CMK-encrypted disks",
+    "unverified": "nothing about Azure Backup: a Compute answer that no disk gave"
+  },
+  "body": {
+    "id": "/subscriptions/00000000-0000-0000-0000-000000000003/resourceGroups/rg-source/providers/Microsoft.Compute/disks/disk-src-01",
+    "name": "disk-src-01",
+    "type": "Microsoft.Compute/disks",
+    "location": "westus",
+    "sku": { "name": "Premium_LRS" },
+    "properties": {
+      "diskState": "Attached",
+      "diskSizeGB": 128,
+      "encryption": {
+        "type": "EncryptionAtRestWithCustomerKey",
+        "diskEncryptionSetId": "/subscriptions/00000000-0000-0000-0000-000000000003/resourceGroups/rg-source/providers/Microsoft.Compute/diskEncryptionSets/des-01"
+      },
+      "provisioningState": "Succeeded",
+      "timeCreated": "2026-10-01T10:00:00Z"
+    },
+    "managedBy": "/subscriptions/00000000-0000-0000-0000-000000000003/resourceGroups/rg-source/providers/Microsoft.Compute/virtualMachines/vm-src-01"
+  }
+}

@@ -1,0 +1,233 @@
+{
+  "description": "Scripted batches for Invoke-RestoreWaves. Each item lists what its attempts do: ok, throttled (the typed AzureBackupThrottled with the reason throttled), in-progress (the same error with the reason operation-in-progress), throttled-no-reason (the same error with no Reason member) or error (any other error). workSeconds moves the injected clock by that much on every attempt. The expected values were worked out by hand from the contract: waves of waveSize in the order given, rounds with one back-off per round, T0 at the start of the batch.",
+  "clockStartUtc": "2026-11-10T20:00:00Z",
+  "scenarios": [
+    {
+      "name": "seven items that all succeed, three to a wave",
+      "waveSize": 3,
+      "maxParallel": 3,
+      "items": [
+        { "id": "item-1", "script": ["ok"] },
+        { "id": "item-2", "script": ["ok"] },
+        { "id": "item-3", "script": ["ok"] },
+        { "id": "item-4", "script": ["ok"] },
+        { "id": "item-5", "script": ["ok"] },
+        { "id": "item-6", "script": ["ok"] },
+        { "id": "item-7", "script": ["ok"] }
+      ],
+      "expect": {
+        "state": "complete",
+        "order": ["item-1#1", "item-2#1", "item-3#1", "item-4#1", "item-5#1", "item-6#1", "item-7#1"],
+        "sleeps": [],
+        "waits": [],
+        "items": [
+          { "id": "item-1", "state": "completed", "attempts": 1, "wave": 1 },
+          { "id": "item-2", "state": "completed", "attempts": 1, "wave": 1 },
+          { "id": "item-3", "state": "completed", "attempts": 1, "wave": 1 },
+          { "id": "item-4", "state": "completed", "attempts": 1, "wave": 2 },
+          { "id": "item-5", "state": "completed", "attempts": 1, "wave": 2 },
+          { "id": "item-6", "state": "completed", "attempts": 1, "wave": 2 },
+          { "id": "item-7", "state": "completed", "attempts": 1, "wave": 3 }
+        ]
+      }
+    },
+    {
+      "name": "one item is throttled twice and then succeeds",
+      "waveSize": 5,
+      "maxParallel": 5,
+      "items": [
+        { "id": "item-a", "script": ["ok"] },
+        { "id": "item-b", "script": ["throttled", "throttled", "ok"] },
+        { "id": "item-c", "script": ["ok"] }
+      ],
+      "expect": {
+        "state": "complete",
+        "order": ["item-a#1", "item-b#1", "item-c#1", "item-b#2", "item-b#3"],
+        "sleeps": [30, 60],
+        "waits": [
+          { "itemId": "item-b", "attempt": 1, "reason": "throttled", "waitSeconds": 30 },
+          { "itemId": "item-b", "attempt": 2, "reason": "throttled", "waitSeconds": 60 }
+        ],
+        "items": [
+          { "id": "item-a", "state": "completed", "attempts": 1, "wave": 1 },
+          { "id": "item-b", "state": "completed", "attempts": 3, "wave": 1 },
+          { "id": "item-c", "state": "completed", "attempts": 1, "wave": 1 }
+        ]
+      }
+    },
+    {
+      "name": "an operation in progress is recorded as the reason of its wait",
+      "waveSize": 5,
+      "maxParallel": 5,
+      "items": [
+        { "id": "item-a", "script": ["in-progress", "ok"] }
+      ],
+      "expect": {
+        "state": "complete",
+        "order": ["item-a#1", "item-a#2"],
+        "sleeps": [30],
+        "waits": [
+          { "itemId": "item-a", "attempt": 1, "reason": "operation-in-progress", "waitSeconds": 30 }
+        ],
+        "items": [
+          { "id": "item-a", "state": "completed", "attempts": 2, "wave": 1 }
+        ]
+      }
+    },
+    {
+      "name": "a throttle that names no reason is recorded as throttled",
+      "waveSize": 5,
+      "maxParallel": 5,
+      "items": [
+        { "id": "item-a", "script": ["throttled-no-reason", "ok"] }
+      ],
+      "expect": {
+        "state": "complete",
+        "order": ["item-a#1", "item-a#2"],
+        "sleeps": [30],
+        "waits": [
+          { "itemId": "item-a", "attempt": 1, "reason": "throttled", "waitSeconds": 30 }
+        ],
+        "items": [
+          { "id": "item-a", "state": "completed", "attempts": 2, "wave": 1 }
+        ]
+      }
+    },
+    {
+      "name": "an item that is always throttled uses its five attempts and four waits",
+      "waveSize": 5,
+      "maxParallel": 5,
+      "items": [
+        { "id": "item-a", "script": ["throttled", "throttled", "throttled", "throttled", "throttled", "throttled", "throttled"] }
+      ],
+      "expect": {
+        "state": "failed",
+        "order": ["item-a#1", "item-a#2", "item-a#3", "item-a#4", "item-a#5"],
+        "sleeps": [30, 60, 120, 240],
+        "waits": [
+          { "itemId": "item-a", "attempt": 1, "reason": "throttled", "waitSeconds": 30 },
+          { "itemId": "item-a", "attempt": 2, "reason": "throttled", "waitSeconds": 60 },
+          { "itemId": "item-a", "attempt": 3, "reason": "throttled", "waitSeconds": 120 },
+          { "itemId": "item-a", "attempt": 4, "reason": "throttled", "waitSeconds": 240 }
+        ],
+        "items": [
+          { "id": "item-a", "state": "failed", "reason": "throttled", "attempts": 5, "wave": 1 }
+        ]
+      }
+    },
+    {
+      "name": "one failing item does not fail the others and the batch is partial",
+      "waveSize": 5,
+      "maxParallel": 5,
+      "items": [
+        { "id": "item-a", "script": ["ok"] },
+        { "id": "item-b", "script": ["error"] },
+        { "id": "item-c", "script": ["ok"] },
+        { "id": "item-d", "script": ["ok"] }
+      ],
+      "expect": {
+        "state": "partial",
+        "order": ["item-a#1", "item-b#1", "item-c#1", "item-d#1"],
+        "sleeps": [],
+        "waits": [],
+        "items": [
+          { "id": "item-a", "state": "completed", "attempts": 1, "wave": 1 },
+          { "id": "item-b", "state": "failed", "reason": "engine-error", "attempts": 1, "wave": 1 },
+          { "id": "item-c", "state": "completed", "attempts": 1, "wave": 1 },
+          { "id": "item-d", "state": "completed", "attempts": 1, "wave": 1 }
+        ]
+      }
+    },
+    {
+      "name": "when every item fails the batch is failed",
+      "waveSize": 5,
+      "maxParallel": 5,
+      "items": [
+        { "id": "item-a", "script": ["error"] },
+        { "id": "item-b", "script": ["error"] }
+      ],
+      "expect": {
+        "state": "failed",
+        "order": ["item-a#1", "item-b#1"],
+        "sleeps": [],
+        "waits": [],
+        "items": [
+          { "id": "item-a", "state": "failed", "reason": "engine-error", "attempts": 1, "wave": 1 },
+          { "id": "item-b", "state": "failed", "reason": "engine-error", "attempts": 1, "wave": 1 }
+        ]
+      }
+    },
+    {
+      "name": "two items that are throttled in one round wait once",
+      "waveSize": 5,
+      "maxParallel": 5,
+      "items": [
+        { "id": "item-a", "script": ["throttled", "ok"] },
+        { "id": "item-b", "script": ["ok"] },
+        { "id": "item-c", "script": ["throttled", "ok"] }
+      ],
+      "expect": {
+        "state": "complete",
+        "order": ["item-a#1", "item-b#1", "item-c#1", "item-a#2", "item-c#2"],
+        "sleeps": [30],
+        "waits": [
+          { "itemId": "item-a", "attempt": 1, "reason": "throttled", "waitSeconds": 30 },
+          { "itemId": "item-c", "attempt": 1, "reason": "throttled", "waitSeconds": 30 }
+        ],
+        "items": [
+          { "id": "item-a", "state": "completed", "attempts": 2, "wave": 1 },
+          { "id": "item-b", "state": "completed", "attempts": 1, "wave": 1 },
+          { "id": "item-c", "state": "completed", "attempts": 2, "wave": 1 }
+        ]
+      }
+    },
+    {
+      "name": "T0 is the start of the batch, so the later waves include their queue time",
+      "waveSize": 2,
+      "maxParallel": 2,
+      "items": [
+        { "id": "item-a", "script": ["ok"], "workSeconds": 10 },
+        { "id": "item-b", "script": ["ok"], "workSeconds": 10 },
+        { "id": "item-c", "script": ["ok"], "workSeconds": 10 },
+        { "id": "item-d", "script": ["ok"], "workSeconds": 10 }
+      ],
+      "expect": {
+        "state": "complete",
+        "order": ["item-a#1", "item-b#1", "item-c#1", "item-d#1"],
+        "sleeps": [],
+        "waits": [],
+        "items": [
+          { "id": "item-a", "state": "completed", "attempts": 1, "wave": 1, "queueSeconds": 0, "elapsedSeconds": 10 },
+          { "id": "item-b", "state": "completed", "attempts": 1, "wave": 1, "queueSeconds": 10, "elapsedSeconds": 20 },
+          { "id": "item-c", "state": "completed", "attempts": 1, "wave": 2, "queueSeconds": 20, "elapsedSeconds": 30 },
+          { "id": "item-d", "state": "completed", "attempts": 1, "wave": 2, "queueSeconds": 30, "elapsedSeconds": 40 }
+        ]
+      }
+    },
+    {
+      "name": "a throttle in the second wave is waited out by that wave only, after its first round",
+      "waveSize": 2,
+      "maxParallel": 2,
+      "items": [
+        { "id": "item-a", "script": ["ok"], "workSeconds": 5 },
+        { "id": "item-b", "script": ["ok"], "workSeconds": 5 },
+        { "id": "item-c", "script": ["throttled", "ok"], "workSeconds": 5 },
+        { "id": "item-d", "script": ["ok"], "workSeconds": 5 }
+      ],
+      "expect": {
+        "state": "complete",
+        "order": ["item-a#1", "item-b#1", "item-c#1", "item-d#1", "item-c#2"],
+        "sleeps": [30],
+        "waits": [
+          { "itemId": "item-c", "attempt": 1, "reason": "throttled", "waitSeconds": 30 }
+        ],
+        "items": [
+          { "id": "item-a", "state": "completed", "attempts": 1, "wave": 1, "queueSeconds": 0, "elapsedSeconds": 5 },
+          { "id": "item-b", "state": "completed", "attempts": 1, "wave": 1, "queueSeconds": 5, "elapsedSeconds": 10 },
+          { "id": "item-c", "state": "completed", "attempts": 2, "wave": 2, "queueSeconds": 10, "elapsedSeconds": 55 },
+          { "id": "item-d", "state": "completed", "attempts": 1, "wave": 2, "queueSeconds": 15, "elapsedSeconds": 20 }
+        ]
+      }
+    }
+  ]
+}

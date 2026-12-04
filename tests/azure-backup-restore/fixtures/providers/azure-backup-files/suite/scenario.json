@@ -1,0 +1,61 @@
+{
+  "provenance": {
+    "grade": "synthetic",
+    "basis": "Built by hand from the documented shape of the service; every value is made up.",
+    "unverified": "everything about the service: no Azure Files item was available to read and no restore of Azure Files was ever seen to work; that the restore POST answers nothing that a provider needs (the wrapper reads a body only); that a second restore request of the same run is harmless because the conflict option is Skip (the provider's contract, not an observation)",
+    "template": "the placeholder in angle brackets (subscription) is filled by Expand-SuiteFixture, so that a committed file holds no GUID, URL or host"
+  },
+  "provider": { "kind": "native" },
+  "model": {
+    "cascadeDelete": true,
+    "provisioningState": "Succeeded",
+    "readOnlyPost": [],
+    "state": { "restore": "idle" },
+    "posts": [
+      {
+        "name": "restore",
+        "pattern": "/recoveryPoints/rp-f0001/restore\\?",
+        "sourceTrigger": true,
+        "maxPerCall": 1,
+        "repeatable": true,
+        "set": { "restore": "started" }
+      }
+    ]
+  },
+  "context": {
+    "runId": "dr-20261110-5f6a7b8c",
+    "subscriptionId": "<subscription>",
+    "region": "westus",
+    "sourceCellRg": "rg-bcdr-cell-k1",
+    "twinRg": "rg-twin",
+    "extension": { "TtlMinutes": 480 }
+  },
+  "manifest": {
+    "spec": {
+      "restore": {
+        "options": {
+          "sourceStorageAccountId": "/subscriptions/<subscription>/resourceGroups/rg-source/providers/Microsoft.Storage/storageAccounts/stsrc01",
+          "shareName": "share-src-01",
+          "recoveryPoint": {
+            "id": "/subscriptions/<subscription>/resourceGroups/rg-bkp-vault/providers/Microsoft.RecoveryServices/vaults/rsv-files-01/backupFabrics/Azure/protectionContainers/storagecontainer;Storage;rg-source;stsrc01/protectedItems/azurefileshare;shareitem01/recoveryPoints/rp-f0001"
+          }
+        }
+      }
+    }
+  },
+  "sourceScopes": [ "rg-bcdr-cell-k1", "rg-source", "rg-bkp-vault" ],
+  "sourceResources": [
+    "/subscriptions/<subscription>/resourceGroups/rg-source/providers/Microsoft.Storage/storageAccounts/stsrc01"
+  ],
+  "expected": {
+    "sourceVaultId": "/subscriptions/<subscription>/resourceGroups/rg-bkp-vault/providers/Microsoft.RecoveryServices/vaults/rsv-files-01"
+  },
+  "scenarios": [
+    { "name": "completed restore of a whole share", "kind": "completed" },
+    { "name": "pre-flight unavailable: the twin group is not there", "kind": "unavailable", "faults": [ "group-missing" ] },
+    { "name": "the share is refused after the account was made", "kind": "throws-after-creating", "faults": [ "share-put-fails" ] },
+    { "name": "deadline passes after the account was made", "kind": "deadline-passes-after-creating", "deadlineAfterPut": "/storageAccounts/rsf[a-z0-9]+\\?api-version=" },
+    { "name": "the answer of the account PUT is lost", "kind": "creation-call-times-out", "faults": [ "account-put-times-out" ] },
+    { "name": "the share is refused and the delete of the account is refused", "kind": "delete-refused", "faults": [ "share-put-fails", "account-delete-refused" ] }
+  ]
+}
