@@ -71,7 +71,7 @@ Recover uses validated evidence to support a restoration decision. Forge can coo
 
 | Tool | What it does at this station | Forge integration status |
 | --- | --- | --- |
-| [Azure Backup](https://learn.microsoft.com/azure/backup/backup-overview) | Restores protected data or workloads through supported restore operations. Forge tracks the selected recovery point and outcome. | In development |
+| [Azure Backup](https://learn.microsoft.com/azure/backup/backup-overview) | Restores protected data or workloads through supported restore operations. Forge tracks the selected recovery point and outcome. Its restore providers for virtual machines, managed disks, Azure Files and Blob ask Azure Backup to restore into the twin resource group and never over the source; they're built and tested offline and not yet validated live. | In development |
 | [Azure Site Recovery](https://learn.microsoft.com/azure/site-recovery/site-recovery-overview) | Supports failover and failback patterns for replicated workloads. Forge integration for these flows is planned. | Planned |
 | [Microsoft Defender for Cloud](https://learn.microsoft.com/azure/defender-for-cloud/defender-for-cloud-introduction) | Checks posture of recovered resources before they are trusted. | In development |
 | [Azure Key Vault](https://learn.microsoft.com/azure/key-vault/general/overview) | Protects signing keys, credentials, and controlled recovery secrets. | In development |
