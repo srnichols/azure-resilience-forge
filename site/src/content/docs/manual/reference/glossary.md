@@ -46,7 +46,7 @@ This glossary defines the public vocabulary used across the Forge Manual and Arc
 : The files and hashes that record one drill. The evidence chain is designed to sign the bundle's hash with an Azure Key Vault key, anchor it in Azure Confidential Ledger, and keep the bundle in storage with a time-based retention policy, so that you can check it offline. Its live validation hasn't run. See [Evidence and verification](/azure-resilience-forge/architecture/platform/evidence-and-verification/). In development.
 
 **Evidence pack**
-: What an operator builds after a drill: the evidence bundle, its signature, a ledger entry that holds the bundle's hash, a mapping of evidence to Microsoft control identifiers, an auditor report, and a copy in storage that has a time-based retention policy. A drill doesn't build one by itself. The pack is implemented in project source and tested offline; the script that builds it isn't in the public tree yet. In development.
+: What an operator builds after a drill: the evidence bundle, its signature, a ledger entry that holds the bundle's hash, a mapping of evidence to Microsoft control identifiers, an auditor report, and a copy in storage that has a time-based retention policy. A drill doesn't build one by itself. The script that builds it, `Invoke-EvidencePack.ps1`, is in the public tree, built and tested offline and not yet validated live. In development.
 
 **Forensic Twin**
 : An isolated investigation environment with read-only mounts, zero egress, audit logging, and evidence packaging.
@@ -133,7 +133,7 @@ This glossary defines the public vocabulary used across the Forge Manual and Arc
 : A switchable module that runs inside one stage of the drill pipeline and returns measurements, findings, and coverage. A scan module is a stage module for stage 4. A stage module isn't a plug-in. In development.
 
 **Stand-alone verifier**
-: A single PowerShell script that checks an evidence bundle without any Forge code: the file hashes, the signature against a public key that you give it, and the ledger receipt against the ledger's identity certificate. It makes no network call, and a check that it can't make is reported as `not-checked`, which isn't a pass. It's implemented in project source and tested offline; it isn't in the public tree yet, and it hasn't checked a receipt from a real ledger. In development.
+: A single PowerShell script that checks an evidence bundle without any Forge code: the file hashes, the signature against a public key that you give it, and the ledger receipt against the ledger's identity certificate. It makes no network call, and a check that it can't make is reported as `not-checked`, which isn't a pass. It's in the public tree as `Test-EvidenceBundleStandalone.ps1`, built and tested offline, and it hasn't checked a receipt from a real ledger. In development.
 
 **Station**
 : One of five jobs a plug-in can do in the control plane's pipeline view: Ingest, Scan, Forensics, Validate, and Recover.

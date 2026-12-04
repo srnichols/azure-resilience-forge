@@ -9,7 +9,7 @@ sidebar:
 ---
 
 :::caution[Public release boundary]
-The evidence libraries and the ten stage modules that write, seal and check a drill's evidence are in the public tree, in `src/scripts/dr-pipeline`, built and tested offline against fixtures. The evidence pack script, the stand-alone verifier and the Bicep template for the export aren't in the public tree yet, and the chain's end-to-end live validation hasn't run: no live drill has produced a real export, signature, or ledger entry yet. A bundle records what a drill produced. It doesn't turn a drill that used a mock stage into a recovery proof.
+The evidence libraries and the ten stage modules that write, seal and check a drill's evidence are in the public tree, in `src/scripts/dr-pipeline`, built and tested offline against fixtures. The evidence pack script and the stand-alone verifier are in the public tree too, built and tested offline against fixtures and doubles of the Azure seams. The Bicep template for the export isn't in the public tree yet, and the chain's end-to-end live validation hasn't run: no live drill has produced a real export, signature, or ledger entry yet. A bundle records what a drill produced. It doesn't turn a drill that used a mock stage into a recovery proof.
 :::
 
 A drill's result counts as proof when someone who doesn't trust the people who ran it can check it. The evidence chain has that goal. It's designed to turn a drill's results into one bundle, keep a copy in storage that has a retention policy, sign the bundle's hash, anchor the hash in a ledger, and let you check each part offline.
@@ -25,7 +25,7 @@ A drill's result counts as proof when someone who doesn't trust the people who r
 | Anchor | Write one entry per drill to Azure Confidential Ledger that holds the bundle hash, and store the receipt with the bundle. A second run of the same drill writes nothing. | Azure Confidential Ledger | In development |
 | Map | Map categories of evidence to control identifiers that Microsoft publishes. Each mapping carries a review status. | Azure Policy, Microsoft Purview | In development |
 | Report | Render an auditor report with scope, recovery targets against measured results, evidence, findings, and sign-off. The report renders recorded evidence and doesn't evaluate the seal. Optional OSCAL (Open Security Controls Assessment Language), CloudEvents, and OpenTelemetry outputs carry the same facts in open formats. | None | In development |
-| Verify | Support offline checks of the file hashes, the signature against a key thumbprint that you pin, and the ledger receipt against the ledger's service certificate. | None | In development. A stand-alone verifier is implemented in project source and tested offline; it isn't in the public tree yet. |
+| Verify | Support offline checks of the file hashes, the signature against a key thumbprint that you pin, and the ledger receipt against the ledger's service certificate. | None | In development. The stand-alone verifier, `Test-EvidenceBundleStandalone.ps1`, is in the public tree, built and tested offline. It hasn't checked a receipt from a real ledger. |
 
 The chain needs a Log Analytics workspace that holds the result table, a Key Vault key for signing, and an existing Confidential Ledger for anchoring. A module reports `unavailable` with a reason when a prerequisite is missing, and a missing export blocks every signature.
 
@@ -41,8 +41,8 @@ The chain needs a Log Analytics workspace that holds the result table, a Key Vau
 ## What hasn't run, and what isn't covered
 
 - **Live validation.** The chain has been tested offline. A bounded live run with a real export, a real signature, and an entry in a disposable ledger hasn't happened yet.
-- **Automatic packs.** A drill doesn't create an evidence pack by itself. An operator runs the pack after a drill, and the pack script isn't in the public tree yet.
-- **A stand-alone verifier.** Today the offline check in the public tree uses Forge's own PowerShell modules. A single script that uses no Forge code, so that an auditor doesn't have to trust Forge to check Forge, is in development: it's implemented in project source and tested offline, and it isn't in the public tree yet.
+- **Automatic packs.** A drill doesn't create an evidence pack by itself. An operator runs the pack after a drill with `Invoke-EvidencePack.ps1`, which is in the public tree, built and tested offline against doubles of the Azure seams.
+- **The stand-alone verifier hasn't met a real ledger.** The offline check can use Forge's own PowerShell modules or `Test-EvidenceBundleStandalone.ps1`, a single script that uses no Forge code, so that an auditor doesn't have to trust Forge to check Forge. The script takes the public key that should have signed the bundle and the identity certificate of the ledger. A check that it can't make, such as the signature when you give it no key, ends as not-checked, which is never a pass. The script is in the public tree, built and tested offline over bundles that the tests build, sign with an in-memory key and anchor in an in-memory ledger. It hasn't checked a receipt from a real ledger.
 - **Portal and MCP views of a bundle.** The control plane doesn't read bundles yet. `dr_run_evidence` returns what a drill recorded, and its evidence-bundle pointer is empty because no evidence index exists. See [Interfaces](/azure-resilience-forge/architecture/reference/interfaces/#validation-tools).
 - **Control mappings.** The catalog names its Microsoft sources and holds few control mappings. A framework with no Microsoft source is labelled so.
 - **Compliance.** Forge doesn't certify anything, and it doesn't state that a framework has been attained.
