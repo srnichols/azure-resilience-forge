@@ -24,8 +24,7 @@ Thanks for helping build Azure Resilience Forge.
 | Third-party notices | `dotnet restore AzureResilienceForge.slnx`, then `./scripts/Update-ThirdPartyNotices.ps1`. Run it after you add or update a dependency; it updates `THIRD-PARTY-NOTICES.md` and the container image's `src/control-plane/THIRD-PARTY-NOTICES.md`. `-Check` only verifies |
 | .NET build | `dotnet build AzureResilienceForge.slnx -c Release -warnaserror` |
 | .NET tests | `dotnet test AzureResilienceForge.slnx -c Release` |
-
-Bicep checks are added as that source is imported.
+| Bicep lint and build | With the Bicep CLI version that `.github/workflows/ci-bicep.yml` pins, run `bicep lint <file>` and `bicep build <file> --stdout` for each file that `git ls-files '*.bicep'` lists. The `CI - Bicep` workflow fails on an error and not on a warning |
 
 To check your own environment-specific values locally (for example, your subscription IDs), list them one per line in `.content-gate/local-denylist.txt`. Git ignores that file.
 
