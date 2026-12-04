@@ -1,0 +1,26 @@
+{
+  "value": [
+    {
+      "id": "/subscriptions/<guid-1>/resourceGroups/<name-3>/providers/Microsoft.DataProtection/backupVaults/<name-5>/backupJobs/<guid-36>",
+      "name": "<guid-36>",
+      "type": "Microsoft.DataProtection/backupVaults/backupJobs",
+      "properties": {
+        "backupInstanceFriendlyName": "<name-14>",
+        "backupInstanceId": "/subscriptions/<guid-1>/resourceGroups/<name-3>/providers/Microsoft.DataProtection/backupVaults/<name-5>/backupInstances/<name-15>",
+        "duration": "00:01:00",
+        "endTime": "2026-11-03T15:41:30.0000000Z",
+        "extendedInfo": {
+          "sourceRecoverPoint": {
+            "recoveryPointID": "/subscriptions/<guid-1>/resourceGroups/<name-3>/providers/Microsoft.DataProtection/backupVaults/<name-5>/backupInstances/<name-15>/recoveryPoints/<guid-37>",
+            "recoveryPointTime": "2026-11-03T14:00:00.0000000Z"
+          }
+        },
+        "operation": "Restore",
+        "operationCategory": "Restore",
+        "startTime": "2026-11-03T15:40:30.0000000Z",
+        "status": "Completed",
+        "vaultName": "<name-5>"
+      }
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "value": [
+    {
+      "id": "/subscriptions/<guid-1>/resourceGroups/<name-3>/providers/Microsoft.DataProtection/backupVaults/<name-5>/backupJobs/<guid-35>",
+      "name": "<guid-35>",
+      "type": "Microsoft.DataProtection/backupVaults/backupJobs",
+      "properties": {
+        "backupInstanceFriendlyName": "<name-6>",
+        "backupInstanceId": "/subscriptions/<guid-1>/resourceGroups/<name-3>/providers/Microsoft.DataProtection/backupVaults/<name-5>/backupInstances/<name-7>",
+        "dataSourceId": "/subscriptions/<guid-1>/resourceGroups/<name-8>/providers/Microsoft.Storage/storageAccounts/<name-9>",
+        "duration": "00:03:10",
+        "endTime": "2026-11-03T14:12:30.0000000Z",
+        "operation": "Backup",
+        "operationCategory": "Backup",
+        "startTime": "2026-11-03T14:09:20.0000000Z",
+        "status": "Completed",
+        "vaultName": "<name-5>"
+      }
+    },
+    {
+      "id": "/subscriptions/<guid-1>/resourceGroups/<name-3>/providers/Microsoft.DataProtection/backupVaults/<name-5>/backupJobs/<guid-31>",
+      "name": "<guid-31>",
+      "type": "Microsoft.DataProtection/backupVaults/backupJobs",
+      "properties": {
+        "backupInstanceFriendlyName": "<name-6>",
+        "backupInstanceId": "/subscriptions/<guid-1>/resourceGroups/<name-3>/providers/Microsoft.DataProtection/backupVaults/<name-5>/backupInstances/<name-7>",
+        "dataSourceId": "/subscriptions/<guid-1>/resourceGroups/<name-8>/providers/Microsoft.Storage/storageAccounts/<name-9>",
+        "duration": "00:25:03.5",
+        "endTime": "2026-11-03T16:05:08.6000000Z",
+        "extendedInfo": {
+          "sourceRecoverPoint": {
+            "recoveryPointID": "/subscriptions/<guid-1>/resourceGroups/<name-3>/providers/Microsoft.DataProtection/backupVaults/<name-5>/backupInstances/<name-7>/recoveryPoints/<guid-34>",
+            "recoveryPointTime": "2026-11-03T14:09:19.4822901Z"
+          }
+        },
+        "operation": "Restore",
+        "operationCategory": "Restore",
+        "restoreType": "AlternateLocation",
+        "startTime": "2026-11-03T15:40:05.1000000Z",
+        "status": "Completed",
+        "vaultName": "<name-5>"
+      }
+    }
+  ],
+  "nextLink": "https://<host-1>/subscriptions/<guid-1>/resourceGroups/<name-3>/providers/Microsoft.DataProtection/backupVaults/<name-5>/backupJobs?api-version=2026-07-01&$skipToken=p2"
+}

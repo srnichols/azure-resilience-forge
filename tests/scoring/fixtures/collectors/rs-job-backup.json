@@ -1,0 +1,58 @@
+{
+  "id": "/subscriptions/<guid-1>/resourceGroups/<name-3>/providers/Microsoft.RecoveryServices/vaults/<name-4>/backupJobs/<guid-8>",
+  "name": "<guid-8>",
+  "properties": {
+    "actionsInfo": [
+      "Cancellable"
+    ],
+    "activityId": "<guid-9>",
+    "backupManagementType": "AzureIaasVM",
+    "containerName": "iaasvmcontainerv2;<name-3>;<name-11>",
+    "duration": "PT41M12.2000000S",
+    "endTime": "2026-11-03T13:41:12.3000000Z",
+    "entityFriendlyName": "<name-11>",
+    "extendedInfo": {
+      "internalPropertyBag": {
+        "IsInstantRpJob": "True"
+      },
+      "progressPercentage": 100.0,
+      "propertyBag": {
+        "Backup Size": "0 MB",
+        "VM Name": "<name-11>",
+        "VM Subscription ID": "<guid-1>"
+      },
+      "tasksList": [
+        {
+          "duration": "PT7M34.0000000S",
+          "endTime": "2026-11-03T13:07:36.0000000Z",
+          "startTime": "2026-11-03T13:00:02.0000000Z",
+          "status": "Completed",
+          "taskId": "Take Snapshot",
+          "taskType": "Normal"
+        },
+        {
+          "duration": "PT33M3.5000000S",
+          "endTime": "2026-11-03T13:40:40.0000000Z",
+          "startTime": "2026-11-03T13:07:36.5000000Z",
+          "status": "Completed",
+          "taskId": "Transfer data to vault",
+          "taskType": "Normal"
+        },
+        {
+          "duration": "PT31.0000000S",
+          "endTime": "2026-11-03T13:41:11.0000000Z",
+          "startTime": "2026-11-03T13:40:40.0000000Z",
+          "status": "Completed",
+          "taskId": "Validate Backup",
+          "taskType": "Normal"
+        }
+      ]
+    },
+    "jobType": "AzureIaaSVMJob",
+    "operation": "Backup",
+    "startTime": "2026-11-03T13:00:00.1000000Z",
+    "status": "Completed",
+    "virtualMachineVersion": "Compute"
+  },
+  "type": "Microsoft.RecoveryServices/vaults/backupJobs"
+}

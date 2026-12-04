@@ -1,0 +1,5 @@
+{
+  "$comment": "The label of every fixture of this folder. Every fixture of this folder is derived: no live read of Log Analytics exists, so none is observed and the form in which a dynamic column of BCDRValidationResult_CL comes back is unverified.",
+  "history.json": { "label": "derived", "source": "a made-up history of nine rows in the shape of the columns that the module reads" },
+  "history.expected.json": { "label": "derived", "source": "worked by hand from history.json with the defaults of Get-ScoreTrend" }
+}

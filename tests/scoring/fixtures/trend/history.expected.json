@@ -1,0 +1,17 @@
+{
+  "$comment": "derived: what Get-ScoreTrend must give for history.json with the defaults (window 10, minDrills 3, tolerancePercent 10), worked by hand: web rto earlier valued [1800, 1700, 1750, 2500] median 1775 (the unknown row counts and has no value); db rto earlier [900, 950, 940, 930, 920] median 930, 1000 is within 10 percent; web rpo earlier [600, 610, 620, 600, 640] median 610; confidence earlier [90, 91, 92, 80, 85] median 90, lower is worse.",
+  "scoreVersion": "2.0",
+  "window": 10,
+  "minDrills": 3,
+  "tolerancePercent": 10,
+  "rowCount": 6,
+  "otherVersions": [ { "version": "1.0", "count": 3 } ],
+  "ignoredRows": 0,
+  "unreadable": 0,
+  "series": [
+    { "workload": "db", "metric": "rto", "count": 6, "latest": 1000, "median": 930, "earlier": 5, "missedCount": 0, "unknownCount": 0, "direction": "stable" },
+    { "workload": "drill", "metric": "confidence", "count": 6, "latest": 70, "median": 90, "earlier": 5, "missedCount": 0, "unknownCount": 0, "direction": "worsening" },
+    { "workload": "web", "metric": "rpo", "count": 6, "latest": 1200, "median": 610, "earlier": 5, "missedCount": 1, "unknownCount": 0, "direction": "worsening" },
+    { "workload": "web", "metric": "rto", "count": 6, "latest": 2600, "median": 1775, "earlier": 4, "missedCount": 2, "unknownCount": 1, "direction": "worsening" }
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "value": [
+    {
+      "id": "/subscriptions/<guid-1>/resourceGroups/<name-3>/providers/Microsoft.KeyVault/vaults/<name-34>/providers/Microsoft.Advisor/recommendations/<guid-24>",
+      "name": "<guid-24>",
+      "type": "Microsoft.Advisor/recommendations",
+      "properties": {
+        "category": "HighAvailability",
+        "impact": "High",
+        "impactedField": "Microsoft.KeyVault/vaults",
+        "impactedValue": "<name-34>",
+        "lastUpdated": "2026-11-10T08:20:10.0000000Z",
+        "recommendationTypeId": "<guid-44>",
+        "resourceMetadata": {
+          "resourceId": "/subscriptions/<guid-1>/resourceGroups/<name-3>/providers/Microsoft.KeyVault/vaults/<name-34>"
+        },
+        "shortDescription": {
+          "problem": "Enable soft delete protection on the key vault",
+          "solution": "Turn the protection on in the vault settings"
+        },
+        "extendedProperties": {
+          "maturityLevel": "GA",
+          "recommendationOfferingId": "<guid-54>",
+          "recommendationSubCategory": "Data protection"
+        }
+      }
+    },
+    {
+      "id": "/subscriptions/<guid-1>/resourceGroups/<name-3>/providers/Microsoft.Compute/disks/<name-35>/providers/Microsoft.Advisor/recommendations/<guid-25>",
+      "name": "<guid-25>",
+      "type": "Microsoft.Advisor/recommendations",
+      "properties": {
+        "category": "HighAvailability",
+        "impact": "Medium",
+        "impactedField": "",
+        "impactedValue": "<name-35>",
+        "lastUpdated": "2026-11-10T08:21:33.0000000Z",
+        "recommendationTypeId": "<guid-45>",
+        "resourceMetadata": {
+          "resourceId": "/subscriptions/<guid-1>/resourceGroups/<name-3>/providers/Microsoft.Compute/disks/<name-35>"
+        },
+        "shortDescription": {
+          "problem": "Review the backup configuration of the resource",
+          "solution": "Attach the resource to a backup policy"
+        },
+        "extendedProperties": {
+          "maturityLevel": "GA",
+          "recommendationOfferingId": "<guid-55>",
+          "recommendationSubCategory": "Backup"
+        }
+      }
+    },
+    {
+      "id": "/subscriptions/<guid-1>/providers/Microsoft.Advisor/recommendations/<guid-26>",
+      "name": "<guid-26>",
+      "type": "Microsoft.Advisor/recommendations",
+      "properties": {
+        "category": "Security",
+        "impact": "High",
+        "impactedField": "Microsoft.Compute/virtualMachines",
+        "impactedValue": "<name-31>",
+        "lastUpdated": "2026-11-10T08:22:01.0000000Z",
+        "recommendationTypeId": "<guid-46>",
+        "resourceMetadata": {
+          "resourceId": "/subscriptions/<guid-1>/resourceGroups/<name-3>/providers/Microsoft.Compute/virtualMachines/<name-31>"
+        },
+        "shortDescription": {
+          "problem": "Restrict the management ports of the virtual machine",
+          "solution": "Close the ports that are open to the internet"
+        },
+        "extendedProperties": {
+          "maturityLevel": "GA",
+          "recommendationOfferingId": "<guid-56>",
+          "recommendationSubCategory": "Network access"
+        }
+      }
+    }
+  ]
+}

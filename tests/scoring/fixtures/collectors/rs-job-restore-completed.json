@@ -1,0 +1,18 @@
+{
+  "id": "/subscriptions/<guid-1>/resourceGroups/<name-3>/providers/Microsoft.RecoveryServices/vaults/<name-4>/backupJobs/<guid-21>",
+  "name": "<guid-21>",
+  "properties": {
+    "activityId": "<guid-22>",
+    "backupManagementType": "AzureIaasVM",
+    "containerName": "iaasvmcontainerv2;<name-3>;<name-11>",
+    "duration": "PT12M30.5S",
+    "endTime": "2026-11-03T15:42:35.6234567Z",
+    "entityFriendlyName": "<name-11>",
+    "jobType": "AzureIaaSVMJob",
+    "operation": "Restore",
+    "startTime": "2026-11-03T15:30:05.1234567Z",
+    "status": "Completed",
+    "virtualMachineVersion": "Compute"
+  },
+  "type": "Microsoft.RecoveryServices/vaults/backupJobs"
+}

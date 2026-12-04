@@ -1,0 +1,25 @@
+{
+  "schema": "forge-benchmark-summary/1",
+  "assessedAt": "2026-10-28T09:30:00Z",
+  "source": "customer export",
+  "items": [
+    {
+      "id": "<guid-16>",
+      "title": "Use zone redundancy for the production database",
+      "impact": "high",
+      "status": "not-assessed"
+    },
+    {
+      "id": "<guid-17>",
+      "title": "Test the failover of the primary region at least once a year",
+      "impact": "medium",
+      "status": "not-assessed"
+    },
+    {
+      "id": "<guid-18>",
+      "title": "Document the recovery runbook",
+      "impact": "low",
+      "status": "not-assessed"
+    }
+  ]
+}

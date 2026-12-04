@@ -1,0 +1,58 @@
+{
+  "value": [
+    {
+      "id": "/subscriptions/<guid-1>/resourceGroups/<name-3>/providers/Microsoft.RecoveryServices/vaults/<name-4>/backupJobs/<guid-21>",
+      "name": "<guid-21>",
+      "properties": {
+        "activityId": "<guid-22>",
+        "backupManagementType": "AzureIaasVM",
+        "containerName": "iaasvmcontainerv2;<name-3>;<name-11>",
+        "duration": "PT12M30.5S",
+        "endTime": "2026-11-03T15:42:35.6234567Z",
+        "entityFriendlyName": "<name-11>",
+        "jobType": "AzureIaaSVMJob",
+        "operation": "Restore",
+        "startTime": "2026-11-03T15:30:05.1234567Z",
+        "status": "Completed",
+        "virtualMachineVersion": "Compute"
+      },
+      "type": "Microsoft.RecoveryServices/vaults/backupJobs"
+    },
+    {
+      "id": "/subscriptions/<guid-1>/resourceGroups/<name-3>/providers/Microsoft.RecoveryServices/vaults/<name-4>/backupJobs/<guid-23>",
+      "name": "<guid-23>",
+      "properties": {
+        "activityId": "<guid-24>",
+        "backupManagementType": "AzureIaasVM",
+        "containerName": "iaasvmcontainerv2;<name-3>;<name-12>",
+        "duration": "PT9M0S",
+        "endTime": "2026-11-03T15:39:10.0000000Z",
+        "entityFriendlyName": "<name-12>",
+        "jobType": "AzureIaaSVMJob",
+        "operation": "Restore",
+        "startTime": "2026-11-03T15:30:10.0000000Z",
+        "status": "Completed",
+        "virtualMachineVersion": "Compute"
+      },
+      "type": "Microsoft.RecoveryServices/vaults/backupJobs"
+    },
+    {
+      "id": "/subscriptions/<guid-1>/resourceGroups/<name-3>/providers/Microsoft.RecoveryServices/vaults/<name-4>/backupJobs/<guid-8>",
+      "name": "<guid-8>",
+      "properties": {
+        "activityId": "<guid-9>",
+        "backupManagementType": "AzureIaasVM",
+        "containerName": "iaasvmcontainerv2;<name-3>;<name-11>",
+        "duration": "PT41M12.2284175S",
+        "endTime": "2026-11-03T14:50:27.5253219Z",
+        "entityFriendlyName": "<name-11>",
+        "jobType": "AzureIaaSVMJob",
+        "operation": "Backup",
+        "startTime": "2026-11-03T14:09:15.2969044Z",
+        "status": "Completed",
+        "virtualMachineVersion": "Compute"
+      },
+      "type": "Microsoft.RecoveryServices/vaults/backupJobs"
+    }
+  ]
+}

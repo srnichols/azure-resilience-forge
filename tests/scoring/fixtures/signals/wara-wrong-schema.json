@@ -1,0 +1,13 @@
+{
+  "schema": "forge-benchmark-summary/2",
+  "assessedAt": "2026-10-28T09:30:00Z",
+  "source": "customer export",
+  "items": [
+    {
+      "id": "<guid-11>",
+      "title": "Use zone redundancy for the production database",
+      "impact": "high",
+      "status": "non-compliant"
+    }
+  ]
+}
