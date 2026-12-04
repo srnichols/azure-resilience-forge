@@ -39,7 +39,7 @@ BeforeDiscovery {
         @{ Name = 'dashes inside'; Value = 'a-b-c' }
         @{ Name = 'a trailing dash'; Value = 'drill-' }
         @{ Name = '40 characters'; Value = ('a' * 40) }
-        @{ Name = 'a spike id'; Value = 'spike-13a-20261020' }
+        @{ Name = 'a spike id'; Value = 'spike-run-20261020' }
     )
     $script:BadTtlCases = @(
         @{ Name = '0'; Value = 0 }
@@ -77,7 +77,7 @@ BeforeDiscovery {
         @{ Name = 'a non-hex suffix'; Value = 'dr-20261020-0a1b2c3g' }
         @{ Name = 'an empty id'; Value = '' }
         @{ Name = 'a null id'; Value = $null }
-        @{ Name = 'a spike id'; Value = 'spike-13a-20261020' }
+        @{ Name = 'a spike id'; Value = 'spike-run-20261020' }
         @{ Name = 'a zero-width space at the end'; Value = ('dr-20261020-0a1b2c3d' + $zeroWidth) }
         @{ Name = 'a soft hyphen inside'; Value = ('dr-2026' + $softHyphen + '1020-0a1b2c3d') }
         @{ Name = 'a full-width digit'; Value = ('dr-2026102' + [string][char]0xFF10 + '-0a1b2c3d') }

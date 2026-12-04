@@ -33,11 +33,11 @@ BeforeAll {
     }
     $script:Now = [datetime]::new(2026, 10, 20, 12, 0, 0, [System.DateTimeKind]::Utc)
 
-    $global:X14B3ExportFixture = @{}
+    $global:XEvidenceExportFixture = @{}
     foreach ($fixtureFile in @(Get-ChildItem -LiteralPath $script:FixtureRoot -Filter '*.json')) {
-        $global:X14B3ExportFixture[$fixtureFile.Name] = ConvertFrom-Json -InputObject ([System.IO.File]::ReadAllText($fixtureFile.FullName)) -Depth 20
+        $global:XEvidenceExportFixture[$fixtureFile.Name] = ConvertFrom-Json -InputObject ([System.IO.File]::ReadAllText($fixtureFile.FullName)) -Depth 20
     }
-    $global:X14B3SelectedExportFixture = $null
+    $global:XEvidenceSelectedExportFixture = $null
 
     function Get-ThrownError {
         [CmdletBinding()]
@@ -55,7 +55,7 @@ BeforeAll {
 }
 
 AfterAll {
-    Remove-Variable -Name X14B3ExportFixture, X14B3SelectedExportFixture -Scope Global -ErrorAction SilentlyContinue
+    Remove-Variable -Name XEvidenceExportFixture, XEvidenceSelectedExportFixture -Scope Global -ErrorAction SilentlyContinue
     Remove-ModuleLoadedSince -Before $script:ModulesBefore -RepoRoot $script:RepoRoot
 }
 
@@ -77,20 +77,20 @@ Describe 'Get-EvidenceExportState: export rule' {
     }
 
     It 'returns missing for <Label>' -ForEach $script:MissingRuleCase {
-        $global:X14B3SelectedExportFixture = $global:X14B3ExportFixture[$File]
+        $global:XEvidenceSelectedExportFixture = $global:XEvidenceExportFixture[$File]
         Mock -ModuleName EvidenceExport -CommandName Invoke-ScanAzRest -ParameterFilter {
             $Uri -match '/dataExports\?'
-        } { $global:X14B3SelectedExportFixture }
+        } { $global:XEvidenceSelectedExportFixture }
         $state = Get-EvidenceExportState -Context $script:Context -Account $Account -SupportedTable @('BCDRValidationResult_CL') -NowUtc $script:Now
         $state.state | Should -BeExactly 'missing'
         $state.reason | Should -BeExactly $Reason
     }
 
     It 'uses the documented Forge result table when no -SupportedTable is given: a recorded list is not the source of the default' {
-        $global:X14B3SelectedExportFixture = $global:X14B3ExportFixture['rule-valid.json']
+        $global:XEvidenceSelectedExportFixture = $global:XEvidenceExportFixture['rule-valid.json']
         Mock -ModuleName EvidenceExport -CommandName Invoke-ScanAzRest -ParameterFilter {
             $Uri -match '/dataExports\?'
-        } { $global:X14B3SelectedExportFixture }
+        } { $global:XEvidenceSelectedExportFixture }
         Mock -ModuleName EvidenceExport -CommandName Get-EvidenceContainerList {
             [pscustomobject]@{ Items = @([pscustomobject]@{ Account = 'stevidence0001'; Name = 'am-BCDRValidationResult_CL'; LastModified = '2026-10-20T11:00:00Z' }); Truncated = $false }
         }
@@ -106,10 +106,10 @@ Describe 'Get-EvidenceExportState: export rule' {
         @{ File = 'rule-unsupported-table.json'; Explicit = $false; Label = 'a table outside the default list' }
         @{ File = 'rule-valid.json'; Explicit = $true; Label = 'an explicit empty list' }
     ) {
-        $global:X14B3SelectedExportFixture = $global:X14B3ExportFixture[$File]
+        $global:XEvidenceSelectedExportFixture = $global:XEvidenceExportFixture[$File]
         Mock -ModuleName EvidenceExport -CommandName Invoke-ScanAzRest -ParameterFilter {
             $Uri -match '/dataExports\?'
-        } { $global:X14B3SelectedExportFixture }
+        } { $global:XEvidenceSelectedExportFixture }
         $state = if ($Explicit) { Get-EvidenceExportState -Context $script:Context -Account 'stevidence0001' -SupportedTable @() -NowUtc $script:Now }
         else { Get-EvidenceExportState -Context $script:Context -Account 'stevidence0001' -NowUtc $script:Now }
         $state.state | Should -BeExactly 'missing' -Because $Label
@@ -117,10 +117,10 @@ Describe 'Get-EvidenceExportState: export rule' {
     }
 
     It 'makes the data-export read through Invoke-ScanAzRest with the pinned API version' {
-        $global:X14B3SelectedExportFixture = $global:X14B3ExportFixture['rule-valid.json']
+        $global:XEvidenceSelectedExportFixture = $global:XEvidenceExportFixture['rule-valid.json']
         Mock -ModuleName EvidenceExport -CommandName Invoke-ScanAzRest -ParameterFilter {
             $Method -ceq 'GET' -and $Uri -match '/dataExports\?api-version=2026-03-01$'
-        } { $global:X14B3SelectedExportFixture }
+        } { $global:XEvidenceSelectedExportFixture }
         Mock -ModuleName EvidenceExport -CommandName Get-EvidenceContainerList { [pscustomobject]@{ Items = @(); Truncated = $false } }
         $null = Get-EvidenceExportState -Context $script:Context -Account 'stevidence0001' -SupportedTable @('BCDRValidationResult_CL') -Observation 'blob-list' -NowUtc $script:Now
         Should -Invoke -ModuleName EvidenceExport -CommandName Invoke-ScanAzRest -Times 1 -Exactly -ParameterFilter {
@@ -133,16 +133,16 @@ Describe 'Get-EvidenceExportState: observation channels' {
     BeforeEach {
         Mock -ModuleName EvidenceExport -CommandName Invoke-ScanAzRest { throw 'unexpected Azure REST call' }
         Mock -ModuleName EvidenceExport -CommandName Invoke-ScanAzRest -ParameterFilter { $Uri -match '/dataExports\?' } {
-            $global:X14B3ExportFixture['rule-valid.json']
+            $global:XEvidenceExportFixture['rule-valid.json']
         }
         Mock -ModuleName EvidenceExport -CommandName Get-EvidenceContainerList { throw 'unexpected container list call' }
         Mock -ModuleName EvidenceExport -CommandName Get-EvidenceBlobList { throw 'unexpected blob list call' }
     }
 
     It 'verifies a metrics observation with positive records and zero failures' {
-        $global:X14B3SelectedExportFixture = $global:X14B3ExportFixture['metrics-observed.json']
+        $global:XEvidenceSelectedExportFixture = $global:XEvidenceExportFixture['metrics-observed.json']
         Mock -ModuleName EvidenceExport -CommandName Invoke-ScanAzRest -ParameterFilter { $Uri -match '/providers/microsoft\.insights/metrics\?' } {
-            $global:X14B3SelectedExportFixture
+            $global:XEvidenceSelectedExportFixture
         }
         $state = Get-EvidenceExportState -Context $script:Context -Account 'stevidence0001' -SupportedTable @('BCDRValidationResult_CL') -Observation 'metrics' -LookbackMinutes 120 -NowUtc $script:Now
         $state.state | Should -BeExactly 'verified'
@@ -152,9 +152,9 @@ Describe 'Get-EvidenceExportState: observation channels' {
     }
 
     It 'returns missing with the pinned reason when no metrics observation exists' {
-        $global:X14B3SelectedExportFixture = $global:X14B3ExportFixture['metrics-empty.json']
+        $global:XEvidenceSelectedExportFixture = $global:XEvidenceExportFixture['metrics-empty.json']
         Mock -ModuleName EvidenceExport -CommandName Invoke-ScanAzRest -ParameterFilter { $Uri -match '/providers/microsoft\.insights/metrics\?' } {
-            $global:X14B3SelectedExportFixture
+            $global:XEvidenceSelectedExportFixture
         }
         $state = Get-EvidenceExportState -Context $script:Context -Account 'stevidence0001' -SupportedTable @('BCDRValidationResult_CL') -Observation 'metrics' -LookbackMinutes 120 -NowUtc $script:Now
         $state.state | Should -BeExactly 'missing'
@@ -190,13 +190,13 @@ Describe 'Get-EvidenceExportState: observation channels' {
         @{ Label = 'a list was cut but a recent blob was seen'; ContainersCut = $false; BlobsCut = $true; Recent = $true; Expected = 'verified'; ExpectedReason = '' }
         @{ Label = 'nothing was cut and nothing was seen'; ContainersCut = $false; BlobsCut = $false; Recent = $false; Expected = 'missing'; ExpectedReason = 'no export observed' }
     ) {
-        $global:X14B3SelectedExportFixture = [pscustomobject]@{ ContainersCut = $ContainersCut; BlobsCut = $BlobsCut; Recent = $Recent }
+        $global:XEvidenceSelectedExportFixture = [pscustomobject]@{ ContainersCut = $ContainersCut; BlobsCut = $BlobsCut; Recent = $Recent }
         Mock -ModuleName EvidenceExport -CommandName Get-EvidenceContainerList {
-            [pscustomobject]@{ Items = @([pscustomobject]@{ Account = 'stevidence0001'; Name = 'am-BCDRValidationResult_CL'; LastModified = '2026-10-20T11:00:00Z' }); Truncated = [bool]$global:X14B3SelectedExportFixture.ContainersCut }
+            [pscustomobject]@{ Items = @([pscustomobject]@{ Account = 'stevidence0001'; Name = 'am-BCDRValidationResult_CL'; LastModified = '2026-10-20T11:00:00Z' }); Truncated = [bool]$global:XEvidenceSelectedExportFixture.ContainersCut }
         }
         Mock -ModuleName EvidenceExport -CommandName Get-EvidenceBlobList {
-            $modified = if ($global:X14B3SelectedExportFixture.Recent) { '2026-10-20T11:05:00Z' } else { '2026-10-19T01:00:00Z' }
-            [pscustomobject]@{ Items = @([pscustomobject]@{ Account = 'stevidence0001'; Container = 'am-BCDRValidationResult_CL'; Name = 'row.json'; Length = 100; LastModified = $modified }); Truncated = [bool]$global:X14B3SelectedExportFixture.BlobsCut }
+            $modified = if ($global:XEvidenceSelectedExportFixture.Recent) { '2026-10-20T11:05:00Z' } else { '2026-10-19T01:00:00Z' }
+            [pscustomobject]@{ Items = @([pscustomobject]@{ Account = 'stevidence0001'; Container = 'am-BCDRValidationResult_CL'; Name = 'row.json'; Length = 100; LastModified = $modified }); Truncated = [bool]$global:XEvidenceSelectedExportFixture.BlobsCut }
         }
         $observed = Get-EvidenceExportState -Context $script:Context -Account 'stevidence0001' -SupportedTable @('BCDRValidationResult_CL') -Observation 'blob-list' -LookbackMinutes 120 -NowUtc $script:Now
         $observed.state | Should -BeExactly $Expected
@@ -321,10 +321,10 @@ Describe 'evidence-export product defaults: nothing mocked but the Azure seams a
         $script:DefaultArtifacts = Join-Path $TestDrive ([guid]::NewGuid().ToString('N'))
         [void][System.IO.Directory]::CreateDirectory($script:DefaultArtifacts)
         $script:DefaultContext = [pscustomobject]@{ WorkspaceResourceId = $script:Context.WorkspaceResourceId; ArtifactsDir = $script:DefaultArtifacts; DeadlineUtc = $script:Context.DeadlineUtc }
-        $global:X14B3SelectedExportFixture = $global:X14B3ExportFixture['rule-valid.json']
+        $global:XEvidenceSelectedExportFixture = $global:XEvidenceExportFixture['rule-valid.json']
         Mock -ModuleName EvidenceExport -CommandName Get-EvidenceExportNow { $script:Now }
         Mock -ModuleName EvidenceExport -CommandName Invoke-ScanAzRest { throw 'unexpected Azure REST call' }
-        Mock -ModuleName EvidenceExport -CommandName Invoke-ScanAzRest -ParameterFilter { $Uri -match '/dataExports\?' } { $global:X14B3SelectedExportFixture }
+        Mock -ModuleName EvidenceExport -CommandName Invoke-ScanAzRest -ParameterFilter { $Uri -match '/dataExports\?' } { $global:XEvidenceSelectedExportFixture }
         Mock -ModuleName EvidenceStore -CommandName Invoke-EvidenceAz { throw 'unexpected evidence az call' }
         Mock -ModuleName EvidenceStore -CommandName Invoke-EvidenceAz -ParameterFilter {
             (($ArgumentList | Select-Object -First 3) -join ' ') -ceq 'storage container list'
@@ -353,7 +353,7 @@ Describe 'evidence-export product defaults: nothing mocked but the Azure seams a
     }
 
     It 'is not verified for a rule that names a table outside the default list, and says why' {
-        $global:X14B3SelectedExportFixture = $global:X14B3ExportFixture['rule-unsupported-table.json']
+        $global:XEvidenceSelectedExportFixture = $global:XEvidenceExportFixture['rule-unsupported-table.json']
         $result = Invoke-EvidenceExport -Context $script:DefaultContext -Options @{ account = 'stevidence0001' }
         $result.coverage.state | Should -BeExactly 'unavailable'
         $result.coverage.reason | Should -BeExactly 'export-missing'

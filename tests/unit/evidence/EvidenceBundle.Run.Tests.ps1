@@ -79,7 +79,7 @@ BeforeAll {
     Import-Module (Join-Path $script:LibDir 'StageModule.Common.psm1')
     Import-Module (Join-Path $script:LibDir 'EvidenceBundle.psm1')
     $script:Utf8 = [System.Text.UTF8Encoding]::new($false)
-    $script:Temp = Join-Path ([System.IO.Path]::GetTempPath()) ('x14b2-run-' + [guid]::NewGuid().ToString('N'))
+    $script:Temp = Join-Path ([System.IO.Path]::GetTempPath()) ('evidence-run-' + [guid]::NewGuid().ToString('N'))
     [void][System.IO.Directory]::CreateDirectory($script:Temp)
     $script:Marker = 'zz-marker-7f3a'
 

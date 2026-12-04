@@ -49,7 +49,7 @@ BeforeAll {
     Import-Module (Join-Path $script:LibDir 'StageModule.Common.psm1')
     Import-Module $script:ModulePath
     $script:Utf8 = [System.Text.UTF8Encoding]::new($false)
-    $script:Temp = Join-Path ([System.IO.Path]::GetTempPath()) ('x14b2-module-' + [guid]::NewGuid().ToString('N'))
+    $script:Temp = Join-Path ([System.IO.Path]::GetTempPath()) ('evidence-module-' + [guid]::NewGuid().ToString('N'))
     [void][System.IO.Directory]::CreateDirectory($script:Temp)
     $script:Marker = 'zz-marker-7f3a'
 
@@ -251,14 +251,14 @@ Describe 'Invoke-EvidenceBundle: the result of the module' {
 
     It 'reads the clock in one place only, for the times of the result, and a completion before the start is the start' {
         $case = Get-FolderCase
-        $env:X14B_NOW = '0'
+        $env:EVIDENCE_NOW = '0'
         Mock -ModuleName EvidenceBundle -CommandName Get-EvidenceBundleNow -MockWith {
-            $call = [int]$env:X14B_NOW
-            $env:X14B_NOW = [string]($call + 1)
+            $call = [int]$env:EVIDENCE_NOW
+            $env:EVIDENCE_NOW = [string]($call + 1)
             if ($call -eq 0) { [datetime]::new(2026, 10, 20, 12, 0, 0, [System.DateTimeKind]::Utc) } else { [datetime]::new(2026, 10, 20, 11, 0, 0, [System.DateTimeKind]::Utc) }
         }
         try { $result = Invoke-EvidenceBundle -Context $case.Context }
-        finally { Remove-Item -LiteralPath Env:\X14B_NOW -ErrorAction SilentlyContinue }
+        finally { Remove-Item -LiteralPath Env:\EVIDENCE_NOW -ErrorAction SilentlyContinue }
         $result.startedAt | Should -BeLike '2026-10-20T12:00:00*Z'
         $result.completedAt | Should -BeLike '2026-10-20T12:00:00*Z'
         $result.durationMs | Should -Be 0
