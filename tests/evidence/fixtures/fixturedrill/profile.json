@@ -1,0 +1,12 @@
+{
+  "evidence-export": { "enabled": true, "mode": "advisory", "required": false, "options": { "account": "stevidence0001", "observation": "blob-list", "lookbackMinutes": 120, "ruleName": "forge-evidence-export" } },
+  "compliance-mapper": { "enabled": true, "mode": "advisory", "required": false },
+  "oscal-exporter": { "enabled": true, "mode": "advisory", "required": false },
+  "cloudevents-emitter": { "enabled": true, "mode": "advisory", "required": false },
+  "otel-spans": { "enabled": true, "mode": "advisory", "required": false },
+  "auditor-report": { "enabled": true, "mode": "advisory", "required": false },
+  "evidence-bundle": { "enabled": true, "mode": "advisory", "required": false },
+  "report-signer": { "enabled": true, "mode": "advisory", "required": false, "options": { "key": { "vaultName": "kv-fixture", "keyName": "evidence", "keyVersion": "fixture" }, "engine": "native" } },
+  "ledger-anchor": { "enabled": true, "mode": "advisory", "required": false, "options": { "ledger": { "name": "cl-fixture-ledger", "collectionId": "fixture-pack", "ledgerUri": "https://fixture.invalid/", "identityServiceUri": "https://fixture.invalid/ledgerIdentity/cl-fixture-ledger", "ledgerType": "Public" }, "settleSeconds": 0, "timeoutSeconds": 1 } },
+  "retention-manager": { "enabled": true, "mode": "advisory", "required": false, "options": { "account": "stevidence0001", "container": "evidence-bundles" } }
+}
