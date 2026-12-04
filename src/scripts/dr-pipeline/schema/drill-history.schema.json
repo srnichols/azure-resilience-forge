@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/srnichols/azure-resilience-forge/main/src/scripts/dr-pipeline/schema/drill-history.schema.json",
+  "title": "Drill history record",
+  "description": "One finished drill as the recoverability inventory reads it, from the file named by Options.drillHistoryPath or from a row of BCDRValidationResult_CL. A record is attributable to protected items only when restored[] names an item key (protectedItemId, recoveryPointId or sourceResourceId); a workspace row has no restored[] and is never attributable. The record is closed and holds identifiers, a UTC time, one of four outcomes and Azure resource ids: no free text, so nothing in it can carry a name, a secret or backup content. No producer writes this record yet (the azure-backup-restore group adds no item key to any telemetry); the schema is the contract that a producer follows.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["runId", "completedAt", "outcome", "cellId"],
+  "properties": {
+    "runId": {
+      "$ref": "#/$defs/identifier",
+      "description": "The drill run id (ValidationId in the workspace table)."
+    },
+    "completedAt": {
+      "$ref": "#/$defs/utcTimestamp",
+      "description": "When the drill finished, in UTC."
+    },
+    "outcome": {
+      "enum": ["pass", "partial", "fail", "error"],
+      "description": "overallResult of the drill. All four count as a drill of the items restored; only fail and error raise last-drill-failed."
+    },
+    "cellId": {
+      "$ref": "#/$defs/identifier",
+      "description": "The CELL that ran the drill."
+    },
+    "scheduleTarget": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,31}(?![\\s\\S])",
+      "description": "The schedule that the drill was started for, for example weekly, monthly or quarterly."
+    },
+    "restored": {
+      "type": "array",
+      "maxItems": 1000,
+      "description": "What the drill restored. Absent for a record that names no item (every workspace row); an empty list means nothing was restored. An entry names an item by protectedItemId, by a recoveryPointId that begins with the item id, or by the sourceResourceId of the protected resource; an entry with none of the three names no item.",
+      "items": { "$ref": "#/$defs/restoredEntry" }
+    }
+  },
+  "$defs": {
+    "identifier": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}(?![\\s\\S])",
+      "allOf": [
+        { "not": { "pattern": "eyJ[A-Za-z0-9_-]{8,}\\.[A-Za-z0-9_-]{8,}", "description": "The shape of a signed token." } },
+        { "not": { "pattern": "[A-Za-z0-9]{40,}", "description": "An unbroken run of 40 or more letters and digits is the shape of a key or a hash, not of an id." } }
+      ]
+    },
+    "utcTimestamp": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,7})?Z(?![\\s\\S])"
+    },
+    "resourceId": {
+      "type": "string",
+      "pattern": "^/subscriptions/[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}/[A-Za-z0-9._;()/-]{1,1500}(?![\\s\\S])",
+      "not": { "pattern": "eyJ[A-Za-z0-9_-]{8,}\\.[A-Za-z0-9_-]{8,}", "description": "The shape of a signed token." },
+      "description": "An Azure resource id: a path and nothing else, so no query string, no signature and no key can ride in it."
+    },
+    "restoredEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "protectedItemId": { "$ref": "#/$defs/resourceId", "description": "The resource id of the protected item or backup instance that was restored." },
+        "sourceResourceId": { "$ref": "#/$defs/resourceId", "description": "The resource id of the protected resource (for example the VM)." },
+        "recoveryPointId": { "$ref": "#/$defs/resourceId", "description": "The resource id of the recovery point; it begins with the id of its protected item." },
+        "vaultId": { "$ref": "#/$defs/resourceId", "description": "The vault that held the recovery point. It names no item and never makes an entry attributable." }
+      }
+    }
+  }
+}

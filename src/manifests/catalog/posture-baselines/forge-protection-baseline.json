@@ -1,0 +1,131 @@
+{
+  "id": "forge-protection-baseline",
+  "version": "1.0.0",
+  "description": "The default baseline of the protection posture reader: the severity of each posture check when it fails, and the text that tells the operator what to change. The reader never changes a setting; the customer applies a remediation through Azure Policy or Bicep, after a what-if.",
+  "settings": {
+    "minimumSoftDeleteRetentionDays": 14,
+    "requireCustomerManagedKey": false
+  },
+  "checks": {
+    "vault-immutability.state": {
+      "severity": "high",
+      "title": "The vault immutability is not turned on and locked",
+      "remediation": "Turn on immutability for the vault and lock it once the retention is settled, so that recovery points cannot be shortened or deleted early. See immutable vaults for Azure Backup: https://learn.microsoft.com/en-us/azure/backup/backup-azure-immutable-vault-concept",
+      "severityByDetail": { "Disabled": "high", "Unlocked": "medium" }
+    },
+    "vault-immutability.duration": {
+      "severity": "medium",
+      "title": "The immutability duration is shorter than the longest backup retention",
+      "remediation": "Set the immutability period of the vault to at least the longest retention of its backup policies. See immutable vaults for Azure Backup: https://learn.microsoft.com/en-us/azure/backup/backup-azure-immutable-vault-concept",
+      "severityByDetail": { "not-evaluated": "info" }
+    },
+    "vault-resource-guard.association": {
+      "severity": "high",
+      "title": "The vault is not protected by a Resource Guard",
+      "remediation": "Associate the vault with a Resource Guard, so that a critical operation on the backup data needs a second approval (multi-user authorization). See multi-user authorization for Azure Backup: https://learn.microsoft.com/en-us/azure/backup/multi-user-authorization-concept"
+    },
+    "vault-resource-guard.isolation": {
+      "severity": "medium",
+      "title": "The Resource Guard is not isolated from the vault",
+      "remediation": "Keep the Resource Guard in another subscription than the vault, owned by another team or tenant, so that the owner of the vault cannot approve their own change. See multi-user authorization for Azure Backup: https://learn.microsoft.com/en-us/azure/backup/multi-user-authorization-concept",
+      "severityByDetail": { "same-subscription": "medium", "unknown": "info" }
+    },
+    "vault-soft-delete.state": {
+      "severity": "high",
+      "title": "Soft delete is not always on for the vault",
+      "remediation": "Turn on enhanced soft delete for the vault and make it always-on, so that deleted backup data stays recoverable and the setting cannot be turned off. See enhanced soft delete for Azure Backup: https://learn.microsoft.com/en-us/azure/backup/backup-azure-enhanced-soft-delete-about",
+      "severityByDetail": { "Off": "high", "On": "low" }
+    },
+    "vault-soft-delete.retention": {
+      "severity": "low",
+      "title": "The soft delete retention is below the baseline minimum",
+      "remediation": "Raise the soft delete retention period of the vault to at least the minimum of the baseline. See enhanced soft delete for Azure Backup: https://learn.microsoft.com/en-us/azure/backup/backup-azure-enhanced-soft-delete-about"
+    },
+    "vault-network.restore-path": {
+      "severity": "high",
+      "title": "Restores can fail: public access is denied and no private endpoint is approved",
+      "remediation": "Approve a private endpoint for the vault, or allow public network access, before a restore is needed: with public access denied and no private endpoint, restores fail for every workload except virtual machines, and item-level recovery of a virtual machine fails too. See private endpoints for Azure Backup: https://learn.microsoft.com/en-us/azure/backup/private-endpoints",
+      "severityByDetail": { "non-vm-item": "high", "vm-items-only": "low" }
+    },
+    "vault-network.public-access": {
+      "severity": "low",
+      "title": "The vault accepts traffic from the public network",
+      "remediation": "Deny public network access for the vault once its private endpoints are approved. See private endpoints for Azure Backup: https://learn.microsoft.com/en-us/azure/backup/private-endpoints"
+    },
+    "vault-cmk.key-choice": {
+      "severity": "medium",
+      "title": "The vault uses a platform-managed key where the baseline requires a customer-managed key",
+      "remediation": "Encrypt the vault with a customer-managed key that is kept in Azure Key Vault. See encryption of backup data with customer-managed keys: https://learn.microsoft.com/en-us/azure/backup/encryption-at-rest-with-cmk"
+    },
+    "vault-cmk.key-vault-protection": {
+      "severity": "high",
+      "title": "The key vault of the vault key has no soft delete or purge protection",
+      "remediation": "Turn on soft delete and purge protection for the key vault that holds the encryption key of the vault. See encryption of backup data with customer-managed keys: https://learn.microsoft.com/en-us/azure/backup/encryption-at-rest-with-cmk"
+    },
+    "restore-readiness.cross-region": {
+      "severity": "high",
+      "title": "Cross Region Restore is not ready for the region of the twin",
+      "remediation": "Use geo-redundant storage for the vault and turn on Cross Region Restore, so that a restore can target the paired region. See Recovery Services vaults: https://learn.microsoft.com/en-us/azure/backup/backup-create-recovery-services-vault"
+    },
+    "restore-readiness.cross-subscription": {
+      "severity": "high",
+      "title": "A restore into another subscription is not ready",
+      "remediation": "Enable Cross Subscription Restore on the vault, so that a vault-tier recovery point can be restored into another subscription of the tenant; a vault that has it permanently disabled cannot enable it again. A legacy recovery point of a VM that used unmanaged disks and an ADE-encrypted VM cannot be restored into another subscription, so restore such a VM in its own subscription. See Recovery Services vaults: https://learn.microsoft.com/en-us/azure/backup/backup-create-recovery-services-vault"
+    },
+    "restore-readiness.zonal": {
+      "severity": "medium",
+      "title": "A restore of a zone-pinned item is not ready",
+      "remediation": "Use zone-redundant storage or Cross Region Restore for the vault, because a zone-pinned virtual machine restores only from such a vault and never from a snapshot-tier recovery point. See Recovery Services vaults: https://learn.microsoft.com/en-us/azure/backup/backup-create-recovery-services-vault"
+    },
+    "restore-readiness.vault-tier": {
+      "severity": "high",
+      "title": "The item has no vault-tier recovery point",
+      "remediation": "Keep a vault-tier recovery point for the item, because a restore into another subscription or region reads the vault tier and not the snapshot tier. See Recovery Services vaults: https://learn.microsoft.com/en-us/azure/backup/backup-create-recovery-services-vault"
+    },
+    "air-gap-pattern.vault-isolation": {
+      "severity": "medium",
+      "title": "The vault is in the subscription of the workload it protects",
+      "remediation": "Keep the vault in a separate subscription, administered apart from the workload, so that a compromise of the workload cannot reach its backups. See the security baseline of Azure Backup: https://learn.microsoft.com/en-us/azure/backup/secure-by-default"
+    },
+    "air-gap-pattern.guard-isolation": {
+      "severity": "medium",
+      "title": "The Resource Guard sits in the subscription of the vault",
+      "remediation": "Keep the Resource Guard in a subscription that the vault owner does not administer. See multi-user authorization for Azure Backup: https://learn.microsoft.com/en-us/azure/backup/multi-user-authorization-concept"
+    },
+    "air-gap-pattern.drill-isolation": {
+      "severity": "low",
+      "title": "The twin runs in the subscription of the vault",
+      "remediation": "Run the recovery twin in a subscription other than the one that holds the vault, so that a drill cannot touch the backups. See the security baseline of Azure Backup: https://learn.microsoft.com/en-us/azure/backup/secure-by-default"
+    },
+    "air-gap-pattern.evidence-immutability": {
+      "severity": "medium",
+      "title": "The evidence storage has no immutability policy or legal hold",
+      "remediation": "Keep the drill evidence in a storage container with a time-based immutability policy or a legal hold. See immutable storage for Azure Blob Storage: https://learn.microsoft.com/en-us/azure/storage/blobs/immutable-storage-overview"
+    },
+    "recoverability-inventory.unprotected": {
+      "severity": "medium",
+      "title": "An item has no configured backup protection",
+      "remediation": "Configure backup protection for the item, or remove the item from the scope of the drill. See the Azure Backup overview: https://learn.microsoft.com/en-us/azure/backup/backup-overview"
+    },
+    "recoverability-inventory.backup-failing": {
+      "severity": "medium",
+      "title": "The backup of an item is failing",
+      "remediation": "Find the cause of the failed backup jobs of the item and fix it. See monitoring of Azure Backup items and jobs: https://learn.microsoft.com/en-us/azure/backup/backup-azure-monitoring-built-in-monitor"
+    },
+    "recoverability-inventory.never-drilled": {
+      "severity": "medium",
+      "title": "A protected item was never restored in a drill",
+      "remediation": "Include the item in a restore drill, so that its recovery is proven before it is needed. See restoring Azure VMs from a vault: https://learn.microsoft.com/en-us/azure/backup/backup-azure-arm-restore-vms"
+    },
+    "recoverability-inventory.last-drill-failed": {
+      "severity": "medium",
+      "title": "The last drill of an item failed",
+      "remediation": "Read the report of the failed drill, fix the cause and repeat the drill. See restoring Azure VMs from a vault: https://learn.microsoft.com/en-us/azure/backup/backup-azure-arm-restore-vms"
+    },
+    "recoverability-inventory.overdue": {
+      "severity": "low",
+      "title": "The drill of an item is overdue",
+      "remediation": "Schedule the next restore drill of the item within the age that the policy allows. See restoring Azure VMs from a vault: https://learn.microsoft.com/en-us/azure/backup/backup-azure-arm-restore-vms"
+    }
+  }
+}

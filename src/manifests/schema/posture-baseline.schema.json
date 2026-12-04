@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/srnichols/azure-resilience-forge/main/src/manifests/schema/posture-baseline.schema.json",
+  "title": "Posture baseline",
+  "description": "the protection-posture group: a baseline file of the protection posture reader (src/manifests/catalog/posture-baselines/). It holds the settings that two checks compare against and, for each of the 23 checks of the check registry, the severity when the check fails, the title and the remediation text. A check id outside the registry is refused, and so is a baseline that lacks one. A remediation names the Microsoft feature and links its Learn page, and never offers a command that changes a setting. severityByDetail holds the severity of a variant of the check, keyed by the detail that a module passes to New-PostureFinding. Read-PostureBaseline returns id, version, settings and checks.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "version", "settings", "checks"],
+  "properties": {
+    "id": { "$ref": "#/$defs/token" },
+    "version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(?![\\s\\S])" },
+    "description": { "$ref": "#/$defs/safeText" },
+    "settings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["minimumSoftDeleteRetentionDays", "requireCustomerManagedKey"],
+      "properties": {
+        "minimumSoftDeleteRetentionDays": { "type": "integer", "minimum": 1, "maximum": 365 },
+        "requireCustomerManagedKey": { "type": "boolean" }
+      }
+    },
+    "checks": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "vault-immutability.state", "vault-immutability.duration",
+        "vault-resource-guard.association", "vault-resource-guard.isolation",
+        "vault-soft-delete.state", "vault-soft-delete.retention",
+        "vault-network.restore-path", "vault-network.public-access",
+        "vault-cmk.key-choice", "vault-cmk.key-vault-protection",
+        "restore-readiness.cross-region", "restore-readiness.cross-subscription", "restore-readiness.zonal", "restore-readiness.vault-tier",
+        "air-gap-pattern.vault-isolation", "air-gap-pattern.guard-isolation", "air-gap-pattern.drill-isolation", "air-gap-pattern.evidence-immutability",
+        "recoverability-inventory.unprotected", "recoverability-inventory.backup-failing", "recoverability-inventory.never-drilled",
+        "recoverability-inventory.last-drill-failed", "recoverability-inventory.overdue"
+      ],
+      "properties": {
+        "vault-immutability.state": { "$ref": "#/$defs/check" },
+        "vault-immutability.duration": { "$ref": "#/$defs/check" },
+        "vault-resource-guard.association": { "$ref": "#/$defs/check" },
+        "vault-resource-guard.isolation": { "$ref": "#/$defs/check" },
+        "vault-soft-delete.state": { "$ref": "#/$defs/check" },
+        "vault-soft-delete.retention": { "$ref": "#/$defs/check" },
+        "vault-network.restore-path": { "$ref": "#/$defs/check" },
+        "vault-network.public-access": { "$ref": "#/$defs/check" },
+        "vault-cmk.key-choice": { "$ref": "#/$defs/check" },
+        "vault-cmk.key-vault-protection": { "$ref": "#/$defs/check" },
+        "restore-readiness.cross-region": { "$ref": "#/$defs/check" },
+        "restore-readiness.cross-subscription": { "$ref": "#/$defs/check" },
+        "restore-readiness.zonal": { "$ref": "#/$defs/check" },
+        "restore-readiness.vault-tier": { "$ref": "#/$defs/check" },
+        "air-gap-pattern.vault-isolation": { "$ref": "#/$defs/check" },
+        "air-gap-pattern.guard-isolation": { "$ref": "#/$defs/check" },
+        "air-gap-pattern.drill-isolation": { "$ref": "#/$defs/check" },
+        "air-gap-pattern.evidence-immutability": { "$ref": "#/$defs/check" },
+        "recoverability-inventory.unprotected": { "$ref": "#/$defs/check" },
+        "recoverability-inventory.backup-failing": { "$ref": "#/$defs/check" },
+        "recoverability-inventory.never-drilled": { "$ref": "#/$defs/check" },
+        "recoverability-inventory.last-drill-failed": { "$ref": "#/$defs/check" },
+        "recoverability-inventory.overdue": { "$ref": "#/$defs/check" }
+      }
+    }
+  },
+  "$defs": {
+    "token": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,63}(?![\\s\\S])" },
+    "severity": { "enum": ["critical", "high", "medium", "low", "info"] },
+    "safeText": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1000,
+      "description": "Free text. A value that has the shape of a signed token (a JWT), of a SAS signature or of a storage key is refused; the shapes are narrow on purpose, so that a sentence about a token passes.",
+      "not": {
+        "anyOf": [
+          { "pattern": "eyJ[A-Za-z0-9_-]{6,}\\.eyJ[A-Za-z0-9_-]{6,}\\.[A-Za-z0-9_-]*" },
+          { "pattern": "(^|[?&;,\\s])[Ss][Ii][Gg]=[A-Za-z0-9%+/_=-]{16,}" },
+          { "pattern": "([Aa]ccount[Kk]ey|[Ss]hared[Aa]ccess[Kk]ey|[Ss]hared[Aa]ccess[Ss]ignature)=[A-Za-z0-9+/_-]{20,}={0,2}" }
+        ]
+      }
+    },
+    "check": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["severity", "title", "remediation"],
+      "properties": {
+        "severity": { "$ref": "#/$defs/severity" },
+        "title": { "$ref": "#/$defs/safeText" },
+        "remediation": {
+          "allOf": [
+            { "$ref": "#/$defs/safeText" },
+            { "pattern": "https://learn\\.microsoft\\.com/", "description": "The remediation links the Learn page of the feature." }
+          ]
+        },
+        "severityByDetail": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": { "pattern": "^[A-Za-z0-9][A-Za-z0-9-]{0,39}(?![\\s\\S])" },
+          "additionalProperties": { "$ref": "#/$defs/severity" }
+        }
+      }
+    }
+  }
+}
