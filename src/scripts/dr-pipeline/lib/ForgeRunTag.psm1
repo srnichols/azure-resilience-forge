@@ -33,7 +33,9 @@
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
-# Typed errors: one exception class for each name, thrown inside an ErrorRecord whose id is exactly the name.
+# Typed errors: one exception class for each name, thrown inside an ErrorRecord whose id is exactly the name. Each class has a guard and an Add-Type of its own:
+# a guard vouches for the one name it checks, so a class that another script of the process defined first (a test double defines ContainerMetadataNameInvalid
+# alone) must not make this module skip the other one.
 if (-not ('ContainerMetadataNameInvalid' -as [type])) {
     Add-Type -TypeDefinition @'
 public class ContainerMetadataNameInvalid : System.Exception {
@@ -41,6 +43,10 @@ public class ContainerMetadataNameInvalid : System.Exception {
     public string Key { get; private set; }
     public ContainerMetadataNameInvalid(string reason, string key, string message) : base(message) { Reason = reason; Key = key; }
 }
+'@
+}
+if (-not ('OrchestratedRunIdError' -as [type])) {
+    Add-Type -TypeDefinition @'
 public class OrchestratedRunIdError : System.Exception { public OrchestratedRunIdError(string message) : base(message) { } }
 '@
 }
