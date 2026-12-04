@@ -9,6 +9,12 @@ src/manifests/
 |-- README.md
 |-- catalog/
 |   |-- README.md
+|   |-- compliance/
+|   |   `-- <8 compliance frameworks>.json
+|   |-- evidence-templates/
+|   |   `-- auditor-report.html
+|   |-- posture-baselines/
+|   |   `-- forge-protection-baseline.json
 |   |-- rollups/
 |   |   `-- grafana/
 |   |       `-- forge-recoverability.dashboard.json
@@ -16,14 +22,15 @@ src/manifests/
 |   |   `-- <16 scan-module descriptors>.json
 |   |-- scenarios/
 |   |   |-- README.md
-|   |   `-- <scenario templates>.json
+|   |   `-- <5 scenario templates>.json
 |   `-- stage-modules/
 |       |-- README.md
 |       |-- canonical-registry.json
-|       `-- <stage>/<stage-module descriptors>.json
+|       `-- <deploy, protect, restore and score>/<stage-module descriptors>.json
 `-- schema/
     |-- bcdr-manifest.schema.json
     |-- manifest-extension.schema.json
+    |-- posture-baseline.schema.json
     |-- scan-engine-descriptor.schema.json
     |-- scan-module-entry.schema.json
     |-- scenario-template.schema.json
@@ -31,7 +38,7 @@ src/manifests/
     `-- stage-module-entry.schema.json
 ```
 
-There are no recovery-cell templates, provider manifests, agent-state schemas, or partner catalog files in this public release. Four restore providers have a script, the Azure Backup providers in `src/scripts/dr-pipeline/stage-modules/restore`; the descriptors of the other restore providers name scripts that are not here yet. Documentation in this folder must not assume that those future surfaces exist.
+There are no recovery-cell templates, provider manifests, agent-state schemas, or partner catalog files in this public release. Ten restore providers have a script, the Azure Backup providers and the data-service providers in `src/scripts/dr-pipeline/stage-modules/restore`; the descriptors of the other restore providers (replication and hybrid backup) name scripts that are not here yet. Documentation in this folder must not assume that those future surfaces exist.
 
 ## Schemas
 
