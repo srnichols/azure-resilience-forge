@@ -377,7 +377,7 @@ function Get-PostureModuleState {
     param()
 
     $state = @{}
-    foreach ($loaded in @(Get-Module -All -Name ScanEngine.Common, ScanQuery, DrPipeline.Common, ScanJson, ForgeDevEnvironment -ErrorAction SilentlyContinue)) { $state[$loaded.Name] = $loaded.Path }
+    foreach ($loaded in @(Get-Module -All -Name ScanEngine.Common, ScanQuery, DrPipeline.Common, ScanJson -ErrorAction SilentlyContinue)) { $state[$loaded.Name] = $loaded.Path }
     $state
 }
 
@@ -395,7 +395,7 @@ function Remove-PostureOwnModule {
     [OutputType([void])]
     param([Parameter(Mandatory)][hashtable]$State)
 
-    foreach ($name in 'ScanQuery', 'ScanEngine.Common', 'DrPipeline.Common', 'ScanJson', 'ForgeDevEnvironment') {
+    foreach ($name in 'ScanQuery', 'ScanEngine.Common', 'DrPipeline.Common', 'ScanJson') {
         if (-not $State.ContainsKey($name)) { Get-Module -All -Name $name -ErrorAction SilentlyContinue | Remove-Module -Force -ErrorAction SilentlyContinue }
         elseif ($null -eq (Get-Module -All -Name $name -ErrorAction SilentlyContinue)) { Import-Module -Name $State[$name] -ErrorAction Stop }
     }

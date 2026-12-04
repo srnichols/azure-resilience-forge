@@ -1,0 +1,25 @@
+{
+  "metadata": {
+    "name": "fixture-evidence-pack"
+  },
+  "spec": {
+    "backupPolicies": [
+      { "name": "fixture", "rto": "60m", "rpo": "30m" }
+    ],
+    "evidence": {
+      "retentionDays": 365,
+      "frameworks": ["NIS2", "ISO 27001:2022"],
+      "signing": "cosign-keyvault",
+      "export": {
+        "account": "stevidence0001"
+      },
+      "ledger": {
+        "name": "cl-fixture-ledger",
+        "collectionId": "fixture-pack",
+        "ledgerUri": "https://fixture.invalid/",
+        "identityServiceUri": "https://fixture.invalid/ledgerIdentity/cl-fixture-ledger",
+        "ledgerType": "Public"
+      }
+    }
+  }
+}
