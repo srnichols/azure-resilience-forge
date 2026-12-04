@@ -55,8 +55,8 @@ jobs:
   pester:
     name: Pester shard ${{ matrix.shard }} of ${{ strategy.job-total }}
     runs-on: ubuntu-latest
-    # The unit suite is dealt to the shards by the planned seconds in scripts/Invoke-UnitTestSuite.weights.json: the heaviest shard has about 9 minutes of tests,
-    # and a shard takes 1 to 2 minutes to set up. A hosted run has not been timed yet, so the limit is several times that.
+    # The unit suite is dealt to the shards by the planned seconds in scripts/Invoke-UnitTestSuite.weights.json: planned, the heaviest shard (the stage-framework folder alone) has 479 s of tests.
+    # Measured on a hosted run, whole jobs with the set-up included: shard 1 6m12s, shard 2 4m08s, shard 3 4m49s, shard 4 4m42s, analyzer 27 s. The limit is several times the slowest shard, so that a hung job frees its runner.
     timeout-minutes: 45
     strategy:
       # One failed shard must not hide what the others find: each one reports its own folders.
