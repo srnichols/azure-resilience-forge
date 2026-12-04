@@ -1,0 +1,13 @@
+{
+  "note": "Synthetic: a twin virtual network in which no subnet is delegated: a private-endpoint subnet and a VM subnet, nothing delegated. The address prefixes are left out (an address is a leak class of the redaction check and nothing reads them). {twinVnet} is replaced by the test.",
+  "id": "{twinVnet}",
+  "name": "vnet-forge-twin",
+  "type": "Microsoft.Network/virtualNetworks",
+  "location": "westus",
+  "properties": {
+    "subnets": [
+      { "id": "{twinVnet}/subnets/snet-forge-pe", "name": "snet-forge-pe", "properties": { "delegations": [] } },
+      { "id": "{twinVnet}/subnets/snet-forge-vm", "name": "snet-forge-vm", "properties": { "delegations": [] } }
+    ]
+  }
+}

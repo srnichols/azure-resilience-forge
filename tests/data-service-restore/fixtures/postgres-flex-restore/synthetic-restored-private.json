@@ -1,0 +1,17 @@
+{
+  "note": "Synthetic: the shape of a restored PostgreSQL flexible server that came back VNet-integrated into the delegated subnet of the twin. {twinSubnet}, {serverId} and {serverName} are replaced by the test; the zone name is host-shaped and is built by the test from labels.",
+  "id": "{serverId}",
+  "name": "{serverName}",
+  "type": "Microsoft.DBforPostgreSQL/flexibleServers",
+  "location": "westus",
+  "tags": {},
+  "properties": {
+    "state": "Ready",
+    "version": "16",
+    "createMode": "PointInTimeRestore",
+    "backup": { "backupRetentionDays": 7, "earliestRestoreDate": "2026-11-04T08:00:00.1234567+00:00", "geoRedundantBackup": "Disabled" },
+    "network": { "delegatedSubnetResourceId": "{twinSubnet}", "publicNetworkAccess": "Disabled" },
+    "authConfig": { "activeDirectoryAuth": "Disabled", "passwordAuth": "Enabled" }
+  },
+  "systemData": { "createdAt": "2026-11-10T09:30:00Z" }
+}

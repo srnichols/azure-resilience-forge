@@ -1,0 +1,133 @@
+{
+  "name": "westus",
+  "status": "Available",
+  "supportedServerVersions": [
+    {
+      "name": "12.0",
+      "status": "Available",
+      "supportedEditions": [
+        {
+          "name": "Basic",
+          "status": "Available",
+          "supportedServiceLevelObjectives": [
+            {
+              "name": "Basic",
+              "status": "Available",
+              "sku": { "name": "Basic", "tier": "Basic", "capacity": 5 },
+              "supportedMaxSizes": [
+                {
+                  "status": "Available",
+                  "minValue": { "limit": 100, "unit": "Megabytes" },
+                  "maxValue": { "limit": 2, "unit": "Gigabytes" },
+                  "scaleSize": { "limit": 0, "unit": "Megabytes" }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Standard",
+          "status": "Available",
+          "supportedServiceLevelObjectives": [
+            {
+              "name": "S0",
+              "status": "Available",
+              "sku": { "name": "Standard", "tier": "Standard", "capacity": 10 },
+              "supportedMaxSizes": [
+                {
+                  "status": "Available",
+                  "minValue": { "limit": 100, "unit": "Megabytes" },
+                  "maxValue": { "limit": 250, "unit": "Gigabytes" },
+                  "scaleSize": { "limit": 0, "unit": "Megabytes" }
+                }
+              ]
+            },
+            {
+              "name": "S1",
+              "status": "Available",
+              "sku": { "name": "Standard", "tier": "Standard", "capacity": 20 },
+              "supportedMaxSizes": [
+                {
+                  "status": "Available",
+                  "minValue": { "limit": 100, "unit": "Megabytes" },
+                  "maxValue": { "limit": 250, "unit": "Gigabytes" },
+                  "scaleSize": { "limit": 0, "unit": "Megabytes" }
+                }
+              ]
+            },
+            {
+              "name": "S3",
+              "status": "Available",
+              "sku": { "name": "Standard", "tier": "Standard", "capacity": 100 },
+              "supportedMaxSizes": [
+                {
+                  "status": "Available",
+                  "minValue": { "limit": 100, "unit": "Megabytes" },
+                  "maxValue": { "limit": 250, "unit": "Gigabytes" },
+                  "scaleSize": { "limit": 0, "unit": "Megabytes" }
+                },
+                {
+                  "status": "Available",
+                  "minValue": { "limit": 100, "unit": "Megabytes" },
+                  "maxValue": { "limit": 1, "unit": "Terabytes" },
+                  "scaleSize": { "limit": 0, "unit": "Megabytes" }
+                }
+              ]
+            },
+            {
+              "name": "S4",
+              "status": "Disabled",
+              "sku": { "name": "Standard", "tier": "Standard", "capacity": 200 },
+              "supportedMaxSizes": [
+                {
+                  "status": "Available",
+                  "minValue": { "limit": 100, "unit": "Megabytes" },
+                  "maxValue": { "limit": 1, "unit": "Terabytes" },
+                  "scaleSize": { "limit": 0, "unit": "Megabytes" }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "GeneralPurpose",
+          "status": "Available",
+          "supportedServiceLevelObjectives": [
+            {
+              "name": "GP_Gen5_2",
+              "status": "Available",
+              "sku": { "name": "GP_Gen5", "tier": "GeneralPurpose", "family": "Gen5", "capacity": 2 },
+              "supportedMaxSizes": [
+                {
+                  "status": "Available",
+                  "minValue": { "limit": 1, "unit": "Gigabytes" },
+                  "maxValue": { "limit": 1024, "unit": "Gigabytes" },
+                  "scaleSize": { "limit": 1, "unit": "Gigabytes" }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Hyperscale",
+          "status": "Available",
+          "supportedServiceLevelObjectives": [
+            {
+              "name": "HS_Gen5_2",
+              "status": "Available",
+              "sku": { "name": "HS_Gen5", "tier": "Hyperscale", "family": "Gen5", "capacity": 2 },
+              "supportedMaxSizes": [
+                {
+                  "status": "Available",
+                  "minValue": { "limit": 10, "unit": "Gigabytes" },
+                  "maxValue": { "limit": 100, "unit": "Terabytes" },
+                  "scaleSize": { "limit": 1, "unit": "Gigabytes" }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

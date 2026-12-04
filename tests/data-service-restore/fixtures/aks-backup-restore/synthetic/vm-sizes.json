@@ -1,0 +1,12 @@
+{
+  "note": "synthetic: built from the Compute REST reference (Virtual Machine Sizes - List) for one region: name and numberOfCores are the members that the provider reads (unverified: that the answer carries numberOfCores). Five sizes, listed in no order that the rule of the default depends on.",
+  "body": {
+    "value": [
+      { "name": "Standard_D4s_v5", "numberOfCores": 4, "memoryInMB": 16384 },
+      { "name": "Standard_B1ms", "numberOfCores": 1, "memoryInMB": 2048 },
+      { "name": "Standard_D2s_v5", "numberOfCores": 2, "memoryInMB": 8192 },
+      { "name": "Standard_B2s", "numberOfCores": 2, "memoryInMB": 4096 },
+      { "name": "Standard_D2as_v5", "numberOfCores": 2, "memoryInMB": 8192 }
+    ]
+  }
+}

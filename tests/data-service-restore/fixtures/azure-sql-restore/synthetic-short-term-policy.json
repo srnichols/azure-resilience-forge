@@ -1,0 +1,9 @@
+{
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-prod-app/providers/Microsoft.Sql/servers/sql-prod-001/databases/db-orders/backupShortTermRetentionPolicies/default",
+  "name": "default",
+  "type": "Microsoft.Sql/servers/databases/backupShortTermRetentionPolicies",
+  "properties": {
+    "retentionDays": 7,
+    "diffBackupIntervalInHours": 12
+  }
+}

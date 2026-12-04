@@ -1,0 +1,35 @@
+{
+  "id": "{accountId}",
+  "name": "{accountName}",
+  "type": "Microsoft.DocumentDB/databaseAccounts",
+  "kind": "GlobalDocumentDB",
+  "location": "West US",
+  "tags": {},
+  "systemData": {
+    "createdAt": "{createdAt}"
+  },
+  "properties": {
+    "provisioningState": "Creating",
+    "backupPolicy": {
+      "type": "Continuous",
+      "continuousModeProperties": {
+        "tier": "Continuous30Days"
+      }
+    },
+    "capabilities": [],
+    "disableLocalAuth": false,
+    "publicNetworkAccess": "Enabled",
+    "isVirtualNetworkFilterEnabled": false,
+    "ipRules": [],
+    "virtualNetworkRules": [],
+    "privateEndpointConnections": [],
+    "locations": [
+      {
+        "locationName": "West US",
+        "failoverPriority": 0,
+        "isZoneRedundant": false,
+        "provisioningState": "Creating"
+      }
+    ]
+  }
+}

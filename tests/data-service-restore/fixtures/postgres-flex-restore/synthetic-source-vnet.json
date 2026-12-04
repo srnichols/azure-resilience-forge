@@ -1,0 +1,19 @@
+{
+  "note": "Synthetic: built from the REST reference (PostgreSQL flexible servers, Servers - Get) and Microsoft Learn, never from a capture. A VNet-integrated source in a delegated subnet of the source network; the names are made up and the zone name is left out because a zone name is host-shaped.",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-prod-app/providers/Microsoft.DBforPostgreSQL/flexibleServers/psql-source-prod",
+  "name": "psql-source-prod",
+  "type": "Microsoft.DBforPostgreSQL/flexibleServers",
+  "location": "West US",
+  "tags": { "env": "prod", "drillId": "dr-20261106-aaaaaaaa", "forge-drill-id": "dr-20261106-aaaaaaaa" },
+  "properties": {
+    "state": "Ready",
+    "version": "16",
+    "backup": { "backupRetentionDays": 7, "earliestRestoreDate": "2026-11-04T08:00:00.1234567+00:00", "geoRedundantBackup": "Disabled" },
+    "network": {
+      "delegatedSubnetResourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-prod-app/providers/Microsoft.Network/virtualNetworks/vnet-source-prod/subnets/snet-source-pg",
+      "publicNetworkAccess": "Disabled"
+    },
+    "authConfig": { "activeDirectoryAuth": "Disabled", "passwordAuth": "Enabled" }
+  },
+  "systemData": { "createdAt": "2026-10-01T08:00:00Z" }
+}

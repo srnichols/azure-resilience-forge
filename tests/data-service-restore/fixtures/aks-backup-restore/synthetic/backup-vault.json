@@ -1,0 +1,20 @@
+{
+  "note": "synthetic: built from the Data Protection REST reference (Backup Vaults - Get), never from a capture. The members that no file of the repository shows are marked unverified in the tests that use them: identity.principalId and properties.publicNetworkAccess. {{vaultPrincipalId}} is built by the test at run time.",
+  "body": {
+    "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-backup-src/providers/Microsoft.DataProtection/backupVaults/bv-forge-src",
+    "name": "bv-forge-src",
+    "type": "Microsoft.DataProtection/backupVaults",
+    "location": "westus",
+    "identity": {
+      "type": "SystemAssigned",
+      "principalId": "{{vaultPrincipalId}}"
+    },
+    "properties": {
+      "provisioningState": "Succeeded",
+      "storageSettings": [
+        { "datastoreType": "VaultStore", "type": "LocallyRedundant" }
+      ],
+      "publicNetworkAccess": "Enabled"
+    }
+  }
+}

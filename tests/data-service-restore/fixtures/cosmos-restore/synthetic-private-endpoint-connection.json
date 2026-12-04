@@ -1,0 +1,16 @@
+{
+  "id": "{accountId}/privateEndpointConnections/{connectionName}",
+  "name": "{connectionName}",
+  "type": "Microsoft.DocumentDB/databaseAccounts/privateEndpointConnections",
+  "properties": {
+    "privateEndpoint": {
+      "id": "{endpointId}"
+    },
+    "privateLinkServiceConnectionState": {
+      "status": "{status}",
+      "actionsRequired": "None"
+    },
+    "groupId": "Sql",
+    "provisioningState": "Succeeded"
+  }
+}

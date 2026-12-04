@@ -1,0 +1,31 @@
+{
+  "note": "synthetic: built from the Data Protection REST reference (Jobs - List) for the vault of backup-vault.json: one restore job that started after the request of the test, one older restore job and one backup job. properties.operationCategory, status, startTime and endTime are unverified except startTime and endTime, which are the platformTimestamps of the recorded manifest of the live reads (documented).",
+  "body": {
+    "value": [
+      {
+        "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-backup-src/providers/Microsoft.DataProtection/backupVaults/bv-forge-src/backupJobs/job-old-restore",
+        "name": "job-old-restore",
+        "type": "Microsoft.DataProtection/backupVaults/backupJobs",
+        "properties": {
+          "operationCategory": "Restore",
+          "status": "Completed",
+          "startTime": "2026-11-01T10:00:00.0000000Z",
+          "endTime": "2026-11-01T10:30:00.0000000Z",
+          "dataSourceName": "aks-src"
+        }
+      },
+      {
+        "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-backup-src/providers/Microsoft.DataProtection/backupVaults/bv-forge-src/backupJobs/job-backup-nightly",
+        "name": "job-backup-nightly",
+        "type": "Microsoft.DataProtection/backupVaults/backupJobs",
+        "properties": {
+          "operationCategory": "Backup",
+          "status": "Completed",
+          "startTime": "2026-11-11T02:00:00.0000000Z",
+          "endTime": "2026-11-11T02:20:00.0000000Z",
+          "dataSourceName": "aks-src"
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "note": "Synthetic: built from the REST reference (PostgreSQL flexible servers, Servers - Get) and Microsoft Learn, never from a capture. A source on public access: its network has no delegated subnet.",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-prod-app/providers/Microsoft.DBforPostgreSQL/flexibleServers/psql-source-prod",
+  "name": "psql-source-prod",
+  "type": "Microsoft.DBforPostgreSQL/flexibleServers",
+  "location": "West US",
+  "tags": { "env": "prod" },
+  "properties": {
+    "state": "Ready",
+    "version": "16",
+    "backup": { "backupRetentionDays": 7, "earliestRestoreDate": "2026-11-04T08:00:00.1234567+00:00", "geoRedundantBackup": "Disabled" },
+    "network": { "publicNetworkAccess": "Enabled" },
+    "authConfig": { "activeDirectoryAuth": "Disabled", "passwordAuth": "Enabled" }
+  },
+  "systemData": { "createdAt": "2026-10-01T08:00:00Z" }
+}

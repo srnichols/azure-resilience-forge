@@ -1,0 +1,35 @@
+{
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-prod-app/providers/Microsoft.DocumentDB/databaseAccounts/cosmos-src-synthetic",
+  "name": "cosmos-src-synthetic",
+  "type": "Microsoft.DocumentDB/databaseAccounts",
+  "kind": "GlobalDocumentDB",
+  "location": "West US",
+  "tags": {},
+  "systemData": {
+    "createdAt": "{creationTime}"
+  },
+  "properties": {
+    "provisioningState": "Succeeded",
+    "instanceId": "{instanceId}",
+    "backupPolicy": {
+      "type": "Continuous",
+      "continuousModeProperties": {
+        "tier": "Continuous30Days"
+      }
+    },
+    "capabilities": [],
+    "disableLocalAuth": true,
+    "publicNetworkAccess": "Disabled",
+    "isVirtualNetworkFilterEnabled": false,
+    "ipRules": [],
+    "virtualNetworkRules": [],
+    "locations": [
+      {
+        "locationName": "West US",
+        "failoverPriority": 0,
+        "isZoneRedundant": false,
+        "provisioningState": "Succeeded"
+      }
+    ]
+  }
+}

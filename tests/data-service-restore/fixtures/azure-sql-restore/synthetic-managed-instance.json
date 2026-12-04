@@ -1,0 +1,15 @@
+{
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-existing-mi/providers/Microsoft.Sql/managedInstances/mi-twin-001",
+  "name": "mi-twin-001",
+  "type": "Microsoft.Sql/managedInstances",
+  "location": "westus",
+  "sku": { "name": "GP_Gen5", "tier": "GeneralPurpose", "family": "Gen5", "capacity": 4 },
+  "properties": {
+    "state": "Ready",
+    "licenseType": "LicenseIncluded",
+    "vCores": 4,
+    "storageSizeInGB": 256,
+    "minimalTlsVersion": "1.2",
+    "publicDataEndpointEnabled": false
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "note": "Synthetic: a restored PostgreSQL flexible server that came back in a subnet of the SOURCE network (the request's network was not honoured). The provider must fail closed.",
+  "id": "{serverId}",
+  "name": "{serverName}",
+  "type": "Microsoft.DBforPostgreSQL/flexibleServers",
+  "location": "westus",
+  "tags": {},
+  "properties": {
+    "state": "Ready",
+    "version": "16",
+    "createMode": "PointInTimeRestore",
+    "backup": { "backupRetentionDays": 7, "earliestRestoreDate": "2026-11-04T08:00:00.1234567+00:00", "geoRedundantBackup": "Disabled" },
+    "network": {
+      "delegatedSubnetResourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-prod-app/providers/Microsoft.Network/virtualNetworks/vnet-source-prod/subnets/snet-source-pg",
+      "publicNetworkAccess": "Disabled"
+    },
+    "authConfig": { "activeDirectoryAuth": "Disabled", "passwordAuth": "Enabled" }
+  },
+  "systemData": { "createdAt": "2026-11-10T09:30:00Z" }
+}

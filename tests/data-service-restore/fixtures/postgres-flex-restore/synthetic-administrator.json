@@ -1,0 +1,7 @@
+{
+  "note": "Synthetic: the Microsoft Entra administrator of a PostgreSQL flexible server as the REST reference shows it (Administrators - Get). Every member is `unverified:` until a live validation. {serverId}, {adminId} and {tenantId} are replaced by the test, which builds both GUIDs from numbers.",
+  "id": "{serverId}/administrators/{adminId}",
+  "name": "{adminId}",
+  "type": "Microsoft.DBforPostgreSQL/flexibleServers/administrators",
+  "properties": { "principalType": "User", "tenantId": "{tenantId}" }
+}

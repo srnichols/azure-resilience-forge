@@ -1,0 +1,23 @@
+{
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-prod-app/providers/Microsoft.Sql/servers/sql-prod-001/databases/db-orders",
+  "name": "db-orders",
+  "type": "Microsoft.Sql/servers/databases",
+  "location": "westus",
+  "kind": "v12.0,user",
+  "sku": { "name": "Standard", "tier": "Standard", "capacity": 10 },
+  "properties": {
+    "status": "Online",
+    "collation": "SQL_Latin1_General_CP1_CI_AS",
+    "maxSizeBytes": 2147483648,
+    "creationDate": "2026-01-15T09:30:00Z",
+    "currentServiceObjectiveName": "S0",
+    "requestedServiceObjectiveName": "S0",
+    "earliestRestoreDate": "2026-11-03T12:00:00Z",
+    "readScale": "Disabled",
+    "zoneRedundant": false,
+    "currentSku": { "name": "Standard", "tier": "Standard", "capacity": 10 },
+    "currentBackupStorageRedundancy": "Geo",
+    "requestedBackupStorageRedundancy": "Geo",
+    "isLedgerOn": false
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "note": "synthetic: the same backup instance as backup-instance.json, protecting disk and Azure Files volumes (includedVolumeTypes lists AzureFileShareSMB: unverified, the REST names are in no file).",
+  "body": {
+    "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-backup-src/providers/Microsoft.DataProtection/backupVaults/bv-forge-src/backupInstances/aks-src-0001",
+    "name": "aks-src-0001",
+    "type": "Microsoft.DataProtection/backupVaults/backupInstances",
+    "properties": {
+      "friendlyName": "aks-src",
+      "objectType": "BackupInstance",
+      "dataSourceInfo": {
+        "objectType": "Datasource",
+        "datasourceType": "Microsoft.ContainerService/managedClusters",
+        "resourceID": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-aks-src/providers/Microsoft.ContainerService/managedClusters/aks-src",
+        "resourceLocation": "westus",
+        "resourceName": "aks-src",
+        "resourceType": "Microsoft.ContainerService/managedClusters"
+      },
+      "policyInfo": {
+        "policyId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-backup-src/providers/Microsoft.DataProtection/backupVaults/bv-forge-src/backupPolicies/aks-policy",
+        "policyParameters": {
+          "backupDatasourceParametersList": [
+            {
+              "objectType": "KubernetesClusterBackupDatasourceParameters",
+              "includeClusterScopeResources": true,
+              "snapshotVolumes": true,
+              "includedVolumeTypes": [ "AzureDisk", "AzureFileShareSMB" ]
+            }
+          ]
+        }
+      },
+      "currentProtectionState": "ProtectionConfigured",
+      "provisioningState": "Succeeded"
+    }
+  }
+}

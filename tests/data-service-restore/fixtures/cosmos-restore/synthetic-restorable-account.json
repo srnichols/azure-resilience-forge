@@ -1,0 +1,21 @@
+{
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/providers/Microsoft.DocumentDB/locations/westus/restorableDatabaseAccounts/{instanceId}",
+  "name": "{instanceId}",
+  "type": "Microsoft.DocumentDB/locations/restorableDatabaseAccounts",
+  "location": "West US",
+  "properties": {
+    "accountName": "cosmos-src-synthetic",
+    "apiType": "Sql",
+    "creationTime": "{creationTime}",
+    "restorableLocations": [
+      {
+        "locationName": "West US",
+        "creationTime": "{creationTime}"
+      },
+      {
+        "locationName": "East US",
+        "creationTime": "{creationTime}"
+      }
+    ]
+  }
+}
