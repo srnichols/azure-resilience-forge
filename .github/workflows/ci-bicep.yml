@@ -1,0 +1,71 @@
+name: CI - Bicep
+
+on:
+  # No paths filter on pull requests: a check that a filter skips never reports, which would block every pull request that
+  # doesn't match the filter once the check is required.
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-bicep-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint-and-build:
+    name: Bicep lint and build
+    runs-on: ubuntu-latest
+    # Installing the CLI and compiling the files take about a minute. Without a limit a hung job holds its runner for the 360-minute default.
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      # The release publishes no checksum file: BICEP_SHA256 is the SHA-256 of the asset, the digest that the release page shows for it.
+      # To move to another version, change both values together. An unpinned "latest" would turn a green tree red on the day of a release.
+      - name: Install the Bicep CLI (pinned, checksum verified)
+        env:
+          BICEP_VERSION: 'v0.49.2'
+          BICEP_SHA256: '0ab9de90c2493f206f8281bae74f9ee2d5ed3605548dab1adf41fef185e1f7c5'
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/bicep-bin"
+          cd "$RUNNER_TEMP/bicep-bin"
+          curl --fail --silent --show-error --location --retry 3 --retry-delay 5 --output bicep \
+            "https://github.com/Azure/bicep/releases/download/${BICEP_VERSION}/bicep-linux-x64"
+          echo "${BICEP_SHA256}  bicep" | sha256sum --check --strict -
+          chmod +x bicep
+          echo "$RUNNER_TEMP/bicep-bin" >> "$GITHUB_PATH"
+
+      - name: Show the Bicep version
+        run: bicep --version
+
+      - name: Lint every Bicep file
+        run: |
+          fail=0
+          while IFS= read -r file; do
+            echo "::group::lint $file"
+            if ! bicep lint "$file"; then
+              echo "::error file=$file::bicep lint failed"
+              fail=1
+            fi
+            echo "::endgroup::"
+          done < <(git ls-files '*.bicep')
+          exit "$fail"
+
+      - name: Build every Bicep file
+        run: |
+          fail=0
+          while IFS= read -r file; do
+            echo "::group::build $file"
+            if ! bicep build "$file" --stdout > /dev/null; then
+              echo "::error file=$file::bicep build failed"
+              fail=1
+            fi
+            echo "::endgroup::"
+          done < <(git ls-files '*.bicep')
+          exit "$fail"
