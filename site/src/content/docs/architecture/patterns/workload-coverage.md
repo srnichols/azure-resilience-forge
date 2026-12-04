@@ -14,7 +14,7 @@ Most workload-specific restore paths are planned. The validation drill pipeline 
 
 Forge is designed around a stable abstraction: restore a workload into an isolated Forge Cell, scan it, validate it, score it, and keep evidence. The cell boundary stays the same across workload types. What changes is the restore adapter and the runtime used inside the cell.
 
-This page describes intended coverage, not released support. Today, the reusable cell infrastructure, plug-in contract, Sentinel content, and mock validation pipeline are in development. Real backup platform adapters are prototypes or stubs.
+This page describes intended coverage, not released support. Today, the reusable cell infrastructure, plug-in contract, Sentinel content, and mock validation pipeline are in development. Real backup platform adapters are prototypes or stubs, apart from the Azure Backup restore providers, which are built and tested offline and not yet validated live.
 
 ![Intended workload source categories mapped to Forge Cell recovery runtime options](../../../../assets/diagrams/workload-coverage-1.svg)
 
@@ -28,13 +28,13 @@ Use this page to plan which workloads should be candidates for future Forge dril
 
 | Workload category | Intended recovery runtime | Current Forge status |
 | --- | --- | --- |
-| Azure virtual machines and managed disks | Azure VMs in an isolated Forge Cell. | In development for infrastructure; real backup restore is not validated. |
-| File shares and NAS data | Windows or Linux file server in the cell, or Azure Files where appropriate. | Planned. |
+| Azure virtual machines and managed disks | Azure VMs in an isolated Forge Cell. | In development for infrastructure, and the Azure Backup restore providers for virtual machines and managed disks are built and tested offline; real backup restore is not validated. |
+| File shares and NAS data | Windows or Linux file server in the cell, or Azure Files where appropriate. | In development for Azure Files, where an Azure Backup restore provider is built and tested offline and real backup restore is not validated. Planned for other file shares and NAS data. |
 | SQL Server and other databases on VMs | Database engine restored on recovery VMs, then queried by smoke tests. | Planned beyond mock validation. |
 | Kubernetes workloads | AKS, lightweight Kubernetes, or container runtime in the cell. | Planned. |
 | Microsoft 365 and SaaS data | Export or restore through the backup platform into an isolated validation target. | Future. |
 | Physical servers | Physical-to-virtual restore into Azure VM where the backup platform supports it. | Future. |
-| Azure PaaS services | Service-specific restore APIs and validation probes. | Future. |
+| Azure PaaS services | Service-specific restore APIs and validation probes. | In development for Blob data, where an Azure Backup restore provider is built and tested offline and real backup restore is not validated. Future for other services. |
 
 ## How it works
 
@@ -53,7 +53,7 @@ All workload types follow the same high-level flow:
 | --- | --- | --- |
 | Azure VMs | VM restore, databases, file servers, and physical-to-virtual conversions. | The most direct runtime for early validation because the cell infrastructure is VM-ready. |
 | Containers | Containerized apps, validation tools, scanners, and plug-in sandboxes. | The plug-in sandbox uses Azure Container Apps in the in-development design. |
-| Azure PaaS | App Service, Azure SQL Database, storage, and other service-specific recovery targets. | Future work. Each service needs a validation contract and restore semantics. |
+| Azure PaaS | App Service, Azure SQL Database, storage, and other service-specific recovery targets. | Future work, apart from Blob data, which has an Azure Backup restore provider that is built and tested offline. Each service needs a validation contract and restore semantics. |
 
 ## Design decisions
 

@@ -60,10 +60,10 @@ Azure Resilience Forge complements first-party services rather than replacing th
 
 | Path | Contents |
 |---|---|
-| `src/bicep/` | Bicep modules for Forge Cells and drill workflows |
+| `src/bicep/` | One Bicep module, `foundation/dev-data-plane/` (a development data tier of Cosmos DB and Storage). The control-plane templates are in `src/control-plane/infra/`. The Forge Cell and drill-workflow templates are not published yet |
 | `src/control-plane/` | .NET control plane: dashboard, APIs, and agent (MCP) tools |
 | `src/plugins/` | Plug-in contract and adapters |
-| `src/scripts/` | PowerShell of the drill pipeline: resolvers, orchestrators, plan scripts, four scan modules, the evidence libraries and modules with the evidence pack runner and the stand-alone verifier, the recovery-score engine with its platform collectors, signal readers and trend, the protection-posture libraries with their eight stage modules, and the restore-provider framework with the Azure Backup REST client (not here yet: the drill driver, the stage scripts and the restore providers) |
+| `src/scripts/` | PowerShell of the drill pipeline: resolvers, orchestrators, plan scripts, four scan modules, the evidence libraries and modules with the evidence pack runner and the stand-alone verifier, the recovery-score engine with its platform collectors, signal readers and trend, the protection-posture libraries with their eight stage modules, and the restore-provider framework with the Azure Backup REST client and the Azure Backup restore providers for VM, disk, files and blob (not here yet: the drill driver, the stage scripts and the other restore providers) |
 | `src/sentinel/` | Sentinel tables, analytics rules, and workbooks |
 | `src/manifests/` | Drill and cell manifest schemas and templates |
 | `infra/` | Platform deployment entry points |
