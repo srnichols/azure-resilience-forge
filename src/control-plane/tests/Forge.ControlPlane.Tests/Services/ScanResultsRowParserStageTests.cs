@@ -622,7 +622,7 @@ public sealed class ScanResultsRowParserStageTests
     }
 
     [Fact]
-    public void ARowThatFailsAnIdRule_IsDroppedAndCounted_LikeARowOfPhase12G()
+    public void ARowThatFailsAnIdRule_IsDroppedAndCounted_LikeARowOfTheScanPlans()
     {
         var row = StageRowFixtures.Clone(StageRowFixtures.Row("both.json"));
         row["ValidationId"] = "bad id";

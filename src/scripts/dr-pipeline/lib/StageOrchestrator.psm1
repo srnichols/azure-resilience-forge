@@ -861,7 +861,7 @@ function ConvertTo-StageRunRow {
     }
     # recommended and weight are what Resolve-StageProfile reads from the descriptor. A row that a caller builds by hand and that names neither is
     # not recommended and has the weight 1. A row that names recommended must give a boolean (as it must for enabled): a value that is not one is refused,
-    # because a gate that guesses what the descriptor recommended can be switched off by a typo. A weight that is no finite number counts as 1, as in 12A.
+    # because a gate that guesses what the descriptor recommended can be switched off by a typo. A weight that is no finite number counts as 1, as in the scan foundation.
     $recommended = $false
     if (Test-OrchestratorMemberName -InputObject $Item -Name 'recommended') {
         $recommended = Get-OrchestratorMember -InputObject $Item -Name 'recommended'

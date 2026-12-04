@@ -214,7 +214,7 @@ public sealed class ScanResultsReaderStageTests
     }
 
     [Fact]
-    public async Task AReaderThatKnowsOnlyTheMembersOfPhase12G_CompilesUnchanged_AndAnswersTheDefaults()
+    public async Task AReaderThatKnowsOnlyTheMembersOfTheScanPlans_CompilesUnchanged_AndAnswersTheDefaults()
     {
         IScanResultsReader reader = new OnlyTheRecordedMembers();
 

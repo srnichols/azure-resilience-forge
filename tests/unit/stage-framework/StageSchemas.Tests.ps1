@@ -2127,7 +2127,7 @@ Describe 'the stage-descriptor contract stage module descriptor' {
             @{ Base = 'restore-provider-ga'; Pointer = '/group'; ValueJson = '"core-security"'; Valid = $true }
             @{ Base = 'restore-provider-ga'; Pointer = '/group'; ValueJson = '"recoverability-surfaces"'; Valid = $true }
             @{ Base = 'restore-provider-ga'; Pointer = '/group'; ValueJson = '"1A"'; Valid = $false }
-            @{ Base = 'restore-provider-ga'; Pointer = '/group'; ValueJson = '"13a"'; Valid = $false }
+            @{ Base = 'restore-provider-ga'; Pointer = '/group'; ValueJson = '"STAGE-FRAMEWORK"'; Valid = $false }
             @{ Base = 'restore-provider-ga'; Pointer = '/group'; ValueJson = '"131A"'; Valid = $false }
             @{ Base = 'restore-provider-ga'; Pointer = '/group'; ValueJson = '"13AB"'; Valid = $false }
             @{ Base = 'restore-provider-ga'; Pointer = '/group'; ValueJson = '"Core-Security"'; Valid = $false }

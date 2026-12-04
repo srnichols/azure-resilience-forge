@@ -235,10 +235,10 @@ BeforeDiscovery {
             Item = @('item1'); Record = @('dr-13', 'dr-1'); NameMatch = $false
             Expect = @{ item1 = '2026-10-01|pass' }; Attributable = 1; Unattributable = 1; LastDrill = '2026-10-01' }
         @{ Case = 'two records of one item at the same instant: the more severe outcome is the last drill (fail beats pass)'
-            Item = @('item3'); Record = @('dr-14a', 'dr-14b'); NameMatch = $false
+            Item = @('item3'); Record = @('dr-a', 'dr-b'); NameMatch = $false
             Expect = @{ item3 = '2026-10-24|fail' }; Attributable = 2; Unattributable = 0; LastDrill = '2026-10-24' }
         @{ Case = 'two records of one item at the same instant: error beats fail'
-            Item = @('item3'); Record = @('dr-14b', 'dr-14c'); NameMatch = $false
+            Item = @('item3'); Record = @('dr-b', 'dr-c'); NameMatch = $false
             Expect = @{ item3 = '2026-10-24|error' }; Attributable = 2; Unattributable = 0; LastDrill = '2026-10-24' }
         @{ Case = 'the latest record decides even when an older one failed: a fail on the 10th and a pass on the 12th give pass'
             Item = @('item2'); Record = @('dr-2', 'dr-15'); NameMatch = $false
@@ -322,9 +322,9 @@ BeforeAll {
         'dr-11'  = Get-TestRecord -RunId 'dr-11' -CompletedAt '2026-10-22T10:00:00Z' -Outcome 'pass' -Restored @(@{ sourceResourceId = (Get-SourceResourceId -Vm 'vm-c' -Prefix $script:OtherSub) })
         'dr-12'  = Get-TestRecord -RunId 'dr-12' -CompletedAt '2026-10-23T10:00:00Z' -Outcome 'pass' -Restored @(@{ recoveryPointId = (Get-BackupInstanceId -Name 'vm-q2') + '/recoveryPoints/3333333333' })
         'dr-13'  = Get-TestRecord -RunId 'dr-13' -CompletedAt '2026-02-30T00:00:00Z' -Outcome 'pass' -Restored @(@{ protectedItemId = (Get-ItemResourceId -Vm 'vm-a') })
-        'dr-14a' = Get-TestRecord -RunId 'dr-14a' -CompletedAt '2026-10-24T10:00:00Z' -Outcome 'pass' -Restored @(@{ protectedItemId = (Get-ItemResourceId -Vm 'vm-c') })
-        'dr-14b' = Get-TestRecord -RunId 'dr-14b' -CompletedAt '2026-10-24T10:00:00.0000000Z' -Outcome 'fail' -Restored @(@{ protectedItemId = (Get-ItemResourceId -Vm 'vm-c') })
-        'dr-14c' = Get-TestRecord -RunId 'dr-14c' -CompletedAt '2026-10-24T10:00:00Z' -Outcome 'error' -Restored @(@{ protectedItemId = (Get-ItemResourceId -Vm 'vm-c') })
+        'dr-a' = Get-TestRecord -RunId 'dr-a' -CompletedAt '2026-10-24T10:00:00Z' -Outcome 'pass' -Restored @(@{ protectedItemId = (Get-ItemResourceId -Vm 'vm-c') })
+        'dr-b' = Get-TestRecord -RunId 'dr-b' -CompletedAt '2026-10-24T10:00:00.0000000Z' -Outcome 'fail' -Restored @(@{ protectedItemId = (Get-ItemResourceId -Vm 'vm-c') })
+        'dr-c' = Get-TestRecord -RunId 'dr-c' -CompletedAt '2026-10-24T10:00:00Z' -Outcome 'error' -Restored @(@{ protectedItemId = (Get-ItemResourceId -Vm 'vm-c') })
         'dr-15'  = Get-TestRecord -RunId 'dr-15' -CompletedAt '2026-10-12T09:00:00Z' -Outcome 'pass' -Restored @(@{ protectedItemId = (Get-ItemResourceId -Vm 'vm-b') })
         'dr-16'  = Get-TestRecord -RunId 'dr-16' -CompletedAt '2026-10-25T10:00:00Z' -Outcome 'success' -Restored @(@{ protectedItemId = (Get-ItemResourceId -Vm 'vm-a') })
         'dr-17'  = Get-TestRecord -RunId 'dr-17' -CompletedAt '2026-10-26T09:00:00Z' -Outcome 'pass' -Restored @(@{ protectedItemId = (Get-ItemResourceId -Vm 'vm-d') })

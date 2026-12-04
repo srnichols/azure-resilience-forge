@@ -42,7 +42,7 @@ public sealed class ScanResultsQueryBuilderStageTests
     }
 
     [Fact]
-    public void TheFourPlansOfPhase12G_StillEqualTheirGoldenFiles()
+    public void TheFourScanPlans_StillEqualTheirGoldenFiles()
     {
         var builder = new ScanResultsQueryBuilder(new ScanResultsOptions());
         var plans = new Dictionary<string, ScanResultsQueryPlan>
@@ -115,7 +115,7 @@ public sealed class ScanResultsQueryBuilderStageTests
     }
 
     [Fact]
-    public void StageBounds_AreTheOnesOfThePlansOfPhase12G()
+    public void StageBounds_AreTheOnesOfTheScanPlans()
     {
         var original = CultureInfo.CurrentCulture;
         try
