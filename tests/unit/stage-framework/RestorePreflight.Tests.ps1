@@ -153,7 +153,7 @@ BeforeAll {
     . (Join-Path $script:RepoRoot 'tests' 'stage-framework' '_common.ps1')
 
     $script:Sub = '00000000-0000-0000-0000-000000000003'
-    $script:OtherSub = '22222222-2222-2222-2222-222222222222'
+    $script:OtherSub = '00000000-0000-0000-0000-000000000002'
     $script:Run = 'dr-20261105-0a1b2c3d'
     $script:SourceRg = 'rg-bcdr-cell-k1'
     $script:TwinRg = 'rg-twin'
@@ -1045,7 +1045,7 @@ Describe 'Test-RestorePreflight' {
         It 'is unavailable(target-vnet) when the network is <Label>' -ForEach @(
             @{ Label = 'in another group'; Value = '/subscriptions/00000000-0000-0000-0000-000000000003/resourceGroups/rg-other/providers/Microsoft.Network/virtualNetworks/vnet-twin'; Reason = 'network-outside-twin-group' }
             @{ Label = 'in the source group'; Value = '/subscriptions/00000000-0000-0000-0000-000000000003/resourceGroups/rg-bcdr-cell-k1/providers/Microsoft.Network/virtualNetworks/vnet-twin'; Reason = 'network-outside-twin-group' }
-            @{ Label = 'in another subscription'; Value = '/subscriptions/22222222-2222-2222-2222-222222222222/resourceGroups/rg-twin/providers/Microsoft.Network/virtualNetworks/vnet-twin'; Reason = 'network-outside-twin-group' }
+            @{ Label = 'in another subscription'; Value = '/subscriptions/00000000-0000-0000-0000-000000000002/resourceGroups/rg-twin/providers/Microsoft.Network/virtualNetworks/vnet-twin'; Reason = 'network-outside-twin-group' }
             @{ Label = 'a subnet and not a network'; Value = '/subscriptions/00000000-0000-0000-0000-000000000003/resourceGroups/rg-twin/providers/Microsoft.Network/virtualNetworks/vnet-twin/subnets/default'; Reason = 'twin-network-invalid' }
             @{ Label = 'a resource of another type'; Value = '/subscriptions/00000000-0000-0000-0000-000000000003/resourceGroups/rg-twin/providers/Microsoft.Storage/storageAccounts/sttwin1'; Reason = 'twin-network-invalid' }
             @{ Label = 'not a resource id'; Value = 'vnet-twin'; Reason = 'twin-network-invalid' }

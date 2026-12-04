@@ -22,7 +22,7 @@ param()
 
 BeforeDiscovery {
     $sub = '00000000-0000-0000-0000-000000000003'
-    $otherSub = '22222222-2222-2222-2222-222222222222'
+    $otherSub = '00000000-0000-0000-0000-000000000002'
     $rsVault = "/subscriptions/$sub/resourceGroups/rg-vault/providers/Microsoft.RecoveryServices/vaults/rsv-test-01"
     $rsContainer = "$rsVault/backupFabrics/Azure/protectionContainers/IaasVMContainer;iaasvmcontainerv2;rg-src;vm-src"
     $rsItem = "$rsContainer/protectedItems/VM;iaasvmcontainerv2;rg-src;vm-src"
@@ -452,7 +452,7 @@ BeforeAll {
 
     Import-Module $script:ModulePath -ErrorAction Stop
     $script:Sub = '00000000-0000-0000-0000-000000000003'
-    $script:OtherSub = '22222222-2222-2222-2222-222222222222'
+    $script:OtherSub = '00000000-0000-0000-0000-000000000002'
     $script:Context = New-RestoreTestContext
     $script:RsVault = "/subscriptions/$script:Sub/resourceGroups/rg-vault/providers/Microsoft.RecoveryServices/vaults/rsv-test-01"
     $script:RsItem = "$script:RsVault/backupFabrics/Azure/protectionContainers/IaasVMContainer;iaasvmcontainerv2;rg-src;vm-src/protectedItems/VM;iaasvmcontainerv2;rg-src;vm-src"
@@ -1050,8 +1050,8 @@ Describe 'Test-TwinResourceRequest and Invoke-TwinResourceRest, the twin-side do
         }
 
         It 'compares the subscription of the twin without regard to letter case, as Azure does' {
-            $upper = [pscustomobject]@{ RunId = 'dr-1'; SourceCellRg = 'rg-forge-cell-src'; Twin = [pscustomobject]@{ SubscriptionId = 'AAAAAAAA-AAAA-AAAA-AAAA-AAAAAAAAAAAA'; ResourceGroup = 'rg-forge-dt-test' } }
-            $failure = Get-Failure { Invoke-TwinResourceRest -Context $upper -Method 'PUT' -Path '/subscriptions/aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa/resourceGroups/rg-forge-dt-test/providers/Microsoft.Compute/disks/d' -Body @{ a = 1 } }
+            $upper = [pscustomobject]@{ RunId = 'dr-1'; SourceCellRg = 'rg-forge-cell-src'; Twin = [pscustomobject]@{ SubscriptionId = '00000000-0000-0000-0000-00000000000A'; ResourceGroup = 'rg-forge-dt-test' } }
+            $failure = Get-Failure { Invoke-TwinResourceRest -Context $upper -Method 'PUT' -Path '/subscriptions/00000000-0000-0000-0000-00000000000a/resourceGroups/rg-forge-dt-test/providers/Microsoft.Compute/disks/d' -Body @{ a = 1 } }
             $failure | Should -BeNullOrEmpty
         }
 
@@ -2536,7 +2536,7 @@ Describe 'Get-BackupRoleDefinition, the one judge of the custom role of a vault 
                 'action-empty' { @{ value = @(New-RoleItem -Permission @(New-RolePermission -Action ($base + ''))) } }
                 'action-format' { @{ value = @(New-RoleItem -Permission @(New-RolePermission -Action ($base + 'disks/read'))) } }
                 'action-space' { @{ value = @(New-RoleItem -Permission @(New-RolePermission -Action ($base + 'Microsoft.Compute/disks/read '))) } }
-                'id-other-subscription' { @{ value = @(New-RoleItem -Id '/subscriptions/22222222-2222-2222-2222-222222222222/providers/Microsoft.Authorization/roleDefinitions/33333333-3333-3333-3333-333333333333' -Permission @($plain)) } }
+                'id-other-subscription' { @{ value = @(New-RoleItem -Id '/subscriptions/00000000-0000-0000-0000-000000000002/providers/Microsoft.Authorization/roleDefinitions/33333333-3333-3333-3333-333333333333' -Permission @($plain)) } }
                 'id-management-group' { @{ value = @(New-RoleItem -Id '/providers/Microsoft.Management/managementGroups/mg-forge/providers/Microsoft.Authorization/roleDefinitions/33333333-3333-3333-3333-333333333333' -Permission @($plain)) } }
                 'id-bare-guid' { @{ value = @(New-RoleItem -Id '33333333-3333-3333-3333-333333333333' -Permission @($plain)) } }
                 'id-no-guid' { @{ value = @(New-RoleItem -Id "/subscriptions/$script:Sub/providers/Microsoft.Authorization/roleDefinitions/not-a-guid" -Permission @($plain)) } }

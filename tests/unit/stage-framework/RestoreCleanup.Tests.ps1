@@ -151,9 +151,9 @@ BeforeDiscovery {
         @{ Name = 'the id of the ref in mixed case'; RefSub = 'AbCdEf01-2345-6789-aBcD-eF0123456789'; TwinSub = 'abcdef01-2345-6789-abcd-ef0123456789' }
     )
     $script:LetterOtherCases = @(
-        @{ Name = 'a last digit that differs'; RefSub = 'abcdef01-2345-6789-abcd-ef0123456780' }
-        @{ Name = 'a letter that differs, in upper case'; RefSub = 'ABCDEF01-2345-6789-ABCD-EF012345678A' }
-        @{ Name = 'a first character that differs'; RefSub = 'bbcdef01-2345-6789-abcd-ef0123456789' }
+        @{ Name = 'a last digit that differs'; RefSub = 'abcdef01-2345-6789-abcd-ef0123456780'; TwinSub = 'abcdef01-2345-6789-abcd-ef0123456789' }
+        @{ Name = 'a letter that differs, in upper case'; RefSub = 'ABCDEF01-2345-6789-ABCD-EF012345678A'; TwinSub = 'abcdef01-2345-6789-abcd-ef0123456789' }
+        @{ Name = 'a first character that differs'; RefSub = 'bbcdef01-2345-6789-abcd-ef0123456789'; TwinSub = 'abcdef01-2345-6789-abcd-ef0123456789' }
     )
     $script:TagNameCases = @(
         @{ Name = 'DRILLID'; TagName = 'DRILLID' }
@@ -675,8 +675,8 @@ Describe 'Invoke-RestoreCleanup' {
 
         It 'is another subscription, and outside-twin-scope, when its id differs from the twin''s by more than the letter case: <Name>' -ForEach $script:LetterOtherCases {
             $context = New-TestContext
-            $context.Twin.SubscriptionId = 'abcdef01-2345-6789-abcd-ef0123456789'
-            $context.SubscriptionId = 'abcdef01-2345-6789-abcd-ef0123456789'
+            $context.Twin.SubscriptionId = $TwinSub
+            $context.SubscriptionId = $TwinSub
             $id = Get-Id -Sub $RefSub
             Add-Owned -Id $id
             $outcome = Invoke-Cleanup -Ref @(New-Ref -Id $id) -Context $context

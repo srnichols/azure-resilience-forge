@@ -131,7 +131,7 @@ function New-RestoreTestContext {
         [string]$TwinRg = 'rg-forge-dt-test',
         [int]$TtlMinutes = 480,
         [pscustomobject]$Restore = $null,
-        [string]$ArtifactsDir = (Join-Path ([System.IO.Path]::GetTempPath()) 'forge-13b-test-artifacts')
+        [string]$ArtifactsDir = (Join-Path ([System.IO.Path]::GetTempPath()) 'forge-restore-test-artifacts')
     )
 
     Import-Module -Name (Join-Path (Get-RestoreTestRepoRoot) 'src' 'scripts' 'dr-pipeline' 'lib' 'StageOrchestrator.psm1') -ErrorAction Stop

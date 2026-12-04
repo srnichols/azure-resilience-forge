@@ -521,8 +521,8 @@ Describe 'the generic restore provider suite' {
         }
 
         It 'builds the prefixes of the source scopes from names and from ids' {
-            $fixture = [pscustomobject]@{ Scenario = [pscustomobject]@{ context = [pscustomobject]@{ subscriptionId = '00000000-0000-0000-0000-000000000003' }; sourceScopes = @('rg-a', '/subscriptions/22222222-2222-2222-2222-222222222222/resourceGroups/rg-b/') } }
-            @(Get-SuiteSourcePrefix -Fixture $fixture) | Should -Be @("$script:Group/rg-a/", '/subscriptions/22222222-2222-2222-2222-222222222222/resourceGroups/rg-b/')
+            $fixture = [pscustomobject]@{ Scenario = [pscustomobject]@{ context = [pscustomobject]@{ subscriptionId = '00000000-0000-0000-0000-000000000003' }; sourceScopes = @('rg-a', '/subscriptions/00000000-0000-0000-0000-000000000002/resourceGroups/rg-b/') } }
+            @(Get-SuiteSourcePrefix -Fixture $fixture) | Should -Be @("$script:Group/rg-a/", '/subscriptions/00000000-0000-0000-0000-000000000002/resourceGroups/rg-b/')
         }
 
         It 'tells what the provider made from what the service made, and leaves out the exempt resources' {

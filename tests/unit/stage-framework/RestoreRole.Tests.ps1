@@ -68,7 +68,7 @@ BeforeDiscovery {
                 @{ Label = 'the source group in capitals'; Scope = '/subscriptions/00000000-0000-0000-0000-000000000003/resourceGroups/RG-BCDR-CELL-K1'; Fragment = 'source CELL resource group' }
                 @{ Label = 'the group of the vault of a restored ref'; Scope = '/subscriptions/00000000-0000-0000-0000-000000000003/resourceGroups/rg-vault'; Fragment = 'protected resource group' }
                 @{ Label = 'the group of the vault of a restored ref in capitals'; Scope = '/subscriptions/00000000-0000-0000-0000-000000000003/resourceGroups/RG-VAULT'; Fragment = 'protected resource group' }
-                @{ Label = 'another subscription'; Scope = '/subscriptions/22222222-2222-2222-2222-222222222222/resourceGroups/rg-twin'; Fragment = 'outside the subscription of the twin' }
+                @{ Label = 'another subscription'; Scope = '/subscriptions/00000000-0000-0000-0000-000000000002/resourceGroups/rg-twin'; Fragment = 'outside the subscription of the twin' }
                 @{ Label = 'the whole subscription'; Scope = '/subscriptions/00000000-0000-0000-0000-000000000003'; Fragment = 'too broad' }
                 @{ Label = 'a scope that is not a resource id'; Scope = 'rg-twin'; Fragment = 'Azure resource id' }
                 @{ Label = 'an empty scope'; Scope = ''; Fragment = 'Azure resource id' }
@@ -108,7 +108,7 @@ BeforeDiscovery {
         @{ Label = 'an id of another provider'; Id = '/subscriptions/00000000-0000-0000-0000-000000000003/providers/Microsoft.Compute/roleDefinitions/44444444-4444-4444-4444-444444444444' }
         @{ Label = 'an id with a dot-dot segment'; Id = '/subscriptions/00000000-0000-0000-0000-000000000003/providers/Microsoft.Authorization/roleDefinitions/..' }
         @{ Label = 'an empty id'; Id = '' }
-        @{ Label = 'an id of another subscription than the scope'; Id = '/subscriptions/22222222-2222-2222-2222-222222222222/providers/Microsoft.Authorization/roleDefinitions/44444444-4444-4444-4444-444444444444' }
+        @{ Label = 'an id of another subscription than the scope'; Id = '/subscriptions/00000000-0000-0000-0000-000000000002/providers/Microsoft.Authorization/roleDefinitions/44444444-4444-4444-4444-444444444444' }
         @{ Label = 'an id that names a role assignment'; Id = '/subscriptions/00000000-0000-0000-0000-000000000003/providers/Microsoft.Authorization/roleAssignments/44444444-4444-4444-4444-444444444444' }
     )
     $script:RevokeFailureCase = @(
@@ -135,7 +135,7 @@ BeforeAll {
     . (Join-Path $script:RepoRoot 'tests' 'stage-framework' '_common.ps1')
 
     $script:Sub = '00000000-0000-0000-0000-000000000003'
-    $script:OtherSub = '22222222-2222-2222-2222-222222222222'
+    $script:OtherSub = '00000000-0000-0000-0000-000000000002'
     $script:Run = 'dr-20261105-0a1b2c3d'
     $script:SourceRg = 'rg-bcdr-cell-k1'
     $script:TwinRg = 'rg-twin'
