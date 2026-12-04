@@ -33,8 +33,8 @@ BeforeAll {
     $script:Name = '2026/10/20/11-00/row-00001.json'
     $script:StorageVariable = @('AZURE_STORAGE_KEY', 'AZURE_STORAGE_SAS_TOKEN', 'AZURE_STORAGE_CONNECTION_STRING', 'AZURE_STORAGE_SERVICE_ENDPOINT')
     $script:PreviousFunction = Get-Command -Name az -CommandType Function -ErrorAction SilentlyContinue
-    $global:X14B3AzCalls = [System.Collections.Generic.List[object]]::new()
-    $global:X14B3AzAction = { throw 'unexpected native az call' }
+    $global:XEvidenceAzCalls = [System.Collections.Generic.List[object]]::new()
+    $global:XEvidenceAzAction = { throw 'unexpected native az call' }
 
     function global:az {
         param([Parameter(ValueFromRemainingArguments = $true)][object[]]$ArgumentList)
@@ -43,8 +43,8 @@ BeforeAll {
         foreach ($name in $script:StorageVariable) {
             $environment[$name] = [System.Environment]::GetEnvironmentVariable($name)
         }
-        $global:X14B3AzCalls.Add([pscustomobject]@{ Argument = $argsText; Environment = $environment })
-        & $global:X14B3AzAction $argsText
+        $global:XEvidenceAzCalls.Add([pscustomobject]@{ Argument = $argsText; Environment = $environment })
+        & $global:XEvidenceAzAction $argsText
     }
 
     function Get-ThrownError {
@@ -69,7 +69,7 @@ AfterAll {
     else {
         Remove-Item -LiteralPath 'Function:\az' -ErrorAction SilentlyContinue
     }
-    Remove-Variable -Name X14B3AzCalls, X14B3AzAction -Scope Global -ErrorAction SilentlyContinue
+    Remove-Variable -Name XEvidenceAzCalls, XEvidenceAzAction -Scope Global -ErrorAction SilentlyContinue
     Remove-ModuleLoadedSince -Before $script:ModulesBefore -RepoRoot $script:RepoRoot
 }
 
@@ -118,23 +118,23 @@ Describe 'EvidenceStore public argument arrays' {
     }
 
     It 'writes Content from a scratch file containing the exact bytes and removes it' {
-        $global:X14B3CapturedPath = $null
+        $global:XEvidenceCapturedPath = $null
         try {
             Mock -ModuleName EvidenceStore -CommandName Invoke-EvidenceAz -ParameterFilter {
                 (($ArgumentList | Select-Object -First 3) -join ' ') -ceq 'storage blob upload'
             } {
                 $fileAt = [array]::IndexOf($ArgumentList, '--file') + 1
-                $global:X14B3CapturedPath = [string]$ArgumentList[$fileAt]
-                @([System.IO.File]::ReadAllBytes($global:X14B3CapturedPath)) | Should -Be @(7, 8, 9)
+                $global:XEvidenceCapturedPath = [string]$ArgumentList[$fileAt]
+                @([System.IO.File]::ReadAllBytes($global:XEvidenceCapturedPath)) | Should -Be @(7, 8, 9)
                 'created'
             }
             $result = Write-EvidenceBlob -Account $script:Account -Container $script:Container -Name $script:Name -Content ([byte[]](7, 8, 9))
             $result | Should -BeExactly 'created'
-            $global:X14B3CapturedPath | Should -Not -BeNullOrEmpty
-            Test-Path -LiteralPath $global:X14B3CapturedPath | Should -BeFalse
+            $global:XEvidenceCapturedPath | Should -Not -BeNullOrEmpty
+            Test-Path -LiteralPath $global:XEvidenceCapturedPath | Should -BeFalse
         }
         finally {
-            Remove-Variable -Name X14B3CapturedPath -Scope Global -ErrorAction SilentlyContinue
+            Remove-Variable -Name XEvidenceCapturedPath -Scope Global -ErrorAction SilentlyContinue
         }
     }
 
@@ -348,8 +348,8 @@ Describe 'EvidenceStore state, errors and round trips' {
 
 Describe 'Invoke-EvidenceAz auth, environment and redaction' {
     BeforeEach {
-        $global:X14B3AzCalls.Clear()
-        $global:X14B3AzAction = { throw 'unexpected native az call' }
+        $global:XEvidenceAzCalls.Clear()
+        $global:XEvidenceAzAction = { throw 'unexpected native az call' }
         $global:LASTEXITCODE = 0
         foreach ($name in $script:StorageVariable) {
             [System.Environment]::SetEnvironmentVariable($name, 'canary-' + $name)
@@ -367,7 +367,7 @@ Describe 'Invoke-EvidenceAz auth, environment and redaction' {
             InModuleScope EvidenceStore -Parameters @{ Value = $Argument } { param($Value) Invoke-EvidenceAz -ArgumentList $Value }
         }
         $errorRecord.FullyQualifiedErrorId | Should -BeExactly 'EvidenceStoreAuthModeRefused'
-        $global:X14B3AzCalls.Count | Should -Be 0
+        $global:XEvidenceAzCalls.Count | Should -Be 0
     }
 
     It 'refuses the command <_> before the native process starts' -ForEach $script:ForbiddenCommand {
@@ -377,11 +377,11 @@ Describe 'Invoke-EvidenceAz auth, environment and redaction' {
         }
         $errorRecord.FullyQualifiedErrorId | Should -BeExactly 'EvidenceStoreArgumentInvalid'
         $errorRecord.Exception.Reason | Should -BeExactly 'command-not-allowed'
-        $global:X14B3AzCalls.Count | Should -Be 0
+        $global:XEvidenceAzCalls.Count | Should -Be 0
     }
 
     It 'requires login auth exactly once and restores the storage environment for a successful call' {
-        $global:X14B3AzAction = {
+        $global:XEvidenceAzAction = {
             $global:LASTEXITCODE = 0
             '{"ok":true}'
         }
@@ -389,15 +389,15 @@ Describe 'Invoke-EvidenceAz auth, environment and redaction' {
             Invoke-EvidenceAz -ArgumentList @('storage', 'blob', 'show', '--auth-mode', 'login')
         }
         $answer | Should -Match '"ok":true'
-        $global:X14B3AzCalls.Count | Should -Be 1
+        $global:XEvidenceAzCalls.Count | Should -Be 1
         foreach ($name in $script:StorageVariable) {
-            $global:X14B3AzCalls[0].Environment[$name] | Should -BeNullOrEmpty
+            $global:XEvidenceAzCalls[0].Environment[$name] | Should -BeNullOrEmpty
             [System.Environment]::GetEnvironmentVariable($name) | Should -BeExactly ('canary-' + $name)
         }
     }
 
     It 'restores the storage environment when the native call throws' {
-        $global:X14B3AzAction = { throw 'native failure' }
+        $global:XEvidenceAzAction = { throw 'native failure' }
         { InModuleScope EvidenceStore { Invoke-EvidenceAz -ArgumentList @('storage', 'blob', 'show', '--auth-mode', 'login') } } | Should -Throw
         foreach ($name in $script:StorageVariable) {
             [System.Environment]::GetEnvironmentVariable($name) | Should -BeExactly ('canary-' + $name)
@@ -409,12 +409,12 @@ Describe 'Invoke-EvidenceAz auth, environment and redaction' {
         $heldValue = if ($null -ne $held) { $held.Value } else { 0 }
         try {
             Remove-Variable -Name LASTEXITCODE -Scope Global -ErrorAction SilentlyContinue
-            $global:X14B3AzAction = { '{"ok":true}' }
+            $global:XEvidenceAzAction = { '{"ok":true}' }
             $answer = InModuleScope EvidenceStore { Invoke-EvidenceAz -ArgumentList @('storage', 'blob', 'show', '--auth-mode', 'login') }
             $answer | Should -Match '"ok":true'
 
             Remove-Variable -Name LASTEXITCODE -Scope Global -ErrorAction SilentlyContinue
-            $global:X14B3AzAction = { throw 'az is not installed' }
+            $global:XEvidenceAzAction = { throw 'az is not installed' }
             $errorRecord = Get-ThrownError -Script {
                 InModuleScope EvidenceStore { Invoke-EvidenceAz -ArgumentList @('storage', 'blob', 'show', '--auth-mode', 'login') }
             }
@@ -425,7 +425,7 @@ Describe 'Invoke-EvidenceAz auth, environment and redaction' {
     }
 
     It 'redacts successful output, including SAS URLs, JWTs, keys and connection strings' {
-        $global:X14B3AzAction = {
+        $global:XEvidenceAzAction = {
             $global:LASTEXITCODE = 0
             'https://synthetic.blob.core.windows.net/container/blob?sv=1&sig=supersecret Authorization=Bearer abc eyJabc.eyJdef.signature AccountKey=secret DefaultEndpointsProtocol=https;AccountName=x;AccountKey=other'
         }
@@ -437,7 +437,7 @@ Describe 'Invoke-EvidenceAz auth, environment and redaction' {
     }
 
     It 'redacts failed output and bounds the typed CLI error text to 512 characters' {
-        $global:X14B3AzAction = {
+        $global:XEvidenceAzAction = {
             $global:LASTEXITCODE = 17
             ('DefaultEndpointsProtocol=https;AccountKey=secret;EndpointSuffix=core.windows.net ' + ('x' * 900))
         }

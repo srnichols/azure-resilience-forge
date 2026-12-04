@@ -94,7 +94,7 @@ BeforeAll {
     Import-Module (Join-Path $script:LibDir 'StageModule.Common.psm1')
     Import-Module $script:ModulePath
     $script:Utf8 = [System.Text.UTF8Encoding]::new($false)
-    $script:Temp = Join-Path ([System.IO.Path]::GetTempPath()) ('x14b2-bundle-' + [guid]::NewGuid().ToString('N'))
+    $script:Temp = Join-Path ([System.IO.Path]::GetTempPath()) ('evidence-bundle-' + [guid]::NewGuid().ToString('N'))
     [void][System.IO.Directory]::CreateDirectory($script:Temp)
     $script:Marker = 'zz-marker-7f3a'
     $script:SchemaText = [System.IO.File]::ReadAllText($script:SchemaPath)
@@ -657,13 +657,13 @@ Describe 'New-EvidenceBundle: the output directory and the write order' {
 
     It 'writes bundle.json after every other file of the bundle' {
         $case = Get-SampleCase
-        $env:X14B_WRITE_LOG = Join-Path $case.Dir 'write-log.txt'
+        $env:EVIDENCE_WRITE_LOG = Join-Path $case.Dir 'write-log.txt'
         Mock -ModuleName EvidenceBundle -CommandName Write-EvidenceFile -MockWith {
-            Add-Content -LiteralPath $env:X14B_WRITE_LOG -Value $Path
+            Add-Content -LiteralPath $env:EVIDENCE_WRITE_LOG -Value $Path
             [System.IO.File]::WriteAllBytes($Path, $Bytes)
         }
         try { $null = New-EvidenceBundle -Run $case.Run -OutDir $case.Out }
-        finally { $log = @(Get-Content -LiteralPath $env:X14B_WRITE_LOG); Remove-Item -LiteralPath Env:\X14B_WRITE_LOG -ErrorAction SilentlyContinue }
+        finally { $log = @(Get-Content -LiteralPath $env:EVIDENCE_WRITE_LOG); Remove-Item -LiteralPath Env:\EVIDENCE_WRITE_LOG -ErrorAction SilentlyContinue }
         $log.Count | Should -Be 8
         [System.IO.Path]::GetFileName($log[$log.Count - 1]) | Should -BeExactly 'bundle.json'
         @($log | Where-Object { [System.IO.Path]::GetFileName($_) -ceq 'bundle.json' }).Count | Should -Be 1
@@ -671,14 +671,14 @@ Describe 'New-EvidenceBundle: the output directory and the write order' {
 
     It 'leaves no file and no folder behind when a write fails (the third), and raises the error' {
         $case = Get-SampleCase
-        $env:X14B_WRITE_LOG = Join-Path $case.Dir 'write-log.txt'
+        $env:EVIDENCE_WRITE_LOG = Join-Path $case.Dir 'write-log.txt'
         Mock -ModuleName EvidenceBundle -CommandName Write-EvidenceFile -MockWith {
-            Add-Content -LiteralPath $env:X14B_WRITE_LOG -Value $Path
-            if (@(Get-Content -LiteralPath $env:X14B_WRITE_LOG).Count -eq 3) { throw [System.IO.IOException]::new('injected') }
+            Add-Content -LiteralPath $env:EVIDENCE_WRITE_LOG -Value $Path
+            if (@(Get-Content -LiteralPath $env:EVIDENCE_WRITE_LOG).Count -eq 3) { throw [System.IO.IOException]::new('injected') }
             [System.IO.File]::WriteAllBytes($Path, $Bytes)
         }
         try { $err = Get-ErrorOf { New-EvidenceBundle -Run $case.Run -OutDir $case.Out } }
-        finally { Remove-Item -LiteralPath Env:\X14B_WRITE_LOG -ErrorAction SilentlyContinue }
+        finally { Remove-Item -LiteralPath Env:\EVIDENCE_WRITE_LOG -ErrorAction SilentlyContinue }
         $err | Should -Not -BeNullOrEmpty
         $err.FullyQualifiedErrorId | Should -BeExactly 'EvidenceBundleWriteFailed'
         $err.Exception.Data['Reason'] | Should -BeExactly 'write'

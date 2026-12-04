@@ -75,12 +75,12 @@ BeforeAll {
     Import-Module (Join-Path $script:LibDir 'EvidenceCommon.psm1')
     Import-Module (Join-Path $script:LibDir 'EvidenceBundle.psm1')
     $script:Utf8 = [System.Text.UTF8Encoding]::new($false)
-    $script:Temp = Join-Path ([System.IO.Path]::GetTempPath()) ('x14b2-verify-' + [guid]::NewGuid().ToString('N'))
+    $script:Temp = Join-Path ([System.IO.Path]::GetTempPath()) ('evidence-verify-' + [guid]::NewGuid().ToString('N'))
     [void][System.IO.Directory]::CreateDirectory($script:Temp)
     $script:Marker = 'zz-marker-7f3a'
     # The stubs record what they were asked in a file whose path is in an environment variable (a stub is a global function and cannot see the variables of the test).
     $script:HookLog = Join-Path $script:Temp 'hook-log.txt'
-    $env:X14B_HOOK_LOG = $script:HookLog
+    $env:EVIDENCE_HOOK_LOG = $script:HookLog
 
     function Get-ErrorOf {
         param([Parameter(Mandatory)][scriptblock]$Script)
@@ -186,7 +186,7 @@ BeforeAll {
         $name = if ($Kind -ceq 'signature') { 'Test-ReportSignature' } else { 'Test-LedgerAnchor' }
         $parameter = if ($Kind -ceq 'signature') { 'PinnedThumbprint' } else { 'ServiceCertificatePem' }
         $detail = if ($Kind -ceq 'signature') { 'stub detail of the signature' } else { 'stub detail of the anchor' }
-        [scriptblock]::Create('[CmdletBinding()] param([Parameter(Mandatory)][string]$BundleDir, [string]$' + $parameter + ') Add-Content -LiteralPath $env:X14B_HOOK_LOG -Value ((@(''' + $name + ''', $BundleDir, $PSBoundParameters.ContainsKey(''' + $parameter + '''), $' + $parameter + ')) -join ''|''); [pscustomobject]@{ State = ''' + $State + '''; Detail = ''' + $detail + ''' }')
+        [scriptblock]::Create('[CmdletBinding()] param([Parameter(Mandatory)][string]$BundleDir, [string]$' + $parameter + ') Add-Content -LiteralPath $env:EVIDENCE_HOOK_LOG -Value ((@(''' + $name + ''', $BundleDir, $PSBoundParameters.ContainsKey(''' + $parameter + '''), $' + $parameter + ')) -join ''|''); [pscustomobject]@{ State = ''' + $State + '''; Detail = ''' + $detail + ''' }')
     }
 
     function Add-Sidecar {
@@ -222,7 +222,7 @@ BeforeAll {
 
 AfterAll {
     Unregister-Stub
-    Remove-Item -LiteralPath Env:\X14B_HOOK_LOG -ErrorAction SilentlyContinue
+    Remove-Item -LiteralPath Env:\EVIDENCE_HOOK_LOG -ErrorAction SilentlyContinue
     if (Test-Path -LiteralPath $script:Temp) { Remove-Item -LiteralPath $script:Temp -Recurse -Force -ErrorAction SilentlyContinue }
     Remove-ModuleLoadedSince -Before $script:ModulesBefore -RepoRoot $script:RepoRoot
 }

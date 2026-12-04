@@ -74,7 +74,7 @@ BeforeAll {
 }
 
 AfterAll {
-    Remove-Variable -Name X14B8RetentionUpload, X14B8RetentionBytes, X14B8RetentionExpiry -Scope Global -ErrorAction SilentlyContinue
+    Remove-Variable -Name XEvidenceRetentionUpload, XEvidenceRetentionBytes, XEvidenceRetentionExpiry -Scope Global -ErrorAction SilentlyContinue
     Remove-ModuleLoadedSince -Before $script:ModulesBefore -RepoRoot $script:RepoRoot
 }
 
@@ -175,8 +175,8 @@ Describe 'retention-manager' {
         $script:Context = New-RetentionContext -ArtifactsDir $script:CaseDirectory
         $script:UploadName = [System.Collections.Generic.List[string]]::new()
         $script:StoreBytes = [System.Collections.Generic.Dictionary[string, byte[]]]::new([System.StringComparer]::Ordinal)
-        $global:X14B8RetentionUpload = $script:UploadName
-        $global:X14B8RetentionBytes = $script:StoreBytes
+        $global:XEvidenceRetentionUpload = $script:UploadName
+        $global:XEvidenceRetentionBytes = $script:StoreBytes
 
         Mock -ModuleName EvidenceStore -CommandName Invoke-EvidenceAz { throw 'unexpected evidence az call' }
         Mock -ModuleName EvidenceStore -CommandName Invoke-EvidenceAz -ParameterFilter {
@@ -186,9 +186,9 @@ Describe 'retention-manager' {
             $fileAt = [array]::IndexOf($ArgumentList, '--file') + 1
             $blobName = [string]$ArgumentList[$nameAt]
             # create-only, as the service is: a name that is stored answers BlobAlreadyExists and no upload happens
-            if ($global:X14B8RetentionBytes.ContainsKey($blobName)) { throw [EvidenceStoreCallFailed]::new(1, 'BlobAlreadyExists', 'The blob already exists.') }
-            $global:X14B8RetentionUpload.Add($blobName)
-            $global:X14B8RetentionBytes[$blobName] = [byte[]]([System.IO.File]::ReadAllBytes([string]$ArgumentList[$fileAt]))
+            if ($global:XEvidenceRetentionBytes.ContainsKey($blobName)) { throw [EvidenceStoreCallFailed]::new(1, 'BlobAlreadyExists', 'The blob already exists.') }
+            $global:XEvidenceRetentionUpload.Add($blobName)
+            $global:XEvidenceRetentionBytes[$blobName] = [byte[]]([System.IO.File]::ReadAllBytes([string]$ArgumentList[$fileAt]))
             ''
         }
         Mock -ModuleName EvidenceStore -CommandName Invoke-EvidenceAz -ParameterFilter {
@@ -196,7 +196,7 @@ Describe 'retention-manager' {
         } {
             $nameAt = [array]::IndexOf($ArgumentList, '--name') + 1
             $blobName = [string]$ArgumentList[$nameAt]
-            $length = if ($global:X14B8RetentionBytes.ContainsKey($blobName)) { $global:X14B8RetentionBytes[$blobName].Length } else { 0 }
+            $length = if ($global:XEvidenceRetentionBytes.ContainsKey($blobName)) { $global:XEvidenceRetentionBytes[$blobName].Length } else { 0 }
             ConvertTo-Json -InputObject ([ordered]@{
                     size = $length
                     properties = [ordered]@{
@@ -215,7 +215,7 @@ Describe 'retention-manager' {
             $nameAt = [array]::IndexOf($ArgumentList, '--name') + 1
             $fileAt = [array]::IndexOf($ArgumentList, '--file') + 1
             $blobName = [string]$ArgumentList[$nameAt]
-            [System.IO.File]::WriteAllBytes([string]$ArgumentList[$fileAt], [byte[]]$global:X14B8RetentionBytes[$blobName])
+            [System.IO.File]::WriteAllBytes([string]$ArgumentList[$fileAt], [byte[]]$global:XEvidenceRetentionBytes[$blobName])
             ''
         }
         Mock -CommandName Start-Sleep { }
@@ -288,13 +288,13 @@ Describe 'retention-manager' {
     }
 
     It 'extends a short policy and accepts the read-back of the extension at any clock reading' {
-        $global:X14B8RetentionExpiry = [System.Collections.Generic.Dictionary[string, string]]::new([System.StringComparer]::Ordinal)
+        $global:XEvidenceRetentionExpiry = [System.Collections.Generic.Dictionary[string, string]]::new([System.StringComparer]::Ordinal)
         Mock -ModuleName EvidenceStore -CommandName Invoke-EvidenceAz -ParameterFilter {
             (($ArgumentList | Select-Object -First 3) -join ' ') -ceq 'storage blob show'
         } {
             $blobName = [string]$ArgumentList[[array]::IndexOf($ArgumentList, '--name') + 1]
-            $length = if ($global:X14B8RetentionBytes.ContainsKey($blobName)) { $global:X14B8RetentionBytes[$blobName].Length } else { 0 }
-            $expiry = if ($global:X14B8RetentionExpiry.ContainsKey($blobName)) { $global:X14B8RetentionExpiry[$blobName] } else { '2000-01-01T00:00:00Z' }
+            $length = if ($global:XEvidenceRetentionBytes.ContainsKey($blobName)) { $global:XEvidenceRetentionBytes[$blobName].Length } else { 0 }
+            $expiry = if ($global:XEvidenceRetentionExpiry.ContainsKey($blobName)) { $global:XEvidenceRetentionExpiry[$blobName] } else { '2000-01-01T00:00:00Z' }
             ConvertTo-Json -InputObject ([ordered]@{
                     size = $length
                     properties = [ordered]@{ contentLength = $length; immutabilityPolicy = [ordered]@{ mode = 'Unlocked'; expiryTime = $expiry }; legalHold = $false; lastModified = '2026-12-01T00:00:00Z' }
@@ -305,7 +305,7 @@ Describe 'retention-manager' {
         Mock -ModuleName EvidenceStore -CommandName Invoke-EvidenceAz -ParameterFilter {
             (($ArgumentList | Select-Object -First 4) -join ' ') -ceq 'storage blob immutability-policy set'
         } {
-            $global:X14B8RetentionExpiry[[string]$ArgumentList[[array]::IndexOf($ArgumentList, '--name') + 1]] = [string]$ArgumentList[[array]::IndexOf($ArgumentList, '--expiry-time') + 1]
+            $global:XEvidenceRetentionExpiry[[string]$ArgumentList[[array]::IndexOf($ArgumentList, '--name') + 1]] = [string]$ArgumentList[[array]::IndexOf($ArgumentList, '--expiry-time') + 1]
             ''
         }
 
@@ -445,7 +445,7 @@ Describe 'retention-manager' {
             (($ArgumentList | Select-Object -First 3) -join ' ') -ceq 'storage blob upload' -and
             (($ArgumentList[[array]::IndexOf($ArgumentList, '--name') + 1]) -ceq 'run-0001/report.html')
         } {
-            $global:X14B8RetentionUpload.Add('run-0001/report.html')
+            $global:XEvidenceRetentionUpload.Add('run-0001/report.html')
             throw [EvidenceStoreCallFailed]::new(1, 'BlobAlreadyExists', 'The blob already exists.')
         }
         Mock -ModuleName EvidenceStore -CommandName Invoke-EvidenceAz -ParameterFilter {
