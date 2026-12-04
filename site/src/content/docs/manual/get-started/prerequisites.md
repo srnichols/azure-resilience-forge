@@ -38,19 +38,17 @@ Use placeholders when documenting or testing commands:
 
 ## Tools
 
-Install these tools locally or use a development container that includes them:
+This repository doesn't contain a development container, so install these tools locally:
 
 | Tool | Notes |
 | --- | --- |
 | Azure CLI | Required for `az login`, Bicep deployments, `what-if`, and Azure queries. |
 | Bicep CLI | Install through Azure CLI with `az bicep install` when needed. |
-| Azure Developer CLI (`azd`) | Used by quickstart and CI/CD-oriented workflows. |
+| Azure Developer CLI (`azd`) | Used by the target Forge Cell quickstart, which isn't runnable from this release tree. The control-plane installer and the workflows in this repository don't use it. |
 | PowerShell 7 | Required for Forge scripts and validation helpers. |
 | .NET 10 SDK | Required for the in-development control plane. |
 | Node.js LTS | Required for the documentation site and related web tooling. |
 | Git | Required to clone the repository and version manifests. |
-
-The repository's development container currently includes Azure CLI with Bicep, PowerShell, Node.js, GitHub CLI, Azure Developer CLI, and .NET.
 
 ## Azure preparation checklist
 

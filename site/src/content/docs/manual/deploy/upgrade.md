@@ -5,6 +5,10 @@ sidebar:
   order: 3
 ---
 
+:::caution[Public release boundary]
+The Forge Cell commands on this page use `src/bicep/foundation/cell-core/main.bicep`. That template is implemented in project source and isn't published yet, so this release tree doesn't contain it and you can't run those commands from it. The control plane, which this tree does contain, has its own installer: see [Upgrade the control plane](#upgrade-the-control-plane).
+:::
+
 :::caution[Preview]
 This procedure hasn't been validated end to end yet. Commands and parameters may change before the first release.
 :::
@@ -110,6 +114,16 @@ az deployment sub create `
 ```
 
 If you use Deployment Stacks, update the existing stack with the known-good template. The stack will reconcile managed resources back to that declared state.
+
+## Upgrade the control plane
+
+The control plane is the part of Forge that this tree can deploy. Its installer is also its upgrade path. The flow starts with a preview, like the rest of this page, and it hasn't been validated end to end.
+
+1. Check out the version of this repository that you want to run. The installer builds the container image from the clone it runs from.
+2. Run [`deploy/Deploy-ControlPlane.ps1`](https://github.com/srnichols/azure-resilience-forge/blob/main/deploy/Deploy-ControlPlane.ps1) for the resource group of your existing deployment, with the parameters you used before and without `-Apply`. It validates the Bicep and shows a `what-if`. Stop on a delete, an unexpected modification, or a policy denial.
+3. Run the same command with `-Apply`. The installer deploys the support infrastructure, rebuilds and pushes the image, previews the real image, and redeploys with that tag. It doesn't report success until `/health/live` and `/health/ready` both answer HTTP 200.
+
+The [Deployment guide](/azure-resilience-forge/manual/deploy/deployment-guide/) lists the parameters and the checks.
 
 ## Related
 
