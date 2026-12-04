@@ -232,7 +232,7 @@
 <tbody>
 <tr>
 <td><a href="https://learn.microsoft.com/azure/backup/backup-overview">Azure Backup</a></td>
-<td>Restores protected data or workloads through supported restore operations. Forge tracks the selected recovery point and outcome.</td>
+<td>Restores protected data or workloads through supported restore operations. Forge tracks the selected recovery point and outcome. Its restore providers for virtual machines, managed disks, Azure Files and Blob ask Azure Backup to restore into the twin resource group and never over the source; they’re built and tested offline and not yet validated live.</td>
 <td>In development</td>
 </tr>
 <tr>

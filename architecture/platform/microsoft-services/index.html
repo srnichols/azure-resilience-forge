@@ -93,7 +93,7 @@
 <tr>
 <td><a href="https://learn.microsoft.com/azure/backup/backup-overview">Azure Backup</a></td>
 <td>Protects Azure and hybrid workloads with backups, vaults, restore operations, soft delete, and immutability options.</td>
-<td>Forge asks a backup implementation to restore or mount a selected recovery point into an isolated Forge Cell, then measures whether the restored workload meets recovery time objective (RTO) and recovery point objective (RPO) targets. The current drill pipeline has been exercised with a mock backup plug-in. The protection-posture modules read the settings, backup policies and protected items of your Recovery Services and Backup vaults and their Resource Guard proxies, with read-only Azure Resource Graph queries and Azure Resource Manager GET calls; they’re built and tested offline and not yet validated live.</td>
+<td>Forge asks a backup implementation to restore or mount a selected recovery point into an isolated Forge Cell, then measures whether the restored workload meets recovery time objective (RTO) and recovery point objective (RPO) targets. The current drill pipeline has been exercised with a mock backup plug-in. The Azure Backup restore providers for virtual machines, managed disks, Azure Files and Blob ask Azure Backup to restore into the twin resource group and never over the source; they’re built and tested offline and not yet validated live. The protection-posture modules read the settings, backup policies and protected items of your Recovery Services and Backup vaults and their Resource Guard proxies, with read-only Azure Resource Graph queries and Azure Resource Manager GET calls; they’re built and tested offline and not yet validated live.</td>
 <td>In development</td>
 </tr>
 <tr>
