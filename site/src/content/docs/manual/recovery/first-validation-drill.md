@@ -9,7 +9,7 @@ sidebar:
 ---
 
 :::caution[Public release boundary]
-The complete Bicep and PowerShell drill path is implemented in project source and pending public import. This public preview contains part of that path in `src/scripts/dr-pipeline`, including the scan, stage and scenario resolvers, the scan and stage orchestrators, three plan scripts that print what a drill would run, four scan modules, the evidence libraries with the evidence pack runner and the stand-alone verifier, the recovery-score engine, the protection-posture libraries, and some stage modules. They are built and tested offline and not yet validated live.
+The complete Bicep and PowerShell drill path is implemented in project source and pending public import. This public preview contains part of that path in `src/scripts/dr-pipeline`, including the scan, stage and scenario resolvers, the scan and stage orchestrators, three plan scripts that print what a drill would run, four scan modules, the evidence libraries with the evidence pack runner and the stand-alone verifier, the recovery-score engine, the protection-posture libraries, the restore-provider framework with the Azure Backup REST client, and some stage modules. They are built and tested offline and not yet validated live.
 
 It does not contain the drill driver `Invoke-DrDrill.ps1`, the six stage scripts, most module scripts, the restore providers, or the Forge Cell templates, so the commands below are not runnable from this release tree. The public-preview portal runs a separate simulated drill workflow.
 :::
@@ -65,7 +65,7 @@ The project-source script accepts `-WhatIf` because it uses PowerShell `Supports
 | `ArtifactsDir` | The folder for the run's artifacts. Keep the default for a real drill: stages 1, 3, and 5 always use the default folder, so another folder makes stage 6 fail closed. | Default folder |
 | `WorkspaceResourceId` | The resource ID of a Log Analytics workspace. It's passed, with the start and end of the drill, to a stage that takes it. | Resource ID of your workspace |
 
-An orchestrated run (one with `StageProfilePath` or `RestoreMode provider`) accepts only run IDs of the form `dr-yyyyMMdd-xxxxxxxx`, where the last part is eight lowercase hexadecimal digits. In provider mode, a removal that fails at the end of the drill is recorded in `cleanup-result.json`, and a drill that would otherwise succeed exits with code 3. Provider adapters and cleanup handlers exist in project source, but live end-to-end restore acceptance is incomplete and the public release doesn't contain them.
+An orchestrated run (one with `StageProfilePath` or `RestoreMode provider`) accepts only run IDs of the form `dr-yyyyMMdd-xxxxxxxx`, where the last part is eight lowercase hexadecimal digits. In provider mode, a removal that fails at the end of the drill is recorded in `cleanup-result.json`, and a drill that would otherwise succeed exits with code 3. Provider adapters and their own cleanup handlers exist in project source, but live end-to-end restore acceptance is incomplete and the public release doesn't contain them. The public release has the framework that runs a provider and four core cleanup handlers that providers share, built and tested offline and not yet validated live.
 
 ## Target preflight after public import
 
