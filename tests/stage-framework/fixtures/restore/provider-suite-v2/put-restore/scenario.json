@@ -1,0 +1,43 @@
+{
+  "provenance": {
+    "kind": "documented",
+    "source": "synthetic: shaped like the data-service restores of the data-service-restore group (a PUT of an account that reads Succeeded after a while, a PATCH of what the provider made, a child resource that the ref of its parent stands for); no recording of a real service",
+    "template": "the placeholder in angle brackets (subscription) is filled by Expand-SuiteFixture, so that a committed file holds no GUID, URL or host"
+  },
+  "provider": { "kind": "native" },
+  "model": { "cascadeDelete": true, "provisioningState": "Succeeded" },
+  "context": {
+    "runId": "dr-20261028-4d5e6f70",
+    "subscriptionId": "<subscription>",
+    "region": "westus",
+    "sourceCellRg": "rg-bcdr-cell-k1",
+    "twinRg": "rg-twin",
+    "extension": { "TtlMinutes": 480 }
+  },
+  "manifest": {
+    "spec": {
+      "restore": {
+        "options": {
+          "vnetName": "vnet-twin",
+          "protectedItemId": "/subscriptions/<subscription>/resourceGroups/rg-vault/providers/Microsoft.RecoveryServices/vaults/rsv-source/backupFabrics/Azure/protectionContainers/IaasVMContainer;iaasvmcontainerv2;rg-source-data;vm-src1/protectedItems/VM;iaasvmcontainerv2;rg-source-data;vm-src1",
+          "recoveryPointName": "9988776655443"
+        }
+      }
+    }
+  },
+  "sourceScopes": [ "rg-bcdr-cell-k1", "rg-source-data", "rg-vault" ],
+  "sourceResources": [
+    "/subscriptions/<subscription>/resourceGroups/rg-source-data/providers/Microsoft.Compute/disks/disk-src1-os"
+  ],
+  "expected": {
+    "sourceVaultId": "/subscriptions/<subscription>/resourceGroups/rg-vault/providers/Microsoft.RecoveryServices/vaults/rsv-source"
+  },
+  "scenarios": [
+    { "name": "completed restore", "kind": "completed" },
+    { "name": "pre-flight unavailable", "kind": "unavailable", "faults": [ "vnet-missing" ] },
+    { "name": "the read of the child fails after it was made", "kind": "throws-after-creating", "faults": [ "child-read-fails" ] },
+    { "name": "deadline passes after the account was made", "kind": "deadline-passes-after-creating", "deadlineAfterPut": "/storageAccounts/rst" },
+    { "name": "the answer of the creating call is lost", "kind": "creation-call-times-out", "faults": [ "restored-put-times-out" ] },
+    { "name": "the PATCH of the account fails and the delete is refused", "kind": "delete-refused", "faults": [ "patch-fails", "restored-delete-refused" ] }
+  ]
+}

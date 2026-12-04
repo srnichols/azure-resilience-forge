@@ -3,6 +3,8 @@
 # Shared helpers of the offline unit tests of the stage-module framework. Dot-source this file; it is not a module. It defines functions only: nothing
 # else runs when it is loaded and it changes no environment variable.
 #
+#   Enter-OfflineEnvironment    the offline guard: a temporary Azure configuration folder with no sign-in, an empty kubeconfig, and no Azure, Resource Manager, Terraform or
+#                               GitHub token variable, for a test that could reach a service by accident; Exit-OfflineEnvironment puts everything back
 #   Get-ExportedSurface         the exports of a module and, for each function, its parameters with the eight members that the pinned surface holds
 #   Assert-ExportedSurface      compares that surface with a pinned fixture and fails when one differs
 #   Assert-NoForbiddenPatterns  the pattern scan that the tests run over the scripts and modules they guard: Write-Host in a library function, an empty
@@ -10,6 +12,183 @@
 #                               mocks of a test file.
 
 Set-StrictMode -Version Latest
+
+function Test-OfflineVariableName {
+    <#
+    .SYNOPSIS
+        Whether the guard clears an environment variable: every Azure, Resource Manager and Terraform variable but the two the guard
+        sets itself, and the four GitHub token variables. The match ignores letter case on every platform.
+    #>
+    [CmdletBinding()]
+    [OutputType([bool])]
+    param([Parameter(Mandatory)][string]$Name)
+
+    foreach ($kept in @('AZURE_CONFIG_DIR', 'AZURE_CORE_COLLECT_TELEMETRY')) {
+        if ([string]::Equals($Name, $kept, [System.StringComparison]::OrdinalIgnoreCase)) { return $false }
+    }
+    foreach ($prefix in @('AZURE_', 'ARM_', 'TF_')) {
+        if ($Name.StartsWith($prefix, [System.StringComparison]::OrdinalIgnoreCase)) { return $true }
+    }
+    foreach ($exact in @('GITHUB_TOKEN', 'GH_TOKEN', 'GH_ENTERPRISE_TOKEN', 'GITHUB_ENTERPRISE_TOKEN')) {
+        if ([string]::Equals($Name, $exact, [System.StringComparison]::OrdinalIgnoreCase)) { return $true }
+    }
+    $false
+}
+
+function Get-OfflineSourceConfigDir {
+    <#
+    .SYNOPSIS
+        The configuration directory that az uses now: the one that AZURE_CONFIG_DIR names, else .azure in the user's home.
+    #>
+    [CmdletBinding()]
+    [OutputType([string])]
+    param()
+
+    $configured = [System.Environment]::GetEnvironmentVariable('AZURE_CONFIG_DIR')
+    if (-not [string]::IsNullOrWhiteSpace($configured)) { return $configured }
+    $first = if ($IsWindows) { 'USERPROFILE' } else { 'HOME' }
+    $second = if ($IsWindows) { 'HOME' } else { 'USERPROFILE' }
+    $homeFolder = [System.Environment]::GetEnvironmentVariable($first)
+    if ([string]::IsNullOrWhiteSpace($homeFolder)) { $homeFolder = [System.Environment]::GetEnvironmentVariable($second) }
+    if ([string]::IsNullOrWhiteSpace($homeFolder)) { $homeFolder = [System.Environment]::GetFolderPath([System.Environment+SpecialFolder]::UserProfile) }
+    Join-Path $homeFolder '.azure'
+}
+
+function Restore-OfflineVariable {
+    <#
+    .SYNOPSIS
+        Puts back the saved value of each variable; a variable that was not set is removed, not left empty.
+    #>
+    [CmdletBinding()]
+    param([Parameter(Mandatory)][System.Collections.IDictionary]$Saved)
+
+    foreach ($name in @($Saved.Keys)) {
+        $value = $Saved[$name]
+        # [NullString]::Value removes the variable; PowerShell turns a plain $null into an empty string and leaves it defined.
+        if ($null -eq $value) { [System.Environment]::SetEnvironmentVariable([string]$name, [NullString]::Value) }
+        else { [System.Environment]::SetEnvironmentVariable([string]$name, [string]$value) }
+    }
+}
+
+function Invoke-OfflineRootCleanup {
+    <#
+    .SYNOPSIS
+        Deletes a temporary root of the guard. A path whose last segment is not forge-offline-<32 hex digits> is never deleted, and a
+        failure is a warning: the callers run in finally and must not throw. It takes no -WhatIf on purpose.
+    #>
+    [CmdletBinding()]
+    param([Parameter(Mandatory)][string]$Root)
+
+    if (-not (Test-Path -LiteralPath $Root)) { return }
+    $leaf = [System.IO.Path]::GetFileName($Root.TrimEnd([System.IO.Path]::DirectorySeparatorChar, [System.IO.Path]::AltDirectorySeparatorChar))
+    if ($leaf -cnotmatch '\Aforge-offline-[0-9a-f]{32}\z') {
+        Write-Warning 'The offline root was not deleted: its name is not the one that Enter-OfflineEnvironment gives.'
+        return
+    }
+    try { Remove-Item -LiteralPath $Root -Recurse -Force -ErrorAction Stop }
+    catch { Write-Warning ('The offline root {0} was not deleted ({1}); delete it by hand.' -f $Root, $_.Exception.GetType().Name) }
+}
+
+function Enter-OfflineEnvironment {
+    <#
+    .SYNOPSIS
+        The offline guard: makes this process unable to reach an Azure account, a Terraform backend, GitHub or a cluster by accident.
+
+    .DESCRIPTION
+        Creates a temporary root forge-offline-<guid> under the system temp path and, inside it, a configuration
+        directory for az that holds a copy of the bin/ folder of the current one (the one AZURE_CONFIG_DIR names, else .azure in the
+        user's home; Bicep lives there, so az bicep keeps working) and no profile or token cache, and an empty KUBECONFIG file.
+        It then clears every variable that starts with AZURE_, ARM_ or TF_ (except the two it sets) and GITHUB_TOKEN, GH_TOKEN,
+        GH_ENTERPRISE_TOKEN and GITHUB_ENTERPRISE_TOKEN, points AZURE_CONFIG_DIR and KUBECONFIG at the new paths and sets
+        AZURE_CORE_COLLECT_TELEMETRY to false. A call that no mock matches therefore finds no sign-in.
+
+        The function takes no parameter and no -WhatIf (it has no SupportsShouldProcess): a preference variable of the caller cannot turn
+        it into a no-op, and it sets them off for itself. The steps that can fail (the files) come first; the variables change only
+        afterwards, so a failure leaves the process as it was: what was changed is put back, the root is deleted and the error is thrown.
+        It writes nothing to the working tree.
+
+    .OUTPUTS
+        The state: Root, ConfigDir, KubeConfig, Saved (the previous value of every variable it touched, $null for one that was not
+        set) and Exited. Pass it to Exit-OfflineEnvironment in a finally block.
+    #>
+    [CmdletBinding()]
+    [OutputType([pscustomobject])]
+    param()
+
+    $WhatIfPreference = $false
+    $ConfirmPreference = 'None'
+    $ErrorActionPreference = 'Stop'
+
+    $saved = [ordered]@{}
+    $root = Join-Path ([System.IO.Path]::GetTempPath()) ('forge-offline-' + [guid]::NewGuid().ToString('N'))
+    $configDir = Join-Path $root 'azure-config'
+    $kubeConfig = Join-Path $root 'kubeconfig'
+    try {
+        $null = New-Item -ItemType Directory -Path $configDir -Force
+        $sourceBin = Join-Path (Get-OfflineSourceConfigDir) 'bin'
+        if (Test-Path -LiteralPath $sourceBin -PathType Container) {
+            Copy-Item -LiteralPath $sourceBin -Destination (Join-Path $configDir 'bin') -Recurse -Force
+        }
+        $null = New-Item -ItemType File -Path $kubeConfig
+
+        $cleared = @([System.Environment]::GetEnvironmentVariables().Keys | ForEach-Object { [string]$_ } | Where-Object { Test-OfflineVariableName -Name $_ })
+        foreach ($name in @($cleared) + @('AZURE_CONFIG_DIR', 'KUBECONFIG', 'AZURE_CORE_COLLECT_TELEMETRY')) {
+            $saved[$name] = [System.Environment]::GetEnvironmentVariable($name)
+        }
+        foreach ($name in $cleared) { [System.Environment]::SetEnvironmentVariable($name, [NullString]::Value) }
+        [System.Environment]::SetEnvironmentVariable('AZURE_CONFIG_DIR', $configDir)
+        [System.Environment]::SetEnvironmentVariable('KUBECONFIG', $kubeConfig)
+        [System.Environment]::SetEnvironmentVariable('AZURE_CORE_COLLECT_TELEMETRY', 'false')
+    }
+    catch {
+        Restore-OfflineVariable -Saved $saved
+        Invoke-OfflineRootCleanup -Root $root
+        throw
+    }
+
+    [pscustomobject]@{ Root = $root; ConfigDir = $configDir; KubeConfig = $kubeConfig; Saved = $saved; Exited = $false }
+}
+
+function Exit-OfflineEnvironment {
+    <#
+    .SYNOPSIS
+        Leaves the offline guard: restores every variable that Enter-OfflineEnvironment changed and deletes the temporary root.
+
+    .DESCRIPTION
+        Meant for a finally block, so it never throws, whatever the state holds or the caller set (the whole body is guarded and a
+        failure is a Write-Warning, never an empty catch): a state it cannot read is a warning, and a root that cannot be deleted (a file
+        in use) is a warning after the variables were restored. A variable that was not set before is removed, not left empty. It is
+        idempotent: a second call with the same state restores nothing again (it only tries once more to delete a root that is still
+        there). It has no -WhatIf, so a preference of the caller cannot stop the clean-up. Two nested guards leave in reverse order,
+        because each state holds the values its own Enter saw.
+
+    .PARAMETER State
+        What Enter-OfflineEnvironment returned.
+    #>
+    [CmdletBinding()]
+    param([Parameter(Mandatory)][pscustomobject]$State)
+
+    $WhatIfPreference = $false
+    $ConfirmPreference = 'None'
+    $ErrorActionPreference = 'Stop'
+    try {
+        foreach ($member in @('Root', 'Saved')) {
+            if ($null -eq $State.PSObject.Properties[$member]) {
+                Write-Warning "Exit-OfflineEnvironment found no $member in the state, so it restored nothing."
+                return
+            }
+        }
+        $exited = $State.PSObject.Properties['Exited']
+        if ($null -eq $exited -or -not [bool]$exited.Value) {
+            Restore-OfflineVariable -Saved $State.Saved
+            if ($null -ne $exited) { $exited.Value = $true }
+        }
+        Invoke-OfflineRootCleanup -Root ([string]$State.Root)
+    }
+    catch {
+        Write-Warning ('Exit-OfflineEnvironment did not finish ({0}); check the environment of this process.' -f $_.Exception.GetType().Name)
+    }
+}
 
 function ConvertTo-SurfaceValue {
     <#

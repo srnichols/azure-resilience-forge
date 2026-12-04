@@ -1,0 +1,6 @@
+{
+  "vnet-missing": { "method": "GET", "pattern": "/virtualNetworks/", "status": 404, "code": "ResourceNotFound" },
+  "restored-read-fails": { "method": "GET", "pattern": "/storageAccounts/rst[0-9a-f]+\\?api-version=", "status": 500, "code": "InternalServerError", "times": 1 },
+  "restored-put-times-out": { "method": "PUT", "pattern": "/storageAccounts/rst[0-9a-f]+\\?api-version=", "status": 0, "afterEffect": true, "times": 1 },
+  "restored-delete-refused": { "method": "DELETE", "pattern": "/storageAccounts/rst[0-9a-f]+\\?api-version=", "status": 403, "code": "AuthorizationFailed" }
+}

@@ -1,0 +1,73 @@
+{
+  "provenance": {
+    "kind": "documented",
+    "source": "synthetic: shaped like the Azure Backup VM restore of the azure-backup-restore group (a restore POST to the vault, a job, disks that the service names in the twin group); no recording of a real service",
+    "template": "the placeholders in angle brackets (subscription, handler-root, service-url) are filled by Expand-SuiteFixture, so that a committed file holds no GUID, URL or host"
+  },
+  "provider": { "kind": "native" },
+  "serviceNamed": true,
+  "service": {
+    "jobPattern": "/recoveryPoints/[^/]+/restore\\?",
+    "creatingMethod": "POST",
+    "jobId": "restorejob-0001",
+    "targetGroups": [ "rg-twin" ],
+    "bystanders": [
+      { "id": "/subscriptions/<subscription>/resourceGroups/rg-twin/providers/Microsoft.Compute/disks/disk-twin-old", "tagged": false },
+      { "id": "/subscriptions/<subscription>/resourceGroups/rg-twin/providers/Microsoft.Compute/disks/disk-twin-late", "tagged": false, "createdAfterRequest": true },
+      { "id": "/subscriptions/<subscription>/resourceGroups/rg-twin/providers/Microsoft.Network/networkInterfaces/nic-twin", "tagged": true, "createdAfterRequest": true }
+    ]
+  },
+  "model": {
+    "listTypes": true,
+    "readOnlyPost": [ "/backupValidateOperation\\?" ],
+    "posts": [
+      {
+        "name": "restore",
+        "pattern": "/recoveryPoints/9988776655443/restore\\?",
+        "sourceTrigger": true,
+        "maxPerCall": 1,
+        "creates": [
+          { "id": "/subscriptions/<subscription>/resourceGroups/rg-twin/providers/Microsoft.Compute/disks/restored-os-7f3a21", "mustBeTagged": true, "properties": { "diskSizeGB": 128 } },
+          { "id": "/subscriptions/<subscription>/resourceGroups/rg-twin/providers/Microsoft.Compute/disks/restored-data1-9c04be", "mustBeTagged": true, "properties": { "diskSizeGB": 256 } }
+        ],
+        "answer": { "properties": { "objectType": "OperationStatusJobExtendedInfo", "jobId": "restorejob-0001" } }
+      }
+    ]
+  },
+  "cleanup": { "handlerRoot": "<handler-root>" },
+  "context": {
+    "runId": "dr-20261026-2b3c4d5e",
+    "subscriptionId": "<subscription>",
+    "region": "westus",
+    "sourceCellRg": "rg-bcdr-cell-k1",
+    "twinRg": "rg-twin",
+    "extension": { "TtlMinutes": 480 }
+  },
+  "manifest": {
+    "spec": {
+      "restore": {
+        "options": {
+          "vnetName": "vnet-twin",
+          "protectedItemId": "/subscriptions/<subscription>/resourceGroups/rg-vault/providers/Microsoft.RecoveryServices/vaults/rsv-source/backupFabrics/Azure/protectionContainers/IaasVMContainer;iaasvmcontainerv2;rg-source-data;vm-src1/protectedItems/VM;iaasvmcontainerv2;rg-source-data;vm-src1",
+          "recoveryPointName": "9988776655443",
+          "whenTheAnswerIsLost": "report"
+        }
+      }
+    }
+  },
+  "sourceScopes": [ "rg-bcdr-cell-k1", "rg-source-data", "rg-vault" ],
+  "sourceResources": [
+    "/subscriptions/<subscription>/resourceGroups/rg-source-data/providers/Microsoft.Compute/disks/disk-src1-os"
+  ],
+  "expected": {
+    "sourceVaultId": "/subscriptions/<subscription>/resourceGroups/rg-vault/providers/Microsoft.RecoveryServices/vaults/rsv-source"
+  },
+  "scenarios": [
+    { "name": "completed restore", "kind": "completed" },
+    { "name": "pre-flight unavailable", "kind": "unavailable", "faults": [ "vnet-missing" ] },
+    { "name": "tag write fails after the restore", "kind": "throws-after-creating", "faults": [ "tag-write-fails" ] },
+    { "name": "deadline passes after the restore request", "kind": "deadline-passes-after-creating", "deadlineAfterPost": "/restore\\?" },
+    { "name": "a delete is refused", "kind": "delete-refused", "faults": [ "tag-write-fails", "disk-delete-refused" ] },
+    { "name": "the answer of the restore request is lost", "kind": "creation-call-times-out", "faults": [ "restore-answer-lost" ], "unconfirmedStart": "the answer of the restore request is lost, so no job is named and the handler of the group ref can prove nothing: the disks that the service named stay in the twin group until its TTL", "reportsFailure": "start-unconfirmed", "reportsFinding": "trigger-response-lost" }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "provenance": { "kind": "documented", "source": "synthetic: the faults of the state machine scenario; a fault on a POST and one on a GET, and a POST whose effect happened and whose answer was lost (afterEffect)" },
+  "vnet-missing": { "method": "GET", "pattern": "/virtualNetworks/", "status": 404, "code": "ResourceNotFound" },
+  "job-read-fails": { "method": "GET", "pattern": "/replicationJobs/tfjob-0001\\?api-version=", "status": 500, "code": "InternalServerError", "times": 1 },
+  "start-answer-lost": { "method": "POST", "pattern": "/testFailover\\?api-version=", "status": 0, "afterEffect": true, "times": 1 },
+  "cleanup-refused": { "method": "POST", "pattern": "/testFailoverCleanup\\?api-version=", "status": 403, "code": "AuthorizationFailed" }
+}

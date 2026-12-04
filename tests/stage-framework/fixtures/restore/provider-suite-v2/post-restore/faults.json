@@ -1,0 +1,7 @@
+{
+  "provenance": { "kind": "documented", "source": "synthetic: the faults of the POST restore scenario; a fault is a method, a pattern of the url, a status and optionally a code, a number of times and afterEffect" },
+  "vnet-missing": { "method": "GET", "pattern": "/virtualNetworks/", "status": 404, "code": "ResourceNotFound" },
+  "tag-write-fails": { "method": "PATCH", "pattern": "/disks/restored-os-7f3a21\\?api-version=", "status": 500, "code": "InternalServerError", "times": 1 },
+  "disk-delete-refused": { "method": "DELETE", "pattern": "/disks/restored-[a-z0-9-]+\\?api-version=", "status": 403, "code": "AuthorizationFailed" },
+  "restore-answer-lost": { "method": "POST", "pattern": "/recoveryPoints/[^/]+/restore\\?", "status": 0, "afterEffect": true, "times": 1 }
+}

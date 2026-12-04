@@ -1,0 +1,57 @@
+{
+  "provenance": {
+    "kind": "documented",
+    "source": "synthetic: shaped like the MARS restore of the hybrid-connect group (a blob container made in a storage account of the twin that existed before the run, which carries metadata and never a tag, and a temporary role assignment that the role helper of the stage-module framework names with a new GUID for every call and revokes before it returns); no recording of a real service",
+    "template": "the placeholders in angle brackets (subscription, handler-root, principal, role-definition) are filled by Expand-SuiteFixture, so that a committed file holds no GUID, URL or host"
+  },
+  "provider": { "kind": "native" },
+  "cleanup": { "handlerRoot": "<handler-root>" },
+  "context": {
+    "runId": "dr-20261110-7a8b9c0d",
+    "subscriptionId": "<subscription>",
+    "region": "westus",
+    "sourceCellRg": "rg-bcdr-cell-k1",
+    "twinRg": "rg-twin",
+    "extension": { "TtlMinutes": 120 }
+  },
+  "manifest": {
+    "spec": {
+      "restore": {
+        "options": {
+          "targetAccountName": "sttwin01",
+          "hostPrincipalId": "<principal>",
+          "roleDefinitionId": "<role-definition>",
+          "protectedItemId": "/subscriptions/<subscription>/resourceGroups/rg-vault/providers/Microsoft.RecoveryServices/vaults/rsv-source/backupFabrics/Azure/protectionContainers/IaasVMContainer;iaasvmcontainerv2;rg-source-data;vm-src1/protectedItems/VM;iaasvmcontainerv2;rg-source-data;vm-src1",
+          "recoveryPointName": "9988776655443"
+        }
+      }
+    }
+  },
+  "sourceScopes": [ "rg-bcdr-cell-k1", "rg-source-data", "rg-vault" ],
+  "sourceResources": [
+    "/subscriptions/<subscription>/resourceGroups/rg-twin/providers/Microsoft.Storage/storageAccounts/sttwin01"
+  ],
+  "expected": {
+    "sourceVaultId": "/subscriptions/<subscription>/resourceGroups/rg-vault/providers/Microsoft.RecoveryServices/vaults/rsv-source",
+    "untaggable": [
+      {
+        "pattern": "/providers/Microsoft\\.Storage/storageAccounts/[^/]+/blobServices/default/containers/[^/]+\\z",
+        "reason": "a blob container carries properties.metadata and never a tag; the handler of its kind proves it by the metadata name drillId"
+      },
+      {
+        "pattern": "/providers/Microsoft\\.Authorization/roleAssignments/[^/]+\\z",
+        "reason": "a role assignment carries no tag; its description (drillId= followed by the run id) proves it, and the role helper writes that description"
+      }
+    ],
+    "idempotence": "left-behind",
+    "idempotenceReason": "the role helper of the stage-module framework names each role assignment with a new GUID for every call and revokes it before it returns, so the paths of the PUTs of a second call differ from those of the first by design; what a second call leaves behind is what the first left"
+  },
+  "scenarios": [
+    { "name": "completed restore", "kind": "completed" },
+    { "name": "pre-flight unavailable", "kind": "unavailable", "faults": [ "account-missing" ] },
+    { "name": "the read of the container fails while the role is held", "kind": "throws-after-creating", "faults": [ "container-read-fails" ] },
+    { "name": "deadline passes after the container was made", "kind": "deadline-passes-after-creating", "deadlineAfterPut": "/containers/restore-" },
+    { "name": "the answer of the creating call is lost", "kind": "creation-call-times-out", "faults": [ "container-put-times-out" ] },
+    { "name": "the read fails and the delete of the container is refused", "kind": "delete-refused", "faults": [ "container-read-fails", "container-delete-refused" ] }
+  ]
+}

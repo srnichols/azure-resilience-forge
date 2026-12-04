@@ -1,0 +1,57 @@
+{
+  "id": "synthetic-vm-restore",
+  "displayName": "Synthetic VM restore provider",
+  "tier": "P1",
+  "group": "azure-backup-restore",
+  "status": "in-development",
+  "stage": "restore",
+  "class": "restore-provider",
+  "maturity": "ga",
+  "native": true,
+  "appliesTo": ["vm-disk"],
+  "verdictSource": "control-plane",
+  "weight": 0,
+  "prerequisites": [
+    { "id": "target-vnet", "kind": "network", "description": "The twin network is readable and lies in the twin resource group" }
+  ],
+  "defaults": {
+    "byCellType": {
+      "validation-twin": { "enabled": true, "mode": "advisory", "required": false },
+      "recovery-twin-ephemeral": { "enabled": true, "mode": "gate", "required": true },
+      "recovery-twin-persistent": { "enabled": true, "mode": "gate", "required": true },
+      "forensic": { "enabled": true, "mode": "gate", "required": true },
+      "analytics": { "enabled": false, "mode": "advisory", "required": false }
+    }
+  },
+  "options": {
+    "defaults": { "timeoutMinutes": 120 },
+    "schema": { "type": "object", "additionalProperties": false, "properties": { "timeoutMinutes": { "type": "integer", "minimum": 1, "maximum": 480 } } }
+  },
+  "billing": { "model": "episodic", "unit": "restore", "notes": "Synthetic descriptor of the role tests: it bills nothing" },
+  "egress": [],
+  "identityRoles": [
+    { "kind": "builtin", "name": "Backup Operator", "scope": "vault", "reason": "Start and track a restore on the vault" },
+    { "kind": "builtin", "name": "Reader", "scope": "vault", "reason": "Read the vault properties and its network state" },
+    {
+      "kind": "custom",
+      "name": "Forge Restore Target Writer",
+      "scope": "twin-rg",
+      "actions": [
+        "Microsoft.Compute/virtualMachines/read",
+        "Microsoft.Compute/virtualMachines/write",
+        "Microsoft.Network/virtualNetworks/read",
+        "Microsoft.Network/virtualNetworks/subnets/join/action",
+        "Microsoft.Network/virtualNetworks/subnets/read",
+        "Microsoft.Resources/subscriptions/resourceGroups/read",
+        "Microsoft.Storage/storageAccounts/read",
+        "Microsoft.Storage/storageAccounts/write"
+      ],
+      "reason": "Create the restored machine in the twin group, a custom role in place of Contributor"
+    },
+    { "kind": "builtin", "name": "Virtual Machine Contributor", "scope": "source", "reason": "Read the protected machine" },
+    { "kind": "builtin", "name": "Reader", "scope": "source", "reason": "Read the private DNS zones and the quota of the restore network" },
+    { "kind": "builtin", "name": "Storage Account Contributor", "scope": "storage", "reason": "Use the staging storage account" }
+  ],
+  "docs": ["S05"],
+  "retires": []
+}

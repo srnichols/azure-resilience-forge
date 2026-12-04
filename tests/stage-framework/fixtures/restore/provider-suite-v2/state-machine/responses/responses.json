@@ -1,0 +1,76 @@
+{
+  "provenance": { "kind": "documented", "source": "synthetic: the reads of the state machine scenario; the item answers by the state of the test failover (none before the start and after the cleanup POST, started after the start POST) and the job answers in turn; {{now}} is the instant of the fake clock at the moment of the read" },
+  "responses": [
+    {
+      "method": "GET",
+      "pattern": "/virtualNetworks/vnet-twin\\?api-version=",
+      "body": {
+        "id": "/subscriptions/<subscription>/resourceGroups/rg-twin/providers/Microsoft.Network/virtualNetworks/vnet-twin",
+        "name": "vnet-twin",
+        "type": "Microsoft.Network/virtualNetworks",
+        "location": "westus",
+        "properties": { "provisioningState": "Succeeded", "addressSpace": { "addressPrefixes": [ "10.20.0.0/16" ] } }
+      }
+    },
+    {
+      "method": "GET",
+      "pattern": "/replicationProtectedItems/item1\\?api-version=",
+      "when": { "tf": "none" },
+      "body": {
+        "id": "/subscriptions/<subscription>/resourceGroups/rg-vault/providers/Microsoft.RecoveryServices/vaults/rsv-asr/replicationFabrics/fabric-westus/replicationProtectionContainers/container-westus/replicationProtectedItems/item1",
+        "name": "item1",
+        "type": "Microsoft.RecoveryServices/vaults/replicationFabrics/replicationProtectionContainers/replicationProtectedItems",
+        "properties": {
+          "friendlyName": "vm-src1",
+          "protectionState": "Protected",
+          "replicationHealth": "Normal",
+          "currentScenario": null,
+          "providerSpecificDetails": { "instanceType": "A2A", "recoveryAzureVMName": "vm-src1-test" }
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "pattern": "/replicationProtectedItems/item1\\?api-version=",
+      "when": { "tf": "started" },
+      "body": {
+        "id": "/subscriptions/<subscription>/resourceGroups/rg-vault/providers/Microsoft.RecoveryServices/vaults/rsv-asr/replicationFabrics/fabric-westus/replicationProtectionContainers/container-westus/replicationProtectedItems/item1",
+        "name": "item1",
+        "type": "Microsoft.RecoveryServices/vaults/replicationFabrics/replicationProtectionContainers/replicationProtectedItems",
+        "properties": {
+          "friendlyName": "vm-src1",
+          "protectionState": "Protected",
+          "replicationHealth": "Normal",
+          "currentScenario": { "scenarioName": "TestFailover", "jobId": "tfjob-0001", "startTime": "{{now}}" },
+          "providerSpecificDetails": { "instanceType": "A2A", "recoveryAzureVMName": "vm-src1-test" }
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "pattern": "/replicationProtectedItems/item1/recoveryPoints/rp-latest\\?api-version=",
+      "body": {
+        "id": "/subscriptions/<subscription>/resourceGroups/rg-vault/providers/Microsoft.RecoveryServices/vaults/rsv-asr/replicationFabrics/fabric-westus/replicationProtectionContainers/container-westus/replicationProtectedItems/item1/recoveryPoints/rp-latest",
+        "name": "rp-latest",
+        "type": "Microsoft.RecoveryServices/vaults/replicationFabrics/replicationProtectionContainers/replicationProtectedItems/recoveryPoints",
+        "properties": { "recoveryPointType": "CrashConsistent", "recoveryPointTime": "2026-10-22T07:30:00Z" }
+      }
+    },
+    {
+      "method": "GET",
+      "pattern": "/replicationJobs/tfjob-0001\\?api-version=",
+      "bodies": [
+        {
+          "id": "/subscriptions/<subscription>/resourceGroups/rg-vault/providers/Microsoft.RecoveryServices/vaults/rsv-asr/replicationJobs/tfjob-0001",
+          "name": "tfjob-0001",
+          "properties": { "scenarioName": "TestFailover", "state": "InProgress", "startTime": "{{now}}" }
+        },
+        {
+          "id": "/subscriptions/<subscription>/resourceGroups/rg-vault/providers/Microsoft.RecoveryServices/vaults/rsv-asr/replicationJobs/tfjob-0001",
+          "name": "tfjob-0001",
+          "properties": { "scenarioName": "TestFailover", "state": "Succeeded", "startTime": "{{now-30s}}", "endTime": "{{now}}" }
+        }
+      ]
+    }
+  ]
+}
