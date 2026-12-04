@@ -1,0 +1,5 @@
+{
+  "provenance": { "kind": "documented", "source": "synthetic: the faults of the virtual machine database scenario (the twin machine that is missing, a read of the job that fails)" },
+  "vm-missing": { "method": "GET", "pattern": "/virtualMachines/vm-twin-sql\\?api-version=", "status": 404, "code": "ResourceNotFound" },
+  "job-read-fails": { "method": "GET", "pattern": "/backupJobs/sqljob-0001\\?api-version=", "status": 500, "code": "InternalServerError", "times": 1 }
+}

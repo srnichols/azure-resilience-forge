@@ -1,0 +1,5 @@
+{
+  "label": "observed-shape",
+  "permissionsReadOnResource": true,
+  "vcpuQuotaNames": [ "cores", "standardBSFamily", "standardDSv5Family" ]
+}

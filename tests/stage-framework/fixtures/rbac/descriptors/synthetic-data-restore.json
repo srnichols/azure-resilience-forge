@@ -1,0 +1,50 @@
+{
+  "id": "synthetic-data-restore",
+  "displayName": "Synthetic data-service restore provider",
+  "tier": "P1",
+  "group": "data-service-restore",
+  "status": "in-development",
+  "stage": "restore",
+  "class": "restore-provider",
+  "maturity": "ga",
+  "native": true,
+  "appliesTo": ["database"],
+  "verdictSource": "control-plane",
+  "weight": 0,
+  "prerequisites": [
+    { "id": "target-group", "kind": "customer-config", "description": "The twin resource group exists and is neither the source nor a protected group" }
+  ],
+  "defaults": {
+    "byCellType": {
+      "validation-twin": { "enabled": true, "mode": "advisory", "required": false },
+      "recovery-twin-ephemeral": { "enabled": true, "mode": "gate", "required": true },
+      "recovery-twin-persistent": { "enabled": true, "mode": "gate", "required": true },
+      "forensic": { "enabled": true, "mode": "gate", "required": true },
+      "analytics": { "enabled": false, "mode": "advisory", "required": false }
+    }
+  },
+  "options": {
+    "defaults": { "timeoutMinutes": 120 },
+    "schema": { "type": "object", "additionalProperties": false, "properties": { "timeoutMinutes": { "type": "integer", "minimum": 1, "maximum": 480 } } }
+  },
+  "billing": { "model": "episodic", "unit": "restore", "notes": "Synthetic descriptor of the role tests: it bills nothing" },
+  "egress": [],
+  "identityRoles": [
+    { "kind": "builtin", "name": "Reader", "scope": "source", "reason": "Read the source database" },
+    {
+      "kind": "custom",
+      "name": "Forge Restore Target Writer",
+      "scope": "twin-rg",
+      "actions": [
+        "Microsoft.Resources/subscriptions/resourceGroups/read",
+        "Microsoft.Sql/servers/databases/read",
+        "Microsoft.Sql/servers/databases/write",
+        "Microsoft.Sql/servers/read",
+        "Microsoft.Sql/servers/write"
+      ],
+      "reason": "Create the restored database server in the twin group"
+    }
+  ],
+  "docs": ["S05"],
+  "retires": []
+}

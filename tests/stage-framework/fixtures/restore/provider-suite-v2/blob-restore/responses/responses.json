@@ -1,0 +1,41 @@
+{
+  "provenance": { "kind": "documented", "source": "synthetic: the reads of the blob restore scenario (the protected item and the recovery point); the storage account of the twin is a resource of the fake that exists before the run, and the container and the role assignment that the provider makes are answered from what the fake stored" },
+  "responses": [
+    {
+      "method": "GET",
+      "pattern": "/protectedItems/VM;iaasvmcontainerv2;rg-source-data;vm-src1\\?api-version=",
+      "body": {
+        "id": "/subscriptions/<subscription>/resourceGroups/rg-vault/providers/Microsoft.RecoveryServices/vaults/rsv-source/backupFabrics/Azure/protectionContainers/IaasVMContainer;iaasvmcontainerv2;rg-source-data;vm-src1/protectedItems/VM;iaasvmcontainerv2;rg-source-data;vm-src1",
+        "name": "VM;iaasvmcontainerv2;rg-source-data;vm-src1",
+        "type": "Microsoft.RecoveryServices/vaults/backupFabrics/protectionContainers/protectedItems",
+        "properties": {
+          "protectedItemType": "AzureIaaSVMProtectedItem",
+          "backupManagementType": "AzureIaasVM",
+          "workloadType": "VM",
+          "containerName": "iaasvmcontainerv2;rg-source-data;vm-src1",
+          "vaultId": "<service-url>/subscriptions/<subscription>/resourceGroups/rg-vault/providers/Microsoft.RecoveryServices/vaults/rsv-source",
+          "sourceResourceId": "/subscriptions/<subscription>/resourceGroups/rg-source-data/providers/Microsoft.Compute/virtualMachines/vm-src1",
+          "protectionState": "Protected"
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "pattern": "/recoveryPoints/9988776655443\\?api-version=",
+      "body": {
+        "id": "/subscriptions/<subscription>/resourceGroups/rg-vault/providers/Microsoft.RecoveryServices/vaults/rsv-source/backupFabrics/Azure/protectionContainers/IaasVMContainer;iaasvmcontainerv2;rg-source-data;vm-src1/protectedItems/VM;iaasvmcontainerv2;rg-source-data;vm-src1/recoveryPoints/9988776655443",
+        "name": "9988776655443",
+        "type": "Microsoft.RecoveryServices/vaults/backupFabrics/protectionContainers/protectedItems/recoveryPoints",
+        "properties": {
+          "objectType": "IaasVMRecoveryPoint",
+          "recoveryPointType": "CrashConsistent",
+          "recoveryPointTime": "2026-10-22T07:30:00Z",
+          "recoveryPointTierDetails": [
+            { "type": "InstantRP", "status": "Valid" },
+            { "type": "HardenedRP", "status": "Valid" }
+          ]
+        }
+      }
+    }
+  ]
+}

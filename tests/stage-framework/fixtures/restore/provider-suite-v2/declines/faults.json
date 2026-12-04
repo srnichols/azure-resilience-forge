@@ -1,0 +1,4 @@
+{
+  "provenance": { "kind": "documented", "source": "synthetic: the fault of the declining restore scenario (the read of the host machine that the pre-flight makes)" },
+  "host-unreadable": { "method": "GET", "pattern": "/virtualMachines/vm-backup-host\\?api-version=", "status": 500, "code": "InternalServerError" }
+}

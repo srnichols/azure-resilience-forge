@@ -1,0 +1,78 @@
+{
+  "provenance": {
+    "kind": "documented",
+    "source": "synthetic: shaped like the Azure Site Recovery test failover of the replication-restore group (a start POST to the replicated item, a job, a machine that the service makes in the twin group, a cleanup POST that ends it); no recording of a real service",
+    "template": "the placeholders in angle brackets (subscription, handler-root) are filled by Expand-SuiteFixture, so that a committed file holds no GUID, URL or host"
+  },
+  "provider": { "kind": "native" },
+  "model": {
+    "readOnlyPost": [],
+    "state": { "tf": "none" },
+    "posts": [
+      {
+        "name": "start-test-failover",
+        "pattern": "/replicationProtectedItems/[^/]+/testFailover\\?",
+        "when": { "tf": "none" },
+        "set": { "tf": "started" },
+        "sourceTrigger": true,
+        "maxPerCall": 1,
+        "coveredBy": {
+          "kind": "suite-machine",
+          "resourceId": "/subscriptions/<subscription>/resourceGroups/rg-vault/providers/Microsoft.RecoveryServices/vaults/rsv-asr/replicationFabrics/fabric-westus/replicationProtectionContainers/container-westus/replicationProtectedItems/item1"
+        },
+        "creates": [
+          { "id": "/subscriptions/<subscription>/resourceGroups/rg-twin/providers/Microsoft.Compute/virtualMachines/vm-src1-test", "mustBeTagged": true }
+        ],
+        "answer": { "name": "tfjob-0001", "properties": { "scenarioName": "TestFailover", "state": "InProgress" } }
+      },
+      {
+        "name": "end-test-failover",
+        "pattern": "/replicationProtectedItems/[^/]+/testFailoverCleanup\\?",
+        "when": { "tf": "started" },
+        "set": { "tf": "none" },
+        "removesCreated": true
+      }
+    ]
+  },
+  "clock": {
+    "module": "tests/stage-framework/mock-providers/lib/RefStateClient.psm1",
+    "now": "Get-RefNow",
+    "sleep": "Start-RefSleep",
+    "sleepParameter": "Seconds"
+  },
+  "cleanup": { "handlerRoot": "<handler-root>" },
+  "context": {
+    "runId": "dr-20261027-3c4d5e6f",
+    "subscriptionId": "<subscription>",
+    "region": "westus",
+    "sourceCellRg": "rg-bcdr-cell-k1",
+    "twinRg": "rg-twin",
+    "twinVnetId": "/subscriptions/<subscription>/resourceGroups/rg-twin/providers/Microsoft.Network/virtualNetworks/vnet-twin",
+    "artifactsFolder": true,
+    "deadlineSeconds": 7200,
+    "extension": { "TtlMinutes": 480 }
+  },
+  "manifest": {
+    "spec": {
+      "restore": {
+        "options": {
+          "protectedItemId": "/subscriptions/<subscription>/resourceGroups/rg-vault/providers/Microsoft.RecoveryServices/vaults/rsv-asr/replicationFabrics/fabric-westus/replicationProtectionContainers/container-westus/replicationProtectedItems/item1",
+          "recoveryPointName": "rp-latest"
+        }
+      }
+    }
+  },
+  "sourceScopes": [ "rg-bcdr-cell-k1", "rg-source-data", "rg-vault" ],
+  "sourceResources": [
+    "/subscriptions/<subscription>/resourceGroups/rg-source-data/providers/Microsoft.Compute/virtualMachines/vm-src1"
+  ],
+  "expected": { "sourceVault": "absent" },
+  "scenarios": [
+    { "name": "completed test failover", "kind": "completed" },
+    { "name": "pre-flight unavailable", "kind": "unavailable", "faults": [ "vnet-missing" ] },
+    { "name": "the job read fails after the start", "kind": "throws-after-creating", "faults": [ "job-read-fails" ] },
+    { "name": "deadline passes after the start", "kind": "deadline-passes-after-creating", "deadlineAfterPost": "/testFailover\\?" },
+    { "name": "the answer of the start is lost", "kind": "creation-call-times-out", "faults": [ "start-answer-lost" ] },
+    { "name": "the cleanup POST is refused", "kind": "delete-refused", "faults": [ "job-read-fails", "cleanup-refused" ] }
+  ]
+}

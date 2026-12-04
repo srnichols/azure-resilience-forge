@@ -1,0 +1,38 @@
+{
+  "provider": { "kind": "native" },
+  "serviceNamed": false,
+  "context": {
+    "runId": "dr-20261022-0a1b2c3d",
+    "subscriptionId": "00000000-0000-0000-0000-000000000003",
+    "region": "westus",
+    "sourceCellRg": "rg-bcdr-cell-k1",
+    "twinRg": "rg-twin",
+    "extension": { "TtlMinutes": 480 }
+  },
+  "manifest": {
+    "spec": {
+      "restore": {
+        "options": {
+          "vnetName": "vnet-twin",
+          "protectedItemId": "/subscriptions/00000000-0000-0000-0000-000000000003/resourceGroups/rg-vault/providers/Microsoft.RecoveryServices/vaults/rsv-source/backupFabrics/Azure/protectionContainers/IaasVMContainer;iaasvmcontainerv2;rg-source-data;vm-src1/protectedItems/VM;iaasvmcontainerv2;rg-source-data;vm-src1",
+          "recoveryPointName": "9988776655443"
+        }
+      }
+    }
+  },
+  "sourceScopes": [ "rg-bcdr-cell-k1", "rg-source-data", "rg-vault" ],
+  "sourceResources": [
+    "/subscriptions/00000000-0000-0000-0000-000000000003/resourceGroups/rg-source-data/providers/Microsoft.Compute/disks/disk-src1-os"
+  ],
+  "expected": {
+    "sourceVaultId": "/subscriptions/00000000-0000-0000-0000-000000000003/resourceGroups/rg-vault/providers/Microsoft.RecoveryServices/vaults/rsv-source"
+  },
+  "scenarios": [
+    { "name": "completed restore", "kind": "completed" },
+    { "name": "pre-flight unavailable", "kind": "unavailable", "faults": [ "vnet-missing" ] },
+    { "name": "throws after creating", "kind": "throws-after-creating", "faults": [ "restored-read-fails" ] },
+    { "name": "deadline passes after creating", "kind": "deadline-passes-after-creating", "deadlineAfterPut": "/storageAccounts/rst" },
+    { "name": "creation call times out", "kind": "creation-call-times-out", "faults": [ "restored-put-times-out" ] },
+    { "name": "a delete is refused", "kind": "delete-refused", "faults": [ "restored-read-fails", "restored-delete-refused" ] }
+  ]
+}

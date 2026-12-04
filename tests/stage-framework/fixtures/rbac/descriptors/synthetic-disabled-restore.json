@@ -1,0 +1,38 @@
+{
+  "id": "synthetic-disabled-restore",
+  "displayName": "Synthetic restore provider that a test leaves disabled",
+  "tier": "P2",
+  "group": "azure-backup-restore",
+  "status": "in-development",
+  "stage": "restore",
+  "class": "restore-provider",
+  "maturity": "ga",
+  "native": true,
+  "appliesTo": ["files"],
+  "verdictSource": "control-plane",
+  "weight": 0,
+  "prerequisites": [
+    { "id": "target-group", "kind": "customer-config", "description": "The twin resource group exists and is neither the source nor a protected group" }
+  ],
+  "defaults": {
+    "byCellType": {
+      "validation-twin": { "enabled": false, "mode": "advisory", "required": false },
+      "recovery-twin-ephemeral": { "enabled": false, "mode": "advisory", "required": false },
+      "recovery-twin-persistent": { "enabled": false, "mode": "advisory", "required": false },
+      "forensic": { "enabled": false, "mode": "advisory", "required": false },
+      "analytics": { "enabled": false, "mode": "advisory", "required": false }
+    }
+  },
+  "options": {
+    "defaults": { "timeoutMinutes": 60 },
+    "schema": { "type": "object", "additionalProperties": false, "properties": { "timeoutMinutes": { "type": "integer", "minimum": 1, "maximum": 480 } } }
+  },
+  "billing": { "model": "episodic", "unit": "restore", "notes": "Synthetic descriptor of the role tests: it bills nothing" },
+  "egress": [],
+  "identityRoles": [
+    { "kind": "builtin", "name": "Disk Restore Operator", "scope": "vault", "reason": "A role that only a provider that a test enables contributes" },
+    { "kind": "custom", "name": "Forge Restore Disabled Only", "scope": "twin-rg", "actions": ["Microsoft.Storage/storageAccounts/fileServices/shares/read"], "reason": "A custom role that only a provider that a test enables contributes" }
+  ],
+  "docs": ["S05"],
+  "retires": []
+}

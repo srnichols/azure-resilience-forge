@@ -1,0 +1,10 @@
+{
+  "value": [
+    {
+      "actions": [ "*" ],
+      "notActions": [],
+      "dataActions": [],
+      "notDataActions": []
+    }
+  ]
+}

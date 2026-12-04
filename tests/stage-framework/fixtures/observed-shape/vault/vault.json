@@ -1,0 +1,30 @@
+{
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000003/resourceGroups/rg-vault/providers/Microsoft.RecoveryServices/vaults/vault1",
+  "name": "vault1",
+  "type": "Microsoft.RecoveryServices/vaults",
+  "location": "westus",
+  "tags": {},
+  "sku": {
+    "name": "RS0",
+    "tier": "Standard"
+  },
+  "properties": {
+    "provisioningState": "Succeeded",
+    "publicNetworkAccess": "Enabled",
+    "privateEndpointStateForBackup": "None",
+    "privateEndpointStateForSiteRecovery": "None",
+    "redundancySettings": {
+      "standardTierStorageRedundancy": "GeoRedundant",
+      "crossRegionRestore": "Disabled"
+    },
+    "securitySettings": {
+      "immutabilitySettings": {
+        "state": "Disabled"
+      },
+      "softDeleteSettings": {
+        "softDeleteState": "Enabled",
+        "softDeleteRetentionPeriodInDays": 14
+      }
+    }
+  }
+}

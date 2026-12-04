@@ -1,0 +1,16 @@
+{
+  "provenance": { "kind": "documented", "source": "synthetic: the read of the declining restore scenario (the host machine of the restore, a Windows virtual machine of the twin group)" },
+  "responses": [
+    {
+      "method": "GET",
+      "pattern": "/virtualMachines/vm-backup-host\\?api-version=",
+      "body": {
+        "id": "/subscriptions/<subscription>/resourceGroups/rg-twin/providers/Microsoft.Compute/virtualMachines/vm-backup-host",
+        "name": "vm-backup-host",
+        "type": "Microsoft.Compute/virtualMachines",
+        "location": "westus",
+        "properties": { "storageProfile": { "osDisk": { "osType": "Windows" } }, "provisioningState": "Succeeded" }
+      }
+    }
+  ]
+}

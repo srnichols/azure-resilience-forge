@@ -1,0 +1,7 @@
+{
+  "provenance": { "kind": "documented", "source": "synthetic: the faults of the blob restore scenario (the storage account of the twin that is missing, a read of the container, a PUT of the container whose answer is lost, a delete of the container that is refused)" },
+  "account-missing": { "method": "GET", "pattern": "/storageAccounts/sttwin01\\?api-version=", "status": 404, "code": "ResourceNotFound" },
+  "container-read-fails": { "method": "GET", "pattern": "/containers/restore-[a-z0-9-]+\\?api-version=", "status": 500, "code": "InternalServerError", "times": 1 },
+  "container-put-times-out": { "method": "PUT", "pattern": "/containers/restore-[a-z0-9-]+\\?api-version=", "status": 0, "afterEffect": true, "times": 1 },
+  "container-delete-refused": { "method": "DELETE", "pattern": "/containers/restore-[a-z0-9-]+\\?api-version=", "status": 403, "code": "AuthorizationFailed" }
+}

@@ -1,0 +1,4 @@
+{
+  "vnet-missing": { "method": "GET", "pattern": "/virtualNetworks/", "status": 404, "code": "ResourceNotFound" },
+  "job-read-fails": { "method": "GET", "pattern": "/providers/Forge\\.Test/jobs/job[0-9a-f]+\\?api-version=", "status": 500, "code": "InternalServerError", "times": 1 }
+}

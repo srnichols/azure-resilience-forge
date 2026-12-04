@@ -1,0 +1,37 @@
+{
+  "provenance": {
+    "kind": "documented",
+    "source": "synthetic: shaped like the MABS restore of the hybrid-connect group (a pre-flight that reads the host machine, a run that ends with the failure customer-config and creates nothing); no recording of a real service",
+    "template": "the placeholder in angle brackets (subscription) is filled by Expand-SuiteFixture, so that a committed file holds no GUID, URL or host"
+  },
+  "provider": { "kind": "native" },
+  "context": {
+    "runId": "dr-20261027-5e6f7a8b",
+    "subscriptionId": "<subscription>",
+    "region": "westus",
+    "sourceCellRg": "rg-bcdr-cell-k1",
+    "twinRg": "rg-twin",
+    "extension": { "TtlMinutes": 120 }
+  },
+  "manifest": {
+    "spec": {
+      "restore": {
+        "options": {
+          "serverVersion": "4.0.1234.0",
+          "hostResourceId": "/subscriptions/<subscription>/resourceGroups/rg-twin/providers/Microsoft.Compute/virtualMachines/vm-backup-host"
+        }
+      }
+    }
+  },
+  "sourceScopes": [ "rg-bcdr-cell-k1", "rg-source-data", "rg-vault" ],
+  "sourceResources": [],
+  "expected": {
+    "restore": "declines",
+    "restoreReason": "no scriptable restore of the service is documented, so the provider answers its pre-flight and ends every run with the failure customer-config and the steps to do by hand",
+    "sourceVault": "exempt"
+  },
+  "scenarios": [
+    { "name": "pre-flight unavailable", "kind": "unavailable", "faults": [ "host-unreadable" ] },
+    { "name": "the restore is declined", "kind": "declined", "reportsFailure": "customer-config" }
+  ]
+}
