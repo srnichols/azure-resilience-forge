@@ -20,11 +20,11 @@ Product principles:
 | `src/plugins/` | Not published yet: the plug-in contract and the plug-in adapters. The plug-in service, the plug-in health page, and the partner and capability catalog of the control plane are in `src/control-plane/` |
 | `src/scripts/` | PowerShell of the drill pipeline: resolvers, orchestrators, plan scripts, four scan modules, the evidence libraries and modules with the evidence pack runner and the stand-alone verifier, the recovery-score engine with its platform collectors, signal readers and trend, the protection-posture libraries with their eight stage modules, and the restore-provider framework with the Azure Backup REST client and the Azure Backup restore providers for VM, disk, files and blob (not here yet: the drill driver, the stage scripts and the other restore providers) |
 | `src/sentinel/` | Not published yet: the Microsoft Sentinel tables, analytics rules, playbooks, and workbooks. The manual's Sentinel content page lists them and says what has been tested |
-| `src/manifests/` | Manifest schemas and templates |
+| `src/manifests/` | A subset of the manifest design: the partial manifest schema and the schemas of module entries, optional sections, descriptors and scenario templates, the scan-module and stage-module descriptors, the scenario templates, the compliance mappings, the protection baseline, the auditor report template, and a Grafana dashboard. The full manifest schema and the Forge Cell manifest templates are not published yet |
 | `infra/` | Not published yet: the platform deployment entry points. The control-plane templates are in `src/control-plane/infra/`, and the control-plane installer is in `deploy/` |
 | `deploy/` | The parameterized control-plane installer. `Deploy-ControlPlane.ps1` runs a validation and `what-if` preview, and with `-Apply` deploys `src/control-plane/infra/control-plane.bicep` and builds and pushes the container image. `ForgePrivateIdentity.psm1` and `Remove-ForgePrivateIdentity.ps1` set up and remove the Entra application of a Private (non-demo) deployment. A README and an example parameter file are included |
 | `scripts/` | Repository tooling, such as the content gate |
-| `tests/` | Pester and .NET tests |
+| `tests/` | Pester tests and their fixtures. The .NET tests are in `src/control-plane/tests/` |
 | `site/` | Website and manual (GitHub Pages) |
 | `docs/` | Contributor documentation |
 
