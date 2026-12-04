@@ -115,7 +115,7 @@ This glossary defines the public vocabulary used across the Forge Manual and Arc
 : A Forge Cell used to restore a workload for recovery or for a recovery rehearsal. It may be persistent or ephemeral.
 
 **Restore provider**
-: The part of Forge that restores a recovery point into the Validation Twin in stage 2. The manifest's `source.backupProvider` picks a specific provider and never silently falls through to another kind. Adapters and the fail-closed framework exist in project source, but live restore acceptance and the public import are incomplete. In development.
+: The part of Forge that restores a recovery point into the Validation Twin in stage 2. The manifest's `source.backupProvider` picks a specific provider and never silently falls through to another kind. The fail-closed framework that chooses and runs a provider is in the public tree, built and tested offline and not yet validated live. The adapters are in project source, and live restore acceptance and their public import are incomplete. In development.
 
 **Sample scenario**
 : A set of sample data that the control plane loads in demo mode, such as **Default — mixed fleet** or **Ransomware — active incident**. Select one with the portal's **Scenario** picker.
