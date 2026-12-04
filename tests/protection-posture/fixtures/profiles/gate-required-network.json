@@ -1,0 +1,3 @@
+{
+  "vault-network": { "enabled": true, "mode": "gate", "required": true }
+}

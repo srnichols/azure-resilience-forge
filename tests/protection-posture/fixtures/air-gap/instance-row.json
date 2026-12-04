@@ -1,0 +1,18 @@
+{
+  "source": "synthetic",
+  "basedOn": "Learn 'Backup Instances - Get' of Microsoft.DataProtection and the members of a backup instance that Resource Graph returns in recoveryservicesresources (id, name, properties.dataSourceInfo.resourceID, properties.dataSourceInfo.datasourceType, properties.friendlyName, properties.currentProtectionState). No Backup vault or instance was available to read, so the members of an instance are documented only and this row is made up. The tokens in braces are replaced by the test; the friendly name is a name on purpose, so that a test can prove that no finding repeats it.",
+  "row": {
+    "id": "{instanceId}",
+    "name": "{instanceName}",
+    "properties": {
+      "currentProtectionState": "ProtectionConfigured",
+      "dataSourceInfo": {
+        "datasourceType": "Microsoft.Compute/disks",
+        "resourceID": "{sourceResourceId}"
+      },
+      "friendlyName": "{instanceName}",
+      "objectType": "BackupInstance"
+    },
+    "type": "microsoft.dataprotection/backupvaults/backupinstances"
+  }
+}

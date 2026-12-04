@@ -1,0 +1,19 @@
+{
+  "source": "synthetic",
+  "derivedFrom": "The check registry as data: the first severity of each row is the severity that the shipped baseline carries for the check (member severity), and the softer severities of the same row are the variants that the baseline carries in severityByDetail, keyed by the detail that a module passes to New-PostureFinding. The tests hand the modules the shipped baseline as the real reader returns it, not this file; a test of each module compares this file with the shipped baseline, so that the baseline and the modules cannot drift apart.",
+  "id": "forge-protection-baseline",
+  "version": "1.0.0",
+  "settings": { "minimumSoftDeleteRetentionDays": 14, "requireCustomerManagedKey": false },
+  "checks": {
+    "vault-immutability.state": { "severity": "high", "severityByDetail": { "Disabled": "high", "Unlocked": "medium" } },
+    "vault-immutability.duration": { "severity": "medium", "severityByDetail": { "not-evaluated": "info" } },
+    "vault-resource-guard.association": { "severity": "high" },
+    "vault-resource-guard.isolation": { "severity": "medium", "severityByDetail": { "same-subscription": "medium", "unknown": "info" } },
+    "vault-soft-delete.state": { "severity": "high", "severityByDetail": { "Off": "high", "On": "low" } },
+    "vault-soft-delete.retention": { "severity": "low" },
+    "vault-network.restore-path": { "severity": "high", "severityByDetail": { "non-vm-item": "high", "vm-items-only": "low" } },
+    "vault-network.public-access": { "severity": "low" },
+    "vault-cmk.key-choice": { "severity": "medium" },
+    "vault-cmk.key-vault-protection": { "severity": "high" }
+  }
+}

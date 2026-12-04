@@ -1,0 +1,3 @@
+{
+  "vault-soft-delete": { "enabled": true, "mode": "gate" }
+}

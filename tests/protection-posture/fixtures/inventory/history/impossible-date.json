@@ -1,0 +1,9 @@
+[
+  {
+    "runId": "val-20260230-000000-aaa",
+    "completedAt": "2026-02-30T00:00:00Z",
+    "outcome": "pass",
+    "cellId": "cell-example-dt-westus-001",
+    "restored": []
+  }
+]

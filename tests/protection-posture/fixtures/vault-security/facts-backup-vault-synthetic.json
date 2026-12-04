@@ -1,0 +1,26 @@
+{
+  "source": "synthetic",
+  "derivedFrom": "No Backup vault was available to read, so this document is built from the documented shape of a Backup vault and the vault fact shapes: a Backup vault has no public-access or private-endpoint property (publicAccess NotApplicable, privateEndpoint not supported), its soft delete is On or AlwaysOn, and a vault outside Australia East, West Central US and East Asia is in a preview region for secure-by-default soft delete. The members of each fact, the evidence markers included, are those of the real answer of Get-VaultFacts; a test of VaultImmutability.Tests.ps1 compares them.",
+  "coverage": { "state": "complete" },
+  "vaults": [
+    {
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-fixture/providers/Microsoft.DataProtection/backupVaults/bv-fixture-01",
+      "name": "bv-fixture-01",
+      "type": "Microsoft.DataProtection/backupVaults",
+      "location": "eastus2",
+      "subscriptionId": "00000000-0000-0000-0000-000000000000",
+      "facts": {
+        "immutability": { "state": "Unlocked", "configuration": null, "durationInDays": null, "longestPolicyRetentionDays": 30, "evidence": "read" },
+        "resourceGuard": { "state": "Enabled", "isolation": "different-subscription" },
+        "softDelete": { "state": "On", "retentionDays": 14, "previewRegion": true },
+        "cmk": { "keySource": "PlatformManaged", "infrastructureEncryption": null, "evidence": "read" },
+        "publicAccess": "NotApplicable",
+        "privateEndpoint": { "supported": false, "approvedCount": 0 },
+        "redundancy": "LocallyRedundant",
+        "crossRegionRestore": "Disabled",
+        "crossSubscriptionRestore": "Enabled"
+      },
+      "readErrors": []
+    }
+  ]
+}

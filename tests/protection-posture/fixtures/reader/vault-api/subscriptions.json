@@ -1,0 +1,30 @@
+{
+  "count": {
+    "type": "Total",
+    "value": 1
+  },
+  "value": [
+    {
+      "authorizationSource": "RoleBased",
+      "displayName": "<name-13>",
+      "id": "/subscriptions/<guid-1>",
+      "managedByTenants": [
+        {
+          "tenantId": "<guid-4>"
+        },
+        {
+          "tenantId": "<guid-5>"
+        }
+      ],
+      "state": "Enabled",
+      "subscriptionId": "<guid-1>",
+      "subscriptionPolicies": {
+        "locationPlacementId": "Public_2014-09-01",
+        "quotaId": "PayAsYouGo_2014-09-01",
+        "spendingLimit": "Off"
+      },
+      "tags": {},
+      "tenantId": "<guid-3>"
+    }
+  ]
+}

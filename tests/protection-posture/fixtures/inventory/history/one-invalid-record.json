@@ -1,0 +1,16 @@
+[
+  {
+    "runId": "val-20261101-100000-aaa",
+    "completedAt": "2026-11-01T10:00:00Z",
+    "outcome": "pass",
+    "cellId": "cell-example-dt-westus-001",
+    "restored": []
+  },
+  {
+    "runId": "val-20261108-100000-bbb",
+    "completedAt": "2026-11-08T10:00:00Z",
+    "outcome": "success",
+    "cellId": "cell-example-dt-westus-001",
+    "restored": []
+  }
+]

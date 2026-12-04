@@ -1,0 +1,168 @@
+{
+  "schema": "src/manifests/schema/posture-baseline.schema.json",
+  "base": "src/manifests/catalog/posture-baselines/forge-protection-baseline.json",
+  "valid": [
+    {
+      "name": "the smallest minimum soft delete retention",
+      "why": "the setting is a whole number of days from 1 to 365",
+      "ops": [{ "op": "set", "path": ["settings", "minimumSoftDeleteRetentionDays"], "value": 1 }]
+    },
+    {
+      "name": "the largest minimum soft delete retention",
+      "why": "the setting is a whole number of days from 1 to 365",
+      "ops": [{ "op": "set", "path": ["settings", "minimumSoftDeleteRetentionDays"], "value": 365 }]
+    },
+    {
+      "name": "a custom baseline",
+      "why": "a customer baseline has its own id and version and keeps the same checks",
+      "ops": [
+        { "op": "set", "path": ["id"], "value": "contoso-protection-baseline" },
+        { "op": "set", "path": ["version"], "value": "2.10.3" },
+        { "op": "set", "path": ["settings", "minimumSoftDeleteRetentionDays"], "value": 30 },
+        { "op": "set", "path": ["settings", "requireCustomerManagedKey"], "value": true }
+      ]
+    },
+    {
+      "name": "a check with no variants",
+      "why": "severityByDetail is optional",
+      "ops": [
+        { "op": "remove", "path": ["checks", "vault-immutability.state", "severityByDetail"] }
+      ]
+    },
+    {
+      "name": "a variant at the lowest severity",
+      "why": "a variant may be info",
+      "ops": [
+        { "op": "set", "path": ["checks", "vault-resource-guard.isolation", "severityByDetail", "different-tenant-inferred"], "value": "info" }
+      ]
+    },
+    {
+      "name": "a sentence about a token",
+      "why": "the secret shapes are narrow on purpose: a sentence that names a token or a key passes",
+      "ops": [
+        { "op": "set", "path": ["checks", "vault-cmk.key-choice", "remediation"], "value": "Keep the key out of any SAS token or connection string. See https://learn.microsoft.com/en-us/azure/backup/encryption-at-rest-with-cmk" }
+      ]
+    }
+  ],
+  "invalid": [
+    {
+      "name": "a minimum soft delete retention of zero",
+      "why": "the setting is a whole number of days from 1 to 365",
+      "ops": [{ "op": "set", "path": ["settings", "minimumSoftDeleteRetentionDays"], "value": 0 }]
+    },
+    {
+      "name": "a minimum soft delete retention of 366 days",
+      "why": "the setting is a whole number of days from 1 to 365",
+      "ops": [{ "op": "set", "path": ["settings", "minimumSoftDeleteRetentionDays"], "value": 366 }]
+    },
+    {
+      "name": "a check id outside the registry",
+      "why": "the registry is closed (the baseline schema rejects a check id outside the registry)",
+      "ops": [
+        { "op": "set", "path": ["checks", "vault-immutability.statee"], "value": { "severity": "low", "title": "A check", "remediation": "See https://learn.microsoft.com/en-us/azure/backup/backup-overview" } }
+      ]
+    },
+    {
+      "name": "a check of the registry left out",
+      "why": "every check of the registry has an entry",
+      "ops": [{ "op": "remove", "path": ["checks", "vault-network.public-access"] }]
+    },
+    {
+      "name": "the override finding as a check",
+      "why": "override-invalid is built by the reader, with a fixed severity, and is not a baseline check",
+      "ops": [
+        { "op": "set", "path": ["checks", "override-invalid"], "value": { "severity": "low", "title": "An override is not valid", "remediation": "See https://learn.microsoft.com/en-us/azure/backup/backup-overview" } }
+      ]
+    },
+    {
+      "name": "a severity outside the five",
+      "why": "the severities are critical, high, medium, low and info",
+      "ops": [{ "op": "set", "path": ["checks", "vault-immutability.state", "severity"], "value": "urgent" }]
+    },
+    {
+      "name": "a severity in upper case",
+      "why": "a severity is lower case",
+      "ops": [{ "op": "set", "path": ["checks", "vault-immutability.state", "severity"], "value": "High" }]
+    },
+    {
+      "name": "a check with no remediation",
+      "why": "every check has a remediation",
+      "ops": [{ "op": "remove", "path": ["checks", "vault-soft-delete.state", "remediation"] }]
+    },
+    {
+      "name": "a check with no title",
+      "why": "every check has a title",
+      "ops": [{ "op": "remove", "path": ["checks", "vault-soft-delete.state", "title"] }]
+    },
+    {
+      "name": "a remediation without a Learn link",
+      "why": "a remediation links the Learn page of the feature",
+      "ops": [{ "op": "set", "path": ["checks", "vault-soft-delete.state", "remediation"], "value": "Turn on enhanced soft delete for the vault." }]
+    },
+    {
+      "name": "a remediation that links another site",
+      "why": "the link is a Learn page",
+      "ops": [{ "op": "set", "path": ["checks", "vault-soft-delete.state", "remediation"], "value": "Turn on soft delete. See https://example.test/backup" }]
+    },
+    {
+      "name": "a variant with a severity outside the five",
+      "why": "a variant severity is one of the five",
+      "ops": [{ "op": "set", "path": ["checks", "vault-immutability.state", "severityByDetail", "Disabled"], "value": "bad" }]
+    },
+    {
+      "name": "an empty list of variants",
+      "why": "severityByDetail, when present, holds at least one variant",
+      "ops": [{ "op": "set", "path": ["checks", "vault-immutability.state", "severityByDetail"], "value": {} }]
+    },
+    {
+      "name": "a variant key with a space",
+      "why": "a variant key is a short token",
+      "ops": [{ "op": "set", "path": ["checks", "vault-immutability.state", "severityByDetail", "Not on"], "value": "high" }]
+    },
+    {
+      "name": "a check with an extra member",
+      "why": "a check is closed",
+      "ops": [{ "op": "set", "path": ["checks", "vault-immutability.state", "command"], "value": "none" }]
+    },
+    {
+      "name": "extra top-level key",
+      "why": "the baseline is closed",
+      "ops": [{ "op": "set", "path": ["note"], "value": "x" }]
+    },
+    {
+      "name": "settings missing",
+      "why": "the settings that two checks compare against are part of every baseline",
+      "ops": [{ "op": "remove", "path": ["settings"] }]
+    },
+    {
+      "name": "a minimum retention of zero",
+      "why": "the minimum is at least one day",
+      "ops": [{ "op": "set", "path": ["settings", "minimumSoftDeleteRetentionDays"], "value": 0 }]
+    },
+    {
+      "name": "a customer key flag that is text",
+      "why": "requireCustomerManagedKey is a boolean",
+      "ops": [{ "op": "set", "path": ["settings", "requireCustomerManagedKey"], "value": "no" }]
+    },
+    {
+      "name": "an id in upper case",
+      "why": "the baseline id is a token",
+      "ops": [{ "op": "set", "path": ["id"], "value": "Forge-Protection-Baseline" }]
+    },
+    {
+      "name": "a version with one number",
+      "why": "the version is three numbers",
+      "ops": [{ "op": "set", "path": ["version"], "value": "1" }]
+    },
+    {
+      "name": "a missing version",
+      "why": "id and version are required",
+      "ops": [{ "op": "remove", "path": ["version"] }]
+    },
+    {
+      "name": "checks as a list",
+      "why": "checks is an object keyed by check id",
+      "ops": [{ "op": "set", "path": ["checks"], "value": [] }]
+    }
+  ]
+}

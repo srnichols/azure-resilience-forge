@@ -1,0 +1,19 @@
+{
+  "source": "synthetic",
+  "basedOn": "The resourceGuard vault fact as Get-VaultFacts returns it ({state: Enabled|None|Unknown, isolation: same-subscription|different-subscription|different-tenant-inferred|unknown}). The row rsv-lone restates the shape that one live read of a vault showed (the proxy list is empty, so there is no guard: state None); every other row is made up to give each value of the shape a case of its own. The tests build the ids from the names and from all-zero subscription ids.",
+  "vaults": [
+    { "name": "rsv-lone", "type": "Microsoft.RecoveryServices/vaults", "location": "westus", "subscription": "vault", "facts": { "resourceGuard": { "state": "None", "isolation": "unknown" } } },
+    { "name": "rsv-guard-none", "type": "Microsoft.RecoveryServices/vaults", "location": "westus", "subscription": "vault", "facts": { "resourceGuard": { "state": "None", "isolation": "unknown" } } },
+    { "name": "rsv-guard-none-2", "type": "Microsoft.RecoveryServices/vaults", "location": "westus", "subscription": "vault", "facts": { "resourceGuard": { "state": "None", "isolation": "unknown" } } },
+    { "name": "rsv-guard-same", "type": "Microsoft.RecoveryServices/vaults", "location": "westus", "subscription": "vault", "facts": { "resourceGuard": { "state": "Enabled", "isolation": "same-subscription" } } },
+    { "name": "rsv-guard-different", "type": "Microsoft.RecoveryServices/vaults", "location": "westus", "subscription": "vault", "facts": { "resourceGuard": { "state": "Enabled", "isolation": "different-subscription" } } },
+    { "name": "rsv-guard-tenant", "type": "Microsoft.RecoveryServices/vaults", "location": "westus", "subscription": "vault", "facts": { "resourceGuard": { "state": "Enabled", "isolation": "different-tenant-inferred" } } },
+    { "name": "rsv-guard-unknown", "type": "Microsoft.RecoveryServices/vaults", "location": "westus", "subscription": "vault", "facts": { "resourceGuard": { "state": "Unknown", "isolation": "unknown" } } },
+    { "name": "rsv-guard-enabled-isolation-unknown", "type": "Microsoft.RecoveryServices/vaults", "location": "westus", "subscription": "vault", "facts": { "resourceGuard": { "state": "Enabled", "isolation": "unknown" } } },
+    { "name": "rsv-guard-state-odd", "type": "Microsoft.RecoveryServices/vaults", "location": "westus", "subscription": "vault", "facts": { "resourceGuard": { "state": "enabled", "isolation": "same-subscription" } } },
+    { "name": "rsv-no-guard-facts", "type": "Microsoft.RecoveryServices/vaults", "location": "westus", "subscription": "vault", "facts": { } },
+    { "name": "bvault-guard-none", "type": "Microsoft.DataProtection/backupVaults", "location": "westus", "subscription": "vault", "facts": { "resourceGuard": { "state": "None", "isolation": "unknown" } } },
+    { "name": "bvault-guard-same", "type": "Microsoft.DataProtection/backupVaults", "location": "westus", "subscription": "vault", "facts": { "resourceGuard": { "state": "Enabled", "isolation": "same-subscription" } } },
+    { "name": "bvault-guard-different", "type": "Microsoft.DataProtection/backupVaults", "location": "westus", "subscription": "vault", "facts": { "resourceGuard": { "state": "Enabled", "isolation": "different-subscription" } } }
+  ]
+}

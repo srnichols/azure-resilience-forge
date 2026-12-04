@@ -1,0 +1,9 @@
+{
+  "runId": "dr-20261101-0a1b2c3d",
+  "completedAt": "2026-11-01T10:00:00Z",
+  "outcome": "pass",
+  "cellId": "cell-example-dt-westus-001",
+  "restored": [
+    { "sourceResourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example/providers/Microsoft.Compute/virtualMachines/vm-a?api-version=2026-07-01" }
+  ]
+}

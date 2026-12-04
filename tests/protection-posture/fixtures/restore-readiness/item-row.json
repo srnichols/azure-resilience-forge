@@ -1,0 +1,24 @@
+{
+  "source": "synthetic",
+  "basedOn": "The members of a classic Azure VM protected item as Resource Graph returns them: id, name, properties.backupManagementType, currentProtectionState, friendlyName, protectedItemType, sourceResourceId, workloadType, lastRecoveryPoint. No protected item was available to read, so the rows that the tests build from this template are made up. The tokens in braces are replaced by the test; the friendly name is a name on purpose, so that a test can prove that no finding repeats it.",
+  "row": {
+    "id": "{itemId}",
+    "name": "VM;iaasvmcontainerv2;rg-source-example;{vmName}",
+    "properties": {
+      "backupManagementType": "AzureIaasVM",
+      "containerName": "iaasvmcontainerv2;rg-source-example;{vmName}",
+      "currentProtectionState": "ProtectionConfigured",
+      "friendlyName": "{vmName}",
+      "healthStatus": "Passed",
+      "lastBackupStatus": "Completed",
+      "lastRecoveryPoint": "2026-11-09T14:00:00Z",
+      "protectedItemType": "Microsoft.Compute/virtualMachines",
+      "protectionState": "Protected",
+      "protectionStatus": "Healthy",
+      "sourceResourceId": "{sourceResourceId}",
+      "virtualMachineId": "{sourceResourceId}",
+      "workloadType": "VM"
+    },
+    "type": "microsoft.recoveryservices/vaults/backupfabrics/protectioncontainers/protecteditems"
+  }
+}

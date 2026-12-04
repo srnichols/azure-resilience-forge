@@ -1,0 +1,117 @@
+{
+  "source": "synthetic",
+  "basedOn": "Learn 'Container - List' of Microsoft.Storage 2025-01-01: a container carries properties.hasImmutabilityPolicy, hasLegalHold and immutableStorageWithVersioning.enabled, and no immutabilityPolicy object. One live read showed two containers, one with a policy and version-level immutability and one with neither; every list below is made up to give each combination of the three booleans a case of its own (and the lists named deleted-* give the deleted member of a container, the fourth boolean, the spellings that a case of their own needs: a text, a number and no member at all), and no container name or id of a live read is repeated; the nextLink of a continued list is a made-up token and not a URL (the module only needs to see that a continuation exists, and it cannot follow one). The tests answer the list of the evidence account with one of these.",
+  "lists": {
+    "policy-only": {
+      "value": [
+        { "name": "evidence-a", "properties": { "deleted": false, "hasImmutabilityPolicy": true, "hasLegalHold": false, "immutableStorageWithVersioning": { "enabled": false } } },
+        { "name": "evidence-b", "properties": { "deleted": false, "hasImmutabilityPolicy": false, "hasLegalHold": false, "immutableStorageWithVersioning": { "enabled": false } } }
+      ]
+    },
+    "legal-hold-only": {
+      "value": [
+        { "name": "evidence-a", "properties": { "deleted": false, "hasImmutabilityPolicy": false, "hasLegalHold": true, "immutableStorageWithVersioning": { "enabled": false } } }
+      ]
+    },
+    "versioning-only": {
+      "value": [
+        { "name": "evidence-a", "properties": { "deleted": false, "hasImmutabilityPolicy": false, "hasLegalHold": false, "immutableStorageWithVersioning": { "enabled": true } } }
+      ]
+    },
+    "none-protected": {
+      "value": [
+        { "name": "evidence-a", "properties": { "deleted": false, "hasImmutabilityPolicy": false, "hasLegalHold": false, "immutableStorageWithVersioning": { "enabled": false } } },
+        { "name": "evidence-b", "properties": { "deleted": false, "hasImmutabilityPolicy": false, "hasLegalHold": false, "immutableStorageWithVersioning": { "enabled": false } } }
+      ]
+    },
+    "empty": { "value": [] },
+    "deleted-protected": {
+      "value": [
+        { "name": "evidence-a", "properties": { "deleted": true, "hasImmutabilityPolicy": true, "hasLegalHold": true, "immutableStorageWithVersioning": { "enabled": true } } },
+        { "name": "evidence-b", "properties": { "deleted": false, "hasImmutabilityPolicy": false, "hasLegalHold": false, "immutableStorageWithVersioning": { "enabled": false } } }
+      ]
+    },
+    "deleted-text-true": {
+      "value": [
+        { "name": "evidence-a", "properties": { "deleted": "true", "hasImmutabilityPolicy": true, "hasLegalHold": true, "immutableStorageWithVersioning": { "enabled": true } } },
+        { "name": "evidence-b", "properties": { "deleted": false, "hasImmutabilityPolicy": false, "hasLegalHold": false, "immutableStorageWithVersioning": { "enabled": false } } }
+      ]
+    },
+    "deleted-text-false": {
+      "value": [
+        { "name": "evidence-a", "properties": { "deleted": "false", "hasImmutabilityPolicy": true, "hasLegalHold": true, "immutableStorageWithVersioning": { "enabled": true } } },
+        { "name": "evidence-b", "properties": { "deleted": false, "hasImmutabilityPolicy": false, "hasLegalHold": false, "immutableStorageWithVersioning": { "enabled": false } } }
+      ]
+    },
+    "deleted-text-yes": {
+      "value": [
+        { "name": "evidence-a", "properties": { "deleted": "yes", "hasImmutabilityPolicy": true, "hasLegalHold": true, "immutableStorageWithVersioning": { "enabled": true } } },
+        { "name": "evidence-b", "properties": { "deleted": false, "hasImmutabilityPolicy": false, "hasLegalHold": false, "immutableStorageWithVersioning": { "enabled": false } } }
+      ]
+    },
+    "deleted-number-one": {
+      "value": [
+        { "name": "evidence-a", "properties": { "deleted": 1, "hasImmutabilityPolicy": true, "hasLegalHold": true, "immutableStorageWithVersioning": { "enabled": true } } },
+        { "name": "evidence-b", "properties": { "deleted": false, "hasImmutabilityPolicy": false, "hasLegalHold": false, "immutableStorageWithVersioning": { "enabled": false } } }
+      ]
+    },
+    "deleted-number-zero": {
+      "value": [
+        { "name": "evidence-a", "properties": { "deleted": 0, "hasImmutabilityPolicy": true, "hasLegalHold": true, "immutableStorageWithVersioning": { "enabled": true } } },
+        { "name": "evidence-b", "properties": { "deleted": false, "hasImmutabilityPolicy": false, "hasLegalHold": false, "immutableStorageWithVersioning": { "enabled": false } } }
+      ]
+    },
+    "deleted-absent": {
+      "value": [
+        { "name": "evidence-a", "properties": { "hasImmutabilityPolicy": true, "hasLegalHold": true, "immutableStorageWithVersioning": { "enabled": true } } },
+        { "name": "evidence-b", "properties": { "deleted": false, "hasImmutabilityPolicy": false, "hasLegalHold": false, "immutableStorageWithVersioning": { "enabled": false } } }
+      ]
+    },
+    "deleted-text-and-protected": {
+      "value": [
+        { "name": "evidence-a", "properties": { "deleted": "yes", "hasImmutabilityPolicy": false, "hasLegalHold": false, "immutableStorageWithVersioning": { "enabled": false } } },
+        { "name": "evidence-b", "properties": { "deleted": false, "hasImmutabilityPolicy": true, "hasLegalHold": false, "immutableStorageWithVersioning": { "enabled": false } } }
+      ]
+    },
+    "continued-none": {
+      "value": [
+        { "name": "evidence-a", "properties": { "deleted": false, "hasImmutabilityPolicy": false, "hasLegalHold": false, "immutableStorageWithVersioning": { "enabled": false } } }
+      ],
+      "nextLink": "next-page-token"
+    },
+    "continued-protected": {
+      "value": [
+        { "name": "evidence-a", "properties": { "deleted": false, "hasImmutabilityPolicy": true, "hasLegalHold": false, "immutableStorageWithVersioning": { "enabled": false } } }
+      ],
+      "nextLink": "next-page-token"
+    },
+    "boolean-absent": {
+      "value": [
+        { "name": "evidence-a", "properties": { "deleted": false, "hasLegalHold": false, "immutableStorageWithVersioning": { "enabled": false } } }
+      ]
+    },
+    "boolean-text": {
+      "value": [
+        { "name": "evidence-a", "properties": { "deleted": false, "hasImmutabilityPolicy": "false", "hasLegalHold": false, "immutableStorageWithVersioning": { "enabled": false } } }
+      ]
+    },
+    "boolean-text-true": {
+      "value": [
+        { "name": "evidence-a", "properties": { "deleted": false, "hasImmutabilityPolicy": "true", "hasLegalHold": false, "immutableStorageWithVersioning": { "enabled": false } } }
+      ]
+    },
+    "boolean-number": {
+      "value": [
+        { "name": "evidence-a", "properties": { "deleted": false, "hasImmutabilityPolicy": false, "hasLegalHold": 1, "immutableStorageWithVersioning": { "enabled": false } } }
+      ]
+    },
+    "protected-and-unknown": {
+      "value": [
+        { "name": "evidence-a", "properties": { "deleted": false, "hasLegalHold": false } },
+        { "name": "evidence-b", "properties": { "deleted": false, "hasImmutabilityPolicy": false, "hasLegalHold": true, "immutableStorageWithVersioning": { "enabled": false } } }
+      ]
+    },
+    "no-value": { "count": 0 },
+    "value-text": { "value": "none" }
+  }
+}

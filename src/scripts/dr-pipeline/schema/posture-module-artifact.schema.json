@@ -1,0 +1,219 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/srnichols/azure-resilience-forge/main/src/scripts/dr-pipeline/schema/posture-module-artifact.schema.json",
+  "title": "Posture module artifact",
+  "description": "What one protect-stage posture module writes to posture/<module-id>.json under the artifacts directory (the protection-posture group): moduleId, checkedAt, vaults, findings, overrides (the overrides that were applied) and coverage, plus items for the recoverability inventory. The vault facts are the same shapes as in protection-posture.schema.json, and a test keeps the copies equal; each module writes the facts that it owns and Get-ProtectionPosture takes every fact from its owning module. The artifact is closed. No text holds a signed token, a SAS signature or a storage key.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["moduleId", "checkedAt", "vaults", "findings", "overrides", "coverage"],
+  "properties": {
+    "moduleId": { "$ref": "#/$defs/token" },
+    "checkedAt": { "$ref": "#/$defs/timestamp" },
+    "vaults": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/vault" }
+    },
+    "findings": {
+      "type": "array",
+      "description": "Always present; empty when the module found nothing.",
+      "items": { "$ref": "#/$defs/finding" }
+    },
+    "overrides": {
+      "type": "array",
+      "description": "The overrides that Resolve-PostureOverride applied (PIF-4): Get-PostureGateDecision reads them as -Applied. Always present; empty when none applied.",
+      "items": { "$ref": "#/$defs/appliedOverride" }
+    },
+    "coverage": { "$ref": "#/$defs/coverage" },
+    "items": {
+      "$ref": "#/$defs/items",
+      "description": "Only the recoverability inventory writes it: the items counts."
+    }
+  },
+  "$defs": {
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?(Z|[+-][0-9]{2}:[0-9]{2})(?![\\s\\S])"
+    },
+    "utcSecond": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z(?![\\s\\S])" },
+    "token": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,63}(?![\\s\\S])" },
+    "safeText": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1000,
+      "description": "Free text. A value that has the shape of a signed token (a JWT), of a SAS signature or of a storage key is refused; the shapes are narrow on purpose, so that a sentence about a token passes.",
+      "not": {
+        "anyOf": [
+          { "pattern": "eyJ[A-Za-z0-9_-]{6,}\\.eyJ[A-Za-z0-9_-]{6,}\\.[A-Za-z0-9_-]*" },
+          { "pattern": "(^|[?&;,\\s])[Ss][Ii][Gg]=[A-Za-z0-9%+/_=-]{16,}" },
+          { "pattern": "([Aa]ccount[Kk]ey|[Ss]hared[Aa]ccess[Kk]ey|[Ss]hared[Aa]ccess[Ss]ignature)=[A-Za-z0-9+/_-]{20,}={0,2}" }
+        ]
+      }
+    },
+    "armId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512,
+      "pattern": "^/subscriptions/[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}/[^\\s]+(?![\\s\\S])"
+    },
+    "severity": { "enum": ["critical", "high", "medium", "low", "info"] },
+    "category": {
+      "enum": ["malware", "posture", "threat-intel", "classification", "isolation", "vulnerability", "secret", "anomaly", "policy", "ai-safety", "advisory",
+        "integrity", "availability", "performance", "configuration", "recovery", "compliance"]
+    },
+    "finding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "severity", "category", "title"],
+      "properties": {
+        "id": { "$ref": "#/$defs/safeText" },
+        "severity": { "$ref": "#/$defs/severity" },
+        "category": { "$ref": "#/$defs/category" },
+        "title": { "$ref": "#/$defs/safeText" },
+        "resourceRef": { "$ref": "#/$defs/safeText" },
+        "evidenceRef": { "$ref": "#/$defs/safeText" },
+        "remediation": { "$ref": "#/$defs/safeText" },
+        "confidence": { "type": "number", "minimum": 0, "maximum": 1 }
+      },
+      "if": { "properties": { "category": { "const": "advisory" } }, "required": ["category"] },
+      "then": { "properties": { "severity": { "const": "info" } } }
+    },
+    "coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state", "fraction"],
+      "properties": {
+        "state": { "enum": ["complete", "partial", "skipped", "unavailable", "not-applicable"] },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Required for every state except complete."
+        },
+        "scope": { "$ref": "#/$defs/scope" },
+        "fraction": { "type": "number", "minimum": 0, "maximum": 1 }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "state": { "const": "complete" } }, "required": ["state"] },
+          "then": { "required": ["scope"], "properties": { "fraction": { "const": 1 } } },
+          "else": { "required": ["reason"] }
+        },
+        {
+          "if": { "properties": { "state": { "const": "partial" } }, "required": ["state"] },
+          "then": { "required": ["scope"] }
+        }
+      ]
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["unit", "total", "inspected", "skipped", "timedOut", "failed"],
+      "properties": {
+        "unit": { "type": "string", "minLength": 1 },
+        "total": { "type": "integer", "minimum": 0 },
+        "inspected": { "type": "integer", "minimum": 0 },
+        "skipped": { "type": "integer", "minimum": 0 },
+        "timedOut": { "type": "integer", "minimum": 0 },
+        "failed": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "appliedOverride": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["checkId", "vaultId", "reason", "approvedBy", "approvedAtUtc", "expiresUtc"],
+      "description": "An override as the manifest holds it, with the two timestamps in the form yyyy-MM-ddTHH:mm:ssZ. lowered is the number of findings that it lowered to info.",
+      "properties": {
+        "checkId": { "type": "string", "pattern": "^[a-z][a-z0-9-]*\\.[a-z][a-z0-9-]*(?![\\s\\S])" },
+        "vaultId": { "anyOf": [{ "const": "*" }, { "$ref": "#/$defs/armId" }] },
+        "reason": { "$ref": "#/$defs/safeText" },
+        "approvedBy": { "$ref": "#/$defs/safeText" },
+        "approvedAtUtc": { "$ref": "#/$defs/utcSecond" },
+        "expiresUtc": { "$ref": "#/$defs/utcSecond" },
+        "lowered": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "vaultType": { "enum": ["Microsoft.RecoveryServices/vaults", "Microsoft.DataProtection/backupVaults"] },
+    "immutability": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state", "configuration", "durationInDays", "longestPolicyRetentionDays"],
+      "properties": {
+        "state": { "enum": ["Disabled", "Unlocked", "Locked", "Unknown"] },
+        "configuration": { "enum": ["AsPerPolicy", "TimeBased", null] },
+        "durationInDays": { "type": ["integer", "null"], "minimum": 0 },
+        "longestPolicyRetentionDays": { "type": ["integer", "null"], "minimum": 0, "description": "The longest retention among the backup-policy rows of the vault; null when it cannot be read." },
+        "evidence": { "enum": ["read", "absent"], "description": "absent: the service answer has no immutability member, so the state reads Disabled." }
+      }
+    },
+    "resourceGuard": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state", "isolation"],
+      "properties": {
+        "state": { "enum": ["Enabled", "None", "Unknown"] },
+        "isolation": { "enum": ["same-subscription", "different-subscription", "different-tenant-inferred", "unknown"] }
+      }
+    },
+    "softDelete": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state", "retentionDays", "previewRegion"],
+      "properties": {
+        "state": { "enum": ["Off", "On", "AlwaysOn", "Unknown"] },
+        "retentionDays": { "type": ["integer", "null"], "minimum": 0 },
+        "previewRegion": { "type": "boolean" }
+      }
+    },
+    "cmk": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["keySource", "infrastructureEncryption"],
+      "properties": {
+        "keySource": { "enum": ["PlatformManaged", "CustomerManaged", "Unknown"] },
+        "infrastructureEncryption": { "type": ["boolean", "null"] },
+        "evidence": { "enum": ["read", "absent"], "description": "absent: the service answer has no encryption member, so the key reads PlatformManaged." }
+      }
+    },
+    "privateEndpoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["supported", "approvedCount"],
+      "properties": {
+        "supported": { "type": ["boolean", "null"] },
+        "approvedCount": { "type": ["integer", "null"], "minimum": 0 },
+        "evidence": { "enum": ["read", "absent"], "description": "absent: the service answer has no private endpoint connection member, so the count is 0." }
+      }
+    },
+    "vault": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "type"],
+      "description": "One vault with the facts that the module owns; a fact that another module owns is left out. The facts are the shapes of the posture report.",
+      "properties": {
+        "id": { "$ref": "#/$defs/armId" },
+        "type": { "$ref": "#/$defs/vaultType" },
+        "immutability": { "$ref": "#/$defs/immutability" },
+        "resourceGuard": { "$ref": "#/$defs/resourceGuard" },
+        "softDelete": { "$ref": "#/$defs/softDelete" },
+        "cmk": { "$ref": "#/$defs/cmk" },
+        "publicAccess": { "enum": ["Enabled", "Disabled", "NotApplicable", "Unknown"] },
+        "privateEndpoint": { "$ref": "#/$defs/privateEndpoint" },
+        "redundancy": { "enum": ["GeoRedundant", "LocallyRedundant", "ZoneRedundant", "Unknown"] },
+        "crossRegionRestore": { "enum": ["Enabled", "Disabled", "Unknown"] },
+        "crossSubscriptionRestore": { "enum": ["Enabled", "Disabled", "PermanentlyDisabled", "Unknown"] }
+      }
+    },
+    "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["total", "protected", "neverDrilled", "lastDrillAt"],
+      "description": "Every member may be null: protected and neverDrilled are null unless the recoverability inventory is complete, and lastDrillAt is null when no drill-history record was read.",
+      "properties": {
+        "total": { "type": ["integer", "null"], "minimum": 0 },
+        "protected": { "type": ["integer", "null"], "minimum": 0 },
+        "neverDrilled": { "type": ["integer", "null"], "minimum": 0 },
+        "lastDrillAt": { "anyOf": [{ "$ref": "#/$defs/timestamp" }, { "type": "null" }] }
+      }
+    }
+  }
+}

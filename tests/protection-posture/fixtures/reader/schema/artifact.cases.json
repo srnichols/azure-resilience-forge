@@ -1,0 +1,199 @@
+{
+  "schema": "src/scripts/dr-pipeline/schema/posture-module-artifact.schema.json",
+  "base": "tests/protection-posture/fixtures/reader/schema/artifact.valid.json",
+  "valid": [
+    {
+      "name": "an applied override",
+      "why": "overrides holds the overrides that were applied (PIF-4)",
+      "ops": [
+        { "op": "set", "path": ["overrides"], "value": [{ "checkId": "vault-immutability.state", "vaultId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example/providers/Microsoft.RecoveryServices/vaults/rsv-example", "reason": "The retention is settled in the next change window", "approvedBy": "owner@example.test", "approvedAtUtc": "2026-10-20T08:00:00Z", "expiresUtc": "2026-11-20T08:00:00Z", "lowered": 1 }] }
+      ]
+    },
+    {
+      "name": "an override for every vault",
+      "why": "vaultId may be *",
+      "ops": [
+        { "op": "set", "path": ["overrides"], "value": [{ "checkId": "vault-immutability.state", "vaultId": "*", "reason": "A group exemption", "approvedBy": "owner@example.test", "approvedAtUtc": "2026-10-20T08:00:00Z", "expiresUtc": "2026-11-20T08:00:00Z" }] }
+      ]
+    },
+    {
+      "name": "the inventory artifact",
+      "why": "only the recoverability inventory writes items (the items counts)",
+      "ops": [
+        { "op": "set", "path": ["moduleId"], "value": "recoverability-inventory" },
+        { "op": "set", "path": ["vaults"], "value": [] },
+        { "op": "set", "path": ["findings"], "value": [] },
+        { "op": "set", "path": ["items"], "value": { "total": 17, "protected": 14, "neverDrilled": 3, "lastDrillAt": "2026-10-12T04:30:00Z" } }
+      ]
+    },
+    {
+      "name": "the inventory with null counts",
+      "why": "partial coverage leaves the counts null",
+      "ops": [
+        { "op": "set", "path": ["moduleId"], "value": "recoverability-inventory" },
+        { "op": "set", "path": ["items"], "value": { "total": 17, "protected": null, "neverDrilled": null, "lastDrillAt": null } },
+        { "op": "set", "path": ["coverage"], "value": { "state": "partial", "reason": "drill-history-unattributed", "scope": { "unit": "vaults", "total": 1, "inspected": 1, "skipped": 0, "timedOut": 0, "failed": 0 }, "fraction": 0.5 } }
+      ]
+    },
+    {
+      "name": "no vault found",
+      "why": "unavailable(no-vaults-found) has no scope and no vault",
+      "ops": [
+        { "op": "set", "path": ["vaults"], "value": [] },
+        { "op": "set", "path": ["coverage"], "value": { "state": "unavailable", "reason": "no-vaults-found", "fraction": 0 } }
+      ]
+    },
+    {
+      "name": "a module that owns several facts",
+      "why": "vault-network owns publicAccess and privateEndpoint, restore-readiness the redundancy and restore facts",
+      "ops": [
+        { "op": "set", "path": ["moduleId"], "value": "vault-network" },
+        { "op": "set", "path": ["vaults", 0], "value": { "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example/providers/Microsoft.RecoveryServices/vaults/rsv-example", "type": "Microsoft.RecoveryServices/vaults", "publicAccess": "Enabled", "privateEndpoint": { "supported": true, "approvedCount": 0, "evidence": "absent" } } }
+      ]
+    },
+    {
+      "name": "a vault with no fact",
+      "why": "a module that failed to read a vault may name it with no fact",
+      "ops": [
+        { "op": "set", "path": ["vaults", 0], "value": { "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example/providers/Microsoft.RecoveryServices/vaults/rsv-example", "type": "Microsoft.RecoveryServices/vaults" } }
+      ]
+    }
+  ],
+  "invalid": [
+    {
+      "name": "missing coverage",
+      "why": "coverage is required",
+      "ops": [{ "op": "remove", "path": ["coverage"] }]
+    },
+    {
+      "name": "missing module id",
+      "why": "moduleId is required",
+      "ops": [{ "op": "remove", "path": ["moduleId"] }]
+    },
+    {
+      "name": "a module id in upper case",
+      "why": "the module id is a token",
+      "ops": [{ "op": "set", "path": ["moduleId"], "value": "Vault-Immutability" }]
+    },
+    {
+      "name": "extra top-level key",
+      "why": "the artifact is closed",
+      "ops": [{ "op": "set", "path": ["note"], "value": "x" }]
+    },
+    {
+      "name": "findings missing",
+      "why": "findings is always present",
+      "ops": [{ "op": "remove", "path": ["findings"] }]
+    },
+    {
+      "name": "overrides missing",
+      "why": "overrides is always present; empty when none applied",
+      "ops": [{ "op": "remove", "path": ["overrides"] }]
+    },
+    {
+      "name": "vaults missing",
+      "why": "vaults is always present",
+      "ops": [{ "op": "remove", "path": ["vaults"] }]
+    },
+    {
+      "name": "checkedAt that is not a timestamp",
+      "why": "checkedAt is a UTC timestamp",
+      "ops": [{ "op": "set", "path": ["checkedAt"], "value": "now" }]
+    },
+    {
+      "name": "unknown fact value",
+      "why": "the immutability state is one of four",
+      "ops": [{ "op": "set", "path": ["vaults", 0, "immutability", "state"], "value": "Locked-ish" }]
+    },
+    {
+      "name": "a fact with an extra member",
+      "why": "the facts are closed, as in the report",
+      "ops": [{ "op": "set", "path": ["vaults", 0, "immutability", "locked"], "value": true }]
+    },
+    {
+      "name": "a fact with a member missing",
+      "why": "the shapes are the ones of the report: every member of a fact is present",
+      "ops": [{ "op": "remove", "path": ["vaults", 0, "immutability", "durationInDays"] }]
+    },
+    {
+      "name": "a vault with no type",
+      "why": "id and type are required",
+      "ops": [{ "op": "remove", "path": ["vaults", 0, "type"] }]
+    },
+    {
+      "name": "a vault type of another service",
+      "why": "the type is one of the two vault types",
+      "ops": [{ "op": "set", "path": ["vaults", 0, "type"], "value": "Microsoft.KeyVault/vaults" }]
+    },
+    {
+      "name": "a public access value in lower case",
+      "why": "the closed values keep their case",
+      "ops": [{ "op": "set", "path": ["vaults", 0, "publicAccess"], "value": "enabled" }]
+    },
+    {
+      "name": "a vault with a member of the PIF-1 object",
+      "why": "the artifact vault holds the facts flat, never a facts member",
+      "ops": [{ "op": "set", "path": ["vaults", 0, "facts"], "value": {} }]
+    },
+    {
+      "name": "complete coverage with no scope",
+      "why": "the stage-result rule: a complete coverage has a scope",
+      "ops": [{ "op": "remove", "path": ["coverage", "scope"] }]
+    },
+    {
+      "name": "unavailable coverage with no reason",
+      "why": "the stage-result rule: every state except complete has a reason",
+      "ops": [{ "op": "set", "path": ["coverage"], "value": { "state": "unavailable", "fraction": 0 } }]
+    },
+    {
+      "name": "a coverage state outside the five",
+      "why": "the stage-result states",
+      "ops": [{ "op": "set", "path": ["coverage", "state"], "value": "done" }]
+    },
+    {
+      "name": "an applied override without an approver",
+      "why": "all six members are required",
+      "ops": [{ "op": "set", "path": ["overrides"], "value": [{ "checkId": "vault-immutability.state", "vaultId": "*", "reason": "A group exemption", "approvedAtUtc": "2026-10-20T08:00:00Z", "expiresUtc": "2026-11-20T08:00:00Z" }] }]
+    },
+    {
+      "name": "an applied override with an offset",
+      "why": "both timestamps are UTC in the form yyyy-MM-ddTHH:mm:ssZ",
+      "ops": [{ "op": "set", "path": ["overrides"], "value": [{ "checkId": "vault-immutability.state", "vaultId": "*", "reason": "A group exemption", "approvedBy": "owner@example.test", "approvedAtUtc": "2026-10-20T08:00:00+00:00", "expiresUtc": "2026-11-20T08:00:00Z" }] }]
+    },
+    {
+      "name": "an applied override for a vault that is not an id",
+      "why": "vaultId is an ARM id or *",
+      "ops": [{ "op": "set", "path": ["overrides"], "value": [{ "checkId": "vault-immutability.state", "vaultId": "rsv-example", "reason": "A group exemption", "approvedBy": "owner@example.test", "approvedAtUtc": "2026-10-20T08:00:00Z", "expiresUtc": "2026-11-20T08:00:00Z" }] }]
+    },
+    {
+      "name": "an applied override with a check id that is not a check id",
+      "why": "the check id is <module>.<check>",
+      "ops": [{ "op": "set", "path": ["overrides"], "value": [{ "checkId": "everything", "vaultId": "*", "reason": "A group exemption", "approvedBy": "owner@example.test", "approvedAtUtc": "2026-10-20T08:00:00Z", "expiresUtc": "2026-11-20T08:00:00Z" }] }]
+    },
+    {
+      "name": "an applied override that lowered nothing",
+      "why": "an override that lowered no finding is not applied, so lowered is at least 1",
+      "ops": [{ "op": "set", "path": ["overrides"], "value": [{ "checkId": "vault-immutability.state", "vaultId": "*", "reason": "A group exemption", "approvedBy": "owner@example.test", "approvedAtUtc": "2026-10-20T08:00:00Z", "expiresUtc": "2026-11-20T08:00:00Z", "lowered": 0 }] }]
+    },
+    {
+      "name": "items with a float",
+      "why": "a count is an integer",
+      "ops": [{ "op": "set", "path": ["items"], "value": { "total": 1.5, "protected": 1, "neverDrilled": 0, "lastDrillAt": null } }]
+    },
+    {
+      "name": "items with a member missing",
+      "why": "the four members of items are all present, and may be null",
+      "ops": [{ "op": "set", "path": ["items"], "value": { "total": 1, "protected": 1, "neverDrilled": 0 } }]
+    },
+    {
+      "name": "a finding with an unknown category",
+      "why": "the stage-result categories",
+      "ops": [{ "op": "set", "path": ["findings", 0, "category"], "value": "hygiene" }]
+    },
+    {
+      "name": "a finding with a detail member",
+      "why": "a finding has the stage-result members and no other",
+      "ops": [{ "op": "set", "path": ["findings", 0, "detail"], "value": "Unlocked" }]
+    }
+  ]
+}

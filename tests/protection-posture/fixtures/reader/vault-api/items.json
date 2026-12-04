@@ -1,0 +1,190 @@
+{
+  "count": 5,
+  "data": [
+    {
+      "id": "/subscriptions/<guid-1>/providers/Microsoft.RecoveryServices/locations/westus/deletedVaults/<name-3>_<guid-2>/backupFabrics/Azure/protectionContainers/IaasVMContainer;iaasvmcontainerv2;<name-3>;<name-4>/protectedItems/VM;iaasvmcontainerv2;<name-3>;<name-4>",
+      "location": "westus",
+      "name": "VM;iaasvmcontainerv2;<name-3>;<name-4>",
+      "properties": {
+        "allowedOperations": [
+          "Undelete"
+        ],
+        "backupManagementType": "AzureIaasVM",
+        "containerName": "iaasvmcontainerv2;<name-3>;<name-4>",
+        "currentProtectionState": "SoftDeleted",
+        "dataSourceId": "<name-4>",
+        "dataSourceInfo": {
+          "datasourceType": "Microsoft.Compute/virtualMachines",
+          "objectType": "DatasourceInfo",
+          "resourceID": "/subscriptions/<guid-1>/resourceGroups/<name-3>/providers/Microsoft.Compute/virtualMachines/<name-4>",
+          "resourceLocation": "westus"
+        },
+        "deferredDeleteTimeInUTC": "2026-01-12T10:00:00.0000000Z",
+        "extendedInfo": {
+          "oldestRecoveryPoint": "2026-01-05T14:00:00.0000000Z",
+          "policyInconsistent": false,
+          "recoveryPointCount": 6
+        },
+        "friendlyName": "<name-4>",
+        "healthStatus": "Passed",
+        "isScheduledForDeferredDelete": true,
+        "lastBackupStatus": "Completed",
+        "lastBackupTime": "2026-01-11T14:00:00.0000000Z",
+        "lastRecoveryPoint": "2026-01-11T14:00:00.0000000Z",
+        "policyName": "",
+        "policyType": "V1",
+        "protectedItemType": "Microsoft.Compute/virtualMachines",
+        "protectionState": "ProtectionStopped",
+        "protectionStatus": "Healthy",
+        "softDeleteRetentionPeriod": 14,
+        "sourceResourceId": "/subscriptions/<guid-1>/resourceGroups/<name-3>/providers/Microsoft.Compute/virtualMachines/<name-4>",
+        "vaultId": "/subscriptions/<guid-1>/providers/Microsoft.RecoveryServices/locations/westus/deletedVaults/<name-3>_<guid-2>",
+        "virtualMachineId": "/subscriptions/<guid-1>/resourceGroups/<name-3>/providers/Microsoft.Compute/virtualMachines/<name-4>",
+        "workloadType": "VM"
+      },
+      "type": "microsoft.recoveryservices/locations/deletedvaults/backupfabrics/protectioncontainers/protecteditems"
+    },
+    {
+      "id": "/subscriptions/<guid-1>/resourceGroups/<name-1>/providers/Microsoft.KeyVault/vaults/<name-5>/providers/Microsoft.AzureBusinessContinuity/UnifiedProtectedItems/AzureKeyVault;westus;<name-5>",
+      "location": "westus",
+      "name": "AzureKeyVault;westus;<name-5>",
+      "properties": {
+        "dataSourceInformation": {
+          "dataSourceArmId": null,
+          "dataSourceId": "<name-5>",
+          "dataSourceType": "AzureKeyVault"
+        },
+        "distinctBcdrSolutionProviderNames": [
+          "Microsoft"
+        ],
+        "distinctSolutionNames": [
+          "Azure Key Vault Geo-Replication"
+        ],
+        "friendlyName": "<name-5>",
+        "isProtectedInPrimaryRegion": false,
+        "isProtectedInSecondaryRegion": true,
+        "linkedResourceInformation": {
+          "linkedResourceId": "/subscriptions/<guid-1>/resourceGroups/<name-1>/providers/Microsoft.KeyVault/vaults/<name-5>",
+          "linkedResourceType": "Microsoft.KeyVault/vaults",
+          "resourceLocation": "westus"
+        },
+        "maximumBcdrDataSecurity": "Adequate",
+        "protectionStatusInPrimaryRegion": "NotProtected",
+        "protectionStatusInSecondaryRegion": "Protected",
+        "tenantId": "<guid-3>",
+        "upiSchemaVersion": "V1"
+      },
+      "type": "microsoft.azurebusinesscontinuity/unifiedprotecteditems"
+    },
+    {
+      "id": "/subscriptions/<guid-1>/resourceGroups/<name-3>/providers/Microsoft.AzureBusinessContinuity/DeletedUnifiedProtectedItems/AzureVirtualMachine;westus;<name-4>",
+      "location": "westus",
+      "name": "AzureVirtualMachine;westus;<name-4>",
+      "properties": {
+        "dataSourceInformation": {
+          "dataSourceArmId": null,
+          "dataSourceId": "<name-4>",
+          "dataSourceType": "AzureVirtualMachine"
+        },
+        "distinctBcdrSolutionProviderNames": [
+          "Microsoft"
+        ],
+        "distinctSolutionNames": [
+          "Azure Backup"
+        ],
+        "friendlyName": "<name-4>",
+        "isProtectedInPrimaryRegion": false,
+        "isProtectedInSecondaryRegion": false,
+        "linkedResourceInformation": {
+          "linkedResourceId": "/subscriptions/<guid-1>/resourceGroups/<name-3>/providers/Microsoft.Compute/virtualMachines/<name-4>",
+          "linkedResourceType": "Microsoft.Compute/virtualMachines",
+          "resourceLocation": "westus"
+        },
+        "maximumBcdrDataSecurity": "Adequate",
+        "protectedItems": [
+          {
+            "allowedOperations": [
+              "Undelete"
+            ],
+            "protectedItemFriendlyName": "<name-4>",
+            "protectedItemId": "/subscriptions/<guid-1>/providers/Microsoft.RecoveryServices/locations/westus/deletedVaults/<name-3>_<guid-2>/backupFabrics/Azure/protectionContainers/IaasVMContainer;iaasvmcontainerv2;<name-3>;<name-4>/protectedItems/VM;iaasvmcontainerv2;<name-3>;<name-4>",
+            "solutionDisplayName": "Azure Backup",
+            "solutionProviderName": "Microsoft"
+          }
+        ],
+        "protectionStatusInPrimaryRegion": "ProtectionPaused",
+        "protectionStatusInSecondaryRegion": "NotProtected",
+        "tenantId": "<guid-3>",
+        "upiSchemaVersion": "V1"
+      },
+      "type": "microsoft.azurebusinesscontinuity/deletedunifiedprotecteditems"
+    },
+    {
+      "id": "/subscriptions/<guid-1>/resourceGroups/<name-7>/providers/Microsoft.ContainerRegistry/registries/<name-8>/providers/Microsoft.AzureBusinessContinuity/UnifiedProtectedItems/AzureContainerRegistry;centralus;<name-8>",
+      "location": "centralus",
+      "name": "AzureContainerRegistry;centralus;<name-8>",
+      "properties": {
+        "dataSourceInformation": {
+          "dataSourceArmId": null,
+          "dataSourceId": "<name-8>",
+          "dataSourceType": "AzureContainerRegistry"
+        },
+        "distinctBcdrSolutionProviderNames": [
+          "Microsoft"
+        ],
+        "distinctSolutionNames": [
+          "Azure Container Registry Zone-redundancy"
+        ],
+        "friendlyName": "<name-8>",
+        "isProtectedInPrimaryRegion": true,
+        "isProtectedInSecondaryRegion": false,
+        "linkedResourceInformation": {
+          "linkedResourceId": "/subscriptions/<guid-1>/resourceGroups/<name-7>/providers/Microsoft.ContainerRegistry/registries/<name-8>",
+          "linkedResourceType": "Microsoft.ContainerRegistry/registries",
+          "resourceLocation": "centralus"
+        },
+        "maximumBcdrDataSecurity": "Adequate",
+        "protectionStatusInPrimaryRegion": "Protected",
+        "protectionStatusInSecondaryRegion": "NotProtected",
+        "tenantId": "<guid-3>",
+        "upiSchemaVersion": "V1"
+      },
+      "type": "microsoft.azurebusinesscontinuity/unifiedprotecteditems"
+    },
+    {
+      "id": "/subscriptions/<guid-1>/resourceGroups/<name-7>/providers/Microsoft.KeyVault/vaults/<name-9>/providers/Microsoft.AzureBusinessContinuity/UnifiedProtectedItems/AzureKeyVault;centralus;<name-9>",
+      "location": "centralus",
+      "name": "AzureKeyVault;centralus;<name-9>",
+      "properties": {
+        "dataSourceInformation": {
+          "dataSourceArmId": null,
+          "dataSourceId": "<name-9>",
+          "dataSourceType": "AzureKeyVault"
+        },
+        "distinctBcdrSolutionProviderNames": [
+          "Microsoft"
+        ],
+        "distinctSolutionNames": [
+          "Azure Key Vault Geo-Replication"
+        ],
+        "friendlyName": "<name-9>",
+        "isProtectedInPrimaryRegion": false,
+        "isProtectedInSecondaryRegion": true,
+        "linkedResourceInformation": {
+          "linkedResourceId": "/subscriptions/<guid-1>/resourceGroups/<name-7>/providers/Microsoft.KeyVault/vaults/<name-9>",
+          "linkedResourceType": "Microsoft.KeyVault/vaults",
+          "resourceLocation": "centralus"
+        },
+        "maximumBcdrDataSecurity": "Adequate",
+        "protectionStatusInPrimaryRegion": "NotProtected",
+        "protectionStatusInSecondaryRegion": "Protected",
+        "tenantId": "<guid-3>",
+        "upiSchemaVersion": "V1"
+      },
+      "type": "microsoft.azurebusinesscontinuity/unifiedprotecteditems"
+    }
+  ],
+  "facets": [],
+  "resultTruncated": "false",
+  "totalRecords": 5
+}

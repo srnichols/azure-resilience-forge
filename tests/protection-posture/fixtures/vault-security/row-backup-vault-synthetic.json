@@ -1,0 +1,22 @@
+{
+  "source": "synthetic",
+  "derivedFrom": "The Resource Graph row of a Backup vault, as New-VaultSecurityRealFacts hands it to the real Get-VaultFacts. No Backup vault was available to read, so the row is built from the documented properties of microsoft.dataprotection/backupvaults that the facts library reads (securitySettings.softDeleteSettings, immutabilitySettings and encryptionSettings, storageSettings, featureSettings, isVaultProtectedByResourceGuard); the vault is in West US, outside Australia East, West Central US and East Asia, so its soft delete is in a preview region.",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000001/resourceGroups/rg-vaults/providers/Microsoft.DataProtection/backupVaults/bv-main",
+  "name": "bv-main",
+  "type": "microsoft.dataprotection/backupvaults",
+  "location": "westus",
+  "properties": {
+    "provisioningState": "Succeeded",
+    "isVaultProtectedByResourceGuard": false,
+    "storageSettings": [ { "datastoreType": "VaultStore", "type": "GeoRedundant" } ],
+    "featureSettings": {
+      "crossRegionRestoreSettings": { "state": "Disabled" },
+      "crossSubscriptionRestoreSettings": { "state": "Enabled" }
+    },
+    "securitySettings": {
+      "softDeleteSettings": { "state": "On", "retentionDurationInDays": 14.0 },
+      "immutabilitySettings": { "state": "Unlocked" },
+      "encryptionSettings": { "state": "Disabled" }
+    }
+  }
+}
