@@ -99,7 +99,7 @@ The project-source framework has provider adapters, preflight checks, role grant
 
 ## Azure Backup restore providers
 
-Four restore providers for Azure Backup are in the public tree, in `src/scripts/dr-pipeline/stage-modules/restore`. They plug into the framework above. Each one restores into the sealed twin resource group and never over the source, and each records a resource in the cleanup list before it creates it. A manifest can name the provider in `spec.restore.provider`. Without a name, the framework chooses among the providers that the Forge Cell type switches on, and by default that is `azure-backup-vm`. Restore providers are in development.
+Four restore providers for Azure Backup are in the public tree, in `src/scripts/dr-pipeline/stage-modules/restore`. They plug into the framework above. Each one restores into the sealed twin resource group and never over the source, and each records a resource in the cleanup list before it creates it. A manifest can name the provider in `spec.restore.provider`. Without a name, the framework chooses among the providers that the Forge Cell type switches on, and by default that is `azure-backup-vm`. If you switch on more than one and name none, it takes the lowest id, so name the provider that you want. Restore providers are in development.
 
 | Provider | What it restores | Default |
 | --- | --- | --- |
