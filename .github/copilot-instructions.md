@@ -18,7 +18,7 @@ Product principles:
 | `src/bicep/` | Bicep modules for Forge Cells and drill workflows |
 | `src/control-plane/` | .NET control plane: dashboard, APIs, and MCP tools |
 | `src/plugins/` | Plug-in contract and adapters |
-| `src/scripts/` | PowerShell of the drill pipeline: resolvers, orchestrators, plan scripts, four scan modules, the evidence libraries and modules, and the recovery-score engine with its platform collectors, signal readers and trend (not here yet: the drill driver, the stage scripts, the restore providers, the evidence pack and the stand-alone verifier) |
+| `src/scripts/` | PowerShell of the drill pipeline: resolvers, orchestrators, plan scripts, four scan modules, the evidence libraries and modules with the evidence pack runner and the stand-alone verifier, the recovery-score engine with its platform collectors, signal readers and trend, and the protection-posture libraries with their eight stage modules (not here yet: the drill driver, the stage scripts and the restore providers) |
 | `src/sentinel/` | Sentinel tables, analytics rules, and workbooks |
 | `src/manifests/` | Manifest schemas and templates |
 | `infra/` | Platform deployment entry points |

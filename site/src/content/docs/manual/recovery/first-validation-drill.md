@@ -9,7 +9,7 @@ sidebar:
 ---
 
 :::caution[Public release boundary]
-The complete Bicep and PowerShell drill path is implemented in project source and pending public import. This public preview contains part of that path in `src/scripts/dr-pipeline`, including the scan, stage and scenario resolvers, the scan and stage orchestrators, three plan scripts that print what a drill would run, four scan modules, the evidence libraries, and some stage modules. They are built and tested offline and not yet validated live.
+The complete Bicep and PowerShell drill path is implemented in project source and pending public import. This public preview contains part of that path in `src/scripts/dr-pipeline`, including the scan, stage and scenario resolvers, the scan and stage orchestrators, three plan scripts that print what a drill would run, four scan modules, the evidence libraries with the evidence pack runner and the stand-alone verifier, the recovery-score engine, the protection-posture libraries, and some stage modules. They are built and tested offline and not yet validated live.
 
 It does not contain the drill driver `Invoke-DrDrill.ps1`, the six stage scripts, most module scripts, the restore providers, or the Forge Cell templates, so the commands below are not runnable from this release tree. The public-preview portal runs a separate simulated drill workflow.
 :::
