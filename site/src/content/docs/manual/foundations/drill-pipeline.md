@@ -97,7 +97,7 @@ The project-source framework has provider adapters, preflight checks, role grant
 
 Eight stage modules form the protection-posture group of the `protect` stage. They judge how well the Recovery Services and Backup vaults in scope, and the items that those vaults protect, are protected. They are built and tested offline and not yet validated live. They make read-only calls to Azure and change no setting, and they are advisory and not required by default, so a finding reports and doesn't block.
 
-A reader of the vaults, `lib/VaultFacts.psm1`, gives each fact one of a closed set of words. A fact that can't be read is `Unknown`, never absent and never a guess. The baseline `forge-protection-baseline`, in `src/manifests/catalog/posture-baselines`, gives each check its severity and its remediation text.
+A reader of the vaults, `lib/VaultFacts.psm1`, reports each fact as one of its documented values. A fact that can't be read is `Unknown`, never absent and never a guess. The baseline `forge-protection-baseline`, in `src/manifests/catalog/posture-baselines`, gives each check its severity and its remediation text.
 
 | Module | What it checks |
 | --- | --- |
@@ -112,7 +112,9 @@ A reader of the vaults, `lib/VaultFacts.psm1`, gives each fact one of a closed s
 
 Each module writes a posture file and returns findings, each with a severity and a remediation. A module never changes a setting: a remediation is text that tells you what to change. An override that names a reason and an approver lowers a finding to informational for up to 90 days. The library that builds the protection posture report, `lib/ProtectionPosture.psm1`, also works out a pass, warn or block decision for the `protect` stage, and a module in advisory mode can warn but can't block. Seven modules are on in every Forge Cell type by default. `air-gap-pattern` is on for Recovery Twins and Forensic Twins and off for Validation Twins and Analytics Twins.
 
+:::caution[What has run]
 The tests of the modules run them against a fake `az` and against fixtures that are written by hand with invented values, so no posture report that this code has produced describes a real vault. The Bicep module of the protection baseline, its what-if wrapper and the drill driver that runs these modules in a drill aren't in the public tree.
+:::
 
 ## Integrity checks inside the recovered environment
 
