@@ -81,7 +81,7 @@
 <tr>
 <td>Measured recovery time and recovery point</td>
 <td>Forge measures the application recovery time and the age of the restored data, and compares them with your recovery time objective (RTO) and recovery point objective (RPO) targets.</td>
-<td>In development. The code that computes the recovery times from clock readings, compares them with your targets and scores a drill is in the public tree, built and tested offline, and the score engine is off by default. No live measurement has been recorded.</td>
+<td>In development. The code that computes the recovery times from clock readings, compares them with your targets and scores a drill is in the public tree, built and tested offline, and the score engine is off by default. No live measurement has been recorded. The collectors that read the job and recovery point times from Azure Backup and Azure Site Recovery are in the public tree too, built and tested offline against fakes; none has been run against a live subscription.</td>
 </tr>
 <tr>
 <td>Checks inside the recovered VM</td>
