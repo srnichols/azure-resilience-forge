@@ -77,7 +77,7 @@ The scan modules are tested offline against hand-written replies that have the s
 
 ## Stage modules and restore providers
 
-Scan modules are one kind of **stage module**: a switchable module that runs inside one stage and returns measurements, findings, and coverage. The same contract works at every stage, and a stage profile (`-StageProfilePath`) switches the modules on. In project source, the deploy, restore, and score stages accept a stage profile, and the scan stage accepts a scan profile. Modules exist for protection posture, the twin build, restore providers, and scoring. The integrity and functional stages still call the plug-in until their modules are built. Stage modules are in development.
+Scan modules are one kind of **stage module**: a switchable module that runs inside one stage and returns measurements, findings, and coverage. The same contract works at every stage, and a stage profile (`-StageProfilePath`) switches the modules on. In project source, the deploy, restore, and score stages accept a stage profile, and the scan stage accepts a scan profile. Modules exist for protection posture, the twin build, restore providers, and scoring. The eight protection-posture modules are in the public tree, built and tested offline and not yet validated live; [Protection posture modules](#protection-posture-modules) says what they check. The integrity and functional stages still call the plug-in until their modules are built. Stage modules are in development.
 
 Stage 2 has a second mode for **restore providers**. With `-RestoreMode provider`, the driver asks a restore provider to restore the recovery point. The manifest's `source.backupProvider` picks it: an Azure service first, then an open-source tool, then a third-party adapter. If the manifest names a provider that can't be used, Forge doesn't try another kind, and stage 2 fails instead.
 
@@ -92,6 +92,27 @@ Around the provider, the framework supplies:
 :::caution[What has run]
 The project-source framework has provider adapters, preflight checks, role grants, and cleanup handlers, with offline contract coverage against fakes and recorded API answers. End-to-end restore and cleanup acceptance for live backups isn't complete, and these providers aren't in the public release tree. By default, the source pipeline still uses the plug-in dispatcher.
 :::
+
+## Protection posture modules
+
+Eight stage modules form the protection-posture group of the `protect` stage. They judge how well the Recovery Services and Backup vaults in scope, and the items that those vaults protect, are protected. They are built and tested offline and not yet validated live. They make read-only calls to Azure and change no setting, and they are advisory and not required by default, so a finding reports and doesn't block.
+
+A reader of the vaults, `lib/VaultFacts.psm1`, gives each fact one of a closed set of words. A fact that can't be read is `Unknown`, never absent and never a guess. The baseline `forge-protection-baseline`, in `src/manifests/catalog/posture-baselines`, gives each check its severity and its remediation text.
+
+| Module | What it checks |
+| --- | --- |
+| `vault-immutability` | Whether the immutability of a vault is off, unlocked or locked. |
+| `vault-soft-delete` | Whether soft delete is off, on or always on, and whether its retention meets the minimum of the baseline. |
+| `vault-resource-guard` | Whether a Resource Guard protects the vault with multi-user authorization, and whether that guard is in a different subscription from the vault. |
+| `vault-cmk` | Whether a vault uses a customer-managed key where the baseline asks for one, and whether the key vault that holds a customer-managed key has soft delete and purge protection on. |
+| `vault-network` | Whether a Recovery Services vault allows public network access and, when it doesn't and no private endpoint is approved, whether the restores of the items that it protects would fail. |
+| `restore-readiness` | Whether the protected Azure virtual machines of a vault can be restored across regions, across subscriptions and across zones, when the twin or an option asks for that restore, and whether each of them has the vault-tier recovery point that those restores need. |
+| `air-gap-pattern` | Whether a vault is in a different subscription from the workload that it protects, from its Resource Guard and from the twin that drills restore into, and, when you name an evidence storage account, whether that account has a container with an immutability policy, version-level immutability or a legal hold. |
+| `recoverability-inventory` | Which protected items exist and when each of them was last drilled. It reports an item that is unprotected, has a failing backup job, was never drilled, is overdue for a drill or failed its last drill. |
+
+Each module writes a posture file and returns findings, each with a severity and a remediation. A module never changes a setting: a remediation is text that tells you what to change. An override that names a reason and an approver lowers a finding to informational for up to 90 days. The library that builds the protection posture report, `lib/ProtectionPosture.psm1`, also works out a pass, warn or block decision for the `protect` stage, and a module in advisory mode can warn but can't block. Seven modules are on in every Forge Cell type by default. `air-gap-pattern` is on for Recovery Twins and Forensic Twins and off for Validation Twins and Analytics Twins.
+
+The tests of the modules run them against a fake `az` and against fixtures that are written by hand with invented values, so no posture report that this code has produced describes a real vault. The Bicep module of the protection baseline, its what-if wrapper and the drill driver that runs these modules in a drill aren't in the public tree.
 
 ## Integrity checks inside the recovered environment
 
@@ -177,7 +198,7 @@ The confidence values in the current public preview still come from the control 
 
 ## Evidence after the score
 
-After stage 6, an operator can run the evidence pack. It's designed to seal the drill's results in a bundle, keep them in storage with a time-based retention policy, sign the bundle's hash with an Azure Key Vault key, and anchor it in Azure Confidential Ledger. It's in development, it doesn't run automatically after a drill, and its live validation hasn't run. The evidence libraries and the ten `score` stage modules that write, seal and check the evidence of a drill are in the public tree, in `src/scripts/dr-pipeline`, built and tested offline and not yet validated live. The evidence pack script and the stand-alone verifier aren't in the public tree yet. [Evidence and verification](/azure-resilience-forge/architecture/platform/evidence-and-verification/) has the detail.
+After stage 6, an operator can run the evidence pack. It's designed to seal the drill's results in a bundle, keep them in storage with a time-based retention policy, sign the bundle's hash with an Azure Key Vault key, and anchor it in Azure Confidential Ledger. It's in development, it doesn't run automatically after a drill, and its live validation hasn't run. The evidence libraries and the ten `score` stage modules that write, seal and check the evidence of a drill are in the public tree, in `src/scripts/dr-pipeline`, built and tested offline and not yet validated live. The evidence pack script (`Invoke-EvidencePack.ps1`) and the stand-alone verifier (`Test-EvidenceBundleStandalone.ps1`) are in the public tree too, built and tested offline and not yet validated live; the Bicep template for the evidence export isn't. [Evidence and verification](/azure-resilience-forge/architecture/platform/evidence-and-verification/) has the detail.
 
 ## Project-source drift detection
 
