@@ -91,7 +91,7 @@
 <tr>
 <td>A signed and anchored evidence bundle</td>
 <td>The drill’s results are sealed in a bundle, signed with an Azure Key Vault key, and anchored in Azure Confidential Ledger. A stand-alone verifier accepts the bundle.</td>
-<td>In development. The stand-alone verifier is implemented in project source and tested offline; it isn’t in the public tree yet. See <a href="/azure-resilience-forge/architecture/platform/evidence-and-verification/">Evidence and verification</a>.</td>
+<td>In development. The pack script that builds the bundle and the stand-alone verifier are in the public tree, built and tested offline against doubles of the Azure seams. Neither has run against a live service, and the verifier hasn’t checked a receipt from a real ledger. See <a href="/azure-resilience-forge/architecture/platform/evidence-and-verification/">Evidence and verification</a>.</td>
 </tr>
 <tr>
 <td>Zero orphaned resources</td>

@@ -75,7 +75,7 @@
 <tbody>
 <tr>
 <td><a href="https://learn.microsoft.com/azure/backup/backup-overview">Azure Backup</a></td>
-<td>Supplies protected recovery points for supported Azure and hybrid workloads. Forge uses the selected recovery point as drill input.</td>
+<td>Supplies protected recovery points for supported Azure and hybrid workloads. Forge uses the selected recovery point as drill input. The protection-posture modules read the settings, backup policies and protected items of your Recovery Services and Backup vaults and their Resource Guard proxies, with read-only Azure Resource Graph queries and Azure Resource Manager GET calls; they’re built and tested offline and not yet validated live.</td>
 <td>In development</td>
 </tr>
 <tr>
@@ -85,7 +85,7 @@
 </tr>
 <tr>
 <td><a href="https://learn.microsoft.com/azure/governance/resource-graph/overview">Azure Resource Graph</a></td>
-<td>Finds protected resources, vaults, tags, and inventory metadata that help scope the drill. Some discovery inputs are simulated today.</td>
+<td>Finds protected resources, vaults, tags, and inventory metadata that help scope the drill. Some discovery inputs are simulated today. The protection-posture modules use read-only queries to list the vaults in scope, their backup policies and their protected items; they’re built and tested offline and not yet validated live.</td>
 <td>In development</td>
 </tr>
 <tr>

@@ -93,7 +93,7 @@
 <tr>
 <td><a href="https://learn.microsoft.com/azure/backup/backup-overview">Azure Backup</a></td>
 <td>Protects Azure and hybrid workloads with backups, vaults, restore operations, soft delete, and immutability options.</td>
-<td>Forge asks a backup implementation to restore or mount a selected recovery point into an isolated Forge Cell, then measures whether the restored workload meets recovery time objective (RTO) and recovery point objective (RPO) targets. The current drill pipeline has been exercised with a mock backup plug-in.</td>
+<td>Forge asks a backup implementation to restore or mount a selected recovery point into an isolated Forge Cell, then measures whether the restored workload meets recovery time objective (RTO) and recovery point objective (RPO) targets. The current drill pipeline has been exercised with a mock backup plug-in. The protection-posture modules read the settings, backup policies and protected items of your Recovery Services and Backup vaults and their Resource Guard proxies, with read-only Azure Resource Graph queries and Azure Resource Manager GET calls; they’re built and tested offline and not yet validated live.</td>
 <td>In development</td>
 </tr>
 <tr>
@@ -198,7 +198,7 @@
 <tr>
 <td><a href="https://learn.microsoft.com/azure/governance/resource-graph/overview">Azure Resource Graph</a></td>
 <td>Queries Azure resource inventory across subscriptions with a KQL-like query language.</td>
-<td>Forge uses inventory queries to compare expected cell topology with deployed resources and to support validation evidence. Some infrastructure discovery inputs are simulated.</td>
+<td>Forge uses inventory queries to compare expected cell topology with deployed resources and to support validation evidence. Some infrastructure discovery inputs are simulated. The protection-posture modules also use read-only queries to list the Recovery Services and Backup vaults in scope, their backup policies and their protected items; they’re built and tested offline and not yet validated live.</td>
 <td>In development</td>
 </tr>
 <tr>
