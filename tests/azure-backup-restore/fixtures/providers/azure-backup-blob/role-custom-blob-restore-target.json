@@ -1,0 +1,45 @@
+{
+  "source": "synthetic",
+  "basis": "Built by hand: the custom role 'Forge Backup Blob Restore Target' for the system-assigned identity of the vault on the target account, in the shape of a role definition that is read by name. Its 15 actions are the actions of the built-in role Storage Account Backup Contributor (18 actions) without Microsoft.Authorization/*/read (a star), Microsoft.Authorization/locks/write and Microsoft.Authorization/locks/delete (the role helper of the stage-module framework refuses a non-read action of Microsoft.Authorization). The role exists in no subscription. unverified: whether the Backup service needs the lock actions to restore into an account that the run created. The role id is the placeholder <guid-role>, which a test replaces by a made-up GUID.",
+  "body": {
+    "value": [
+      {
+        "id": "/subscriptions/00000000-0000-0000-0000-000000000003/providers/Microsoft.Authorization/roleDefinitions/<guid-role>",
+        "name": "<guid-role>",
+        "type": "Microsoft.Authorization/roleDefinitions",
+        "properties": {
+          "roleName": "Forge Backup Blob Restore Target",
+          "type": "CustomRole",
+          "description": "Lets the system-assigned identity of a Backup vault restore Blob backups into a storage account that one run of Forge created.",
+          "assignableScopes": [
+            "/subscriptions/00000000-0000-0000-0000-000000000003"
+          ],
+          "permissions": [
+            {
+              "actions": [
+                "Microsoft.Authorization/locks/read",
+                "Microsoft.Features/features/read",
+                "Microsoft.Features/providers/features/read",
+                "Microsoft.Resources/subscriptions/resourceGroups/read",
+                "Microsoft.Storage/operations/read",
+                "Microsoft.Storage/storageAccounts/objectReplicationPolicies/delete",
+                "Microsoft.Storage/storageAccounts/objectReplicationPolicies/read",
+                "Microsoft.Storage/storageAccounts/objectReplicationPolicies/write",
+                "Microsoft.Storage/storageAccounts/objectReplicationPolicies/restorePointMarkers/write",
+                "Microsoft.Storage/storageAccounts/blobServices/containers/read",
+                "Microsoft.Storage/storageAccounts/blobServices/containers/write",
+                "Microsoft.Storage/storageAccounts/blobServices/read",
+                "Microsoft.Storage/storageAccounts/blobServices/write",
+                "Microsoft.Storage/storageAccounts/read",
+                "Microsoft.Storage/storageAccounts/restoreBlobRanges/action"
+              ],
+              "notActions": [],
+              "dataActions": [],
+              "notDataActions": []
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

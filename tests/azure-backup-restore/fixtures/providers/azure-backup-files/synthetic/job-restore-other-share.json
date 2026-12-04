@@ -1,0 +1,25 @@
+{
+  "fixture": {
+    "grade": "synthetic",
+    "basis": "job-restore-completed.json of another share of the same vault, started a second after the first: a candidate that the provider has to tell from its own by the entity",
+    "unverified": "the member entityFriendlyName as the share of the job"
+  },
+  "body": {
+    "id": "/subscriptions/00000000-0000-0000-0000-000000000003/resourceGroups/rg-bkp-vault/providers/Microsoft.RecoveryServices/vaults/rsv-files-01/backupJobs/job-f0099",
+    "name": "job-f0099",
+    "type": "Microsoft.RecoveryServices/vaults/backupJobs",
+    "properties": {
+      "jobType": "AzureStorageJob",
+      "activityId": "act-f0099",
+      "backupManagementType": "AzureStorage",
+      "entityFriendlyName": "share-other-01",
+      "storageAccountName": "stother01",
+      "operation": "Restore",
+      "status": "Completed",
+      "startTime": "2099-01-01T00:00:06Z",
+      "endTime": "2099-01-01T00:02:06Z",
+      "duration": "00:02:00",
+      "errorDetails": []
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "description": "synthetic: the shape of the managed OS disk that a VM restore made in the twin group (Microsoft.Compute/disks), built from the Learn reference; not observed. The subscription id is the all-ones id.",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000003/resourceGroups/rg-forge-dt-test/providers/Microsoft.Compute/disks/restored-os-0",
+  "name": "restored-os-0",
+  "type": "Microsoft.Compute/disks",
+  "location": "westus",
+  "sku": { "name": "Premium_LRS", "tier": "Premium" },
+  "properties": {
+    "osType": "Linux",
+    "hyperVGeneration": "V2",
+    "diskSizeGB": 128,
+    "diskState": "Unattached",
+    "encryption": { "type": "EncryptionAtRestWithPlatformKey" }
+  },
+  "tags": { "drillId": "dr-20261105-0a1b2c3d" }
+}

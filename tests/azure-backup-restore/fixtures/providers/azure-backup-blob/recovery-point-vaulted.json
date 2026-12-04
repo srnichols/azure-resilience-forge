@@ -1,0 +1,25 @@
+{
+  "source": "synthetic",
+  "basis": "Built by hand from the Learn page Recovery Points - List of Data Protection: a discrete recovery point has properties.recoveryPointTime, recoveryPointType, recoveryPointDataStoresDetails (creationTime, expiryTime, id, state, type) and objectType. Learn gives no closed list of recoveryPointType or of the state words: the words used here (AzureBackupDiscreteRecoveryPoint, VaultStore, COMMITTED, Discrete) are the ones that ConvertTo-RestoreRecoveryPoint reads and are documented only, not observed (no Backup vault was available to read). Not observed.",
+  "body": {
+    "id": "/subscriptions/00000000-0000-0000-0000-000000000003/resourceGroups/rg-bv-example/providers/Microsoft.DataProtection/backupVaults/bv-example/backupInstances/bi-example/recoveryPoints/rp0001",
+    "name": "rp0001",
+    "type": "Microsoft.DataProtection/backupVaults/backupInstances/recoveryPoints",
+    "properties": {
+      "objectType": "AzureBackupDiscreteRecoveryPoint",
+      "recoveryPointId": "rp0001",
+      "recoveryPointTime": "2026-11-09T18:30:00.0000000Z",
+      "recoveryPointType": "Discrete",
+      "recoveryPointDataStoresDetails": [
+        {
+          "id": "ds-vault-0001",
+          "type": "VaultStore",
+          "state": "COMMITTED",
+          "creationTime": "2026-11-09T18:30:00.0000000Z",
+          "expiryTime": "2026-12-09T18:30:00.0000000Z",
+          "visible": true
+        }
+      ]
+    }
+  }
+}

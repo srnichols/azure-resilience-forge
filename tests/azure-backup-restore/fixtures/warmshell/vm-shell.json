@@ -1,0 +1,29 @@
+{
+  "description": "synthetic: a pre-staged warm-shell VM in the twin group; the tag that names its role is part of the fixture(a test never writes that key). The VM size is Standard_D4s_v5.",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000003/resourceGroups/rg-forge-dt-test/providers/Microsoft.Compute/virtualMachines/vm-warm-shell",
+  "name": "vm-warm-shell",
+  "type": "Microsoft.Compute/virtualMachines",
+  "location": "westus",
+  "tags": {
+    "drillId": "dr-20261105-0a1b2c3d",
+    "forge-role": "warm-shell"
+  },
+  "properties": {
+    "provisioningState": "Succeeded",
+    "hardwareProfile": { "vmSize": "Standard_D4s_v5" },
+    "storageProfile": {
+      "osDisk": {
+        "osType": "Linux",
+        "name": "shell-os",
+        "createOption": "Attach",
+        "caching": "ReadWrite",
+        "diskSizeGB": 128,
+        "managedDisk": {
+          "id": "/subscriptions/00000000-0000-0000-0000-000000000003/resourceGroups/rg-forge-dt-test/providers/Microsoft.Compute/disks/shell-os",
+          "storageAccountType": "Premium_LRS"
+        }
+      },
+      "dataDisks": []
+    }
+  }
+}

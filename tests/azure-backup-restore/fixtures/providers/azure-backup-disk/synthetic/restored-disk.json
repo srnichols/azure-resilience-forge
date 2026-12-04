@@ -1,0 +1,21 @@
+{
+  "fixture": {
+    "grade": "synthetic",
+    "basis": "Learn, Disks - Get (the standard ARM shape) for the disk that a restore creates in the twin group: the service creates it without tags, in the region of the snapshot, unattached (Learn, restore-managed-disks)",
+    "unverified": "that a disk restored by Azure Backup arrives without tags: this is assumed, nothing was observed"
+  },
+  "body": {
+    "id": "/subscriptions/00000000-0000-0000-0000-000000000003/resourceGroups/rg-forge-dt-test/providers/Microsoft.Compute/disks/rst-0000-dr202611050a1b2c3d",
+    "name": "rst-0000-dr202611050a1b2c3d",
+    "type": "Microsoft.Compute/disks",
+    "location": "westus",
+    "sku": { "name": "Premium_LRS" },
+    "properties": {
+      "diskState": "Unattached",
+      "diskSizeGB": 128,
+      "encryption": { "type": "EncryptionAtRestWithPlatformKey" },
+      "provisioningState": "Succeeded",
+      "timeCreated": "2099-01-01T00:10:00Z"
+    }
+  }
+}

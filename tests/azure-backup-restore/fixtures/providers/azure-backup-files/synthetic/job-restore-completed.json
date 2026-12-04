@@ -1,0 +1,25 @@
+{
+  "fixture": {
+    "grade": "synthetic",
+    "basis": "the Recovery Services job (Jobs - Get of the Recovery Services Backup API) of a restore: properties.operation, status, startTime, endTime, errorDetails, entityFriendlyName, activityId, backupManagementType; the times lie in 2099 so that they are later than the clock of the provider under test (the provider asks for a job that started at or after its own request)",
+    "unverified": "the words of operation and status of an Azure Files restore job, the member entityFriendlyName as the share of the job, and the job type AzureStorageJob"
+  },
+  "body": {
+    "id": "/subscriptions/00000000-0000-0000-0000-000000000003/resourceGroups/rg-bkp-vault/providers/Microsoft.RecoveryServices/vaults/rsv-files-01/backupJobs/job-f0001",
+    "name": "job-f0001",
+    "type": "Microsoft.RecoveryServices/vaults/backupJobs",
+    "properties": {
+      "jobType": "AzureStorageJob",
+      "activityId": "act-f0001",
+      "backupManagementType": "AzureStorage",
+      "entityFriendlyName": "share-src-01",
+      "storageAccountName": "stsrc01",
+      "operation": "Restore",
+      "status": "Completed",
+      "startTime": "2099-01-01T00:00:05Z",
+      "endTime": "2099-01-01T00:12:10Z",
+      "duration": "00:12:05",
+      "errorDetails": []
+    }
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "description": "synthetic: a VM of the twin group that is not a warm shell (it has no tag that names a role).",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000003/resourceGroups/rg-forge-dt-test/providers/Microsoft.Compute/virtualMachines/vm-other",
+  "name": "vm-other",
+  "type": "Microsoft.Compute/virtualMachines",
+  "location": "westus",
+  "tags": {
+    "drillId": "dr-20261105-0a1b2c3d"
+  },
+  "properties": {
+    "provisioningState": "Succeeded",
+    "hardwareProfile": { "vmSize": "Standard_D4s_v5" },
+    "storageProfile": {
+      "osDisk": {
+        "osType": "Linux",
+        "name": "other-os",
+        "createOption": "Attach",
+        "diskSizeGB": 128,
+        "managedDisk": {
+          "id": "/subscriptions/00000000-0000-0000-0000-000000000003/resourceGroups/rg-forge-dt-test/providers/Microsoft.Compute/disks/other-os",
+          "storageAccountType": "Premium_LRS"
+        }
+      },
+      "dataDisks": []
+    }
+  }
+}

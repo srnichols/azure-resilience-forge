@@ -1,0 +1,594 @@
+{
+  "label": "golden",
+  "note": "The expected results of Test-AzureBackupRestoreEligibility, written from the contract before the function. A vault is the vault resource as the vault read returns it (the documented shape), written with other values; a case names a vault, an item, a target and the overrides of the base options. tier is the tier of the restore (what the selection chose); isEncrypted is the fact that the normalized point carries (absent when the point has none). The documented rules only: snapshot restore works only in the subscription of the protected item; a vault-tier point restores in the subscription of the item or of the vault, and in another only when the vault property is Enabled and the source is not ADE, CMK or unmanaged; no cross-tenant restore, and an absent tenant id is said by an info finding only when the two subscriptions differ or one of them is not known (inside one subscription both tenants are the same); Cross Region Restore needs a GRS vault with the flag on, a vault-tier point, the paired region, no identity-based restore and no Ultra Disk. An absent fact is unknown and never a pass.",
+  "vaults": {
+    "dev": {
+      "id": "/subscriptions/<guid-1>/resourceGroups/<name-1>/providers/Microsoft.RecoveryServices/vaults/<name-2>",
+      "location": "westus",
+      "properties": {
+        "redundancySettings": { "crossRegionRestore": "Disabled", "standardTierStorageRedundancy": "GeoRedundant" },
+        "restoreSettings": { "crossSubscriptionRestoreSettings": { "crossSubscriptionRestoreState": "Enabled" } }
+      }
+    },
+    "csr-disabled": {
+      "id": "/subscriptions/<guid-1>/resourceGroups/<name-1>/providers/Microsoft.RecoveryServices/vaults/<name-2>",
+      "location": "westus",
+      "properties": {
+        "redundancySettings": { "crossRegionRestore": "Disabled", "standardTierStorageRedundancy": "GeoRedundant" },
+        "restoreSettings": { "crossSubscriptionRestoreSettings": { "crossSubscriptionRestoreState": "Disabled" } }
+      }
+    },
+    "csr-permanent": {
+      "id": "/subscriptions/<guid-1>/resourceGroups/<name-1>/providers/Microsoft.RecoveryServices/vaults/<name-2>",
+      "location": "westus",
+      "properties": {
+        "redundancySettings": { "crossRegionRestore": "Disabled", "standardTierStorageRedundancy": "GeoRedundant" },
+        "restoreSettings": { "crossSubscriptionRestoreSettings": { "crossSubscriptionRestoreState": "PermanentlyDisabled" } }
+      }
+    },
+    "csr-absent": {
+      "id": "/subscriptions/<guid-1>/resourceGroups/<name-1>/providers/Microsoft.RecoveryServices/vaults/<name-2>",
+      "location": "westus",
+      "properties": {
+        "redundancySettings": { "crossRegionRestore": "Disabled", "standardTierStorageRedundancy": "GeoRedundant" }
+      }
+    },
+    "csr-odd": {
+      "id": "/subscriptions/<guid-1>/resourceGroups/<name-1>/providers/Microsoft.RecoveryServices/vaults/<name-2>",
+      "location": "westus",
+      "properties": {
+        "redundancySettings": { "crossRegionRestore": "Disabled", "standardTierStorageRedundancy": "GeoRedundant" },
+        "restoreSettings": { "crossSubscriptionRestoreSettings": { "crossSubscriptionRestoreState": "enabled" } }
+      }
+    },
+    "vault-in-3": {
+      "id": "/subscriptions/<guid-3>/resourceGroups/<name-6>/providers/Microsoft.RecoveryServices/vaults/<name-7>",
+      "location": "westus",
+      "properties": {
+        "redundancySettings": { "crossRegionRestore": "Disabled", "standardTierStorageRedundancy": "GeoRedundant" },
+        "restoreSettings": { "crossSubscriptionRestoreSettings": { "crossSubscriptionRestoreState": "Disabled" } }
+      }
+    },
+    "crr-grs": {
+      "id": "/subscriptions/<guid-1>/resourceGroups/<name-1>/providers/Microsoft.RecoveryServices/vaults/<name-2>",
+      "location": "westus",
+      "properties": {
+        "redundancySettings": { "crossRegionRestore": "Enabled", "standardTierStorageRedundancy": "GeoRedundant" },
+        "restoreSettings": { "crossSubscriptionRestoreSettings": { "crossSubscriptionRestoreState": "Enabled" } }
+      }
+    },
+    "crr-lrs": {
+      "id": "/subscriptions/<guid-1>/resourceGroups/<name-1>/providers/Microsoft.RecoveryServices/vaults/<name-2>",
+      "location": "westus",
+      "properties": {
+        "redundancySettings": { "crossRegionRestore": "Enabled", "standardTierStorageRedundancy": "LocallyRedundant" },
+        "restoreSettings": { "crossSubscriptionRestoreSettings": { "crossSubscriptionRestoreState": "Enabled" } }
+      }
+    },
+    "crr-absent": {
+      "id": "/subscriptions/<guid-1>/resourceGroups/<name-1>/providers/Microsoft.RecoveryServices/vaults/<name-2>",
+      "location": "westus",
+      "properties": {
+        "restoreSettings": { "crossSubscriptionRestoreSettings": { "crossSubscriptionRestoreState": "Enabled" } }
+      }
+    },
+    "no-location": {
+      "id": "/subscriptions/<guid-1>/resourceGroups/<name-1>/providers/Microsoft.RecoveryServices/vaults/<name-2>",
+      "properties": {
+        "redundancySettings": { "crossRegionRestore": "Enabled", "standardTierStorageRedundancy": "GeoRedundant" },
+        "restoreSettings": { "crossSubscriptionRestoreSettings": { "crossSubscriptionRestoreState": "Enabled" } }
+      }
+    }
+  },
+  "targets": {
+    "same": { "subscriptionId": "<guid-1>", "resourceGroup": "<name-8>", "region": "westus", "vnetId": "/subscriptions/<guid-1>/resourceGroups/<name-8>/providers/Microsoft.Network/virtualNetworks/<name-9>", "subnetId": null },
+    "other-sub": { "subscriptionId": "<guid-2>", "resourceGroup": "<name-8>", "region": "westus", "vnetId": "/subscriptions/<guid-2>/resourceGroups/<name-8>/providers/Microsoft.Network/virtualNetworks/<name-9>", "subnetId": null },
+    "vault-sub": { "subscriptionId": "<guid-3>", "resourceGroup": "<name-8>", "region": "westus", "vnetId": "/subscriptions/<guid-3>/resourceGroups/<name-8>/providers/Microsoft.Network/virtualNetworks/<name-9>", "subnetId": null },
+    "other-region": { "subscriptionId": "<guid-1>", "resourceGroup": "<name-8>", "region": "eastus", "vnetId": "/subscriptions/<guid-1>/resourceGroups/<name-8>/providers/Microsoft.Network/virtualNetworks/<name-9>", "subnetId": null },
+    "other-region-text": { "subscriptionId": "<guid-1>", "resourceGroup": "<name-8>", "region": "East US", "vnetId": "/subscriptions/<guid-1>/resourceGroups/<name-8>/providers/Microsoft.Network/virtualNetworks/<name-9>", "subnetId": null },
+    "same-region-text": { "subscriptionId": "<guid-1>", "resourceGroup": "<name-8>", "region": "West US", "vnetId": "/subscriptions/<guid-1>/resourceGroups/<name-8>/providers/Microsoft.Network/virtualNetworks/<name-9>", "subnetId": null },
+    "other-sub-other-region": { "subscriptionId": "<guid-2>", "resourceGroup": "<name-8>", "region": "eastus", "vnetId": "/subscriptions/<guid-2>/resourceGroups/<name-8>/providers/Microsoft.Network/virtualNetworks/<name-9>", "subnetId": null },
+    "no-subscription": { "resourceGroup": "<name-8>", "region": "westus" },
+    "no-region": { "subscriptionId": "<guid-1>", "resourceGroup": "<name-8>" }
+  },
+  "options": {
+    "base": {
+      "sourceTenantId": "<guid-8>",
+      "targetTenantId": "<guid-8>",
+      "pairedRegion": "eastus",
+      "isCmkEncrypted": false,
+      "hasUnmanagedDisk": false,
+      "hasUltraDisk": false,
+      "identityBasedRestore": false
+    }
+  },
+  "cases": [
+    {
+      "name": "E01 snapshot tier, same subscription, same region: eligible",
+      "point": "p09", "tier": "snapshot", "vault": "dev", "target": "same",
+      "expected": { "eligible": true, "reason": null, "tier": "snapshot", "crossSubscription": false, "crossRegion": false, "crossRegionRestore": null, "missingInput": [], "findings": [] }
+    },
+    {
+      "name": "E02 vault tier, same subscription, same region: eligible",
+      "point": "p07", "tier": "vault", "vault": "dev", "target": "same",
+      "expected": { "eligible": true, "reason": null, "tier": "vault", "crossSubscription": false, "crossRegion": false, "crossRegionRestore": null, "missingInput": [], "findings": [] }
+    },
+    {
+      "name": "E03 snapshot tier into another subscription: csr-constraint, whatever the vault says",
+      "point": "p09", "tier": "snapshot", "vault": "dev", "target": "other-sub",
+      "expected": {
+        "eligible": false, "reason": "csr-constraint", "tier": "snapshot", "crossSubscription": true, "crossRegion": false, "crossRegionRestore": null, "missingInput": [],
+        "findings": [
+          { "id": "csr-snapshot-tier", "severity": "medium", "category": "recovery", "title": "A snapshot-tier restore works only in the subscription of the protected item, and the restore target is in another subscription." }
+        ]
+      }
+    },
+    {
+      "name": "E04 vault tier into another subscription with Cross Subscription Restore Enabled and a plain source: eligible",
+      "point": "p07", "tier": "vault", "vault": "dev", "target": "other-sub",
+      "expected": { "eligible": true, "reason": null, "tier": "vault", "crossSubscription": true, "crossRegion": false, "crossRegionRestore": null, "missingInput": [], "findings": [] }
+    },
+    {
+      "name": "E05 vault tier into another subscription with Cross Subscription Restore Disabled: csr-constraint, the customer can change it",
+      "point": "p07", "tier": "vault", "vault": "csr-disabled", "target": "other-sub",
+      "expected": {
+        "eligible": false, "reason": "csr-constraint", "tier": "vault", "crossSubscription": true, "crossRegion": false, "crossRegionRestore": null, "missingInput": [],
+        "findings": [
+          { "id": "csr-vault-disabled", "severity": "medium", "category": "configuration", "title": "Cross Subscription Restore is Disabled on the vault, so a vault-tier restore into another subscription is not allowed; the vault owner can enable it, and Forge never changes a vault setting." }
+        ]
+      }
+    },
+    {
+      "name": "E06 vault tier into another subscription with Cross Subscription Restore PermanentlyDisabled: csr-constraint, it cannot be undone",
+      "point": "p07", "tier": "vault", "vault": "csr-permanent", "target": "other-sub",
+      "expected": {
+        "eligible": false, "reason": "csr-constraint", "tier": "vault", "crossSubscription": true, "crossRegion": false, "crossRegionRestore": null, "missingInput": [],
+        "findings": [
+          { "id": "csr-vault-permanently-disabled", "severity": "medium", "category": "configuration", "title": "Cross Subscription Restore is PermanentlyDisabled on the vault, which cannot be undone, so a vault-tier restore into another subscription is not possible with this vault; Forge never changes a vault setting." }
+        ]
+      }
+    },
+    {
+      "name": "E07 vault tier into another subscription when the vault does not give the state: unknown is never a pass",
+      "point": "p07", "tier": "vault", "vault": "csr-absent", "target": "other-sub",
+      "expected": {
+        "eligible": false, "reason": "csr-constraint", "tier": "vault", "crossSubscription": true, "crossRegion": false, "crossRegionRestore": null,
+        "missingInput": ["vault.properties.restoreSettings.crossSubscriptionRestoreSettings.crossSubscriptionRestoreState"],
+        "findings": [
+          { "id": "csr-vault-state-unknown", "severity": "medium", "category": "configuration", "title": "The Cross Subscription Restore state of the vault is not given or is not one of Enabled, Disabled and PermanentlyDisabled, so a vault-tier restore into another subscription is not allowed." }
+        ]
+      }
+    },
+    {
+      "name": "E08 vault tier into another subscription when the state is a word that is not one of the three: unknown",
+      "point": "p07", "tier": "vault", "vault": "csr-odd", "target": "other-sub",
+      "expected": {
+        "eligible": false, "reason": "csr-constraint", "tier": "vault", "crossSubscription": true, "crossRegion": false, "crossRegionRestore": null, "missingInput": [],
+        "findings": [
+          { "id": "csr-vault-state-unknown", "severity": "medium", "category": "configuration", "title": "The Cross Subscription Restore state of the vault is not given or is not one of Enabled, Disabled and PermanentlyDisabled, so a vault-tier restore into another subscription is not allowed." }
+        ]
+      }
+    },
+    {
+      "name": "E09 vault tier into another subscription of an ADE-encrypted VM: csr-constraint",
+      "point": "p07", "tier": "vault", "isEncrypted": true, "vault": "dev", "target": "other-sub",
+      "expected": {
+        "eligible": false, "reason": "csr-constraint", "tier": "vault", "crossSubscription": true, "crossRegion": false, "crossRegionRestore": null, "missingInput": [],
+        "findings": [
+          { "id": "csr-ade", "severity": "medium", "category": "recovery", "title": "The protected VM is encrypted with Azure Disk Encryption, and Cross Subscription Restore does not support it." }
+        ]
+      }
+    },
+    {
+      "name": "E10 vault tier into another subscription of a CMK-encrypted disk: csr-constraint",
+      "point": "p07", "tier": "vault", "vault": "dev", "target": "other-sub", "options": { "isCmkEncrypted": true },
+      "expected": {
+        "eligible": false, "reason": "csr-constraint", "tier": "vault", "crossSubscription": true, "crossRegion": false, "crossRegionRestore": null, "missingInput": [],
+        "findings": [
+          { "id": "csr-cmk", "severity": "medium", "category": "recovery", "title": "A disk is encrypted with a customer-managed key, and Cross Subscription Restore does not support it." }
+        ]
+      }
+    },
+    {
+      "name": "E11 vault tier into another subscription of a legacy unmanaged-disk point: csr-constraint",
+      "point": "p07", "tier": "vault", "vault": "dev", "target": "other-sub", "options": { "hasUnmanagedDisk": true },
+      "expected": {
+        "eligible": false, "reason": "csr-constraint", "tier": "vault", "crossSubscription": true, "crossRegion": false, "crossRegionRestore": null, "missingInput": [],
+        "findings": [
+          { "id": "csr-unmanaged-disk", "severity": "medium", "category": "recovery", "title": "The recovery point holds an unmanaged disk (a legacy VM), and Cross Subscription Restore does not support it." }
+        ]
+      }
+    },
+    {
+      "name": "E12 vault tier into another subscription when the point does not say whether the VM is ADE-encrypted: unknown",
+      "point": "p07", "tier": "vault", "isEncrypted": "absent", "vault": "dev", "target": "other-sub",
+      "expected": {
+        "eligible": false, "reason": "csr-constraint", "tier": "vault", "crossSubscription": true, "crossRegion": false, "crossRegionRestore": null, "missingInput": ["point.isEncrypted"],
+        "findings": [
+          { "id": "csr-fact-unknown", "severity": "medium", "category": "recovery", "title": "The fact point.isEncrypted was not given as true or false, so a vault-tier restore into another subscription is not allowed." }
+        ]
+      }
+    },
+    {
+      "name": "E13 vault tier into another subscription when the CMK fact is not given: csr-constraint",
+      "point": "p07", "tier": "vault", "vault": "dev", "target": "other-sub", "options": { "isCmkEncrypted": null },
+      "expected": {
+        "eligible": false, "reason": "csr-constraint", "tier": "vault", "crossSubscription": true, "crossRegion": false, "crossRegionRestore": null, "missingInput": ["options.isCmkEncrypted"],
+        "findings": [
+          { "id": "csr-fact-unknown", "severity": "medium", "category": "recovery", "title": "The fact options.isCmkEncrypted was not given as true or false, so a vault-tier restore into another subscription is not allowed." }
+        ]
+      }
+    },
+    {
+      "name": "E14 vault tier into another subscription when the unmanaged-disk fact is not given: csr-constraint",
+      "point": "p07", "tier": "vault", "vault": "dev", "target": "other-sub", "options": { "hasUnmanagedDisk": null },
+      "expected": {
+        "eligible": false, "reason": "csr-constraint", "tier": "vault", "crossSubscription": true, "crossRegion": false, "crossRegionRestore": null, "missingInput": ["options.hasUnmanagedDisk"],
+        "findings": [
+          { "id": "csr-fact-unknown", "severity": "medium", "category": "recovery", "title": "The fact options.hasUnmanagedDisk was not given as true or false, so a vault-tier restore into another subscription is not allowed." }
+        ]
+      }
+    },
+    {
+      "name": "E15 vault tier into the subscription of the vault, which is not the subscription of the item: no Cross Subscription Restore needed",
+      "point": "p07", "tier": "vault", "vault": "vault-in-3", "target": "vault-sub",
+      "expected": { "eligible": true, "reason": null, "tier": "vault", "crossSubscription": true, "crossRegion": false, "crossRegionRestore": null, "missingInput": [], "findings": [] }
+    },
+    {
+      "name": "E16 vault tier into a third subscription that is neither the item's nor the vault's: Cross Subscription Restore is needed",
+      "point": "p07", "tier": "vault", "vault": "vault-in-3", "target": "other-sub",
+      "expected": {
+        "eligible": false, "reason": "csr-constraint", "tier": "vault", "crossSubscription": true, "crossRegion": false, "crossRegionRestore": null, "missingInput": [],
+        "findings": [
+          { "id": "csr-vault-disabled", "severity": "medium", "category": "configuration", "title": "Cross Subscription Restore is Disabled on the vault, so a vault-tier restore into another subscription is not allowed; the vault owner can enable it, and Forge never changes a vault setting." }
+        ]
+      }
+    },
+    {
+      "name": "E17 a different tenant in the subscription of the item: csr-constraint, there is no cross-tenant restore",
+      "point": "p09", "tier": "snapshot", "vault": "dev", "target": "same", "options": { "targetTenantId": "<guid-9>" },
+      "expected": {
+        "eligible": false, "reason": "csr-constraint", "tier": "snapshot", "crossSubscription": false, "crossRegion": false, "crossRegionRestore": null, "missingInput": [],
+        "findings": [
+          { "id": "cross-tenant", "severity": "medium", "category": "recovery", "title": "The restore target is in another tenant than the protected item, and Azure Backup has no cross-tenant restore." }
+        ]
+      }
+    },
+    {
+      "name": "E18 a different tenant with everything else allowed: only the tenant refuses",
+      "point": "p07", "tier": "vault", "vault": "dev", "target": "other-sub", "options": { "targetTenantId": "<guid-9>" },
+      "expected": {
+        "eligible": false, "reason": "csr-constraint", "tier": "vault", "crossSubscription": true, "crossRegion": false, "crossRegionRestore": null, "missingInput": [],
+        "findings": [
+          { "id": "cross-tenant", "severity": "medium", "category": "recovery", "title": "The restore target is in another tenant than the protected item, and Azure Backup has no cross-tenant restore." }
+        ]
+      }
+    },
+    {
+      "name": "E19 a tenant that is not given across subscriptions: eligible, and the same-tenant rule says it was not checked",
+      "point": "p07", "tier": "vault", "vault": "dev", "target": "other-sub", "options": { "targetTenantId": null },
+      "expected": {
+        "eligible": true, "reason": null, "tier": "vault", "crossSubscription": true, "crossRegion": false, "crossRegionRestore": null, "missingInput": ["options.targetTenantId"],
+        "findings": [
+          { "id": "tenant-unverified", "severity": "info", "category": "configuration", "title": "The tenant of the protected item or of the restore target was not given, so the same-tenant rule was not checked." }
+        ]
+      }
+    },
+    {
+      "name": "E20 no tenant at all in one subscription: eligible, and nothing is said of the tenants, because the tenants of one subscription are the same",
+      "point": "p09", "tier": "snapshot", "vault": "dev", "target": "same", "options": { "sourceTenantId": null, "targetTenantId": null },
+      "expected": { "eligible": true, "reason": null, "tier": "snapshot", "crossSubscription": false, "crossRegion": false, "crossRegionRestore": null, "missingInput": [], "findings": [] }
+    },
+    {
+      "name": "E21 another region without Cross Region Restore: region, and the finding says what is missing",
+      "point": "p09", "tier": "snapshot", "vault": "dev", "target": "other-region",
+      "expected": {
+        "eligible": false, "reason": "region", "tier": "snapshot", "crossSubscription": false, "crossRegion": true,
+        "crossRegionRestore": { "applies": false, "unmet": ["crr-enabled", "vault-tier"] }, "missingInput": [],
+        "findings": [
+          { "id": "region-mismatch", "severity": "medium", "category": "recovery", "title": "The restore target is in another region than the vault, and Cross Region Restore does not apply: crr-enabled, vault-tier." }
+        ]
+      }
+    },
+    {
+      "name": "E22 another region with every Cross Region Restore condition met: eligible, and the finding says that the secondary region is used",
+      "point": "p07", "tier": "vault", "vault": "crr-grs", "target": "other-region",
+      "expected": {
+        "eligible": true, "reason": null, "tier": "vault", "crossSubscription": false, "crossRegion": true,
+        "crossRegionRestore": { "applies": true, "unmet": [] }, "missingInput": [],
+        "findings": [
+          { "id": "cross-region-restore", "severity": "info", "category": "recovery", "title": "The restore uses Cross Region Restore: the point is read from the secondary region, items can take up to 48 hours to appear there, and the restore job cannot be cancelled." }
+        ]
+      }
+    },
+    {
+      "name": "E23 Cross Region Restore on a vault that is not GRS",
+      "point": "p07", "tier": "vault", "vault": "crr-lrs", "target": "other-region",
+      "expected": {
+        "eligible": false, "reason": "region", "tier": "vault", "crossSubscription": false, "crossRegion": true,
+        "crossRegionRestore": { "applies": false, "unmet": ["geo-redundancy"] }, "missingInput": [],
+        "findings": [
+          { "id": "region-mismatch", "severity": "medium", "category": "recovery", "title": "The restore target is in another region than the vault, and Cross Region Restore does not apply: geo-redundancy." }
+        ]
+      }
+    },
+    {
+      "name": "E24 Cross Region Restore with the flag off on a GRS vault",
+      "point": "p07", "tier": "vault", "vault": "dev", "target": "other-region",
+      "expected": {
+        "eligible": false, "reason": "region", "tier": "vault", "crossSubscription": false, "crossRegion": true,
+        "crossRegionRestore": { "applies": false, "unmet": ["crr-enabled"] }, "missingInput": [],
+        "findings": [
+          { "id": "region-mismatch", "severity": "medium", "category": "recovery", "title": "The restore target is in another region than the vault, and Cross Region Restore does not apply: crr-enabled." }
+        ]
+      }
+    },
+    {
+      "name": "E25 Cross Region Restore of a snapshot-tier point: only the vault tier restores across regions",
+      "point": "p09", "tier": "snapshot", "vault": "crr-grs", "target": "other-region",
+      "expected": {
+        "eligible": false, "reason": "region", "tier": "snapshot", "crossSubscription": false, "crossRegion": true,
+        "crossRegionRestore": { "applies": false, "unmet": ["vault-tier"] }, "missingInput": [],
+        "findings": [
+          { "id": "region-mismatch", "severity": "medium", "category": "recovery", "title": "The restore target is in another region than the vault, and Cross Region Restore does not apply: vault-tier." }
+        ]
+      }
+    },
+    {
+      "name": "E26 Cross Region Restore into a region that is not the paired region",
+      "point": "p07", "tier": "vault", "vault": "crr-grs", "target": "other-region", "options": { "pairedRegion": "westeurope" },
+      "expected": {
+        "eligible": false, "reason": "region", "tier": "vault", "crossSubscription": false, "crossRegion": true,
+        "crossRegionRestore": { "applies": false, "unmet": ["paired-region"] }, "missingInput": [],
+        "findings": [
+          { "id": "region-mismatch", "severity": "medium", "category": "recovery", "title": "The restore target is in another region than the vault, and Cross Region Restore does not apply: paired-region." }
+        ]
+      }
+    },
+    {
+      "name": "E27 Cross Region Restore when the paired region is not given: region, and no table of pairs is invented",
+      "point": "p07", "tier": "vault", "vault": "crr-grs", "target": "other-region", "options": { "pairedRegion": null },
+      "expected": {
+        "eligible": false, "reason": "region", "tier": "vault", "crossSubscription": false, "crossRegion": true,
+        "crossRegionRestore": { "applies": false, "unmet": ["paired-region"] }, "missingInput": ["options.pairedRegion"],
+        "findings": [
+          { "id": "region-mismatch", "severity": "medium", "category": "recovery", "title": "The restore target is in another region than the vault, and Cross Region Restore does not apply: paired-region." }
+        ]
+      }
+    },
+    {
+      "name": "E28 Cross Region Restore with an identity-based restore: managed identities are not supported",
+      "point": "p07", "tier": "vault", "vault": "crr-grs", "target": "other-region", "options": { "identityBasedRestore": true },
+      "expected": {
+        "eligible": false, "reason": "region", "tier": "vault", "crossSubscription": false, "crossRegion": true,
+        "crossRegionRestore": { "applies": false, "unmet": ["no-identity-restore"] }, "missingInput": [],
+        "findings": [
+          { "id": "region-mismatch", "severity": "medium", "category": "recovery", "title": "The restore target is in another region than the vault, and Cross Region Restore does not apply: no-identity-restore." }
+        ]
+      }
+    },
+    {
+      "name": "E29 Cross Region Restore when the identity fact is not given: unknown",
+      "point": "p07", "tier": "vault", "vault": "crr-grs", "target": "other-region", "options": { "identityBasedRestore": null },
+      "expected": {
+        "eligible": false, "reason": "region", "tier": "vault", "crossSubscription": false, "crossRegion": true,
+        "crossRegionRestore": { "applies": false, "unmet": ["no-identity-restore"] }, "missingInput": ["options.identityBasedRestore"],
+        "findings": [
+          { "id": "region-mismatch", "severity": "medium", "category": "recovery", "title": "The restore target is in another region than the vault, and Cross Region Restore does not apply: no-identity-restore." }
+        ]
+      }
+    },
+    {
+      "name": "E30 Cross Region Restore of a VM with an Ultra Disk: the documentation contradicts itself, so it is not allowed",
+      "point": "p07", "tier": "vault", "vault": "crr-grs", "target": "other-region", "options": { "hasUltraDisk": true },
+      "expected": {
+        "eligible": false, "reason": "region", "tier": "vault", "crossSubscription": false, "crossRegion": true,
+        "crossRegionRestore": { "applies": false, "unmet": ["no-ultra-disk"] }, "missingInput": [],
+        "findings": [
+          { "id": "region-mismatch", "severity": "medium", "category": "recovery", "title": "The restore target is in another region than the vault, and Cross Region Restore does not apply: no-ultra-disk." }
+        ]
+      }
+    },
+    {
+      "name": "E31 Cross Region Restore when the Ultra Disk fact is not given: unknown",
+      "point": "p07", "tier": "vault", "vault": "crr-grs", "target": "other-region", "options": { "hasUltraDisk": null },
+      "expected": {
+        "eligible": false, "reason": "region", "tier": "vault", "crossSubscription": false, "crossRegion": true,
+        "crossRegionRestore": { "applies": false, "unmet": ["no-ultra-disk"] }, "missingInput": ["options.hasUltraDisk"],
+        "findings": [
+          { "id": "region-mismatch", "severity": "medium", "category": "recovery", "title": "The restore target is in another region than the vault, and Cross Region Restore does not apply: no-ultra-disk." }
+        ]
+      }
+    },
+    {
+      "name": "E32 Cross Region Restore with every condition unmet, in the order of the conditions",
+      "point": "p09", "tier": "snapshot", "vault": "crr-lrs", "target": "other-region", "options": { "pairedRegion": "westeurope", "identityBasedRestore": true, "hasUltraDisk": true },
+      "expected": {
+        "eligible": false, "reason": "region", "tier": "snapshot", "crossSubscription": false, "crossRegion": true,
+        "crossRegionRestore": { "applies": false, "unmet": ["geo-redundancy", "vault-tier", "paired-region", "no-identity-restore", "no-ultra-disk"] }, "missingInput": [],
+        "findings": [
+          { "id": "region-mismatch", "severity": "medium", "category": "recovery", "title": "The restore target is in another region than the vault, and Cross Region Restore does not apply: geo-redundancy, vault-tier, paired-region, no-identity-restore, no-ultra-disk." }
+        ]
+      }
+    },
+    {
+      "name": "E33 Cross Region Restore when the vault does not say how it is replicated or whether the flag is on: unknown is unmet",
+      "point": "p07", "tier": "vault", "vault": "crr-absent", "target": "other-region",
+      "expected": {
+        "eligible": false, "reason": "region", "tier": "vault", "crossSubscription": false, "crossRegion": true,
+        "crossRegionRestore": { "applies": false, "unmet": ["geo-redundancy", "crr-enabled"] },
+        "missingInput": ["vault.properties.redundancySettings.standardTierStorageRedundancy", "vault.properties.redundancySettings.crossRegionRestore"],
+        "findings": [
+          { "id": "region-mismatch", "severity": "medium", "category": "recovery", "title": "The restore target is in another region than the vault, and Cross Region Restore does not apply: geo-redundancy, crr-enabled." }
+        ]
+      }
+    },
+    {
+      "name": "E34 a vault that does not say where it is: region, naming the input",
+      "point": "p07", "tier": "vault", "vault": "no-location", "target": "same",
+      "expected": {
+        "eligible": false, "reason": "region", "tier": "vault", "crossSubscription": false, "crossRegion": null, "crossRegionRestore": null, "missingInput": ["vault.location"],
+        "findings": [
+          { "id": "region-unknown", "severity": "medium", "category": "recovery", "title": "The input vault.location was not given, so the region rule cannot be checked." }
+        ]
+      }
+    },
+    {
+      "name": "E35 a target that does not say where it is: region, naming the input",
+      "point": "p07", "tier": "vault", "vault": "dev", "target": "no-region",
+      "expected": {
+        "eligible": false, "reason": "region", "tier": "vault", "crossSubscription": false, "crossRegion": null, "crossRegionRestore": null, "missingInput": ["target.region"],
+        "findings": [
+          { "id": "region-unknown", "severity": "medium", "category": "recovery", "title": "The input target.region was not given, so the region rule cannot be checked." }
+        ]
+      }
+    },
+    {
+      "name": "E36 a region written as its display name is the same region",
+      "point": "p09", "tier": "snapshot", "vault": "dev", "target": "same-region-text",
+      "expected": { "eligible": true, "reason": null, "tier": "snapshot", "crossSubscription": false, "crossRegion": false, "crossRegionRestore": null, "missingInput": [], "findings": [] }
+    },
+    {
+      "name": "E37 a paired region written as a display name is the paired region",
+      "point": "p07", "tier": "vault", "vault": "crr-grs", "target": "other-region", "options": { "pairedRegion": "East US" },
+      "expected": {
+        "eligible": true, "reason": null, "tier": "vault", "crossSubscription": false, "crossRegion": true,
+        "crossRegionRestore": { "applies": true, "unmet": [] }, "missingInput": [],
+        "findings": [
+          { "id": "cross-region-restore", "severity": "info", "category": "recovery", "title": "The restore uses Cross Region Restore: the point is read from the secondary region, items can take up to 48 hours to appear there, and the restore job cannot be cancelled." }
+        ]
+      }
+    },
+    {
+      "name": "E38 an archive-only point is unavailable(retention)",
+      "point": "x-archive", "vault": "dev", "target": "same",
+      "expected": {
+        "eligible": false, "reason": "retention", "tier": "unavailable", "crossSubscription": false, "crossRegion": false, "crossRegionRestore": null, "missingInput": [],
+        "findings": [
+          { "id": "retention-no-usable-copy", "severity": "medium", "category": "recovery", "title": "The recovery point has no valid snapshot or vault copy (an archive copy only, or every copy deleted), so it cannot be restored." }
+        ]
+      }
+    },
+    {
+      "name": "E39 a point whose every copy was deleted is unavailable(retention)",
+      "point": "x-deleted", "vault": "dev", "target": "same",
+      "expected": {
+        "eligible": false, "reason": "retention", "tier": "unavailable", "crossSubscription": false, "crossRegion": false, "crossRegionRestore": null, "missingInput": [],
+        "findings": [
+          { "id": "retention-no-usable-copy", "severity": "medium", "category": "recovery", "title": "The recovery point has no valid snapshot or vault copy (an archive copy only, or every copy deleted), so it cannot be restored." }
+        ]
+      }
+    },
+    {
+      "name": "E40 a snapshot restore of a point whose snapshot is gone is unavailable(retention)",
+      "point": "p07", "tier": "snapshot", "vault": "dev", "target": "same",
+      "expected": {
+        "eligible": false, "reason": "retention", "tier": "snapshot", "crossSubscription": false, "crossRegion": false, "crossRegionRestore": null, "missingInput": [],
+        "findings": [
+          { "id": "retention-tier-gone", "severity": "medium", "category": "recovery", "title": "The recovery point has no valid copy in the snapshot tier that the restore asked for, so it cannot be restored from that tier." }
+        ]
+      }
+    },
+    {
+      "name": "E41 a vault restore of a point that has no vault copy yet is unavailable(retention)",
+      "point": "p10", "tier": "vault", "vault": "dev", "target": "same",
+      "expected": {
+        "eligible": false, "reason": "retention", "tier": "vault", "crossSubscription": false, "crossRegion": false, "crossRegionRestore": null, "missingInput": [],
+        "findings": [
+          { "id": "retention-tier-gone", "severity": "medium", "category": "recovery", "title": "The recovery point has no valid copy in the vault tier that the restore asked for, so it cannot be restored from that tier." }
+        ]
+      }
+    },
+    {
+      "name": "E42 an unknown tier in one subscription and one region: eligible, no rule of a tier applies",
+      "point": "p09", "tier": "unknown", "vault": "dev", "target": "same",
+      "expected": { "eligible": true, "reason": null, "tier": "unknown", "crossSubscription": false, "crossRegion": false, "crossRegionRestore": null, "missingInput": [], "findings": [] }
+    },
+    {
+      "name": "E43 an unknown tier into another subscription: csr-constraint, unknown is never a pass",
+      "point": "p09", "tier": "unknown", "vault": "dev", "target": "other-sub",
+      "expected": {
+        "eligible": false, "reason": "csr-constraint", "tier": "unknown", "crossSubscription": true, "crossRegion": false, "crossRegionRestore": null, "missingInput": [],
+        "findings": [
+          { "id": "csr-tier-unknown", "severity": "medium", "category": "recovery", "title": "The tier of the recovery point is not snapshot or vault, so the rules of a restore into another subscription cannot be checked." }
+        ]
+      }
+    },
+    {
+      "name": "E44 a target that does not give its subscription: csr-constraint, naming the input",
+      "point": "p09", "tier": "snapshot", "vault": "dev", "target": "no-subscription",
+      "expected": {
+        "eligible": false, "reason": "csr-constraint", "tier": "snapshot", "crossSubscription": null, "crossRegion": false, "crossRegionRestore": null, "missingInput": ["target.subscriptionId"],
+        "findings": [
+          { "id": "subscription-unknown", "severity": "medium", "category": "recovery", "title": "The input target.subscriptionId was not given, so the subscription rule cannot be checked." }
+        ]
+      }
+    },
+    {
+      "name": "E45 everything wrong at once: the findings come in the order retention, subscription, region, and the reason is the first",
+      "point": "x-archive", "vault": "csr-disabled", "target": "other-sub-other-region", "options": { "targetTenantId": "<guid-9>" },
+      "expected": {
+        "eligible": false, "reason": "retention", "tier": "unavailable", "crossSubscription": true, "crossRegion": true,
+        "crossRegionRestore": { "applies": false, "unmet": ["crr-enabled", "vault-tier"] }, "missingInput": [],
+        "findings": [
+          { "id": "retention-no-usable-copy", "severity": "medium", "category": "recovery", "title": "The recovery point has no valid snapshot or vault copy (an archive copy only, or every copy deleted), so it cannot be restored." },
+          { "id": "cross-tenant", "severity": "medium", "category": "recovery", "title": "The restore target is in another tenant than the protected item, and Azure Backup has no cross-tenant restore." },
+          { "id": "csr-tier-unknown", "severity": "medium", "category": "recovery", "title": "The tier of the recovery point is not snapshot or vault, so the rules of a restore into another subscription cannot be checked." },
+          { "id": "region-mismatch", "severity": "medium", "category": "recovery", "title": "The restore target is in another region than the vault, and Cross Region Restore does not apply: crr-enabled, vault-tier." }
+        ]
+      }
+    },
+    {
+      "name": "E46 no source tenant in one subscription: eligible, and nothing is said of the tenants",
+      "point": "p07", "tier": "vault", "vault": "dev", "target": "same", "options": { "sourceTenantId": null },
+      "expected": { "eligible": true, "reason": null, "tier": "vault", "crossSubscription": false, "crossRegion": false, "crossRegionRestore": null, "missingInput": [], "findings": [] }
+    },
+    {
+      "name": "E47 no target tenant in one subscription: eligible, and nothing is said of the tenants",
+      "point": "p07", "tier": "vault", "vault": "dev", "target": "same", "options": { "targetTenantId": null },
+      "expected": { "eligible": true, "reason": null, "tier": "vault", "crossSubscription": false, "crossRegion": false, "crossRegionRestore": null, "missingInput": [], "findings": [] }
+    },
+    {
+      "name": "E48 no source tenant across subscriptions: eligible, and the same-tenant rule says it was not checked, naming the source",
+      "point": "p07", "tier": "vault", "vault": "dev", "target": "other-sub", "options": { "sourceTenantId": null },
+      "expected": {
+        "eligible": true, "reason": null, "tier": "vault", "crossSubscription": true, "crossRegion": false, "crossRegionRestore": null, "missingInput": ["options.sourceTenantId"],
+        "findings": [
+          { "id": "tenant-unverified", "severity": "info", "category": "configuration", "title": "The tenant of the protected item or of the restore target was not given, so the same-tenant rule was not checked." }
+        ]
+      }
+    },
+    {
+      "name": "E49 no tenant at all across subscriptions: eligible, and the same-tenant rule says it was not checked, naming both in the order source, target",
+      "point": "p07", "tier": "vault", "vault": "dev", "target": "other-sub", "options": { "sourceTenantId": null, "targetTenantId": null },
+      "expected": {
+        "eligible": true, "reason": null, "tier": "vault", "crossSubscription": true, "crossRegion": false, "crossRegionRestore": null, "missingInput": ["options.sourceTenantId", "options.targetTenantId"],
+        "findings": [
+          { "id": "tenant-unverified", "severity": "info", "category": "configuration", "title": "The tenant of the protected item or of the restore target was not given, so the same-tenant rule was not checked." }
+        ]
+      }
+    },
+    {
+      "name": "E50 no tenant at all when the target gives no subscription: csr-constraint, and the same-tenant rule says it was not checked, because one subscription is not known",
+      "point": "p09", "tier": "snapshot", "vault": "dev", "target": "no-subscription", "options": { "sourceTenantId": null, "targetTenantId": null },
+      "expected": {
+        "eligible": false, "reason": "csr-constraint", "tier": "snapshot", "crossSubscription": null, "crossRegion": false, "crossRegionRestore": null, "missingInput": ["target.subscriptionId", "options.sourceTenantId", "options.targetTenantId"],
+        "findings": [
+          { "id": "subscription-unknown", "severity": "medium", "category": "recovery", "title": "The input target.subscriptionId was not given, so the subscription rule cannot be checked." },
+          { "id": "tenant-unverified", "severity": "info", "category": "configuration", "title": "The tenant of the protected item or of the restore target was not given, so the same-tenant rule was not checked." }
+        ]
+      }
+    },
+    {
+      "name": "E51 different tenants when the target gives no subscription: the tenant refuses as well, whatever the subscriptions are",
+      "point": "p09", "tier": "snapshot", "vault": "dev", "target": "no-subscription", "options": { "targetTenantId": "<guid-9>" },
+      "expected": {
+        "eligible": false, "reason": "csr-constraint", "tier": "snapshot", "crossSubscription": null, "crossRegion": false, "crossRegionRestore": null, "missingInput": ["target.subscriptionId"],
+        "findings": [
+          { "id": "subscription-unknown", "severity": "medium", "category": "recovery", "title": "The input target.subscriptionId was not given, so the subscription rule cannot be checked." },
+          { "id": "cross-tenant", "severity": "medium", "category": "recovery", "title": "The restore target is in another tenant than the protected item, and Azure Backup has no cross-tenant restore." }
+        ]
+      }
+    }
+  ]
+}

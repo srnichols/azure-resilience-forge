@@ -13,11 +13,81 @@
 #   New-AzRestState              the state of the fake az: routes, the calls it received, the calls it refused.
 #   Set-AzRestRoutes             adds routes (a method and a path pattern mapped to a body, JSON text, a failure, a reply or a sequence) and, the first time, shadows az in the
 #                                scope of ScanEngine.Common, where the real Invoke-ScanAzRest calls it.
+#   Disable-LiveAzureCalls       an extra on top of the offline guard: az, Invoke-RestMethod and Invoke-WebRequest throw, in the scope of the caller and of the modules that are named.
+#   Skip-WhenNoRecording         skips the running test, with the reason, when a recorded answer of a live read is not there. The recorded answers are not part of this repository.
+#   Import-AzureBackupFixture    reads one recorded answer, tests/azure-backup-restore/fixtures/api/<Module>/<Name>.json, as an object or as text (after Skip-WhenNoRecording).
+#   Get-SpikeOutcome             reads the recorded manifest of the live reads, tests/azure-backup-restore/fixtures/api/outcome.json (after Skip-WhenNoRecording).
 
 Set-StrictMode -Version Latest
 
 . (Join-Path $PSScriptRoot '..' 'core-security' '_common.ps1')
 . (Join-Path $PSScriptRoot '..' 'stage-framework' '_common.ps1')
+
+function Skip-WhenNoRecording {
+    <#
+    .SYNOPSIS
+        Skips the running test, with the reason, when a recorded answer of a live read is not there, and says whether it did.
+
+    .DESCRIPTION
+        The recorded answers of live reads are not part of this repository, so a test that needs one calls this first and returns when the answer is $true. The same test runs, unchanged,
+        wherever the recording exists.
+
+    .PARAMETER Path
+        The file or the folder of the recorded answer.
+
+    .PARAMETER Because
+        The reason that the skipped test shows.
+    #>
+    [CmdletBinding()]
+    [OutputType([bool])]
+    param(
+        [Parameter(Mandatory)][string]$Path,
+        [string]$Because = 'the recorded answers of the live reads are not part of this repository'
+    )
+
+    if (Test-Path -LiteralPath $Path) { return $false }
+    Set-ItResult -Skipped -Because $Because
+    $true
+}
+
+function Import-AzureBackupFixture {
+    <#
+    .SYNOPSIS
+        Reads one recorded answer of a live read, tests/azure-backup-restore/fixtures/api/<Module>/<Name>.json, as an object or, with -AsText, as the text of the file.
+
+    .DESCRIPTION
+        Module is a folder of the recorded answers and Name a file without .json: both are checked, so that neither can hold a separator or a drive. The file is read as it is; it throws when
+        the file is not there, which a test avoids by calling Skip-WhenNoRecording first.
+    #>
+    [CmdletBinding()]
+    [OutputType([object])]
+    param(
+        [Parameter(Mandatory)][ValidatePattern('\A[a-z][a-z0-9-]{0,39}\z', Options = 'None')][string]$Module,
+        [Parameter(Mandatory)][ValidatePattern('\A[A-Za-z0-9][A-Za-z0-9._-]{0,79}\z', Options = 'None')][string]$Name,
+        [switch]$AsText
+    )
+
+    $path = Join-Path (Get-RestoreTestRepoRoot) 'tests' 'azure-backup-restore' 'fixtures' 'api' $Module "$Name.json"
+    $text = [System.IO.File]::ReadAllText($path)
+    if ($AsText) { return $text }
+    ConvertFrom-Json -InputObject $text
+}
+
+function Get-SpikeOutcome {
+    <#
+    .SYNOPSIS
+        Reads the recorded manifest of the live reads, tests/azure-backup-restore/fixtures/api/outcome.json, as an object.
+
+    .DESCRIPTION
+        It throws when the file is not there, which a test avoids by calling Skip-WhenNoRecording first.
+    #>
+    [CmdletBinding()]
+    [OutputType([pscustomobject])]
+    param()
+
+    $path = Join-Path (Get-RestoreTestRepoRoot) 'tests' 'azure-backup-restore' 'fixtures' 'api' 'outcome.json'
+    ConvertFrom-Json -InputObject ([System.IO.File]::ReadAllText($path))
+}
 
 function Get-RestoreTestRepoRoot {
     <#
@@ -432,4 +502,30 @@ function Set-AzRestRoutes {
         $State.Installed = $true
     }
     $State
+}
+
+function Disable-LiveAzureCalls {
+    <#
+    .SYNOPSIS
+        An in-process extra on top of the offline guard: az, Invoke-RestMethod and Invoke-WebRequest throw, in the scope of the caller and in the
+        scope of every module that is named.
+
+    .DESCRIPTION
+        Pester mocks, so nothing leaks past the block that calls this. A mock of az needs an az to shadow: the offline guard puts a stub first on
+        the PATH, and where there is no az at all a call fails by itself. Call it in BeforeAll or BeforeEach, after the modules are imported.
+
+    .PARAMETER ModuleName
+        Modules whose own calls are poisoned too (ScanEngine.Common, where the wrapper calls az, and the module under test).
+    #>
+    [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseShouldProcessForStateChangingFunctions', '', Justification = 'A helper of a test.')]
+    [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSingularNouns', '', Justification = 'The name is part of the surface that the tests use.')]
+    [CmdletBinding()]
+    param([string[]]$ModuleName = @())
+
+    $poison = { throw 'A live call was attempted inside an offline test.' }
+    foreach ($command in @('az', 'Invoke-RestMethod', 'Invoke-WebRequest')) {
+        if ($null -eq (Get-Command -Name $command -ErrorAction SilentlyContinue)) { continue }
+        Mock -CommandName $command -MockWith $poison
+        foreach ($module in $ModuleName) { Mock -CommandName $command -MockWith $poison -ModuleName $module }
+    }
 }

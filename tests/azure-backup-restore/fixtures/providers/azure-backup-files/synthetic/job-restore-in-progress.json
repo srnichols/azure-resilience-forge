@@ -1,0 +1,23 @@
+{
+  "fixture": {
+    "grade": "synthetic",
+    "basis": "job-restore-completed.json that is still running: status InProgress and no endTime",
+    "unverified": "the word InProgress for a running Azure Files restore job"
+  },
+  "body": {
+    "id": "/subscriptions/00000000-0000-0000-0000-000000000003/resourceGroups/rg-bkp-vault/providers/Microsoft.RecoveryServices/vaults/rsv-files-01/backupJobs/job-f0001",
+    "name": "job-f0001",
+    "type": "Microsoft.RecoveryServices/vaults/backupJobs",
+    "properties": {
+      "jobType": "AzureStorageJob",
+      "activityId": "act-f0001",
+      "backupManagementType": "AzureStorage",
+      "entityFriendlyName": "share-src-01",
+      "storageAccountName": "stsrc01",
+      "operation": "Restore",
+      "status": "InProgress",
+      "startTime": "2099-01-01T00:00:05Z",
+      "errorDetails": []
+    }
+  }
+}

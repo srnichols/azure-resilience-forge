@@ -1,0 +1,13 @@
+{
+  "source": "synthetic",
+  "basis": "Built by hand: the answer of the PUT of a storage account of the twin: the members of an account that the provider reads back (id, name, location, tags, properties.provisioningState). Documented only: no account was created by a read, so this answer was not observed.",
+  "body": {
+    "id": "/subscriptions/00000000-0000-0000-0000-000000000003/resourceGroups/rg-forge-dt-test/providers/Microsoft.Storage/storageAccounts/blb0000example",
+    "name": "blb0000example",
+    "type": "Microsoft.Storage/storageAccounts",
+    "location": "westus",
+    "properties": {
+      "provisioningState": "Succeeded"
+    }
+  }
+}

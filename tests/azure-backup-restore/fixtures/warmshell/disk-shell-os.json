@@ -1,0 +1,17 @@
+{
+  "description": "synthetic: the OS disk of the warm-shell VM, the same size, OS type and generation as the restored OS disk.",
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000003/resourceGroups/rg-forge-dt-test/providers/Microsoft.Compute/disks/shell-os",
+  "name": "shell-os",
+  "type": "Microsoft.Compute/disks",
+  "location": "westus",
+  "sku": { "name": "Premium_LRS", "tier": "Premium" },
+  "properties": {
+    "osType": "Linux",
+    "hyperVGeneration": "V2",
+    "diskSizeGB": 128,
+    "diskState": "Attached",
+    "encryption": { "type": "EncryptionAtRestWithPlatformKey" }
+  },
+  "managedBy": "/subscriptions/00000000-0000-0000-0000-000000000003/resourceGroups/rg-forge-dt-test/providers/Microsoft.Compute/virtualMachines/vm-warm-shell",
+  "tags": { "drillId": "dr-20261105-0a1b2c3d" }
+}

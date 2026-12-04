@@ -1,0 +1,86 @@
+{
+  "provenance": {
+    "grade": "synthetic",
+    "basis": "Built by hand from the documented shape of the service; every value is made up.",
+    "unverified": "everything about a restore: no protected item and no restore job were available to read, so the restore POST, the job, the restored disks and where the job lists them are documented only. This fixture judges the provider with the shared-key staging profile and the caller as the identity only, the profile that needs no role helper: the closed profile with the system identity of the vault is not judged by the suite here (the vault that was read answers no identity member, and Forge never enables one)",
+    "template": "the placeholder in angle brackets (subscription) is filled by Expand-SuiteFixture, so that a committed file holds no GUID, URL or host"
+  },
+  "provider": { "kind": "native" },
+  "serviceNamed": true,
+  "service": {
+    "jobPattern": "/recoveryPoints/[^/]+/restore\\?",
+    "creatingMethod": "POST",
+    "jobId": "job-restore-01",
+    "targetGroups": [ "rg-twin" ],
+    "bystanders": [
+      { "id": "/subscriptions/<subscription>/resourceGroups/rg-twin/providers/Microsoft.Compute/disks/disk-twin-old", "tagged": false },
+      { "id": "/subscriptions/<subscription>/resourceGroups/rg-twin/providers/Microsoft.Compute/disks/disk-twin-late", "tagged": false, "createdAfterRequest": true },
+      { "id": "/subscriptions/<subscription>/resourceGroups/rg-twin/providers/Microsoft.Network/networkInterfaces/nic-twin", "tagged": true, "createdAfterRequest": true }
+    ]
+  },
+  "model": {
+    "provisioningState": "Succeeded",
+    "readOnlyPost": [],
+    "state": { "restore": "idle" },
+    "posts": [
+      {
+        "name": "restore",
+        "pattern": "/recoveryPoints/1103801683491530/restore\\?",
+        "sourceTrigger": true,
+        "maxPerCall": 1,
+        "set": { "restore": "started" },
+        "creates": [
+          {
+            "id": "/subscriptions/<subscription>/resourceGroups/rg-twin/providers/Microsoft.Compute/disks/vm-source-01_osdisk_1_a1b2c3",
+            "mustBeTagged": true,
+            "properties": { "diskState": "Unattached", "diskSizeGB": 30, "osType": "Linux", "provisioningState": "Succeeded" }
+          },
+          {
+            "id": "/subscriptions/<subscription>/resourceGroups/rg-twin/providers/Microsoft.Compute/disks/vm-source-01_datadisk_0_d4e5f6",
+            "mustBeTagged": true,
+            "properties": { "diskState": "Unattached", "diskSizeGB": 64, "provisioningState": "Succeeded" }
+          }
+        ]
+      }
+    ]
+  },
+  "context": {
+    "runId": "dr-20261110-7b8c9dae",
+    "subscriptionId": "<subscription>",
+    "region": "westus",
+    "sourceCellRg": "rg-bcdr-cell-k1",
+    "twinRg": "rg-twin",
+    "twinVnetId": "/subscriptions/<subscription>/resourceGroups/rg-twin/providers/Microsoft.Network/virtualNetworks/vnet-twin",
+    "artifactsFolder": true,
+    "extension": { "TtlMinutes": 480 }
+  },
+  "manifest": {
+    "spec": {
+      "restore": {
+        "options": {
+          "sourceVmId": "/subscriptions/<subscription>/resourceGroups/rg-source/providers/Microsoft.Compute/virtualMachines/vm-source-01",
+          "vaultId": "/subscriptions/<subscription>/resourceGroups/rg-vault/providers/Microsoft.RecoveryServices/vaults/rsv-test-01",
+          "stagingProfile": "shared-key",
+          "restoreIdentity": "caller",
+          "recoveryPoint": {
+            "id": "/subscriptions/<subscription>/resourceGroups/rg-vault/providers/Microsoft.RecoveryServices/vaults/rsv-test-01/backupFabrics/Azure/protectionContainers/IaasVMContainer;iaasvmcontainerv2;rg-source;vm-source-01/protectedItems/VM;iaasvmcontainerv2;rg-source;vm-source-01/recoveryPoints/1103801683491530"
+          }
+        }
+      }
+    }
+  },
+  "sourceScopes": [ "rg-bcdr-cell-k1", "rg-source", "rg-vault" ],
+  "sourceResources": [
+    "/subscriptions/<subscription>/resourceGroups/rg-source/providers/Microsoft.Compute/virtualMachines/vm-source-01"
+  ],
+  "expected": {
+    "sourceVaultId": "/subscriptions/<subscription>/resourceGroups/rg-vault/providers/Microsoft.RecoveryServices/vaults/rsv-test-01"
+  },
+  "scenarios": [
+    { "name": "completed restore", "kind": "completed" },
+    { "name": "pre-flight unavailable: the twin group is not there", "kind": "unavailable", "faults": [ "group-missing" ] },
+    { "name": "the tag write fails after the restore", "kind": "throws-after-creating", "faults": [ "tag-write-fails" ] },
+    { "name": "deadline passes after the restore request", "kind": "deadline-passes-after-creating", "deadlineAfterPost": "/recoveryPoints/[^/]+/restore\\?" },
+    { "name": "the tag write fails and a delete is refused", "kind": "delete-refused", "faults": [ "tag-write-fails", "disk-delete-refused" ] }
+  ]
+}

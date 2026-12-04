@@ -1,0 +1,31 @@
+{
+  "fixture": {
+    "grade": "synthetic",
+    "basis": "job-restore-completed.json that ended Failed with one error detail (Learn, Jobs - Get: errorDetails is a list of error objects with a code and a message)",
+    "unverified": "the error codes of a failed restore job: the code here is a made-up token"
+  },
+  "body": {
+    "id": "/subscriptions/00000000-0000-0000-0000-000000000003/resourceGroups/rg-bkp-vault/providers/Microsoft.DataProtection/backupVaults/bv-disk-01/jobs/job-0001",
+    "name": "job-0001",
+    "type": "Microsoft.DataProtection/backupVaults/jobs",
+    "properties": {
+      "activityID": "act-0001",
+      "backupInstanceFriendlyName": "disk-src-01",
+      "backupInstanceId": "/subscriptions/00000000-0000-0000-0000-000000000003/resourceGroups/rg-bkp-vault/providers/Microsoft.DataProtection/backupVaults/bv-disk-01/backupInstances/bi-disk-01",
+      "dataSourceId": "/subscriptions/00000000-0000-0000-0000-000000000003/resourceGroups/rg-source/providers/Microsoft.Compute/disks/disk-src-01",
+      "dataSourceName": "disk-src-01",
+      "dataSourceType": "Microsoft.Compute/disks",
+      "duration": "PT3M",
+      "startTime": "2099-01-01T00:00:05Z",
+      "endTime": "2099-01-01T00:03:05Z",
+      "isUserTriggered": true,
+      "operation": "Restore",
+      "operationCategory": "Restore",
+      "restoreType": "ALR",
+      "status": "Failed",
+      "errorDetails": [
+        { "code": "SyntheticRestoreFailure", "message": "synthetic failure text that no provider may copy" }
+      ]
+    }
+  }
+}

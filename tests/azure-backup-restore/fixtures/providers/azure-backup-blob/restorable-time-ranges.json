@@ -1,0 +1,21 @@
+{
+  "source": "synthetic",
+  "basis": "Built by hand from the Learn page Restorable Time Ranges - Find: the answer holds properties, which holds restorableTimeRanges (an array of startTime, endTime and objectType) and its own objectType, so the array is not at the top of the body. Two ranges, so that the finding must name the earliest start and the latest end. Documented only.",
+  "body": {
+    "properties": {
+      "objectType": "AzureBackupFindRestorableTimeRangesResponse",
+      "restorableTimeRanges": [
+        {
+          "startTime": "2026-10-20T00:00:00.0000000Z",
+          "endTime": "2026-10-25T00:00:00.0000000Z",
+          "objectType": "RestorableTimeRange"
+        },
+        {
+          "startTime": "2026-10-26T00:00:00.0000000Z",
+          "endTime": "2026-11-10T00:00:00.0000000Z",
+          "objectType": "RestorableTimeRange"
+        }
+      ]
+    }
+  }
+}

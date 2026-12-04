@@ -1,0 +1,13 @@
+{
+  "source": "synthetic",
+  "basis": "Built by hand: the same Backup vault as vault-system-identity.json with no identity member at all. Documented only.",
+  "body": {
+    "id": "/subscriptions/00000000-0000-0000-0000-000000000003/resourceGroups/rg-bv-example/providers/Microsoft.DataProtection/backupVaults/bv-example",
+    "name": "bv-example",
+    "type": "Microsoft.DataProtection/backupVaults",
+    "location": "westus",
+    "properties": {
+      "provisioningState": "Succeeded"
+    }
+  }
+}

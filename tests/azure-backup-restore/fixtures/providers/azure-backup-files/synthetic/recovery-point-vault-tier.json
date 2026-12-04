@@ -1,0 +1,25 @@
+{
+  "fixture": {
+    "grade": "synthetic",
+    "basis": "recovery-point-snapshot.json with a HardenedRP entry only: the same documented shape with the vault tier that AzureBackupRest.psm1 maps from HardenedRP",
+    "unverified": "that a point of an Azure Files share is listed with the single entry HardenedRP once its snapshot is gone"
+  },
+  "body": {
+    "id": "/subscriptions/00000000-0000-0000-0000-000000000003/resourceGroups/rg-bkp-vault/providers/Microsoft.RecoveryServices/vaults/rsv-files-01/backupFabrics/Azure/protectionContainers/storagecontainer;Storage;rg-source;stsrc01/protectedItems/azurefileshare;shareitem01/recoveryPoints/rp-f0002",
+    "name": "rp-f0002",
+    "type": "Microsoft.RecoveryServices/vaults/backupFabrics/protectionContainers/protectedItems/recoveryPoints",
+    "properties": {
+      "objectType": "AzureFileShareRecoveryPoint",
+      "recoveryPointType": "FileSystemConsistent",
+      "recoveryPointTime": "2026-11-08T20:00:00Z",
+      "recoveryPointSizeInGB": 12,
+      "recoveryPointTierDetails": [
+        { "type": "HardenedRP", "status": "Valid" }
+      ],
+      "recoveryPointProperties": {
+        "ruleName": "daily",
+        "isSoftDeleted": false
+      }
+    }
+  }
+}

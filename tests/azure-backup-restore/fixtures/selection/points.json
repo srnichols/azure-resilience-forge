@@ -1,0 +1,365 @@
+{
+  "label": "synthetic",
+  "note": "Recovery points written by hand from the documented shapes: Learn (Recovery Services recovery points: recoveryPointTierDetails with type InstantRP, HardenedRP, ArchivedRP and status Valid, Deleted, Rehydrated) and the Data Protection store details (OperationalStore, VaultStore, ArchiveStore; the state COMMITTED is documented and not observed). Nothing here is counted as observed. A rest point goes through ConvertTo-RestoreRecoveryPoint, and expect is the default tier and consistency that the normalizer gives it; a normalized point is a shape that the normalizer drops (archive only, nothing Valid, an unknown word only, no entry), written directly in the normalized shape so that the selection can be shown never to choose it.",
+  "points": {
+    "p10": {
+      "kind": "rest",
+      "expect": { "tier": "snapshot", "tierNative": "InstantRP", "consistency": "crash" },
+      "rest": {
+        "id": "/subscriptions/<guid-1>/resourceGroups/<name-1>/providers/Microsoft.RecoveryServices/vaults/<name-2>/backupFabrics/Azure/protectionContainers/IaasVMContainer;iaasvmcontainerv2;<name-1>;<name-3>/protectedItems/VM;iaasvmcontainerv2;<name-1>;<name-3>/recoveryPoints/9100000000000010",
+        "name": "9100000000000010",
+        "type": "Microsoft.RecoveryServices/vaults/backupFabrics/protectionContainers/protectedItems/recoveryPoints",
+        "properties": {
+          "objectType": "IaasVMRecoveryPoint",
+          "osType": "Linux",
+          "virtualMachineSize": "Standard_D4s_v5",
+          "isSourceVMEncrypted": false,
+          "isManagedVirtualMachine": true,
+          "sourceVMStorageType": "NormalStorage",
+          "recoveryPointTime": "2026-11-10T08:00:00.0000000Z",
+          "recoveryPointType": "CrashConsistent",
+          "recoveryPointTierDetails": [
+            { "type": "InstantRP", "status": "Valid" }
+          ]
+        }
+      }
+    },
+    "p09": {
+      "kind": "rest",
+      "expect": { "tier": "snapshot", "tierNative": "InstantRP", "consistency": "application" },
+      "rest": {
+        "id": "/subscriptions/<guid-1>/resourceGroups/<name-1>/providers/Microsoft.RecoveryServices/vaults/<name-2>/backupFabrics/Azure/protectionContainers/IaasVMContainer;iaasvmcontainerv2;<name-1>;<name-3>/protectedItems/VM;iaasvmcontainerv2;<name-1>;<name-3>/recoveryPoints/9100000000000009",
+        "name": "9100000000000009",
+        "type": "Microsoft.RecoveryServices/vaults/backupFabrics/protectionContainers/protectedItems/recoveryPoints",
+        "properties": {
+          "objectType": "IaasVMRecoveryPoint",
+          "osType": "Linux",
+          "virtualMachineSize": "Standard_D4s_v5",
+          "isSourceVMEncrypted": false,
+          "isManagedVirtualMachine": true,
+          "sourceVMStorageType": "NormalStorage",
+          "recoveryPointTime": "2026-11-09T08:00:00.0000000Z",
+          "recoveryPointType": "AppConsistent",
+          "recoveryPointTierDetails": [
+            { "type": "InstantRP", "status": "Valid" },
+            { "type": "HardenedRP", "status": "Valid" }
+          ]
+        }
+      }
+    },
+    "p08": {
+      "kind": "rest",
+      "expect": { "tier": "snapshot", "tierNative": "InstantRP", "consistency": "file-system" },
+      "rest": {
+        "id": "/subscriptions/<guid-1>/resourceGroups/<name-1>/providers/Microsoft.RecoveryServices/vaults/<name-2>/backupFabrics/Azure/protectionContainers/IaasVMContainer;iaasvmcontainerv2;<name-1>;<name-3>/protectedItems/VM;iaasvmcontainerv2;<name-1>;<name-3>/recoveryPoints/9100000000000008",
+        "name": "9100000000000008",
+        "type": "Microsoft.RecoveryServices/vaults/backupFabrics/protectionContainers/protectedItems/recoveryPoints",
+        "properties": {
+          "objectType": "IaasVMRecoveryPoint",
+          "osType": "Linux",
+          "virtualMachineSize": "Standard_D4s_v5",
+          "isSourceVMEncrypted": false,
+          "isManagedVirtualMachine": true,
+          "sourceVMStorageType": "NormalStorage",
+          "recoveryPointTime": "2026-11-08T08:00:00.0000000Z",
+          "recoveryPointType": "FileSystemConsistent",
+          "recoveryPointTierDetails": [
+            { "type": "InstantRP", "status": "Valid" },
+            { "type": "HardenedRP", "status": "Valid" }
+          ]
+        }
+      }
+    },
+    "p07": {
+      "kind": "rest",
+      "expect": { "tier": "vault", "tierNative": "HardenedRP", "consistency": "crash" },
+      "rest": {
+        "id": "/subscriptions/<guid-1>/resourceGroups/<name-1>/providers/Microsoft.RecoveryServices/vaults/<name-2>/backupFabrics/Azure/protectionContainers/IaasVMContainer;iaasvmcontainerv2;<name-1>;<name-3>/protectedItems/VM;iaasvmcontainerv2;<name-1>;<name-3>/recoveryPoints/9100000000000007",
+        "name": "9100000000000007",
+        "type": "Microsoft.RecoveryServices/vaults/backupFabrics/protectionContainers/protectedItems/recoveryPoints",
+        "properties": {
+          "objectType": "IaasVMRecoveryPoint",
+          "osType": "Linux",
+          "virtualMachineSize": "Standard_D4s_v5",
+          "isSourceVMEncrypted": false,
+          "isManagedVirtualMachine": true,
+          "sourceVMStorageType": "NormalStorage",
+          "recoveryPointTime": "2026-11-07T08:00:00.0000000Z",
+          "recoveryPointType": "CrashConsistent",
+          "recoveryPointTierDetails": [
+            { "type": "InstantRP", "status": "Deleted" },
+            { "type": "HardenedRP", "status": "Valid" }
+          ]
+        }
+      }
+    },
+    "p06": {
+      "kind": "rest",
+      "expect": { "tier": "vault", "tierNative": "HardenedRP", "consistency": "unknown" },
+      "rest": {
+        "id": "/subscriptions/<guid-1>/resourceGroups/<name-1>/providers/Microsoft.RecoveryServices/vaults/<name-2>/backupFabrics/Azure/protectionContainers/IaasVMContainer;iaasvmcontainerv2;<name-1>;<name-3>/protectedItems/VM;iaasvmcontainerv2;<name-1>;<name-3>/recoveryPoints/9100000000000006",
+        "name": "9100000000000006",
+        "type": "Microsoft.RecoveryServices/vaults/backupFabrics/protectionContainers/protectedItems/recoveryPoints",
+        "properties": {
+          "objectType": "IaasVMRecoveryPoint",
+          "osType": "Linux",
+          "virtualMachineSize": "Standard_D4s_v5",
+          "isSourceVMEncrypted": false,
+          "isManagedVirtualMachine": true,
+          "sourceVMStorageType": "NormalStorage",
+          "recoveryPointTime": "2026-11-06T08:00:00.0000000Z",
+          "recoveryPointType": "SomethingNew",
+          "recoveryPointTierDetails": [
+            { "type": "InstantRP", "status": "Deleted" },
+            { "type": "HardenedRP", "status": "Valid" }
+          ]
+        }
+      }
+    },
+    "p05": {
+      "kind": "rest",
+      "expect": { "tier": "vault", "tierNative": "HardenedRP", "consistency": "crash" },
+      "rest": {
+        "id": "/subscriptions/<guid-1>/resourceGroups/<name-1>/providers/Microsoft.RecoveryServices/vaults/<name-2>/backupFabrics/Azure/protectionContainers/IaasVMContainer;iaasvmcontainerv2;<name-1>;<name-3>/protectedItems/VM;iaasvmcontainerv2;<name-1>;<name-3>/recoveryPoints/9100000000000005",
+        "name": "9100000000000005",
+        "type": "Microsoft.RecoveryServices/vaults/backupFabrics/protectionContainers/protectedItems/recoveryPoints",
+        "properties": {
+          "objectType": "IaasVMRecoveryPoint",
+          "osType": "Linux",
+          "virtualMachineSize": "Standard_D4s_v5",
+          "isSourceVMEncrypted": false,
+          "isManagedVirtualMachine": true,
+          "sourceVMStorageType": "NormalStorage",
+          "recoveryPointTime": "2026-11-05T08:00:00.0000000Z",
+          "recoveryPointType": "CrashConsistent",
+          "recoveryPointTierDetails": [
+            { "type": "InstantRP", "status": "Deleted" },
+            { "type": "HardenedRP", "status": "Valid" },
+            { "type": "ArchivedRP", "status": "Valid" }
+          ]
+        }
+      }
+    },
+    "t1": {
+      "kind": "rest",
+      "expect": { "tier": "snapshot", "tierNative": "InstantRP", "consistency": "crash" },
+      "rest": {
+        "id": "/subscriptions/<guid-1>/resourceGroups/<name-1>/providers/Microsoft.RecoveryServices/vaults/<name-2>/backupFabrics/Azure/protectionContainers/IaasVMContainer;iaasvmcontainerv2;<name-1>;<name-3>/protectedItems/VM;iaasvmcontainerv2;<name-1>;<name-3>/recoveryPoints/7100000000000001",
+        "name": "7100000000000001",
+        "type": "Microsoft.RecoveryServices/vaults/backupFabrics/protectionContainers/protectedItems/recoveryPoints",
+        "properties": {
+          "objectType": "IaasVMRecoveryPoint",
+          "osType": "Linux",
+          "virtualMachineSize": "Standard_D4s_v5",
+          "isSourceVMEncrypted": false,
+          "isManagedVirtualMachine": true,
+          "sourceVMStorageType": "NormalStorage",
+          "recoveryPointTime": "2026-11-08T12:00:00.0000000Z",
+          "recoveryPointType": "CrashConsistent",
+          "recoveryPointTierDetails": [
+            { "type": "InstantRP", "status": "Valid" },
+            { "type": "HardenedRP", "status": "Valid" }
+          ]
+        }
+      }
+    },
+    "t2": {
+      "kind": "rest",
+      "expect": { "tier": "snapshot", "tierNative": "InstantRP", "consistency": "application" },
+      "rest": {
+        "id": "/subscriptions/<guid-1>/resourceGroups/<name-1>/providers/Microsoft.RecoveryServices/vaults/<name-2>/backupFabrics/Azure/protectionContainers/IaasVMContainer;iaasvmcontainerv2;<name-1>;<name-3>/protectedItems/VM;iaasvmcontainerv2;<name-1>;<name-3>/recoveryPoints/7100000000000002",
+        "name": "7100000000000002",
+        "type": "Microsoft.RecoveryServices/vaults/backupFabrics/protectionContainers/protectedItems/recoveryPoints",
+        "properties": {
+          "objectType": "IaasVMRecoveryPoint",
+          "osType": "Linux",
+          "virtualMachineSize": "Standard_D4s_v5",
+          "isSourceVMEncrypted": false,
+          "isManagedVirtualMachine": true,
+          "sourceVMStorageType": "NormalStorage",
+          "recoveryPointTime": "2026-11-08T12:00:00.0000000Z",
+          "recoveryPointType": "AppConsistent",
+          "recoveryPointTierDetails": [
+            { "type": "InstantRP", "status": "Valid" },
+            { "type": "HardenedRP", "status": "Valid" }
+          ]
+        }
+      }
+    },
+    "v1": {
+      "kind": "rest",
+      "expect": { "tier": "vault", "tierNative": "HardenedRP", "consistency": "crash" },
+      "rest": {
+        "id": "/subscriptions/<guid-1>/resourceGroups/<name-1>/providers/Microsoft.RecoveryServices/vaults/<name-2>/backupFabrics/Azure/protectionContainers/IaasVMContainer;iaasvmcontainerv2;<name-1>;<name-3>/protectedItems/VM;iaasvmcontainerv2;<name-1>;<name-3>/recoveryPoints/4100000000000001",
+        "name": "4100000000000001",
+        "type": "Microsoft.RecoveryServices/vaults/backupFabrics/protectionContainers/protectedItems/recoveryPoints",
+        "properties": {
+          "objectType": "IaasVMRecoveryPoint",
+          "osType": "Linux",
+          "virtualMachineSize": "Standard_D4s_v5",
+          "isSourceVMEncrypted": false,
+          "isManagedVirtualMachine": true,
+          "sourceVMStorageType": "NormalStorage",
+          "recoveryPointTime": "2026-11-04T08:00:00.0000000Z",
+          "recoveryPointType": "CrashConsistent",
+          "recoveryPointTierDetails": [
+            { "type": "InstantRP", "status": "Deleted" },
+            { "type": "HardenedRP", "status": "Valid" }
+          ]
+        }
+      }
+    },
+    "v2": {
+      "kind": "rest",
+      "expect": { "tier": "vault", "tierNative": "HardenedRP", "consistency": "crash" },
+      "rest": {
+        "id": "/subscriptions/<guid-1>/resourceGroups/<name-1>/providers/Microsoft.RecoveryServices/vaults/<name-2>/backupFabrics/Azure/protectionContainers/IaasVMContainer;iaasvmcontainerv2;<name-1>;<name-3>/protectedItems/VM;iaasvmcontainerv2;<name-1>;<name-3>/recoveryPoints/4100000000000002",
+        "name": "4100000000000002",
+        "type": "Microsoft.RecoveryServices/vaults/backupFabrics/protectionContainers/protectedItems/recoveryPoints",
+        "properties": {
+          "objectType": "IaasVMRecoveryPoint",
+          "osType": "Linux",
+          "virtualMachineSize": "Standard_D4s_v5",
+          "isSourceVMEncrypted": false,
+          "isManagedVirtualMachine": true,
+          "sourceVMStorageType": "NormalStorage",
+          "recoveryPointTime": "2026-11-04T08:00:00.0000000Z",
+          "recoveryPointType": "CrashConsistent",
+          "recoveryPointTierDetails": [
+            { "type": "InstantRP", "status": "Deleted" },
+            { "type": "HardenedRP", "status": "Valid" }
+          ]
+        }
+      }
+    },
+    "d3": {
+      "kind": "rest",
+      "expect": { "tier": "snapshot", "tierNative": "OperationalStore", "consistency": "unknown" },
+      "rest": {
+        "id": "/subscriptions/<guid-1>/resourceGroups/<name-1>/providers/Microsoft.DataProtection/backupVaults/<name-4>/backupInstances/<name-5>/recoveryPoints/dd3",
+        "name": "dd3",
+        "properties": {
+          "objectType": "AzureBackupDiscreteRecoveryPoint",
+          "recoveryPointTime": "2026-11-09T08:00:00.0000000Z",
+          "recoveryPointType": "Incremental",
+          "recoveryPointDataStoresDetails": [
+            { "type": "OperationalStore", "state": "COMMITTED" }
+          ]
+        }
+      }
+    },
+    "d2": {
+      "kind": "rest",
+      "expect": { "tier": "snapshot", "tierNative": "OperationalStore", "consistency": "unknown" },
+      "rest": {
+        "id": "/subscriptions/<guid-1>/resourceGroups/<name-1>/providers/Microsoft.DataProtection/backupVaults/<name-4>/backupInstances/<name-5>/recoveryPoints/dd2",
+        "name": "dd2",
+        "properties": {
+          "objectType": "AzureBackupDiscreteRecoveryPoint",
+          "recoveryPointTime": "2026-11-08T08:00:00.0000000Z",
+          "recoveryPointType": "Incremental",
+          "recoveryPointDataStoresDetails": [
+            { "type": "OperationalStore", "state": "COMMITTED" },
+            { "type": "VaultStore", "state": "COMMITTED" }
+          ]
+        }
+      }
+    },
+    "d1": {
+      "kind": "rest",
+      "expect": { "tier": "vault", "tierNative": "VaultStore", "consistency": "unknown" },
+      "rest": {
+        "id": "/subscriptions/<guid-1>/resourceGroups/<name-1>/providers/Microsoft.DataProtection/backupVaults/<name-4>/backupInstances/<name-5>/recoveryPoints/dd1",
+        "name": "dd1",
+        "properties": {
+          "objectType": "AzureBackupDiscreteRecoveryPoint",
+          "recoveryPointTime": "2026-11-07T08:00:00.0000000Z",
+          "recoveryPointType": "Incremental",
+          "recoveryPointDataStoresDetails": [
+            { "type": "VaultStore", "state": "COMMITTED" }
+          ]
+        }
+      }
+    },
+    "x-archive": {
+      "kind": "normalized",
+      "normalized": {
+        "recoveryPoint": {
+          "id": "/subscriptions/<guid-1>/resourceGroups/<name-1>/providers/Microsoft.RecoveryServices/vaults/<name-2>/backupFabrics/Azure/protectionContainers/IaasVMContainer;iaasvmcontainerv2;<name-1>;<name-3>/protectedItems/VM;iaasvmcontainerv2;<name-1>;<name-3>/recoveryPoints/9100000000000104",
+          "createdAt": "2026-11-04T09:00:00.0000000Z",
+          "tier": "unavailable",
+          "consistency": "crash",
+          "source": "azure-backup"
+        },
+        "createdAtUtc": "2026-11-04T09:00:00.0000000Z",
+        "vaultId": "/subscriptions/<guid-1>/resourceGroups/<name-1>/providers/Microsoft.RecoveryServices/vaults/<name-2>",
+        "itemId": "/subscriptions/<guid-1>/resourceGroups/<name-1>/providers/Microsoft.RecoveryServices/vaults/<name-2>/backupFabrics/Azure/protectionContainers/IaasVMContainer;iaasvmcontainerv2;<name-1>;<name-3>/protectedItems/VM;iaasvmcontainerv2;<name-1>;<name-3>",
+        "family": "RecoveryServices",
+        "kind": "vm",
+        "tiers": [
+          { "type": "ArchivedRP", "status": "Valid" }
+        ]
+      }
+    },
+    "x-deleted": {
+      "kind": "normalized",
+      "normalized": {
+        "recoveryPoint": {
+          "id": "/subscriptions/<guid-1>/resourceGroups/<name-1>/providers/Microsoft.RecoveryServices/vaults/<name-2>/backupFabrics/Azure/protectionContainers/IaasVMContainer;iaasvmcontainerv2;<name-1>;<name-3>/protectedItems/VM;iaasvmcontainerv2;<name-1>;<name-3>/recoveryPoints/9100000000000103",
+          "createdAt": "2026-11-03T09:00:00.0000000Z",
+          "tier": "unavailable",
+          "consistency": "crash",
+          "source": "azure-backup"
+        },
+        "createdAtUtc": "2026-11-03T09:00:00.0000000Z",
+        "vaultId": "/subscriptions/<guid-1>/resourceGroups/<name-1>/providers/Microsoft.RecoveryServices/vaults/<name-2>",
+        "itemId": "/subscriptions/<guid-1>/resourceGroups/<name-1>/providers/Microsoft.RecoveryServices/vaults/<name-2>/backupFabrics/Azure/protectionContainers/IaasVMContainer;iaasvmcontainerv2;<name-1>;<name-3>/protectedItems/VM;iaasvmcontainerv2;<name-1>;<name-3>",
+        "family": "RecoveryServices",
+        "kind": "vm",
+        "tiers": [
+          { "type": "InstantRP", "status": "Deleted" },
+          { "type": "HardenedRP", "status": "Deleted" }
+        ]
+      }
+    },
+    "x-unknown": {
+      "kind": "normalized",
+      "normalized": {
+        "recoveryPoint": {
+          "id": "/subscriptions/<guid-1>/resourceGroups/<name-1>/providers/Microsoft.RecoveryServices/vaults/<name-2>/backupFabrics/Azure/protectionContainers/IaasVMContainer;iaasvmcontainerv2;<name-1>;<name-3>/protectedItems/VM;iaasvmcontainerv2;<name-1>;<name-3>/recoveryPoints/9100000000000102",
+          "createdAt": "2026-11-02T09:00:00.0000000Z",
+          "tier": "unknown",
+          "tierNative": "ColdRP",
+          "consistency": "crash",
+          "source": "azure-backup"
+        },
+        "createdAtUtc": "2026-11-02T09:00:00.0000000Z",
+        "vaultId": "/subscriptions/<guid-1>/resourceGroups/<name-1>/providers/Microsoft.RecoveryServices/vaults/<name-2>",
+        "itemId": "/subscriptions/<guid-1>/resourceGroups/<name-1>/providers/Microsoft.RecoveryServices/vaults/<name-2>/backupFabrics/Azure/protectionContainers/IaasVMContainer;iaasvmcontainerv2;<name-1>;<name-3>/protectedItems/VM;iaasvmcontainerv2;<name-1>;<name-3>",
+        "family": "RecoveryServices",
+        "kind": "vm",
+        "tiers": [
+          { "type": "ColdRP", "status": "Valid" }
+        ]
+      }
+    },
+    "x-notiers": {
+      "kind": "normalized",
+      "normalized": {
+        "recoveryPoint": {
+          "id": "/subscriptions/<guid-1>/resourceGroups/<name-1>/providers/Microsoft.RecoveryServices/vaults/<name-2>/backupFabrics/Azure/protectionContainers/IaasVMContainer;iaasvmcontainerv2;<name-1>;<name-3>/protectedItems/VM;iaasvmcontainerv2;<name-1>;<name-3>/recoveryPoints/9100000000000101",
+          "createdAt": "2026-11-01T09:00:00.0000000Z",
+          "tier": "unknown",
+          "consistency": "crash",
+          "source": "azure-backup"
+        },
+        "createdAtUtc": "2026-11-01T09:00:00.0000000Z",
+        "vaultId": "/subscriptions/<guid-1>/resourceGroups/<name-1>/providers/Microsoft.RecoveryServices/vaults/<name-2>",
+        "itemId": "/subscriptions/<guid-1>/resourceGroups/<name-1>/providers/Microsoft.RecoveryServices/vaults/<name-2>/backupFabrics/Azure/protectionContainers/IaasVMContainer;iaasvmcontainerv2;<name-1>;<name-3>/protectedItems/VM;iaasvmcontainerv2;<name-1>;<name-3>",
+        "family": "RecoveryServices",
+        "kind": "vm",
+        "tiers": []
+      }
+    }
+  }
+}

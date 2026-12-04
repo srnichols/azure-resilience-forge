@@ -1,0 +1,24 @@
+{
+  "fixture": {
+    "grade": "synthetic",
+    "basis": "Learn, Protected Items - Get: Azure File Share workload-specific backup item with containerName, friendlyName (the file share), lastBackupStatus, policyId, protectionState, sourceResourceId and workloadType",
+    "unverified": "whether sourceResourceId of an Azure Files item is the storage account or the share (the provider takes either, as an id that starts with the account id), the words of workloadType and protectionState"
+  },
+  "body": {
+    "id": "/subscriptions/00000000-0000-0000-0000-000000000003/resourceGroups/rg-bkp-vault/providers/Microsoft.RecoveryServices/vaults/rsv-files-01/backupFabrics/Azure/protectionContainers/storagecontainer;Storage;rg-source;stsrc01/protectedItems/azurefileshare;shareitem01",
+    "name": "azurefileshare;shareitem01",
+    "type": "Microsoft.RecoveryServices/vaults/backupFabrics/protectionContainers/protectedItems",
+    "properties": {
+      "protectedItemType": "AzureFileShareProtectedItem",
+      "backupManagementType": "AzureStorage",
+      "workloadType": "AzureFileShare",
+      "containerName": "storagecontainer;Storage;rg-source;stsrc01",
+      "friendlyName": "share-src-01",
+      "sourceResourceId": "/subscriptions/00000000-0000-0000-0000-000000000003/resourceGroups/rg-source/providers/Microsoft.Storage/storageAccounts/stsrc01",
+      "policyId": "/subscriptions/00000000-0000-0000-0000-000000000003/resourceGroups/rg-bkp-vault/providers/Microsoft.RecoveryServices/vaults/rsv-files-01/backupPolicies/pol-files",
+      "protectionState": "Protected",
+      "lastBackupStatus": "Healthy",
+      "lastBackupTime": "2026-11-09T20:00:00Z"
+    }
+  }
+}

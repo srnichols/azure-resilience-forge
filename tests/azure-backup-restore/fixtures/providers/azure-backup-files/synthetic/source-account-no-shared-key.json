@@ -1,0 +1,22 @@
+{
+  "fixture": {
+    "grade": "synthetic",
+    "basis": "source-account.json with properties.allowSharedKeyAccess false (the setting that a vault-tier restore cannot work with)",
+    "unverified": "that a vault-tier restore of Azure Files needs shared-key access on the source account: it is assumed here and Learn was not read for it"
+  },
+  "body": {
+    "id": "/subscriptions/00000000-0000-0000-0000-000000000003/resourceGroups/rg-source/providers/Microsoft.Storage/storageAccounts/stsrc01",
+    "name": "stsrc01",
+    "type": "Microsoft.Storage/storageAccounts",
+    "location": "eastus",
+    "kind": "StorageV2",
+    "sku": { "name": "Standard_LRS" },
+    "properties": {
+      "provisioningState": "Succeeded",
+      "allowSharedKeyAccess": false,
+      "minimumTlsVersion": "TLS1_2",
+      "supportsHttpsTrafficOnly": true,
+      "publicNetworkAccess": "Enabled"
+    }
+  }
+}

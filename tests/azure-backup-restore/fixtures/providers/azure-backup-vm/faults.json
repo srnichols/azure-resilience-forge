@@ -1,0 +1,10 @@
+{
+  "provenance": {
+    "grade": "synthetic",
+    "basis": "the faults of the Azure Backup VM restore in the generic suite: a read of the twin group that answers 404, a PATCH of the tags of the restored OS disk that fails (once), and a refused delete of a restored disk (the cases of the failure scenarios of tests/unit/azure-backup-restore/AzureBackupVm.Tests.ps1 and the faults of the post-restore reference fixture of the suite)",
+    "unverified": "the answers of the real services to these failures: a fault is a method, a pattern of the url, a status and optionally a code, a number of times and afterEffect"
+  },
+  "group-missing": { "method": "GET", "pattern": "/resourceGroups/rg-twin/providers/Microsoft\\.Resources/tags/default\\?api-version=", "status": 404, "code": "ResourceGroupNotFound" },
+  "tag-write-fails": { "method": "PATCH", "pattern": "/disks/vm-source-01_osdisk_1_a1b2c3\\?api-version=", "status": 500, "code": "InternalServerError", "times": 1 },
+  "disk-delete-refused": { "method": "DELETE", "pattern": "/disks/vm-source-01_[a-z0-9_]+\\?api-version=", "status": 403, "code": "AuthorizationFailed" }
+}

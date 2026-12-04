@@ -1,0 +1,137 @@
+{
+  "provenance": {
+    "grade": "synthetic",
+    "basis": "Built by hand from the documented shape of the service; every value is made up.",
+    "unverified": "everything about a Blob backup: no Backup vault and no Blob backup instance were available to read (documented only); that the vault answers an identity member; that the restore POST answers the name of the job in jobId; and the custom role, which exists in no subscription. {{now}} is the instant of the fake service at the moment of the read"
+  },
+  "responses": [
+    {
+      "method": "GET",
+      "pattern": "/backupVaults/bv-example\\?api-version=",
+      "body": {
+        "id": "/subscriptions/<subscription>/resourceGroups/rg-bv-example/providers/Microsoft.DataProtection/backupVaults/bv-example",
+        "name": "bv-example",
+        "type": "Microsoft.DataProtection/backupVaults",
+        "location": "westus",
+        "identity": { "type": "SystemAssigned", "principalId": "<principal>", "tenantId": "<tenant>" },
+        "properties": { "provisioningState": "Succeeded" }
+      }
+    },
+    {
+      "method": "GET",
+      "pattern": "/backupInstances/bi-example\\?api-version=",
+      "body": {
+        "id": "/subscriptions/<subscription>/resourceGroups/rg-bv-example/providers/Microsoft.DataProtection/backupVaults/bv-example/backupInstances/bi-example",
+        "name": "bi-example",
+        "type": "Microsoft.DataProtection/backupVaults/backupInstances",
+        "properties": {
+          "friendlyName": "bi-example",
+          "dataSourceInfo": {
+            "objectType": "Datasource",
+            "resourceID": "/subscriptions/<subscription>/resourceGroups/rg-src-example/providers/Microsoft.Storage/storageAccounts/stsrcexample",
+            "resourceName": "stsrcexample",
+            "resourceType": "Microsoft.Storage/storageAccounts"
+          },
+          "currentProtectionState": "ProtectionConfigured",
+          "policyInfo": {
+            "policyId": "/subscriptions/<subscription>/resourceGroups/rg-bv-example/providers/Microsoft.DataProtection/backupVaults/bv-example/backupPolicies/pol-example"
+          }
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "pattern": "/backupInstances/bi-example/recoveryPoints/rp0001\\?api-version=",
+      "body": {
+        "id": "/subscriptions/<subscription>/resourceGroups/rg-bv-example/providers/Microsoft.DataProtection/backupVaults/bv-example/backupInstances/bi-example/recoveryPoints/rp0001",
+        "name": "rp0001",
+        "type": "Microsoft.DataProtection/backupVaults/backupInstances/recoveryPoints",
+        "properties": {
+          "objectType": "AzureBackupDiscreteRecoveryPoint",
+          "recoveryPointId": "rp0001",
+          "recoveryPointTime": "2026-11-09T18:30:00.0000000Z",
+          "recoveryPointType": "Discrete",
+          "recoveryPointDataStoresDetails": [
+            {
+              "id": "ds-vault-0001",
+              "type": "VaultStore",
+              "state": "COMMITTED",
+              "creationTime": "2026-11-09T18:30:00.0000000Z",
+              "expiryTime": "2026-12-09T18:30:00.0000000Z",
+              "visible": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "pattern": "/providers/Microsoft\\.Authorization/permissions\\?api-version=",
+      "body": { "value": [ { "actions": [ "*" ], "dataActions": [], "notActions": [], "notDataActions": [] } ] }
+    },
+    {
+      "method": "GET",
+      "pattern": "/resourceGroups/rg-twin/providers/Microsoft\\.Authorization/roleDefinitions\\?api-version=",
+      "body": {
+        "value": [
+          {
+            "id": "/subscriptions/<subscription>/providers/Microsoft.Authorization/roleDefinitions/<role-definition>",
+            "name": "<role-definition>",
+            "type": "Microsoft.Authorization/roleDefinitions",
+            "properties": {
+              "roleName": "Forge Backup Blob Restore Target",
+              "type": "CustomRole",
+              "description": "Lets the system-assigned identity of a Backup vault restore Blob backups into a storage account that one run of Forge created.",
+              "assignableScopes": [ "/subscriptions/<subscription>" ],
+              "permissions": [
+                {
+                  "actions": [
+                    "Microsoft.Authorization/locks/read",
+                    "Microsoft.Features/features/read",
+                    "Microsoft.Features/providers/features/read",
+                    "Microsoft.Resources/subscriptions/resourceGroups/read",
+                    "Microsoft.Storage/operations/read",
+                    "Microsoft.Storage/storageAccounts/objectReplicationPolicies/delete",
+                    "Microsoft.Storage/storageAccounts/objectReplicationPolicies/read",
+                    "Microsoft.Storage/storageAccounts/objectReplicationPolicies/write",
+                    "Microsoft.Storage/storageAccounts/objectReplicationPolicies/restorePointMarkers/write",
+                    "Microsoft.Storage/storageAccounts/blobServices/containers/read",
+                    "Microsoft.Storage/storageAccounts/blobServices/containers/write",
+                    "Microsoft.Storage/storageAccounts/blobServices/read",
+                    "Microsoft.Storage/storageAccounts/blobServices/write",
+                    "Microsoft.Storage/storageAccounts/read",
+                    "Microsoft.Storage/storageAccounts/restoreBlobRanges/action"
+                  ],
+                  "notActions": [],
+                  "dataActions": [],
+                  "notDataActions": []
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "method": "POST",
+      "pattern": "/backupInstances/bi-example/validateRestore\\?api-version=",
+      "body": null
+    },
+    {
+      "method": "GET",
+      "pattern": "/backupVaults/bv-example/jobs/job0001\\?api-version=",
+      "body": {
+        "id": "/subscriptions/<subscription>/resourceGroups/rg-bv-example/providers/Microsoft.DataProtection/backupVaults/bv-example/jobs/job0001",
+        "name": "job0001",
+        "type": "Microsoft.DataProtection/backupVaults/jobs",
+        "properties": {
+          "operation": "Restore",
+          "operationCategory": "Restore",
+          "status": "Completed",
+          "startTime": "{{now}}",
+          "endTime": "{{now+1s}}"
+        }
+      }
+    }
+  ]
+}

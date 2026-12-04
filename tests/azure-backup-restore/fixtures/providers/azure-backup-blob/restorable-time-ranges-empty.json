@@ -1,0 +1,10 @@
+{
+  "source": "synthetic",
+  "basis": "Built by hand: the answer of the restorable-time-ranges POST when the instance has no operational range (the same members as restorable-time-ranges.json with an empty array). Whether the service answers an empty array for an instance that has no operational backup is not documented: documented only.",
+  "body": {
+    "properties": {
+      "objectType": "AzureBackupFindRestorableTimeRangesResponse",
+      "restorableTimeRanges": []
+    }
+  }
+}

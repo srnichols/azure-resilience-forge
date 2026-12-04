@@ -1,0 +1,22 @@
+{
+  "source": "synthetic",
+  "basis": "Built by hand from the Learn page Backup Instances - List: a backup instance has properties.dataSourceInfo, whose resourceID is the source storage account's full ARM id, and properties.policyInfo. No Blob instance was available to read, so no member here was observed; the datasourceType text is not in the quote and is left out. Documented only.",
+  "body": {
+    "id": "/subscriptions/00000000-0000-0000-0000-000000000003/resourceGroups/rg-bv-example/providers/Microsoft.DataProtection/backupVaults/bv-example/backupInstances/bi-example",
+    "name": "bi-example",
+    "type": "Microsoft.DataProtection/backupVaults/backupInstances",
+    "properties": {
+      "friendlyName": "bi-example",
+      "dataSourceInfo": {
+        "objectType": "Datasource",
+        "resourceID": "/subscriptions/00000000-0000-0000-0000-000000000003/resourceGroups/rg-src-example/providers/Microsoft.Storage/storageAccounts/stsrcexample",
+        "resourceName": "stsrcexample",
+        "resourceType": "Microsoft.Storage/storageAccounts"
+      },
+      "currentProtectionState": "ProtectionConfigured",
+      "policyInfo": {
+        "policyId": "/subscriptions/00000000-0000-0000-0000-000000000003/resourceGroups/rg-bv-example/providers/Microsoft.DataProtection/backupVaults/bv-example/backupPolicies/pol-example"
+      }
+    }
+  }
+}

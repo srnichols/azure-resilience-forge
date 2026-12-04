@@ -1,0 +1,32 @@
+{
+  "source": "synthetic",
+  "basis": "Built by hand from the Learn page Backup Instances - List: the list has value (the instances) and nextLink (the uri of the next page). It holds two instances, so that the provider must pick the one whose dataSourceInfo.resourceID is the source storage account and ignore the other. Documented only.",
+  "body": {
+    "value": [
+      {
+        "id": "/subscriptions/00000000-0000-0000-0000-000000000003/resourceGroups/rg-bv-example/providers/Microsoft.DataProtection/backupVaults/bv-example/backupInstances/bi-other",
+        "name": "bi-other",
+        "type": "Microsoft.DataProtection/backupVaults/backupInstances",
+        "properties": {
+          "dataSourceInfo": {
+            "objectType": "Datasource",
+            "resourceID": "/subscriptions/00000000-0000-0000-0000-000000000003/resourceGroups/rg-src-example/providers/Microsoft.Storage/storageAccounts/stother",
+            "resourceType": "Microsoft.Storage/storageAccounts"
+          }
+        }
+      },
+      {
+        "id": "/subscriptions/00000000-0000-0000-0000-000000000003/resourceGroups/rg-bv-example/providers/Microsoft.DataProtection/backupVaults/bv-example/backupInstances/bi-example",
+        "name": "bi-example",
+        "type": "Microsoft.DataProtection/backupVaults/backupInstances",
+        "properties": {
+          "dataSourceInfo": {
+            "objectType": "Datasource",
+            "resourceID": "/subscriptions/00000000-0000-0000-0000-000000000003/resourceGroups/rg-src-example/providers/Microsoft.Storage/storageAccounts/stsrcexample",
+            "resourceType": "Microsoft.Storage/storageAccounts"
+          }
+        }
+      }
+    ]
+  }
+}

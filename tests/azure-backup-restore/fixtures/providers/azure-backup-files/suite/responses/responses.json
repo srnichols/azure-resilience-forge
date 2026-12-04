@@ -1,0 +1,151 @@
+{
+  "provenance": {
+    "grade": "synthetic",
+    "basis": "the answers of the vault, the Azure Files item, the snapshot-tier recovery point and the restore jobs are the bodies of the synthetic fixtures recovery-services-vault.json, protected-item.json, recovery-point-snapshot.json, job-restore-completed.json and job-restore-in-progress.json under tests/azure-backup-restore/fixtures/providers/azure-backup-files/synthetic (the subscription id is the placeholder, and the times of the jobs are time tokens instead of the year 2099); the permissions answer is the allow-everything answer of the world of tests/unit/azure-backup-restore/AzureBackupFiles.Tests.ps1; the answer of the tags API of the twin group has the shape that FakeArm.ps1 gives for the tags API of a stored resource",
+    "unverified": "that an Azure Files item is protected in a vault of this shape and that the words of the jobs (operation, status, entityFriendlyName) are those of the service: no Azure Files item was available to read. {{now}} is the instant of the fake service at the moment of the read, so a restore job always started at or after the request of the provider"
+  },
+  "responses": [
+    {
+      "method": "GET",
+      "pattern": "/vaults/rsv-files-01\\?api-version=",
+      "body": {
+        "id": "/subscriptions/<subscription>/resourceGroups/rg-bkp-vault/providers/Microsoft.RecoveryServices/vaults/rsv-files-01",
+        "location": "eastus",
+        "name": "rsv-files-01",
+        "properties": {
+          "privateEndpointStateForBackup": "None",
+          "privateEndpointStateForSiteRecovery": "None",
+          "provisioningState": "Succeeded",
+          "publicNetworkAccess": "Enabled",
+          "redundancySettings": { "crossRegionRestore": "Disabled", "standardTierStorageRedundancy": "GeoRedundant" }
+        },
+        "sku": { "name": "RS0", "tier": "Standard" },
+        "tags": {},
+        "type": "Microsoft.RecoveryServices/vaults"
+      }
+    },
+    {
+      "method": "GET",
+      "pattern": "/protectedItems/azurefileshare;shareitem01\\?api-version=",
+      "body": {
+        "id": "/subscriptions/<subscription>/resourceGroups/rg-bkp-vault/providers/Microsoft.RecoveryServices/vaults/rsv-files-01/backupFabrics/Azure/protectionContainers/storagecontainer;Storage;rg-source;stsrc01/protectedItems/azurefileshare;shareitem01",
+        "name": "azurefileshare;shareitem01",
+        "type": "Microsoft.RecoveryServices/vaults/backupFabrics/protectionContainers/protectedItems",
+        "properties": {
+          "protectedItemType": "AzureFileShareProtectedItem",
+          "backupManagementType": "AzureStorage",
+          "workloadType": "AzureFileShare",
+          "containerName": "storagecontainer;Storage;rg-source;stsrc01",
+          "friendlyName": "share-src-01",
+          "sourceResourceId": "/subscriptions/<subscription>/resourceGroups/rg-source/providers/Microsoft.Storage/storageAccounts/stsrc01",
+          "policyId": "/subscriptions/<subscription>/resourceGroups/rg-bkp-vault/providers/Microsoft.RecoveryServices/vaults/rsv-files-01/backupPolicies/pol-files",
+          "protectionState": "Protected",
+          "lastBackupStatus": "Healthy",
+          "lastBackupTime": "2026-11-09T20:00:00Z"
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "pattern": "/recoveryPoints/rp-f0001\\?api-version=",
+      "body": {
+        "id": "/subscriptions/<subscription>/resourceGroups/rg-bkp-vault/providers/Microsoft.RecoveryServices/vaults/rsv-files-01/backupFabrics/Azure/protectionContainers/storagecontainer;Storage;rg-source;stsrc01/protectedItems/azurefileshare;shareitem01/recoveryPoints/rp-f0001",
+        "name": "rp-f0001",
+        "type": "Microsoft.RecoveryServices/vaults/backupFabrics/protectionContainers/protectedItems/recoveryPoints",
+        "properties": {
+          "objectType": "AzureFileShareRecoveryPoint",
+          "recoveryPointType": "FileSystemConsistent",
+          "recoveryPointTime": "2026-11-09T20:00:00Z",
+          "recoveryPointSizeInGB": 12,
+          "recoveryPointTierDetails": [ { "type": "InstantRP", "status": "Valid" } ],
+          "recoveryPointProperties": { "ruleName": "daily", "isSoftDeleted": false }
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "pattern": "/resourceGroups/rg-twin/providers/Microsoft\\.Resources/tags/default\\?api-version=",
+      "body": {
+        "id": "/subscriptions/<subscription>/resourceGroups/rg-twin/providers/Microsoft.Resources/tags/default",
+        "name": "default",
+        "type": "Microsoft.Resources/tags",
+        "properties": { "tags": {} }
+      }
+    },
+    {
+      "method": "GET",
+      "pattern": "/providers/Microsoft\\.Authorization/permissions\\?api-version=",
+      "body": { "value": [ { "actions": [ "*" ], "notActions": [], "dataActions": [], "notDataActions": [] } ] }
+    },
+    {
+      "method": "GET",
+      "pattern": "/backupJobs\\?api-version=",
+      "when": { "restore": "started" },
+      "body": {
+        "value": [
+          {
+            "id": "/subscriptions/<subscription>/resourceGroups/rg-bkp-vault/providers/Microsoft.RecoveryServices/vaults/rsv-files-01/backupJobs/job-f0001",
+            "name": "job-f0001",
+            "type": "Microsoft.RecoveryServices/vaults/backupJobs",
+            "properties": {
+              "jobType": "AzureStorageJob",
+              "activityId": "act-f0001",
+              "backupManagementType": "AzureStorage",
+              "entityFriendlyName": "share-src-01",
+              "storageAccountName": "stsrc01",
+              "operation": "Restore",
+              "status": "InProgress",
+              "startTime": "{{now}}",
+              "errorDetails": []
+            }
+          }
+        ]
+      }
+    },
+    {
+      "method": "GET",
+      "pattern": "/backupJobs\\?api-version=",
+      "body": { "value": [] }
+    },
+    {
+      "method": "GET",
+      "pattern": "/backupJobs/job-f0001\\?api-version=",
+      "bodies": [
+        {
+          "id": "/subscriptions/<subscription>/resourceGroups/rg-bkp-vault/providers/Microsoft.RecoveryServices/vaults/rsv-files-01/backupJobs/job-f0001",
+          "name": "job-f0001",
+          "type": "Microsoft.RecoveryServices/vaults/backupJobs",
+          "properties": {
+            "jobType": "AzureStorageJob",
+            "activityId": "act-f0001",
+            "backupManagementType": "AzureStorage",
+            "entityFriendlyName": "share-src-01",
+            "storageAccountName": "stsrc01",
+            "operation": "Restore",
+            "status": "InProgress",
+            "startTime": "{{now}}",
+            "errorDetails": []
+          }
+        },
+        {
+          "id": "/subscriptions/<subscription>/resourceGroups/rg-bkp-vault/providers/Microsoft.RecoveryServices/vaults/rsv-files-01/backupJobs/job-f0001",
+          "name": "job-f0001",
+          "type": "Microsoft.RecoveryServices/vaults/backupJobs",
+          "properties": {
+            "jobType": "AzureStorageJob",
+            "activityId": "act-f0001",
+            "backupManagementType": "AzureStorage",
+            "entityFriendlyName": "share-src-01",
+            "storageAccountName": "stsrc01",
+            "operation": "Restore",
+            "status": "Completed",
+            "startTime": "{{now}}",
+            "endTime": "{{now+1s}}",
+            "duration": "00:00:01",
+            "errorDetails": []
+          }
+        }
+      ]
+    }
+  ]
+}

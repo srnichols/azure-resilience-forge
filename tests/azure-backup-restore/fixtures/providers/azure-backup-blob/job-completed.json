@@ -1,0 +1,16 @@
+{
+  "source": "synthetic",
+  "basis": "Built by hand from the Learn page Jobs - Get of Data Protection: a job has properties with operation, operationCategory, status (an example list, not a closed enumeration), startTime and endTime (UTC) and errorDetails. The status word Completed and the operation word Restore are examples of the quote. Documented only.",
+  "body": {
+    "id": "/subscriptions/00000000-0000-0000-0000-000000000003/resourceGroups/rg-bv-example/providers/Microsoft.DataProtection/backupVaults/bv-example/jobs/job0001",
+    "name": "job0001",
+    "type": "Microsoft.DataProtection/backupVaults/jobs",
+    "properties": {
+      "operation": "Restore",
+      "operationCategory": "Restore",
+      "status": "Completed",
+      "startTime": "2026-11-10T20:01:00.0000000Z",
+      "endTime": "2026-11-10T20:09:30.0000000Z"
+    }
+  }
+}

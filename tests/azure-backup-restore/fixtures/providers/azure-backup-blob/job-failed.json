@@ -1,0 +1,22 @@
+{
+  "source": "synthetic",
+  "basis": "Built by hand: a Data Protection restore job that ended Failed, with the error detail of the Learn quote (errorDetails holds an error object with a code and a message; only the code is read and the message never is). The error code word is made up. Documented only.",
+  "body": {
+    "id": "/subscriptions/00000000-0000-0000-0000-000000000003/resourceGroups/rg-bv-example/providers/Microsoft.DataProtection/backupVaults/bv-example/jobs/job0001",
+    "name": "job0001",
+    "type": "Microsoft.DataProtection/backupVaults/jobs",
+    "properties": {
+      "operation": "Restore",
+      "operationCategory": "Restore",
+      "status": "Failed",
+      "startTime": "2026-11-10T20:01:00.0000000Z",
+      "endTime": "2026-11-10T20:03:00.0000000Z",
+      "errorDetails": [
+        {
+          "code": "UserErrorExampleCode",
+          "message": "a message that the provider must never copy"
+        }
+      ]
+    }
+  }
+}

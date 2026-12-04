@@ -1,0 +1,71 @@
+{
+  "provenance": {
+    "grade": "synthetic",
+    "basis": "Built by hand from the documented shape of the service; every value is made up.",
+    "unverified": "everything about the service: no Backup vault and no Blob backup instance were available to read, so no call of this provider was ever seen against the service; that the restore POST answers the name of the job in jobId (the wrapper reads a body only); that the vault answers an identity member; and the custom role, which exists in no subscription",
+    "template": "the placeholders in angle brackets (subscription, principal, tenant, role-definition) are filled by Expand-SuiteFixture, so that a committed file holds no GUID, URL or host"
+  },
+  "provider": { "kind": "native" },
+  "model": {
+    "cascadeDelete": true,
+    "provisioningState": "Succeeded",
+    "readOnlyPost": [ "/validateRestore\\?" ],
+    "state": { "restore": "idle" },
+    "posts": [
+      {
+        "name": "restore",
+        "pattern": "/backupInstances/bi-example/restore\\?",
+        "sourceTrigger": true,
+        "maxPerCall": 1,
+        "set": { "restore": "started" },
+        "answer": { "objectType": "OperationJobExtendedInfo", "jobId": "job0001" }
+      }
+    ]
+  },
+  "context": {
+    "runId": "dr-20261110-8c9daebf",
+    "subscriptionId": "<subscription>",
+    "region": "westus",
+    "sourceCellRg": "rg-bcdr-cell-k1",
+    "twinRg": "rg-twin",
+    "artifactsFolder": true,
+    "extension": { "TtlMinutes": 480 }
+  },
+  "manifest": {
+    "spec": {
+      "restore": {
+        "options": {
+          "vaultId": "/subscriptions/<subscription>/resourceGroups/rg-bv-example/providers/Microsoft.DataProtection/backupVaults/bv-example",
+          "sourceStorageAccountId": "/subscriptions/<subscription>/resourceGroups/rg-src-example/providers/Microsoft.Storage/storageAccounts/stsrcexample",
+          "containers": [ "container-one", "container-two" ],
+          "recoveryPoint": {
+            "id": "/subscriptions/<subscription>/resourceGroups/rg-bv-example/providers/Microsoft.DataProtection/backupVaults/bv-example/backupInstances/bi-example/recoveryPoints/rp0001"
+          }
+        }
+      }
+    }
+  },
+  "sourceScopes": [ "rg-bcdr-cell-k1", "rg-src-example", "rg-bv-example" ],
+  "sourceResources": [
+    "/subscriptions/<subscription>/resourceGroups/rg-src-example/providers/Microsoft.Storage/storageAccounts/stsrcexample"
+  ],
+  "expected": {
+    "sourceVaultId": "/subscriptions/<subscription>/resourceGroups/rg-bv-example/providers/Microsoft.DataProtection/backupVaults/bv-example",
+    "untaggable": [
+      {
+        "pattern": "/providers/Microsoft\\.Authorization/roleAssignments/[^/]+\\z",
+        "reason": "a role assignment carries no tag; its description (drillId= followed by the run id) proves it, and the role helper of the stage-module framework writes that description"
+      }
+    ],
+    "idempotence": "left-behind",
+    "idempotenceReason": "the role helper of the stage-module framework names each role assignment with a new GUID for every call and revokes it before it returns, so the paths of the PUTs of a second call differ from those of the first by design; what a second call leaves behind is what the first left"
+  },
+  "scenarios": [
+    { "name": "completed restore of two containers", "kind": "completed" },
+    { "name": "pre-flight unavailable: the permissions cannot be read", "kind": "unavailable", "faults": [ "permissions-refused" ] },
+    { "name": "the read of the job fails after the account was made", "kind": "throws-after-creating", "faults": [ "job-read-fails" ] },
+    { "name": "deadline passes after the account was made", "kind": "deadline-passes-after-creating", "deadlineAfterPut": "/storageAccounts/blb[a-z0-9]+\\?api-version=" },
+    { "name": "the answer of the account PUT is lost", "kind": "creation-call-times-out", "faults": [ "account-put-times-out" ] },
+    { "name": "the read of the job fails and the delete of the account is refused", "kind": "delete-refused", "faults": [ "job-read-fails", "account-delete-refused" ] }
+  ]
+}

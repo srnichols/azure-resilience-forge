@@ -1,0 +1,8 @@
+{
+  "source": "synthetic",
+  "basis": "Built by hand. The answer of the restore POST of a Backup instance is read as the body only (Invoke-ScanAzRest returns no header): this reading is that the body carries the name of the restore job in jobId, which no recorded answer shows (Learn gives a Data Protection job no member that holds a job id: the id is the resource name). Documented only.",
+  "body": {
+    "objectType": "OperationJobExtendedInfo",
+    "jobId": "job0001"
+  }
+}
