@@ -1,0 +1,150 @@
+{
+  "source": "synthetic",
+  "basedOn": "A recovery point list answers {value[{name, type, properties}]} and each point carries objectType, isSourceVMEncrypted, isManagedVirtualMachine, recoveryPointTierDetails[{status, type}], recoveryPointTime and recoveryPointType; the tier words are those of src/manifests/catalog/stage-modules/README.md (InstantRP is the snapshot tier, HardenedRP and ArchivedRP are the vault tier). No protected item was available to read, so every list here is made up; the times are fixed so that the newest point is the same in every run; the nextLink of a continued list is a made-up token and not a URL (the module only needs to see that a continuation exists, and it cannot follow one). Only the lists whose name starts with managed or unmanaged carry isManagedVirtualMachine, as an observed list does (true on every point of a VM on managed disks); the older lists leave the member out, which is the case of a point that does not state it. No point of a VM on unmanaged disks was read, so a false value is made up (unverified: that false is what the service writes for a legacy point of such a VM).",
+  "lists": {
+    "vault-and-snapshot": {
+      "value": [
+        { "name": "1100000000000003", "properties": { "objectType": "IaasVMRecoveryPoint", "isSourceVMEncrypted": false, "recoveryPointTierDetails": [ { "status": "Valid", "type": "InstantRP" }, { "status": "Valid", "type": "HardenedRP" } ], "recoveryPointTime": "2026-11-09T14:00:00.0000000Z", "recoveryPointType": "CrashConsistent" }, "type": "Microsoft.RecoveryServices/vaults/backupFabrics/protectionContainers/protectedItems/recoveryPoints" },
+        { "name": "1100000000000002", "properties": { "objectType": "IaasVMRecoveryPoint", "isSourceVMEncrypted": false, "recoveryPointTierDetails": [ { "status": "Valid", "type": "InstantRP" } ], "recoveryPointTime": "2026-11-08T14:00:00.0000000Z", "recoveryPointType": "CrashConsistent" }, "type": "Microsoft.RecoveryServices/vaults/backupFabrics/protectionContainers/protectedItems/recoveryPoints" }
+      ]
+    },
+    "snapshot-only": {
+      "value": [
+        { "name": "1100000000000013", "properties": { "objectType": "IaasVMRecoveryPoint", "isSourceVMEncrypted": false, "recoveryPointTierDetails": [ { "status": "Valid", "type": "InstantRP" } ], "recoveryPointTime": "2026-11-09T14:00:00.0000000Z", "recoveryPointType": "CrashConsistent" }, "type": "Microsoft.RecoveryServices/vaults/backupFabrics/protectionContainers/protectedItems/recoveryPoints" },
+        { "name": "1100000000000012", "properties": { "objectType": "IaasVMRecoveryPoint", "isSourceVMEncrypted": false, "recoveryPointTierDetails": [ { "status": "Valid", "type": "InstantRP" } ], "recoveryPointTime": "2026-11-08T14:00:00.0000000Z", "recoveryPointType": "CrashConsistent" }, "type": "Microsoft.RecoveryServices/vaults/backupFabrics/protectionContainers/protectedItems/recoveryPoints" }
+      ]
+    },
+    "vault-only": {
+      "value": [
+        { "name": "1100000000000023", "properties": { "objectType": "IaasVMRecoveryPoint", "isSourceVMEncrypted": false, "recoveryPointTierDetails": [ { "status": "Valid", "type": "HardenedRP" } ], "recoveryPointTime": "2026-11-09T14:00:00.0000000Z", "recoveryPointType": "AppConsistent" }, "type": "Microsoft.RecoveryServices/vaults/backupFabrics/protectionContainers/protectedItems/recoveryPoints" }
+      ]
+    },
+    "archive-only": {
+      "value": [
+        { "name": "1100000000000033", "properties": { "objectType": "IaasVMRecoveryPoint", "isSourceVMEncrypted": false, "recoveryPointTierDetails": [ { "status": "Valid", "type": "ArchivedRP" } ], "recoveryPointTime": "2026-11-09T14:00:00.0000000Z", "recoveryPointType": "CrashConsistent" }, "type": "Microsoft.RecoveryServices/vaults/backupFabrics/protectionContainers/protectedItems/recoveryPoints" }
+      ]
+    },
+    "none": { "value": [] },
+    "hardened-not-valid": {
+      "value": [
+        { "name": "1100000000000043", "properties": { "objectType": "IaasVMRecoveryPoint", "isSourceVMEncrypted": false, "recoveryPointTierDetails": [ { "status": "Valid", "type": "InstantRP" }, { "status": "Disabled", "type": "HardenedRP" } ], "recoveryPointTime": "2026-11-09T14:00:00.0000000Z", "recoveryPointType": "CrashConsistent" }, "type": "Microsoft.RecoveryServices/vaults/backupFabrics/protectionContainers/protectedItems/recoveryPoints" }
+      ]
+    },
+    "encrypted-vault": {
+      "value": [
+        { "name": "1100000000000053", "properties": { "objectType": "IaasVMRecoveryPoint", "isSourceVMEncrypted": true, "recoveryPointTierDetails": [ { "status": "Valid", "type": "InstantRP" }, { "status": "Valid", "type": "HardenedRP" } ], "recoveryPointTime": "2026-11-09T14:00:00.0000000Z", "recoveryPointType": "CrashConsistent" }, "type": "Microsoft.RecoveryServices/vaults/backupFabrics/protectionContainers/protectedItems/recoveryPoints" }
+      ]
+    },
+    "encrypted-newest": {
+      "value": [
+        { "name": "1100000000000062", "properties": { "objectType": "IaasVMRecoveryPoint", "isSourceVMEncrypted": false, "recoveryPointTierDetails": [ { "status": "Valid", "type": "HardenedRP" } ], "recoveryPointTime": "2026-11-01T14:00:00.0000000Z", "recoveryPointType": "CrashConsistent" }, "type": "Microsoft.RecoveryServices/vaults/backupFabrics/protectionContainers/protectedItems/recoveryPoints" },
+        { "name": "1100000000000063", "properties": { "objectType": "IaasVMRecoveryPoint", "isSourceVMEncrypted": true, "recoveryPointTierDetails": [ { "status": "Valid", "type": "HardenedRP" } ], "recoveryPointTime": "2026-11-09T14:00:00.0000000Z", "recoveryPointType": "CrashConsistent" }, "type": "Microsoft.RecoveryServices/vaults/backupFabrics/protectionContainers/protectedItems/recoveryPoints" }
+      ]
+    },
+    "encrypted-oldest": {
+      "value": [
+        { "name": "1100000000000072", "properties": { "objectType": "IaasVMRecoveryPoint", "isSourceVMEncrypted": true, "recoveryPointTierDetails": [ { "status": "Valid", "type": "HardenedRP" } ], "recoveryPointTime": "2026-11-01T14:00:00.0000000Z", "recoveryPointType": "CrashConsistent" }, "type": "Microsoft.RecoveryServices/vaults/backupFabrics/protectionContainers/protectedItems/recoveryPoints" },
+        { "name": "1100000000000073", "properties": { "objectType": "IaasVMRecoveryPoint", "isSourceVMEncrypted": false, "recoveryPointTierDetails": [ { "status": "Valid", "type": "HardenedRP" } ], "recoveryPointTime": "2026-11-09T14:00:00.0000000Z", "recoveryPointType": "CrashConsistent" }, "type": "Microsoft.RecoveryServices/vaults/backupFabrics/protectionContainers/protectedItems/recoveryPoints" }
+      ]
+    },
+    "continued-snapshot": {
+      "value": [
+        { "name": "1100000000000083", "properties": { "objectType": "IaasVMRecoveryPoint", "isSourceVMEncrypted": false, "recoveryPointTierDetails": [ { "status": "Valid", "type": "InstantRP" } ], "recoveryPointTime": "2026-11-09T14:00:00.0000000Z", "recoveryPointType": "CrashConsistent" }, "type": "Microsoft.RecoveryServices/vaults/backupFabrics/protectionContainers/protectedItems/recoveryPoints" }
+      ],
+      "nextLink": "continuation-token-of-the-service"
+    },
+    "continued-vault": {
+      "value": [
+        { "name": "1100000000000093", "properties": { "objectType": "IaasVMRecoveryPoint", "isSourceVMEncrypted": false, "recoveryPointTierDetails": [ { "status": "Valid", "type": "HardenedRP" } ], "recoveryPointTime": "2026-11-09T14:00:00.0000000Z", "recoveryPointType": "CrashConsistent" }, "type": "Microsoft.RecoveryServices/vaults/backupFabrics/protectionContainers/protectedItems/recoveryPoints" }
+      ],
+      "nextLink": "continuation-token-of-the-service"
+    },
+    "tier-unknown": {
+      "value": [
+        { "name": "1100000000000103", "properties": { "objectType": "IaasVMRecoveryPoint", "isSourceVMEncrypted": false, "recoveryPointTierDetails": [ { "status": "Valid", "type": "FutureTierRP" } ], "recoveryPointTime": "2026-11-09T14:00:00.0000000Z", "recoveryPointType": "CrashConsistent" }, "type": "Microsoft.RecoveryServices/vaults/backupFabrics/protectionContainers/protectedItems/recoveryPoints" }
+      ]
+    },
+    "tier-absent": {
+      "value": [
+        { "name": "1100000000000113", "properties": { "objectType": "IaasVMRecoveryPoint", "isSourceVMEncrypted": false, "recoveryPointTime": "2026-11-09T14:00:00.0000000Z", "recoveryPointType": "CrashConsistent" }, "type": "Microsoft.RecoveryServices/vaults/backupFabrics/protectionContainers/protectedItems/recoveryPoints" }
+      ]
+    },
+    "encryption-absent": {
+      "value": [
+        { "name": "1100000000000123", "properties": { "objectType": "IaasVMRecoveryPoint", "recoveryPointTierDetails": [ { "status": "Valid", "type": "HardenedRP" } ], "recoveryPointTime": "2026-11-09T14:00:00.0000000Z", "recoveryPointType": "CrashConsistent" }, "type": "Microsoft.RecoveryServices/vaults/backupFabrics/protectionContainers/protectedItems/recoveryPoints" }
+      ]
+    },
+    "encryption-text-true": {
+      "value": [
+        { "name": "1100000000000124", "properties": { "objectType": "IaasVMRecoveryPoint", "isSourceVMEncrypted": "true", "recoveryPointTierDetails": [ { "status": "Valid", "type": "HardenedRP" } ], "recoveryPointTime": "2026-11-09T14:00:00.0000000Z", "recoveryPointType": "CrashConsistent" }, "type": "Microsoft.RecoveryServices/vaults/backupFabrics/protectionContainers/protectedItems/recoveryPoints" }
+      ]
+    },
+    "encryption-text-false": {
+      "value": [
+        { "name": "1100000000000125", "properties": { "objectType": "IaasVMRecoveryPoint", "isSourceVMEncrypted": "false", "recoveryPointTierDetails": [ { "status": "Valid", "type": "HardenedRP" } ], "recoveryPointTime": "2026-11-09T14:00:00.0000000Z", "recoveryPointType": "CrashConsistent" }, "type": "Microsoft.RecoveryServices/vaults/backupFabrics/protectionContainers/protectedItems/recoveryPoints" }
+      ]
+    },
+    "encryption-number-one": {
+      "value": [
+        { "name": "1100000000000126", "properties": { "objectType": "IaasVMRecoveryPoint", "isSourceVMEncrypted": 1, "recoveryPointTierDetails": [ { "status": "Valid", "type": "HardenedRP" } ], "recoveryPointTime": "2026-11-09T14:00:00.0000000Z", "recoveryPointType": "CrashConsistent" }, "type": "Microsoft.RecoveryServices/vaults/backupFabrics/protectionContainers/protectedItems/recoveryPoints" }
+      ]
+    },
+    "encryption-number-zero": {
+      "value": [
+        { "name": "1100000000000127", "properties": { "objectType": "IaasVMRecoveryPoint", "isSourceVMEncrypted": 0, "recoveryPointTierDetails": [ { "status": "Valid", "type": "HardenedRP" } ], "recoveryPointTime": "2026-11-09T14:00:00.0000000Z", "recoveryPointType": "CrashConsistent" }, "type": "Microsoft.RecoveryServices/vaults/backupFabrics/protectionContainers/protectedItems/recoveryPoints" }
+      ]
+    },
+    "encryption-null": {
+      "value": [
+        { "name": "1100000000000128", "properties": { "objectType": "IaasVMRecoveryPoint", "isSourceVMEncrypted": null, "recoveryPointTierDetails": [ { "status": "Valid", "type": "HardenedRP" } ], "recoveryPointTime": "2026-11-09T14:00:00.0000000Z", "recoveryPointType": "CrashConsistent" }, "type": "Microsoft.RecoveryServices/vaults/backupFabrics/protectionContainers/protectedItems/recoveryPoints" }
+      ]
+    },
+    "managed-vault": {
+      "value": [
+        { "name": "1100000000000143", "properties": { "objectType": "IaasVMRecoveryPoint", "isSourceVMEncrypted": false, "isManagedVirtualMachine": true, "recoveryPointTierDetails": [ { "status": "Valid", "type": "HardenedRP" } ], "recoveryPointTime": "2026-11-09T14:00:00.0000000Z", "recoveryPointType": "CrashConsistent" }, "type": "Microsoft.RecoveryServices/vaults/backupFabrics/protectionContainers/protectedItems/recoveryPoints" }
+      ]
+    },
+    "unmanaged-vault": {
+      "value": [
+        { "name": "1100000000000153", "properties": { "objectType": "IaasVMRecoveryPoint", "isSourceVMEncrypted": false, "isManagedVirtualMachine": false, "recoveryPointTierDetails": [ { "status": "Valid", "type": "HardenedRP" } ], "recoveryPointTime": "2026-11-09T14:00:00.0000000Z", "recoveryPointType": "CrashConsistent" }, "type": "Microsoft.RecoveryServices/vaults/backupFabrics/protectionContainers/protectedItems/recoveryPoints" }
+      ]
+    },
+    "unmanaged-snapshot": {
+      "value": [
+        { "name": "1100000000000163", "properties": { "objectType": "IaasVMRecoveryPoint", "isSourceVMEncrypted": false, "isManagedVirtualMachine": false, "recoveryPointTierDetails": [ { "status": "Valid", "type": "InstantRP" } ], "recoveryPointTime": "2026-11-09T14:00:00.0000000Z", "recoveryPointType": "CrashConsistent" }, "type": "Microsoft.RecoveryServices/vaults/backupFabrics/protectionContainers/protectedItems/recoveryPoints" }
+      ]
+    },
+    "unmanaged-encrypted": {
+      "value": [
+        { "name": "1100000000000173", "properties": { "objectType": "IaasVMRecoveryPoint", "isSourceVMEncrypted": true, "isManagedVirtualMachine": false, "recoveryPointTierDetails": [ { "status": "Valid", "type": "HardenedRP" } ], "recoveryPointTime": "2026-11-09T14:00:00.0000000Z", "recoveryPointType": "CrashConsistent" }, "type": "Microsoft.RecoveryServices/vaults/backupFabrics/protectionContainers/protectedItems/recoveryPoints" }
+      ]
+    },
+    "unmanaged-newest": {
+      "value": [
+        { "name": "1100000000000182", "properties": { "objectType": "IaasVMRecoveryPoint", "isSourceVMEncrypted": false, "isManagedVirtualMachine": true, "recoveryPointTierDetails": [ { "status": "Valid", "type": "HardenedRP" } ], "recoveryPointTime": "2026-11-01T14:00:00.0000000Z", "recoveryPointType": "CrashConsistent" }, "type": "Microsoft.RecoveryServices/vaults/backupFabrics/protectionContainers/protectedItems/recoveryPoints" },
+        { "name": "1100000000000183", "properties": { "objectType": "IaasVMRecoveryPoint", "isSourceVMEncrypted": false, "isManagedVirtualMachine": false, "recoveryPointTierDetails": [ { "status": "Valid", "type": "HardenedRP" } ], "recoveryPointTime": "2026-11-09T14:00:00.0000000Z", "recoveryPointType": "CrashConsistent" }, "type": "Microsoft.RecoveryServices/vaults/backupFabrics/protectionContainers/protectedItems/recoveryPoints" }
+      ]
+    },
+    "unmanaged-oldest": {
+      "value": [
+        { "name": "1100000000000192", "properties": { "objectType": "IaasVMRecoveryPoint", "isSourceVMEncrypted": false, "isManagedVirtualMachine": false, "recoveryPointTierDetails": [ { "status": "Valid", "type": "HardenedRP" } ], "recoveryPointTime": "2026-11-01T14:00:00.0000000Z", "recoveryPointType": "CrashConsistent" }, "type": "Microsoft.RecoveryServices/vaults/backupFabrics/protectionContainers/protectedItems/recoveryPoints" },
+        { "name": "1100000000000193", "properties": { "objectType": "IaasVMRecoveryPoint", "isSourceVMEncrypted": false, "isManagedVirtualMachine": true, "recoveryPointTierDetails": [ { "status": "Valid", "type": "HardenedRP" } ], "recoveryPointTime": "2026-11-09T14:00:00.0000000Z", "recoveryPointType": "CrashConsistent" }, "type": "Microsoft.RecoveryServices/vaults/backupFabrics/protectionContainers/protectedItems/recoveryPoints" }
+      ]
+    },
+    "managed-text-false": {
+      "value": [
+        { "name": "1100000000000203", "properties": { "objectType": "IaasVMRecoveryPoint", "isSourceVMEncrypted": false, "isManagedVirtualMachine": "false", "recoveryPointTierDetails": [ { "status": "Valid", "type": "HardenedRP" } ], "recoveryPointTime": "2026-11-09T14:00:00.0000000Z", "recoveryPointType": "CrashConsistent" }, "type": "Microsoft.RecoveryServices/vaults/backupFabrics/protectionContainers/protectedItems/recoveryPoints" }
+      ]
+    },
+    "managed-number-zero": {
+      "value": [
+        { "name": "1100000000000213", "properties": { "objectType": "IaasVMRecoveryPoint", "isSourceVMEncrypted": false, "isManagedVirtualMachine": 0, "recoveryPointTierDetails": [ { "status": "Valid", "type": "HardenedRP" } ], "recoveryPointTime": "2026-11-09T14:00:00.0000000Z", "recoveryPointType": "CrashConsistent" }, "type": "Microsoft.RecoveryServices/vaults/backupFabrics/protectionContainers/protectedItems/recoveryPoints" }
+      ]
+    },
+    "managed-null": {
+      "value": [
+        { "name": "1100000000000223", "properties": { "objectType": "IaasVMRecoveryPoint", "isSourceVMEncrypted": false, "isManagedVirtualMachine": null, "recoveryPointTierDetails": [ { "status": "Valid", "type": "HardenedRP" } ], "recoveryPointTime": "2026-11-09T14:00:00.0000000Z", "recoveryPointType": "CrashConsistent" }, "type": "Microsoft.RecoveryServices/vaults/backupFabrics/protectionContainers/protectedItems/recoveryPoints" }
+      ]
+    }
+  }
+}

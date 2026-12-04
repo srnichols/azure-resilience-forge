@@ -1,0 +1,10 @@
+{
+  "air-gap-pattern": { "enabled": false },
+  "recoverability-inventory": { "enabled": false },
+  "restore-readiness": { "enabled": false },
+  "vault-cmk": { "enabled": false },
+  "vault-immutability": { "enabled": false },
+  "vault-network": { "enabled": false },
+  "vault-resource-guard": { "enabled": false },
+  "vault-soft-delete": { "enabled": false }
+}

@@ -1,0 +1,27 @@
+[
+  {
+    "runId": "val-20261101-100000-aaa",
+    "completedAt": "2026-11-01T10:00:00Z",
+    "outcome": "pass",
+    "cellId": "cell-example-dt-westus-001",
+    "scheduleTarget": "monthly",
+    "restored": [
+      {
+        "protectedItemId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example/providers/Microsoft.RecoveryServices/vaults/rsv-a/backupFabrics/Azure/protectionContainers/IaasVMContainer;iaasvmcontainerv2;rg-example;vm-a/protectedItems/VM;iaasvmcontainerv2;rg-example;vm-a"
+      }
+    ]
+  },
+  {
+    "runId": "val-20261108-100000-bbb",
+    "completedAt": "2026-11-08T10:00:00.1234567Z",
+    "outcome": "fail",
+    "cellId": "cell-example-dt-westus-001",
+    "restored": []
+  },
+  {
+    "runId": "val-20261115-100000-ccc",
+    "completedAt": "2026-11-15T10:00:00Z",
+    "outcome": "partial",
+    "cellId": "cell-example-dt-westus-001"
+  }
+]

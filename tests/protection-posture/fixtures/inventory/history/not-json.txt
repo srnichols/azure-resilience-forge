@@ -1,0 +1,2 @@
+this is not json: the drill history was exported as a table by mistake
+runId  completedAt  outcome

@@ -1,0 +1,382 @@
+{
+  "schema": "src/scripts/dr-pipeline/schema/protection-posture.schema.json",
+  "base": "tests/protection-posture/fixtures/reader/schema/report.valid.json",
+  "valid": [
+    {
+      "name": "null counts and no drill",
+      "why": "protected and neverDrilled are null whenever the inventory is not complete, and lastDrillAt is null when no record was read",
+      "ops": [
+        { "op": "set", "path": ["items", "protected"], "value": null },
+        { "op": "set", "path": ["items", "neverDrilled"], "value": null },
+        { "op": "set", "path": ["items", "lastDrillAt"], "value": null }
+      ]
+    },
+    {
+      "name": "every count null",
+      "why": "a standalone call with no inventory artifact and no Resource Graph answer",
+      "ops": [
+        { "op": "set", "path": ["items"], "value": { "total": null, "protected": null, "neverDrilled": null, "lastDrillAt": null } }
+      ]
+    },
+    {
+      "name": "scope with vault ids",
+      "why": "vaultIds is an optional list of vault ARM ids",
+      "ops": [
+        { "op": "set", "path": ["scope", "vaultIds"], "value": ["/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example/providers/Microsoft.RecoveryServices/vaults/rsv-example"] }
+      ]
+    },
+    {
+      "name": "scope with the subscription only",
+      "why": "sourceCellRg and vaultIds are optional",
+      "ops": [
+        { "op": "remove", "path": ["scope", "sourceCellRg"] }
+      ]
+    },
+    {
+      "name": "no vault, no finding, pass",
+      "why": "a subscription with no vault read is a report; the empty lists are valid and a pass has no reason",
+      "ops": [
+        { "op": "set", "path": ["vaults"], "value": [] },
+        { "op": "set", "path": ["findings"], "value": [] },
+        { "op": "set", "path": ["gate"], "value": { "decision": "pass", "reasons": [] } }
+      ]
+    },
+    {
+      "name": "block with reasons",
+      "why": "a block always has at least one reason",
+      "ops": [
+        { "op": "set", "path": ["gate"], "value": { "decision": "block", "reasons": ["gate-finding:vault-soft-delete", "required-incomplete:vault-network", "override:vault-immutability.state"] } }
+      ]
+    },
+    {
+      "name": "the modules that the report counted",
+      "why": "modulesCounted names the modules whose results the report counted, as ids (tokens), each once",
+      "ops": [
+        { "op": "set", "path": ["modulesCounted"], "value": ["recoverability-inventory", "restore-readiness", "vault-cmk"] }
+      ]
+    },
+    {
+      "name": "one module counted",
+      "why": "a list of one is a list",
+      "ops": [
+        { "op": "set", "path": ["modulesCounted"], "value": ["vault-soft-delete"] }
+      ]
+    },
+    {
+      "name": "no module counted",
+      "why": "no module ran: the list is empty (the gate says no-module-ran)",
+      "ops": [
+        { "op": "set", "path": ["modulesCounted"], "value": [] }
+      ]
+    },
+    {
+      "name": "a counted module whose id has 64 characters",
+      "why": "the longest id: a token of 64 characters (the invalid case below has 65)",
+      "ops": [
+        { "op": "set", "path": ["modulesCounted"], "value": ["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"] }
+      ]
+    },
+    {
+      "name": "the reason that stands alone",
+      "why": "no-module-ran has no module id",
+      "ops": [
+        { "op": "set", "path": ["gate"], "value": { "decision": "warn", "reasons": ["no-module-ran"] } }
+      ]
+    },
+    {
+      "name": "every fact unknown",
+      "why": "a fact that cannot be read is Unknown and never absent",
+      "ops": [
+        { "op": "set", "path": ["vaults", 0, "immutability"], "value": { "state": "Unknown", "configuration": null, "durationInDays": null, "longestPolicyRetentionDays": null } },
+        { "op": "set", "path": ["vaults", 0, "resourceGuard"], "value": { "state": "Unknown", "isolation": "unknown" } },
+        { "op": "set", "path": ["vaults", 0, "softDelete"], "value": { "state": "Unknown", "retentionDays": null, "previewRegion": false } },
+        { "op": "set", "path": ["vaults", 0, "cmk"], "value": { "keySource": "Unknown", "infrastructureEncryption": null } },
+        { "op": "set", "path": ["vaults", 0, "publicAccess"], "value": "Unknown" },
+        { "op": "set", "path": ["vaults", 0, "privateEndpoint"], "value": { "supported": null, "approvedCount": null } },
+        { "op": "set", "path": ["vaults", 0, "redundancy"], "value": "Unknown" },
+        { "op": "set", "path": ["vaults", 0, "crossRegionRestore"], "value": "Unknown" },
+        { "op": "set", "path": ["vaults", 0, "crossSubscriptionRestore"], "value": "Unknown" }
+      ]
+    },
+    {
+      "name": "a Backup vault",
+      "why": "a Backup vault has no public access setting (NotApplicable) and reads its soft delete as Off, On or AlwaysOn",
+      "ops": [
+        { "op": "set", "path": ["vaults", 0, "id"], "value": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example/providers/Microsoft.DataProtection/backupVaults/bv-example" },
+        { "op": "set", "path": ["vaults", 0, "type"], "value": "Microsoft.DataProtection/backupVaults" },
+        { "op": "set", "path": ["vaults", 0, "publicAccess"], "value": "NotApplicable" },
+        { "op": "set", "path": ["vaults", 0, "softDelete", "previewRegion"], "value": true }
+      ]
+    },
+    {
+      "name": "evidence absent",
+      "why": "the answer has no immutability, private endpoint or encryption member; the fact says so",
+      "ops": [
+        { "op": "set", "path": ["vaults", 0, "immutability"], "value": { "state": "Disabled", "configuration": null, "durationInDays": null, "longestPolicyRetentionDays": 35, "evidence": "absent" } },
+        { "op": "set", "path": ["vaults", 0, "privateEndpoint"], "value": { "supported": true, "approvedCount": 0, "evidence": "absent" } },
+        { "op": "set", "path": ["vaults", 0, "cmk"], "value": { "keySource": "PlatformManaged", "infrastructureEncryption": null, "evidence": "absent" } }
+      ]
+    },
+    {
+      "name": "a last drill with a fraction and an offset",
+      "why": "lastDrillAt is a timestamp of the stage-result contract form",
+      "ops": [
+        { "op": "set", "path": ["items", "lastDrillAt"], "value": "2026-10-12T06:30:00.123+02:00" }
+      ]
+    },
+    {
+      "name": "a finding of the advisory category at info",
+      "why": "the stage-result rule: an advisory finding is info",
+      "ops": [
+        { "op": "set", "path": ["findings", 0, "category"], "value": "advisory" },
+        { "op": "set", "path": ["findings", 0, "severity"], "value": "info" }
+      ]
+    },
+    {
+      "name": "a sentence about a token",
+      "why": "the secret shapes are narrow on purpose: a sentence that names a token or a signature passes",
+      "ops": [
+        { "op": "set", "path": ["findings", 0, "title"], "value": "The SAS token and the sig= parameter are not part of this report" }
+      ]
+    }
+  ],
+  "invalid": [
+    {
+      "name": "missing gate",
+      "why": "gate is required",
+      "ops": [{ "op": "remove", "path": ["gate"] }]
+    },
+    {
+      "name": "bad decision",
+      "why": "the decision is pass, warn or block",
+      "ops": [{ "op": "set", "path": ["gate", "decision"], "value": "allow" }]
+    },
+    {
+      "name": "a decision of fail",
+      "why": "the decision is pass, warn or block, and no other word: the reasons are those of a warn, so only the word is wrong",
+      "ops": [{ "op": "set", "path": ["gate", "decision"], "value": "fail" }]
+    },
+    {
+      "name": "a decision of error",
+      "why": "the decision is pass, warn or block, and no other word",
+      "ops": [{ "op": "set", "path": ["gate", "decision"], "value": "error" }]
+    },
+    {
+      "name": "a decision in upper case",
+      "why": "the decision is lower case",
+      "ops": [{ "op": "set", "path": ["gate", "decision"], "value": "Warn" }]
+    },
+    {
+      "name": "unknown fact value",
+      "why": "the immutability state is one of four",
+      "ops": [{ "op": "set", "path": ["vaults", 0, "immutability", "state"], "value": "Locked-ish" }]
+    },
+    {
+      "name": "extra top-level key",
+      "why": "the report is closed",
+      "ops": [{ "op": "set", "path": ["note"], "value": "x" }]
+    },
+    {
+      "name": "bad redundancy",
+      "why": "the redundancy is one of four closed values",
+      "ops": [{ "op": "set", "path": ["vaults", 0, "redundancy"], "value": "Geo" }]
+    },
+    {
+      "name": "scope as a string",
+      "why": "the scope is an object",
+      "ops": [{ "op": "set", "path": ["scope"], "value": "subscription" }]
+    },
+    {
+      "name": "scope without a subscription",
+      "why": "subscriptionId is required",
+      "ops": [{ "op": "remove", "path": ["scope", "subscriptionId"] }]
+    },
+    {
+      "name": "unknown scope member",
+      "why": "the scope is closed",
+      "ops": [{ "op": "set", "path": ["scope", "tenantId"], "value": "x" }]
+    },
+    {
+      "name": "a subscription id with a capital in its first group",
+      "why": "every group of the id is lower case, not only the last one",
+      "ops": [{ "op": "set", "path": ["scope", "subscriptionId"], "value": "0000000A-0000-0000-0000-000000000000" }]
+    },
+    {
+      "name": "a subscription id with a capital in its last group",
+      "why": "every group of the id is lower case, not only the first one",
+      "ops": [{ "op": "set", "path": ["scope", "subscriptionId"], "value": "00000000-0000-0000-0000-00000000000A" }]
+    },
+    {
+      "name": "upper-case subscription id",
+      "why": "the id is stored in lower case",
+      "ops": [{ "op": "set", "path": ["scope", "subscriptionId"], "value": "0000000A-0000-0000-0000-00000000000A" }]
+    },
+    {
+      "name": "a subscription id with a trailing line feed",
+      "why": "the pattern ends the text, so a line feed does not pass",
+      "ops": [{ "op": "set", "path": ["scope", "subscriptionId"], "value": "00000000-0000-0000-0000-000000000000\n" }]
+    },
+    {
+      "name": "vault ids that are not ids",
+      "why": "vaultIds holds ARM ids",
+      "ops": [{ "op": "set", "path": ["scope", "vaultIds"], "value": ["rsv-example"] }]
+    },
+    {
+      "name": "a missing fact",
+      "why": "every fact is in every vault",
+      "ops": [{ "op": "remove", "path": ["vaults", 0, "cmk"] }]
+    },
+    {
+      "name": "unknown guard isolation",
+      "why": "the isolation is one of four",
+      "ops": [{ "op": "set", "path": ["vaults", 0, "resourceGuard", "isolation"], "value": "elsewhere" }]
+    },
+    {
+      "name": "soft delete as the service spells it",
+      "why": "the report holds AlwaysOn and the service says AlwaysON: the mapping is the reader's",
+      "ops": [{ "op": "set", "path": ["vaults", 0, "softDelete", "state"], "value": "AlwaysON" }]
+    },
+    {
+      "name": "public access in lower case",
+      "why": "the closed values keep their case",
+      "ops": [{ "op": "set", "path": ["vaults", 0, "publicAccess"], "value": "disabled" }]
+    },
+    {
+      "name": "cross subscription restore spelled short",
+      "why": "the value is PermanentlyDisabled",
+      "ops": [{ "op": "set", "path": ["vaults", 0, "crossSubscriptionRestore"], "value": "Permanent" }]
+    },
+    {
+      "name": "a fact with an extra member",
+      "why": "the facts are closed",
+      "ops": [{ "op": "set", "path": ["vaults", 0, "softDelete", "enhanced"], "value": true }]
+    },
+    {
+      "name": "an evidence value that is not one of two",
+      "why": "evidence is read or absent",
+      "ops": [{ "op": "set", "path": ["vaults", 0, "immutability", "evidence"], "value": "guessed" }]
+    },
+    {
+      "name": "a vault with a name",
+      "why": "the vault of the report has no name member",
+      "ops": [{ "op": "set", "path": ["vaults", 0, "name"], "value": "rsv-example" }]
+    },
+    {
+      "name": "a vault type of another service",
+      "why": "the type is one of the two vault types",
+      "ops": [{ "op": "set", "path": ["vaults", 0, "type"], "value": "Microsoft.Storage/storageAccounts" }]
+    },
+    {
+      "name": "a vault id that is not an id",
+      "why": "the vault id is an ARM id",
+      "ops": [{ "op": "set", "path": ["vaults", 0, "id"], "value": "rsv-example" }]
+    },
+    {
+      "name": "a float count",
+      "why": "a count is an integer",
+      "ops": [{ "op": "set", "path": ["items", "total"], "value": 1.5 }]
+    },
+    {
+      "name": "a negative count",
+      "why": "a count is not negative",
+      "ops": [{ "op": "set", "path": ["items", "protected"], "value": -1 }]
+    },
+    {
+      "name": "items without lastDrillAt",
+      "why": "the four members of items are all present, and may be null",
+      "ops": [{ "op": "remove", "path": ["items", "lastDrillAt"] }]
+    },
+    {
+      "name": "a last drill that is not a timestamp",
+      "why": "lastDrillAt is a timestamp or null",
+      "ops": [{ "op": "set", "path": ["items", "lastDrillAt"], "value": "yesterday" }]
+    },
+    {
+      "name": "a pass with a reason",
+      "why": "a pass has no reason",
+      "ops": [{ "op": "set", "path": ["gate", "decision"], "value": "pass" }]
+    },
+    {
+      "name": "a module counted twice",
+      "why": "modulesCounted names each module once",
+      "ops": [{ "op": "set", "path": ["modulesCounted"], "value": ["vault-cmk", "vault-cmk"] }]
+    },
+    {
+      "name": "a counted module that is not an id",
+      "why": "an id is a token: lower case letters, digits and hyphens",
+      "ops": [{ "op": "set", "path": ["modulesCounted"], "value": ["vault cmk"] }]
+    },
+    {
+      "name": "a counted module in upper case",
+      "why": "an id is lower case",
+      "ops": [{ "op": "set", "path": ["modulesCounted"], "value": ["Vault-Cmk"] }]
+    },
+    {
+      "name": "a counted module with an empty id",
+      "why": "an id has at least one character",
+      "ops": [{ "op": "set", "path": ["modulesCounted"], "value": [""] }]
+    },
+    {
+      "name": "a counted module whose id has 65 characters",
+      "why": "an id is a token of at most 64 characters",
+      "ops": [{ "op": "set", "path": ["modulesCounted"], "value": ["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"] }]
+    },
+    {
+      "name": "modulesCounted as a text",
+      "why": "modulesCounted is a list, not a text",
+      "ops": [{ "op": "set", "path": ["modulesCounted"], "value": "vault-cmk" }]
+    },
+    {
+      "name": "modulesCounted as null",
+      "why": "modulesCounted is a list or absent, never null",
+      "ops": [{ "op": "set", "path": ["modulesCounted"], "value": null }]
+    },
+    {
+      "name": "a warn without a reason",
+      "why": "a decision other than pass always has a reason",
+      "ops": [{ "op": "set", "path": ["gate", "reasons"], "value": [] }]
+    },
+    {
+      "name": "a reason in the wrong shape",
+      "why": "a reason is a code, then a colon and a module id or a check id",
+      "ops": [{ "op": "set", "path": ["gate", "reasons", 0], "value": "Advisory Finding" }]
+    },
+    {
+      "name": "checkedAt that is not a timestamp",
+      "why": "checkedAt is a UTC timestamp",
+      "ops": [{ "op": "set", "path": ["checkedAt"], "value": "now" }]
+    },
+    {
+      "name": "a baseline version with two numbers",
+      "why": "the baseline version is three numbers",
+      "ops": [{ "op": "set", "path": ["baseline", "version"], "value": "1.0" }]
+    },
+    {
+      "name": "a finding with a detail member",
+      "why": "a finding has the stage-result members and no other",
+      "ops": [{ "op": "set", "path": ["findings", 0, "detail"], "value": "Unlocked" }]
+    },
+    {
+      "name": "a finding severity in upper case",
+      "why": "a severity is lower case",
+      "ops": [{ "op": "set", "path": ["findings", 0, "severity"], "value": "High" }]
+    },
+    {
+      "name": "an advisory finding above info",
+      "why": "the stage-result rule: an advisory finding is info",
+      "ops": [
+        { "op": "set", "path": ["findings", 0, "category"], "value": "advisory" }
+      ]
+    },
+    {
+      "name": "a finding with no title",
+      "why": "id, severity, category and title are required",
+      "ops": [{ "op": "remove", "path": ["findings", 0, "title"] }]
+    },
+    {
+      "name": "findings missing",
+      "why": "findings is always present",
+      "ops": [{ "op": "remove", "path": ["findings"] }]
+    }
+  ]
+}

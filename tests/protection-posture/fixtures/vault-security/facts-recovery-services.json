@@ -1,0 +1,26 @@
+{
+  "source": "observed-shape",
+  "derivedFrom": "Hand-written. The Recovery Services vault of reader/vault-api/vaults.json and policies.json, mapped by hand to the vault fact shapes: softDeleteState Enabled is On; the immutabilitySettings member is absent, which reads as Disabled with no configuration; multiUserAuthorization is the string Disabled and the proxy list is empty, so there is no guard; the encryption member is absent, so the key is platform-managed; privateEndpointConnections is absent, so no endpoint is approved; the daily retention of the three backup policies is 30 days. The members of each fact, the evidence markers included, are those of the real answer of Get-VaultFacts; a test of VaultImmutability.Tests.ps1 compares them. The values are invented and follow an observed shape; no recording is published.",
+  "coverage": { "state": "complete" },
+  "vaults": [
+    {
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-fixture/providers/Microsoft.RecoveryServices/vaults/rsv-fixture-01",
+      "name": "rsv-fixture-01",
+      "type": "Microsoft.RecoveryServices/vaults",
+      "location": "westus",
+      "subscriptionId": "00000000-0000-0000-0000-000000000000",
+      "facts": {
+        "immutability": { "state": "Disabled", "configuration": null, "durationInDays": null, "longestPolicyRetentionDays": 30, "evidence": "absent" },
+        "resourceGuard": { "state": "None", "isolation": "unknown" },
+        "softDelete": { "state": "On", "retentionDays": 14, "previewRegion": false },
+        "cmk": { "keySource": "PlatformManaged", "infrastructureEncryption": null, "evidence": "absent" },
+        "publicAccess": "Enabled",
+        "privateEndpoint": { "supported": true, "approvedCount": 0, "evidence": "absent" },
+        "redundancy": "GeoRedundant",
+        "crossRegionRestore": "Disabled",
+        "crossSubscriptionRestore": "Enabled"
+      },
+      "readErrors": []
+    }
+  ]
+}

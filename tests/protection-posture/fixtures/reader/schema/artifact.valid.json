@@ -1,0 +1,27 @@
+{
+  "moduleId": "vault-immutability",
+  "checkedAt": "2026-10-21T08:00:00Z",
+  "vaults": [
+    {
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example/providers/Microsoft.RecoveryServices/vaults/rsv-example",
+      "type": "Microsoft.RecoveryServices/vaults",
+      "immutability": { "state": "Unlocked", "configuration": "TimeBased", "durationInDays": 30, "longestPolicyRetentionDays": 35 }
+    }
+  ],
+  "findings": [
+    {
+      "id": "vault-immutability.state",
+      "severity": "medium",
+      "category": "posture",
+      "title": "The vault immutability is not turned on and locked (Unlocked)",
+      "resourceRef": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example/providers/Microsoft.RecoveryServices/vaults/rsv-example",
+      "remediation": "Lock the immutability of the vault once the retention is settled. See immutable vaults for Azure Backup: https://learn.microsoft.com/en-us/azure/backup/backup-azure-immutable-vault-concept"
+    }
+  ],
+  "overrides": [],
+  "coverage": {
+    "state": "complete",
+    "scope": { "unit": "vaults", "total": 1, "inspected": 1, "skipped": 0, "timedOut": 0, "failed": 0 },
+    "fraction": 1
+  }
+}

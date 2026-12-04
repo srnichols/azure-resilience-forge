@@ -1,0 +1,172 @@
+{
+  "count": 3,
+  "data": [
+    {
+      "id": "/subscriptions/<guid-1>/resourceGroups/<name-1>/providers/Microsoft.RecoveryServices/vaults/<name-2>/backupPolicies/<name-10>",
+      "location": "westus",
+      "name": "<name-10>",
+      "properties": {
+        "backupManagementType": "AzureIaasVM",
+        "instantAccessDurationMinutes": null,
+        "instantAccessSnapshotEnabled": false,
+        "instantRPDetails": {
+          "azureBackupRGNamePrefix": null,
+          "azureBackupRGNameSuffix": null
+        },
+        "instantRpRetentionRangeInDays": 2,
+        "policyType": "V1",
+        "protectedItemsCount": 0,
+        "resourceGuardOperationRequests": null,
+        "retentionPolicy": {
+          "dailySchedule": {
+            "retentionDuration": {
+              "count": 30,
+              "durationType": "Days"
+            },
+            "retentionTimes": [
+              "2026-01-05T15:00:00Z"
+            ]
+          },
+          "monthlySchedule": null,
+          "retentionPolicyType": "LongTermRetentionPolicy",
+          "weeklySchedule": null,
+          "yearlySchedule": null
+        },
+        "schedulePolicy": {
+          "hourlySchedule": null,
+          "schedulePolicyType": "SimpleSchedulePolicy",
+          "scheduleRunDays": null,
+          "scheduleRunFrequency": "Daily",
+          "scheduleRunTimes": [
+            "2026-01-05T15:00:00Z"
+          ],
+          "scheduleWeeklyFrequency": 0
+        },
+        "snapshotConsistencyType": null,
+        "tieringPolicy": null,
+        "timeZone": "UTC",
+        "workLoadType": "VM"
+      },
+      "type": "microsoft.recoveryservices/vaults/backuppolicies"
+    },
+    {
+      "id": "/subscriptions/<guid-1>/resourceGroups/<name-1>/providers/Microsoft.RecoveryServices/vaults/<name-2>/backupPolicies/<name-11>",
+      "location": "westus",
+      "name": "<name-11>",
+      "properties": {
+        "backupManagementType": "AzureIaasVM",
+        "instantAccessDurationMinutes": null,
+        "instantAccessSnapshotEnabled": false,
+        "instantRPDetails": {
+          "azureBackupRGNamePrefix": null,
+          "azureBackupRGNameSuffix": null
+        },
+        "instantRpRetentionRangeInDays": 2,
+        "policyType": "V2",
+        "protectedItemsCount": 0,
+        "resourceGuardOperationRequests": null,
+        "retentionPolicy": {
+          "dailySchedule": {
+            "retentionDuration": {
+              "count": 30,
+              "durationType": "Days"
+            },
+            "retentionTimes": [
+              "2026-01-05T08:00:00Z"
+            ]
+          },
+          "monthlySchedule": null,
+          "retentionPolicyType": "LongTermRetentionPolicy",
+          "weeklySchedule": null,
+          "yearlySchedule": null
+        },
+        "schedulePolicy": {
+          "dailySchedule": null,
+          "hourlySchedule": {
+            "interval": 4,
+            "scheduleWindowDuration": 12,
+            "scheduleWindowStartTime": "2026-01-05T08:00:00Z"
+          },
+          "schedulePolicyType": "SimpleSchedulePolicyV2",
+          "scheduleRunFrequency": "Hourly",
+          "weeklySchedule": null
+        },
+        "snapshotConsistencyType": null,
+        "tieringPolicy": null,
+        "timeZone": "UTC",
+        "workLoadType": "VM"
+      },
+      "type": "microsoft.recoveryservices/vaults/backuppolicies"
+    },
+    {
+      "id": "/subscriptions/<guid-1>/resourceGroups/<name-1>/providers/Microsoft.RecoveryServices/vaults/<name-2>/backupPolicies/<name-12>",
+      "location": "westus",
+      "name": "<name-12>",
+      "properties": {
+        "backupManagementType": "AzureWorkload",
+        "makePolicyConsistent": null,
+        "protectedItemsCount": 0,
+        "resourceGuardOperationRequests": null,
+        "settings": {
+          "isCompression": false,
+          "issqlcompression": false,
+          "timeZone": "UTC"
+        },
+        "subProtectionPolicy": [
+          {
+            "policyType": "Full",
+            "retentionPolicy": {
+              "dailySchedule": {
+                "retentionDuration": {
+                  "count": 30,
+                  "durationType": "Days"
+                },
+                "retentionTimes": [
+                  "2026-01-05T15:00:00Z"
+                ]
+              },
+              "monthlySchedule": null,
+              "retentionPolicyType": "LongTermRetentionPolicy",
+              "weeklySchedule": null,
+              "yearlySchedule": null
+            },
+            "schedulePolicy": {
+              "hourlySchedule": null,
+              "schedulePolicyType": "SimpleSchedulePolicy",
+              "scheduleRunDays": null,
+              "scheduleRunFrequency": "Daily",
+              "scheduleRunTimes": [
+                "2026-01-05T15:00:00Z"
+              ],
+              "scheduleWeeklyFrequency": 0
+            },
+            "snapshotBackupAdditionalDetails": null,
+            "tieringPolicy": null
+          },
+          {
+            "policyType": "Log",
+            "retentionPolicy": {
+              "retentionDuration": {
+                "count": 30,
+                "durationType": "Days"
+              },
+              "retentionPolicyType": "SimpleRetentionPolicy"
+            },
+            "schedulePolicy": {
+              "scheduleFrequencyInMins": 60,
+              "schedulePolicyType": "LogSchedulePolicy"
+            },
+            "snapshotBackupAdditionalDetails": null,
+            "tieringPolicy": null
+          }
+        ],
+        "vmWorkloadPolicyType": null,
+        "workLoadType": "SQLDataBase"
+      },
+      "type": "microsoft.recoveryservices/vaults/backuppolicies"
+    }
+  ],
+  "facets": [],
+  "resultTruncated": "false",
+  "totalRecords": 3
+}

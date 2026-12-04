@@ -1,0 +1,10 @@
+{
+  "runId": "dr-20261104-3d4e5f6a",
+  "completedAt": "2026-11-04T09:00:00Z",
+  "outcome": "fail",
+  "cellId": "cell-example-dt-westus-001",
+  "restored": [
+    { "vaultId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example/providers/Microsoft.RecoveryServices/vaults/rsv-example" },
+    {}
+  ]
+}

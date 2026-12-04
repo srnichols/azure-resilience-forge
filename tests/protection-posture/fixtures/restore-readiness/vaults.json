@@ -1,0 +1,18 @@
+{
+  "source": "synthetic",
+  "basedOn": "The vault fact shapes (redundancy, crossRegionRestore, crossSubscriptionRestore as Get-VaultFacts returns them). The row rsv-lone restates the three values that one live read of a vault showed (GeoRedundant, crossRegionRestore Disabled, crossSubscriptionRestore Enabled); every other row is made up to give each value of the shapes a case of its own. The tests build the ids from the names and from all-zero subscription ids.",
+  "vaults": [
+    { "name": "rsv-lone", "type": "Microsoft.RecoveryServices/vaults", "location": "westus", "subscription": "vault", "facts": { "redundancy": "GeoRedundant", "crossRegionRestore": "Disabled", "crossSubscriptionRestore": "Enabled" } },
+    { "name": "rsv-geo-crr-on", "type": "Microsoft.RecoveryServices/vaults", "location": "westus", "subscription": "vault", "facts": { "redundancy": "GeoRedundant", "crossRegionRestore": "Enabled", "crossSubscriptionRestore": "Enabled" } },
+    { "name": "rsv-lrs", "type": "Microsoft.RecoveryServices/vaults", "location": "westus", "subscription": "vault", "facts": { "redundancy": "LocallyRedundant", "crossRegionRestore": "Disabled", "crossSubscriptionRestore": "Enabled" } },
+    { "name": "rsv-lrs-crr-on", "type": "Microsoft.RecoveryServices/vaults", "location": "westus", "subscription": "vault", "facts": { "redundancy": "LocallyRedundant", "crossRegionRestore": "Enabled", "crossSubscriptionRestore": "Enabled" } },
+    { "name": "rsv-zrs", "type": "Microsoft.RecoveryServices/vaults", "location": "westus", "subscription": "vault", "facts": { "redundancy": "ZoneRedundant", "crossRegionRestore": "Disabled", "crossSubscriptionRestore": "Enabled" } },
+    { "name": "rsv-geo-csr-off", "type": "Microsoft.RecoveryServices/vaults", "location": "westus", "subscription": "vault", "facts": { "redundancy": "GeoRedundant", "crossRegionRestore": "Enabled", "crossSubscriptionRestore": "Disabled" } },
+    { "name": "rsv-geo-csr-permanent", "type": "Microsoft.RecoveryServices/vaults", "location": "westus", "subscription": "vault", "facts": { "redundancy": "GeoRedundant", "crossRegionRestore": "Enabled", "crossSubscriptionRestore": "PermanentlyDisabled" } },
+    { "name": "rsv-unknown", "type": "Microsoft.RecoveryServices/vaults", "location": "westus", "subscription": "vault", "facts": { "redundancy": "Unknown", "crossRegionRestore": "Unknown", "crossSubscriptionRestore": "Unknown" } },
+    { "name": "rsv-geo-crr-on-redundancy-unknown", "type": "Microsoft.RecoveryServices/vaults", "location": "westus", "subscription": "vault", "facts": { "redundancy": "Unknown", "crossRegionRestore": "Enabled", "crossSubscriptionRestore": "Enabled" } },
+    { "name": "bvault-geo-crr-on", "type": "Microsoft.DataProtection/backupVaults", "location": "westus", "subscription": "vault", "facts": { "redundancy": "GeoRedundant", "crossRegionRestore": "Enabled", "crossSubscriptionRestore": "Enabled" } },
+    { "name": "bvault-geo-crr-off", "type": "Microsoft.DataProtection/backupVaults", "location": "westus", "subscription": "vault", "facts": { "redundancy": "GeoRedundant", "crossRegionRestore": "Disabled", "crossSubscriptionRestore": "Enabled" } },
+    { "name": "bvault-lrs", "type": "Microsoft.DataProtection/backupVaults", "location": "westus", "subscription": "vault", "facts": { "redundancy": "LocallyRedundant", "crossRegionRestore": "Disabled", "crossSubscriptionRestore": "Enabled" } }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "source": "synthetic",
+  "derivedFrom": "Nothing was read for a key vault, a Backup vault or a protected item of a live vault, so every answer below is built from the documented shapes: the Resource Graph row of the item count that vault-network asks for (rows and nonVm are counts, never names), the soft-delete and purge-protection members of a key vault row (properties.enableSoftDelete, properties.enablePurgeProtection), and the members of a vault GET that the modules read (isVaultProtectedByResourceGuard of a Backup vault, encryption.keyVaultProperties.keyUri of a Recovery Services vault, encryptionSettings.keyVaultProperties.keyUri of a Backup vault).",
+  "protectedItems": {
+    "none": [ { "items": 0, "nonVm": 0 } ],
+    "vm-only": [ { "items": 2, "nonVm": 0 } ],
+    "files-only": [ { "items": 1, "nonVm": 1 } ],
+    "mixed": [ { "items": 3, "nonVm": 1 } ]
+  },
+  "keyVault": {
+    "protected": [ { "enableSoftDelete": true, "enablePurgeProtection": true } ],
+    "purge-protection-off": [ { "enableSoftDelete": true, "enablePurgeProtection": false } ],
+    "purge-protection-absent": [ { "enableSoftDelete": true } ],
+    "soft-delete-off": [ { "enableSoftDelete": false, "enablePurgeProtection": true } ],
+    "both-off": [ { "enableSoftDelete": false, "enablePurgeProtection": false } ],
+    "not-visible": []
+  },
+  "vaultProperties": {
+    "backup-guard-true": { "properties": { "isVaultProtectedByResourceGuard": true } },
+    "backup-guard-false": { "properties": { "isVaultProtectedByResourceGuard": false } },
+    "backup-guard-absent": { "properties": { "provisioningState": "Succeeded" } },
+    "recovery-services-key": { "properties": { "encryption": { "keyVaultProperties": { "keyUri": "https://kv-fixture-01.vault.azure.net/keys/key-fixture/0123456789abcdef0123456789abcdef" } } } },
+    "backup-vault-key": { "properties": { "encryptionSettings": { "state": "Enabled", "keyVaultProperties": { "keyUri": "https://kv-fixture-01.vault.azure.net/keys/key-fixture" } } } },
+    "managed-hsm-key": { "properties": { "encryption": { "keyVaultProperties": { "keyUri": "https://hsm-fixture-01.managedhsm.azure.net/keys/key-fixture/0123456789abcdef0123456789abcdef" } } } },
+    "no-key": { "properties": { "provisioningState": "Succeeded" } }
+  }
+}

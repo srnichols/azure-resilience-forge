@@ -1,0 +1,15 @@
+{
+  "runId": "dr-20261102-1b2c3d4e",
+  "completedAt": "2026-11-02T10:30:15.1234567Z",
+  "outcome": "partial",
+  "cellId": "cell-example-dt-westus-001",
+  "scheduleTarget": "weekly",
+  "restored": [
+    {
+      "protectedItemId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example/providers/Microsoft.RecoveryServices/vaults/rsv-example/backupFabrics/Azure/protectionContainers/IaasVMContainer;iaasvmcontainerv2;rg-example;vm-a/protectedItems/VM;iaasvmcontainerv2;rg-example;vm-a",
+      "sourceResourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example/providers/Microsoft.Compute/virtualMachines/vm-a",
+      "recoveryPointId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example/providers/Microsoft.RecoveryServices/vaults/rsv-example/backupFabrics/Azure/protectionContainers/IaasVMContainer;iaasvmcontainerv2;rg-example;vm-a/protectedItems/VM;iaasvmcontainerv2;rg-example;vm-a/recoveryPoints/1234567890123",
+      "vaultId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example/providers/Microsoft.RecoveryServices/vaults/rsv-example"
+    }
+  ]
+}

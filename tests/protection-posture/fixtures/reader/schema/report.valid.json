@@ -1,0 +1,31 @@
+{
+  "scope": { "subscriptionId": "00000000-0000-0000-0000-000000000000", "sourceCellRg": "rg-example" },
+  "checkedAt": "2026-10-21T08:00:00Z",
+  "baseline": { "id": "forge-protection-baseline", "version": "1.0.0" },
+  "vaults": [
+    {
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example/providers/Microsoft.RecoveryServices/vaults/rsv-example",
+      "type": "Microsoft.RecoveryServices/vaults",
+      "immutability": { "state": "Unlocked", "configuration": "TimeBased", "durationInDays": 30, "longestPolicyRetentionDays": 35 },
+      "resourceGuard": { "state": "Enabled", "isolation": "different-subscription" },
+      "softDelete": { "state": "AlwaysOn", "retentionDays": 14, "previewRegion": false },
+      "cmk": { "keySource": "PlatformManaged", "infrastructureEncryption": false },
+      "publicAccess": "Disabled",
+      "privateEndpoint": { "supported": true, "approvedCount": 1 },
+      "redundancy": "GeoRedundant",
+      "crossRegionRestore": "Enabled",
+      "crossSubscriptionRestore": "Disabled"
+    }
+  ],
+  "items": { "total": 17, "protected": 14, "neverDrilled": 3, "lastDrillAt": "2026-10-12T04:30:00Z" },
+  "findings": [
+    {
+      "id": "vault-immutability.state",
+      "severity": "medium",
+      "category": "posture",
+      "title": "The vault immutability is unlocked",
+      "resourceRef": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example/providers/Microsoft.RecoveryServices/vaults/rsv-example"
+    }
+  ],
+  "gate": { "decision": "warn", "reasons": ["advisory-finding:vault-immutability"] }
+}

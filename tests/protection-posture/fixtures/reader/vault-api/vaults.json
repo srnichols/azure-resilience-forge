@@ -1,0 +1,46 @@
+{
+  "count": 1,
+  "data": [
+    {
+      "id": "/subscriptions/<guid-1>/resourceGroups/<name-1>/providers/Microsoft.RecoveryServices/vaults/<name-2>",
+      "location": "westus",
+      "name": "<name-2>",
+      "properties": {
+        "backupStorageVersion": "Unassigned",
+        "bcdrSecurityLevel": "Good",
+        "privateEndpointStateForBackup": "None",
+        "privateEndpointStateForSiteRecovery": "None",
+        "provisioningState": "Succeeded",
+        "publicNetworkAccess": "Enabled",
+        "redundancySettings": {
+          "crossRegionRestore": "Disabled",
+          "standardTierStorageRedundancy": "GeoRedundant"
+        },
+        "regionOfChoiceSettings": {
+          "status": "Disabled"
+        },
+        "restoreSettings": {
+          "crossSubscriptionRestoreSettings": {
+            "crossSubscriptionRestoreState": "Enabled"
+          }
+        },
+        "secureScore": "Adequate",
+        "securitySettings": {
+          "multiUserAuthorization": "Disabled",
+          "softDeleteSettings": {
+            "enhancedSecurityState": "Enabled",
+            "softDeleteRetentionPeriodInDays": 14,
+            "softDeleteState": "Enabled"
+          },
+          "sourceScanConfiguration": {
+            "state": "Disabled"
+          }
+        }
+      },
+      "type": "microsoft.recoveryservices/vaults"
+    }
+  ],
+  "facets": [],
+  "resultTruncated": "false",
+  "totalRecords": 1
+}

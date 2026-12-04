@@ -1,0 +1,3 @@
+{
+  "vault-resource-guard": { "enabled": true, "options": { "maxVaults": 1 } }
+}

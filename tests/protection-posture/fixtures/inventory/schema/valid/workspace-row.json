@@ -1,0 +1,7 @@
+{
+  "runId": "val-20261105-120000-abc",
+  "completedAt": "2026-11-05T12:00:00Z",
+  "outcome": "pass",
+  "cellId": "cell-example-dt-westus-001",
+  "scheduleTarget": "monthly"
+}
