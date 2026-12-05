@@ -1,0 +1,15 @@
+{
+  "provenance": "documented",
+  "note": "The run leases that a provider leaves under the artifacts folder of a run, written by hand: item is the name of an item of vault-items.json, jobName is a token ({jobA} and so on) or null for a lease that an unconfirmed start leaves behind, and the times are UTC. The case idle-b is the lease of a run whose test failover was cleaned already: its item is no longer pending. The test writes each lease with Write-AsrLease, so the file name and the members are the writer's own, under the run id of the case and the id of the item.",
+  "leases": [
+    { "case": "a-named", "runId": "lab-a", "item": "vm-pending-a", "jobName": "{jobA}", "startRequestedUtc": "2026-11-10T08:00:00Z", "expiresUtc": "2026-11-10T16:00:00Z" },
+    { "case": "a-unnamed", "runId": "lab-a", "item": "vm-pending-a", "jobName": null, "startRequestedUtc": "2026-11-10T08:00:00Z", "expiresUtc": "2026-11-10T16:00:00Z" },
+    { "case": "b-named", "runId": "lab-b", "item": "vm-pending-b", "jobName": "{jobB}", "startRequestedUtc": "2026-11-10T08:30:00Z", "expiresUtc": "2026-11-10T10:30:00Z" },
+    { "case": "b-older-job", "runId": "lab-b", "item": "vm-pending-b", "jobName": "{jobOld}", "startRequestedUtc": "2026-11-09T08:30:00Z", "expiresUtc": "2026-11-09T10:30:00Z" },
+    { "case": "c-named", "runId": "lab-c", "item": "vm-pending-c", "jobName": "{jobC}", "startRequestedUtc": "2026-11-10T09:00:00Z", "expiresUtc": "2026-11-10T17:00:00Z" },
+    { "case": "other-group-named", "runId": "lab-a", "item": "vm-pending-other-group", "jobName": "{jobF}", "startRequestedUtc": "2026-11-10T08:00:00Z", "expiresUtc": "2026-11-10T16:00:00Z" },
+    { "case": "no-machine-named", "runId": "lab-d", "item": "vm-pending-no-machine", "jobName": "{jobD}", "startRequestedUtc": "2026-11-10T08:00:00Z", "expiresUtc": "2026-11-10T16:00:00Z" },
+    { "case": "hyperv-named", "runId": "lab-g", "item": "vm-pending-hyperv", "jobName": "{jobG}", "startRequestedUtc": "2026-11-10T08:00:00Z", "expiresUtc": "2026-11-10T16:00:00Z" },
+    { "case": "idle-b", "runId": "lab-b", "item": "vm-idle", "jobName": "{jobOld}", "startRequestedUtc": "2026-11-10T08:30:00Z", "expiresUtc": "2026-11-10T10:30:00Z" }
+  ]
+}

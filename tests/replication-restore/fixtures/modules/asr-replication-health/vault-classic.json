@@ -1,0 +1,31 @@
+{
+  "provenance": "documented",
+  "note": "The answer of the vault-level list for a vault that holds one classic VMware or physical item: the details type is InMageAzureV2, the classic path that Microsoft retired in March 2026. The details carry an rpoInSeconds and a lastHeartbeat, but the client reads the RPO of an Azure-to-Azure item only, so the summary has none. No classic item was observed, so the shape is fixture-verified. Ids and names are tokens that the tests expand.",
+  "nextLink": null,
+  "value": [
+    {
+      "id": "<item-id-1>",
+      "name": "<name-1>",
+      "type": "Microsoft.RecoveryServices/vaults/replicationFabrics/replicationProtectionContainers/replicationProtectedItems",
+      "properties": {
+        "friendlyName": "<name-1>",
+        "protectionState": "Protected",
+        "replicationHealth": "Normal",
+        "testFailoverState": "None",
+        "allowedOperations": ["PlannedFailover", "UnplannedFailover", "DisableProtection", "TestFailover"],
+        "activeLocation": "Primary",
+        "currentScenario": { "scenarioName": "None", "startTime": "1753-01-01T00:00:00Z" },
+        "providerSpecificDetails": {
+          "instanceType": "InMageAzureV2",
+          "rpoInSeconds": 300,
+          "lastRpoCalculatedTime": "2026-11-07T11:55:00Z",
+          "lastHeartbeat": "2026-11-07T11:59:00Z",
+          "recoveryAzureResourceGroupId": "<recovery-group-id-1>",
+          "recoveryAzureVMName": "<name-11>",
+          "selectedRecoveryAzureNetworkId": "<network-id-1>",
+          "selectedTfoAzureNetworkId": "<network-id-1>"
+        }
+      }
+    }
+  ]
+}

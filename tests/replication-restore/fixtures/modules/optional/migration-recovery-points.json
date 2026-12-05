@@ -1,0 +1,26 @@
+{
+  "provenance": "documented",
+  "source": "Written by hand from the Learn schema of Migration Recovery Points - List By Replication Migration Items: a point has an id that is the id of the item, the words /migrationRecoveryPoints/ and the name of the point, and properties recoveryPointTime and recoveryPointType (NotSpecified, ApplicationConsistent or CrashConsistent). unverified: the order in which the service lists the points: this fixture lists the oldest first, so that a test proves that the module picks the newest by time and never by position.",
+  "body": {
+    "value": [
+      {
+        "id": "/subscriptions/<guid-1>/resourceGroups/rg-vault-test/providers/Microsoft.RecoveryServices/vaults/rsv-test-01/replicationFabrics/asr-fabric-west/replicationProtectionContainers/asr-container-west/replicationMigrationItems/vm-mig-01/migrationRecoveryPoints/point-m1",
+        "name": "point-m1",
+        "type": "Microsoft.RecoveryServices/vaults/replicationFabrics/replicationProtectionContainers/replicationMigrationItems/migrationRecoveryPoints",
+        "properties": { "recoveryPointTime": "2026-11-10T08:10:00Z", "recoveryPointType": "CrashConsistent" }
+      },
+      {
+        "id": "/subscriptions/<guid-1>/resourceGroups/rg-vault-test/providers/Microsoft.RecoveryServices/vaults/rsv-test-01/replicationFabrics/asr-fabric-west/replicationProtectionContainers/asr-container-west/replicationMigrationItems/vm-mig-01/migrationRecoveryPoints/point-m2",
+        "name": "point-m2",
+        "type": "Microsoft.RecoveryServices/vaults/replicationFabrics/replicationProtectionContainers/replicationMigrationItems/migrationRecoveryPoints",
+        "properties": { "recoveryPointTime": "2026-11-10T08:40:00Z", "recoveryPointType": "ApplicationConsistent" }
+      },
+      {
+        "id": "/subscriptions/<guid-1>/resourceGroups/rg-vault-test/providers/Microsoft.RecoveryServices/vaults/rsv-test-01/replicationFabrics/asr-fabric-west/replicationProtectionContainers/asr-container-west/replicationMigrationItems/vm-mig-01/migrationRecoveryPoints/point-m3",
+        "name": "point-m3",
+        "type": "Microsoft.RecoveryServices/vaults/replicationFabrics/replicationProtectionContainers/replicationMigrationItems/migrationRecoveryPoints",
+        "properties": { "recoveryPointTime": "2026-11-10T08:55:00Z", "recoveryPointType": "CrashConsistent" }
+      }
+    ]
+  }
+}

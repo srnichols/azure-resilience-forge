@@ -1,0 +1,64 @@
+{
+  "provenance": "documented",
+  "note": "The answer of the vault-level list of replication appliances for a vault that holds two modernized appliances (details type InMageRcm). Written by hand from the Learn schema of the list (read 2026-11-10): the one Learn sample holds no appliance, so no populated list was ever observed and every member and every word of health and status is fixture-verified, never observed. The first appliance reads as healthy by the words of the quotes (ProtectionHealth Normal, RcmComponentStatus Healthy); the second does not. A heartbeat is an instant relative to the fake clock of the tests, 2026-11-07T12:00:00Z. Ids and names are tokens that the tests expand.",
+  "nextLink": null,
+  "value": [
+    {
+      "properties": {
+        "providerSpecificDetails": {
+          "instanceType": "InMageRcm",
+          "appliances": [
+            {
+              "id": "<appliance-id-1>",
+              "name": "<name-1>",
+              "dra": {
+                "health": "Normal",
+                "healthErrors": [],
+                "lastHeartbeatUtc": "2026-11-07T11:59:40Z",
+                "version": "9.62.7130"
+              },
+              "processServer": {
+                "health": "Normal",
+                "healthErrors": [],
+                "lastHeartbeatUtc": "2026-11-07T11:59:45Z",
+                "version": "9.62.7130",
+                "diskUsageStatus": "Healthy",
+                "memoryUsageStatus": "Healthy",
+                "processorUsageStatus": "Healthy",
+                "systemLoad": 12,
+                "systemLoadStatus": "Healthy",
+                "throughputStatus": "Healthy"
+              }
+            },
+            {
+              "id": "<appliance-id-2>",
+              "name": "<name-2>",
+              "dra": {
+                "health": "Warning",
+                "healthErrors": [
+                  { "errorCode": "ApplianceDraError", "errorLevel": "Error", "errorMessage": "<text>" }
+                ],
+                "lastHeartbeatUtc": "2026-11-07T11:00:00Z",
+                "version": "9.62.7130"
+              },
+              "processServer": {
+                "health": "Critical",
+                "healthErrors": [
+                  { "errorCode": "ApplianceProcessServerError", "errorLevel": "Warning", "errorMessage": "<text>" }
+                ],
+                "lastHeartbeatUtc": "2026-11-07T11:59:50Z",
+                "version": "9.62.7130",
+                "diskUsageStatus": "Warning",
+                "memoryUsageStatus": "Critical",
+                "processorUsageStatus": "Unknown",
+                "systemLoad": 98,
+                "systemLoadStatus": "Warning",
+                "throughputStatus": "Critical"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

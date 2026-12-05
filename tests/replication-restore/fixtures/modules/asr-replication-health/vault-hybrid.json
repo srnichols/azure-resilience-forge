@@ -1,0 +1,53 @@
+{
+  "provenance": "documented",
+  "note": "The answer of the vault-level list for a vault that holds two hybrid items: one modernized VMware or physical item (details type InMageRcm, whose RPO member is lastRpoInSeconds and whose heartbeat sits inside mobilityAgentDetails) and one Hyper-V item (details type HyperVReplicaAzure, which has rpoInSeconds and no heartbeat). The client reads the RPO of an Azure-to-Azure item only and no hybrid RPO field is known to it, so the summary of both has none. No hybrid item was observed, so the shape is fixture-verified. Ids and names are tokens that the tests expand.",
+  "nextLink": null,
+  "value": [
+    {
+      "id": "<item-id-1>",
+      "name": "<name-1>",
+      "type": "Microsoft.RecoveryServices/vaults/replicationFabrics/replicationProtectionContainers/replicationProtectedItems",
+      "properties": {
+        "friendlyName": "<name-1>",
+        "protectionState": "Protected",
+        "replicationHealth": "Normal",
+        "testFailoverState": "None",
+        "allowedOperations": ["PlannedFailover", "UnplannedFailover", "DisableProtection", "TestFailover"],
+        "activeLocation": "Primary",
+        "currentScenario": { "scenarioName": "None", "startTime": "1753-01-01T00:00:00Z" },
+        "providerSpecificDetails": {
+          "instanceType": "InMageRcm",
+          "lastRpoInSeconds": 80,
+          "lastRpoCalculatedTime": "2026-11-07T11:59:00Z",
+          "targetResourceGroupId": "<recovery-group-id-1>",
+          "targetLocation": "eastus",
+          "targetNetworkId": "<network-id-1>",
+          "targetVmName": "<name-11>",
+          "mobilityAgentDetails": { "lastHeartbeatUtc": "2026-11-07T11:59:45Z" }
+        }
+      }
+    },
+    {
+      "id": "<item-id-2>",
+      "name": "<name-2>",
+      "type": "Microsoft.RecoveryServices/vaults/replicationFabrics/replicationProtectionContainers/replicationProtectedItems",
+      "properties": {
+        "friendlyName": "<name-2>",
+        "protectionState": "Protected",
+        "replicationHealth": "Normal",
+        "testFailoverState": "None",
+        "allowedOperations": ["PlannedFailover", "UnplannedFailover", "DisableProtection", "TestFailover"],
+        "activeLocation": "Primary",
+        "currentScenario": { "scenarioName": "None", "startTime": "1753-01-01T00:00:00Z" },
+        "providerSpecificDetails": {
+          "instanceType": "HyperVReplicaAzure",
+          "rpoInSeconds": 90,
+          "lastRpoCalculatedTime": "2026-11-07T11:58:30Z",
+          "recoveryAzureResourceGroupId": "<recovery-group-id-1>",
+          "recoveryAzureVmName": "<name-12>",
+          "selectedRecoveryAzureNetworkId": "<network-id-1>"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,228 @@
+{
+  "provenance": "documented",
+  "note": "The protected items of one Recovery Services vault as the list answer of Replication Protected Items - List would carry them, written by hand from the Learn schema: no replicated item exists in the development vault, so no member here was observed. The ids hold the tokens {vault}, {container}, {group}, {otherGroup}, {sourceMachine} and {jobA} to {jobG}, which the test expands with its own placeholders. Cases: vm-pending-a to vm-pending-c wait for the cleanup of a test failover (the item lists TestFailoverCleanup and names its job); vm-idle waits for nothing; vm-pending-no-machine gives no test machine name; vm-listed-no-job lists the operation but names no job; vm-job-no-op names a job but lists no cleanup; vm-pending-other-group has its recovery group elsewhere; vm-pending-hyperv is a Hyper-V item, whose details give no recovery group and no test machine name.",
+  "value": [
+    {
+      "id": "{container}/replicationProtectedItems/vm-pending-a",
+      "name": "vm-pending-a",
+      "type": "Microsoft.RecoveryServices/vaults/replicationFabrics/replicationProtectionContainers/replicationProtectedItems",
+      "properties": {
+        "friendlyName": "vm-pending-a",
+        "protectionState": "Protected",
+        "protectionStateDescription": "Cleanup test failover pending",
+        "replicationHealth": "Normal",
+        "testFailoverState": "WaitingForCompletion",
+        "testFailoverStateDescription": "Waiting for user input",
+        "allowedOperations": [ "TestFailoverCleanup" ],
+        "activeLocation": "Primary",
+        "currentScenario": { "scenarioName": "TestFailover", "jobId": "{vault}/replicationJobs/{jobA}", "startTime": "2026-11-10T10:00:00Z" },
+        "providerSpecificDetails": {
+          "instanceType": "A2A",
+          "fabricObjectId": "{sourceMachine}",
+          "recoveryAzureResourceGroupId": "{group}",
+          "recoveryFabricLocation": "eastus",
+          "rpoInSeconds": 30,
+          "lastRpoCalculatedTime": "2026-11-10T11:59:30Z",
+          "lastHeartbeat": "2026-11-10T11:59:55Z",
+          "tfoAzureVMName": "vm-pending-a-test"
+        }
+      }
+    },
+    {
+      "id": "{container}/replicationProtectedItems/vm-pending-b",
+      "name": "vm-pending-b",
+      "type": "Microsoft.RecoveryServices/vaults/replicationFabrics/replicationProtectionContainers/replicationProtectedItems",
+      "properties": {
+        "friendlyName": "vm-pending-b",
+        "protectionState": "Protected",
+        "protectionStateDescription": "Cleanup test failover pending",
+        "replicationHealth": "Normal",
+        "testFailoverState": "WaitingForCompletion",
+        "testFailoverStateDescription": "Waiting for user input",
+        "allowedOperations": [ "TestFailoverCleanup" ],
+        "activeLocation": "Primary",
+        "currentScenario": { "scenarioName": "TestFailover", "jobId": "{vault}/replicationJobs/{jobB}", "startTime": "2026-11-10T10:05:00Z" },
+        "providerSpecificDetails": {
+          "instanceType": "A2A",
+          "fabricObjectId": "{sourceMachine}",
+          "recoveryAzureResourceGroupId": "{group}",
+          "recoveryFabricLocation": "eastus",
+          "rpoInSeconds": 30,
+          "lastRpoCalculatedTime": "2026-11-10T11:59:30Z",
+          "lastHeartbeat": "2026-11-10T11:59:55Z",
+          "tfoAzureVMName": "vm-pending-b-test"
+        }
+      }
+    },
+    {
+      "id": "{container}/replicationProtectedItems/vm-pending-c",
+      "name": "vm-pending-c",
+      "type": "Microsoft.RecoveryServices/vaults/replicationFabrics/replicationProtectionContainers/replicationProtectedItems",
+      "properties": {
+        "friendlyName": "vm-pending-c",
+        "protectionState": "Protected",
+        "protectionStateDescription": "Cleanup test failover pending",
+        "replicationHealth": "Normal",
+        "testFailoverState": "WaitingForCompletion",
+        "testFailoverStateDescription": "Waiting for user input",
+        "allowedOperations": [ "TestFailoverCleanup" ],
+        "activeLocation": "Primary",
+        "currentScenario": { "scenarioName": "TestFailover", "jobId": "{vault}/replicationJobs/{jobC}", "startTime": "2026-11-10T10:10:00Z" },
+        "providerSpecificDetails": {
+          "instanceType": "A2A",
+          "fabricObjectId": "{sourceMachine}",
+          "recoveryAzureResourceGroupId": "{group}",
+          "recoveryFabricLocation": "eastus",
+          "rpoInSeconds": 30,
+          "lastRpoCalculatedTime": "2026-11-10T11:59:30Z",
+          "lastHeartbeat": "2026-11-10T11:59:55Z",
+          "tfoAzureVMName": "vm-pending-c-test"
+        }
+      }
+    },
+    {
+      "id": "{container}/replicationProtectedItems/vm-idle",
+      "name": "vm-idle",
+      "type": "Microsoft.RecoveryServices/vaults/replicationFabrics/replicationProtectionContainers/replicationProtectedItems",
+      "properties": {
+        "friendlyName": "vm-idle",
+        "protectionState": "Protected",
+        "protectionStateDescription": "Protected",
+        "replicationHealth": "Normal",
+        "testFailoverState": "None",
+        "testFailoverStateDescription": "None",
+        "allowedOperations": [ "TestFailover", "UnplannedFailover" ],
+        "activeLocation": "Primary",
+        "currentScenario": { "scenarioName": "None", "jobId": "{vault}/replicationJobs/None", "startTime": "1753-01-01T00:00:00Z" },
+        "providerSpecificDetails": {
+          "instanceType": "A2A",
+          "fabricObjectId": "{sourceMachine}",
+          "recoveryAzureResourceGroupId": "{group}",
+          "recoveryFabricLocation": "eastus",
+          "rpoInSeconds": 30,
+          "lastRpoCalculatedTime": "2026-11-10T11:59:30Z",
+          "lastHeartbeat": "2026-11-10T11:59:55Z",
+          "tfoAzureVMName": "vm-idle-test"
+        }
+      }
+    },
+    {
+      "id": "{container}/replicationProtectedItems/vm-pending-no-machine",
+      "name": "vm-pending-no-machine",
+      "type": "Microsoft.RecoveryServices/vaults/replicationFabrics/replicationProtectionContainers/replicationProtectedItems",
+      "properties": {
+        "friendlyName": "vm-pending-no-machine",
+        "protectionState": "Protected",
+        "protectionStateDescription": "Cleanup test failover pending",
+        "replicationHealth": "Normal",
+        "testFailoverState": "WaitingForCompletion",
+        "testFailoverStateDescription": "Waiting for user input",
+        "allowedOperations": [ "TestFailoverCleanup" ],
+        "activeLocation": "Primary",
+        "currentScenario": { "scenarioName": "TestFailover", "jobId": "{vault}/replicationJobs/{jobD}", "startTime": "2026-11-10T10:15:00Z" },
+        "providerSpecificDetails": {
+          "instanceType": "A2A",
+          "fabricObjectId": "{sourceMachine}",
+          "recoveryAzureResourceGroupId": "{group}",
+          "recoveryFabricLocation": "eastus",
+          "rpoInSeconds": 30,
+          "lastRpoCalculatedTime": "2026-11-10T11:59:30Z",
+          "lastHeartbeat": "2026-11-10T11:59:55Z"
+        }
+      }
+    },
+    {
+      "id": "{container}/replicationProtectedItems/vm-listed-no-job",
+      "name": "vm-listed-no-job",
+      "type": "Microsoft.RecoveryServices/vaults/replicationFabrics/replicationProtectionContainers/replicationProtectedItems",
+      "properties": {
+        "friendlyName": "vm-listed-no-job",
+        "protectionState": "Protected",
+        "protectionStateDescription": "Cleanup test failover pending",
+        "replicationHealth": "Normal",
+        "testFailoverState": "WaitingForCompletion",
+        "testFailoverStateDescription": "Waiting for user input",
+        "allowedOperations": [ "TestFailoverCleanup" ],
+        "activeLocation": "Primary",
+        "providerSpecificDetails": {
+          "instanceType": "A2A",
+          "fabricObjectId": "{sourceMachine}",
+          "recoveryAzureResourceGroupId": "{group}",
+          "recoveryFabricLocation": "eastus",
+          "tfoAzureVMName": "vm-listed-no-job-test"
+        }
+      }
+    },
+    {
+      "id": "{container}/replicationProtectedItems/vm-job-no-op",
+      "name": "vm-job-no-op",
+      "type": "Microsoft.RecoveryServices/vaults/replicationFabrics/replicationProtectionContainers/replicationProtectedItems",
+      "properties": {
+        "friendlyName": "vm-job-no-op",
+        "protectionState": "Protected",
+        "protectionStateDescription": "Protected",
+        "replicationHealth": "Normal",
+        "testFailoverState": "None",
+        "testFailoverStateDescription": "None",
+        "allowedOperations": [ "TestFailover" ],
+        "activeLocation": "Primary",
+        "currentScenario": { "scenarioName": "TestFailover", "jobId": "{vault}/replicationJobs/{jobE}", "startTime": "2026-11-10T10:20:00Z" },
+        "providerSpecificDetails": {
+          "instanceType": "A2A",
+          "fabricObjectId": "{sourceMachine}",
+          "recoveryAzureResourceGroupId": "{group}",
+          "recoveryFabricLocation": "eastus",
+          "tfoAzureVMName": "vm-job-no-op-test"
+        }
+      }
+    },
+    {
+      "id": "{container}/replicationProtectedItems/vm-pending-other-group",
+      "name": "vm-pending-other-group",
+      "type": "Microsoft.RecoveryServices/vaults/replicationFabrics/replicationProtectionContainers/replicationProtectedItems",
+      "properties": {
+        "friendlyName": "vm-pending-other-group",
+        "protectionState": "Protected",
+        "protectionStateDescription": "Cleanup test failover pending",
+        "replicationHealth": "Normal",
+        "testFailoverState": "WaitingForCompletion",
+        "testFailoverStateDescription": "Waiting for user input",
+        "allowedOperations": [ "TestFailoverCleanup" ],
+        "activeLocation": "Primary",
+        "currentScenario": { "scenarioName": "TestFailover", "jobId": "{vault}/replicationJobs/{jobF}", "startTime": "2026-11-10T10:25:00Z" },
+        "providerSpecificDetails": {
+          "instanceType": "A2A",
+          "fabricObjectId": "{sourceMachine}",
+          "recoveryAzureResourceGroupId": "{otherGroup}",
+          "recoveryFabricLocation": "eastus",
+          "rpoInSeconds": 30,
+          "lastRpoCalculatedTime": "2026-11-10T11:59:30Z",
+          "lastHeartbeat": "2026-11-10T11:59:55Z",
+          "tfoAzureVMName": "vm-pending-other-test"
+        }
+      }
+    },
+    {
+      "id": "{container}/replicationProtectedItems/vm-pending-hyperv",
+      "name": "vm-pending-hyperv",
+      "type": "Microsoft.RecoveryServices/vaults/replicationFabrics/replicationProtectionContainers/replicationProtectedItems",
+      "properties": {
+        "friendlyName": "vm-pending-hyperv",
+        "protectionState": "Protected",
+        "protectionStateDescription": "Cleanup test failover pending",
+        "replicationHealth": "Normal",
+        "testFailoverState": "WaitingForCompletion",
+        "testFailoverStateDescription": "Waiting for user input",
+        "allowedOperations": [ "TestFailoverCleanup" ],
+        "activeLocation": "Primary",
+        "currentScenario": { "scenarioName": "TestFailover", "jobId": "{vault}/replicationJobs/{jobG}", "startTime": "2026-11-10T10:30:00Z" },
+        "providerSpecificDetails": {
+          "instanceType": "HyperVReplicaAzure",
+          "recoveryAzureResourceGroupId": "{group}",
+          "recoveryAzureVmName": "vm-pending-hyperv-test",
+          "rpoInSeconds": 300
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "provenance": "documented",
+  "source": "Written by hand from the Learn schema of Replication Protected Items - Get and - Test Failover for an Azure-to-Azure item. No replicated item has ever been observed.",
+  "body": {
+    "id": "/subscriptions/<guid-1>/resourceGroups/rg-vault-test/providers/Microsoft.RecoveryServices/vaults/rsv-test-01/replicationFabrics/asr-fabric-west/replicationProtectionContainers/asr-container-west/replicationProtectedItems/vm-app-01",
+    "name": "vm-app-01",
+    "type": "Microsoft.RecoveryServices/vaults/replicationFabrics/replicationProtectionContainers/replicationProtectedItems",
+    "properties": {
+      "friendlyName": "vm-app-01",
+      "protectionState": "Protected",
+      "protectionStateDescription": "Protected",
+      "replicationHealth": "Normal",
+      "testFailoverState": "None",
+      "allowedOperations": [ "TestFailover" ],
+      "activeLocation": "Primary",
+      "currentScenario": { "scenarioName": "None", "jobId": null, "startTime": "1753-01-01T00:00:00Z" },
+      "providerSpecificDetails": {
+        "instanceType": "A2A",
+        "rpoInSeconds": 30,
+        "lastRpoCalculatedTime": "2026-11-10T08:59:30Z",
+        "lastHeartbeat": "2026-11-10T08:59:55Z",
+        "recoveryAzureResourceGroupId": "/subscriptions/<guid-1>/resourceGroups/rg-dr-test",
+        "recoveryFabricLocation": "eastus",
+        "selectedRecoveryAzureNetworkId": "/subscriptions/<guid-1>/resourceGroups/rg-dr-test/providers/Microsoft.Network/virtualNetworks/vnet-dr-test",
+        "fabricObjectId": "/subscriptions/<guid-1>/resourceGroups/rg-src-test/providers/Microsoft.Compute/virtualMachines/vm-app-01",
+        "tfoAzureVMName": "vm-app-01-test"
+      }
+    }
+  },
+  "states": {
+    "pending": {
+      "testFailoverState": "WaitingForCompletion",
+      "protectionStateDescription": "Cleanup test failover pending",
+      "allowedOperations": [ "TestFailoverCleanup" ],
+      "currentScenario": {
+        "scenarioName": "TestFailover",
+        "jobId": "/subscriptions/<guid-1>/resourceGroups/rg-vault-test/providers/Microsoft.RecoveryServices/vaults/rsv-test-01/replicationJobs/<guid-2>"
+      }
+    },
+    "cleaned": {
+      "testFailoverState": "MarkedForDeletion",
+      "protectionStateDescription": "Protected",
+      "allowedOperations": [ "TestFailover" ],
+      "currentScenario": { "scenarioName": "None", "jobId": null, "startTime": "1753-01-01T00:00:00Z" }
+    }
+  }
+}
