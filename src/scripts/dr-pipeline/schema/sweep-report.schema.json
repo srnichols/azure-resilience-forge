@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/srnichols/azure-resilience-forge/main/src/scripts/dr-pipeline/schema/sweep-report.schema.json",
+  "title": "Forge TTL sweep report",
+  "description": "The report of one sweep of Invoke-TtlSweep.ps1: the mode, when it started, the counts and one item for each candidate, skipped thing, leftover and deleted thing. Short tokens only: no subscription id, no secret and no tag value beyond the two keys that prove a run (runId, expiresUtc) and the informational forge-role (forgeRole), which the sweeper only reads and never uses to decide. An action is would-delete (report mode, or -WhatIf), deleted, skipped, failed (a step that could not be carried out), leftover (refused, not provable or still present), covered-by-group (inside a whole group that is deleted) or parent-deleted (a child of a Tier-2 parent that is deleted). A skip reason is one of unexpired, no-expiry-tag, bad-expiry, no-drill-id, bad-drill-id, legacy-tags, protected-group, reconfirm-failed, source-cell-group, no-expiry-anchor and run-active; a leftover reason is child-conflict, no-run-context, the executor's own reason (no-handler, not-proven, ...), or the closed reason of a refused delete (authorization-failed, conflict, throttled, service-error), orphans-remain or still-present. A pattern ends in (?![\\n])$ so that a final line feed fails.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [ "mode", "startedUtc", "counts", "items" ],
+  "properties": {
+    "mode": { "enum": [ "report", "apply" ] },
+    "startedUtc": { "$ref": "#/$defs/utc" },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [ "candidates", "deleted", "skipped", "failed", "leftover" ],
+      "properties": {
+        "candidates": { "type": "integer", "minimum": 0 },
+        "deleted": { "type": "integer", "minimum": 0 },
+        "skipped": { "type": "integer", "minimum": 0 },
+        "failed": { "type": "integer", "minimum": 0 },
+        "leftover": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "items": { "type": "array", "items": { "$ref": "#/$defs/item" } }
+  },
+  "$defs": {
+    "utc": { "type": "string", "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]Z(?![\\n])$" },
+    "token": { "type": "string", "pattern": "^[a-z][a-z0-9-]{0,63}(?![\\n])$" },
+    "item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [ "kind", "type", "name", "resourceGroup", "runId", "expiresUtc", "action", "reason" ],
+      "properties": {
+        "kind": { "enum": [ "resource-group", "resource", "role-assignment", "twin-stack" ] },
+        "type": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 260 },
+        "resourceGroup": { "anyOf": [ { "type": "string", "pattern": "^[A-Za-z0-9_().-]{1,90}(?![\\n])$" }, { "type": "null" } ] },
+        "runId": { "anyOf": [ { "type": "string", "pattern": "^dr-[0-9]{8}-[0-9a-f]{8}(?![\\n])$" }, { "type": "null" } ] },
+        "expiresUtc": { "anyOf": [ { "$ref": "#/$defs/utc" }, { "type": "null" } ] },
+        "action": { "enum": [ "would-delete", "deleted", "skipped", "failed", "leftover", "covered-by-group", "parent-deleted" ] },
+        "reason": { "anyOf": [ { "$ref": "#/$defs/token" }, { "type": "null" } ] },
+        "forgeRole": { "$ref": "#/$defs/token" }
+      }
+    }
+  }
+}
