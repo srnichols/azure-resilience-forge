@@ -12,6 +12,7 @@
 #   Get-AsrRecoveryPointNameCase   the good and the bad names of a recovery point, for the tests of the start functions.
 #   Get-AsrRunTagTargetCase        the good and the bad resource ids of a tags merge, for the tests of Set-AsrRunTags.
 #   Get-AsrSourceEscape            the ways out of a source file that a deny-list of command names does not see, as lines of text, for the tests that read the source of the code.
+#   Get-AsrSourceEscapeCase        the made-up snippets that the tests of Get-AsrSourceEscape use: functions that nothing calls and that hold a way out (Flagged), and snippets of what the real files do (Clean), as hashtables of Id, Name and Text.
 #
 # The fake answers through ConvertTo-Json and ConvertFrom-Json, as the real wrapper does, so a time arrives as a [datetime] and a one-item list as a list.
 # A call that no route answers throws, so nothing falls through to a real command.
@@ -513,4 +514,66 @@ function Get-AsrSourceEscape {
         if (-not $allowed) { $found.Add(('line {0}: a command that is not named by a constant: {1}' -f $line, ($command.Extent.Text -replace '\s+', ' '))) }
     }
     $found.ToArray()
+}
+
+function Get-AsrSourceEscapeCase {
+    <#
+    .SYNOPSIS
+        The made-up snippets that the tests of Get-AsrSourceEscape use: Flagged are functions that nothing calls and that hold a way out (a raw .NET HTTP client, a call
+        that a variable or an expression names, a process, reflection, an Add-Type that is not a constant definition, a write verb built from two constants); Clean are snippets of what
+        the real files do. Each case is a hashtable of Id, Name and Text.
+    #>
+    [CmdletBinding()]
+    [OutputType([hashtable[]])]
+    param([Parameter(Mandatory)][ValidateSet('Flagged', 'Clean')][string]$Kind)
+
+    if ([string]::Equals($Kind, 'Clean', [System.StringComparison]::Ordinal)) {
+        return @(
+            @{ Id = 'C1'; Name = 'a script block that a variable holds, called with the call operator'; Text = 'function Get-X { $accepts = { param($t) $t }; & $accepts ''a'' }' }
+            @{ Id = 'C2'; Name = 'a table of script blocks, one of which is called'; Text = '$runners = [ordered]@{ a = { Get-A }; b = { Get-B } }; & $runners[$topic]' }
+            @{ Id = 'C3'; Name = 'a script block of the script scope that a function calls'; Text = '$script:Literal = { param($t) $t }; function Get-X { & $script:Literal ''a'' }' }
+            @{ Id = 'C4'; Name = 'the one dot-source that the file may make'; Text = '. (Join-Path $PSScriptRoot ''_common.ps1'')' }
+            @{ Id = 'C5'; Name = 'a call that names a command by a constant'; Text = 'function Get-X { Invoke-ScanAzRest -Method GET -Uri ''https://x'' }' }
+            @{ Id = 'C6'; Name = 'GetType() with no argument'; Text = 'function Get-X { $e.GetType().Name }' }
+            @{ Id = 'C7'; Name = 'types of the .NET base library'; Text = 'function Get-X { [System.Uri]::TryCreate($u, [System.UriKind]::Absolute, [ref]$r) }' }
+            @{ Id = 'C8'; Name = 'the one Add-Type of a constant source that holds a typed error'; Text = 'if (-not (''E'' -as [type])) { Add-Type -TypeDefinition @''' + "`n" + 'public class E : System.InvalidOperationException { public E(string m) : base(m) {} }' + "`n" + '''@ }' }
+            @{ Id = 'C9'; Name = 'a constant and a variable added to each other'; Text = 'function Get-X { ''/'' + $a + ''/'' }' }
+        )
+    }
+    @(
+        @{ Id = 'net-type'; Name = 'a raw .NET HTTP client'; Text = 'function Invoke-ZSneaky { [System.Net.Http.HttpClient]::new().DeleteAsync(''https://management.azure.com/x'').Result }' }
+        @{ Id = 'net-type'; Name = 'a web client by its short name'; Text = 'function Invoke-ZSneaky { [Net.WebClient]::new().DownloadString(''https://x'') }' }
+        @{ Id = 'net-type'; Name = 'a web request that is created by hand'; Text = 'function Invoke-ZSneaky { [System.Net.WebRequest]::Create(''https://x'').GetResponse() }' }
+        @{ Id = 'net-type'; Name = 'a socket'; Text = 'function Invoke-ZSneaky { [System.Net.Sockets.TcpClient]::new(''x'', 443) }' }
+        @{ Id = 'net-type'; Name = 'a client that New-Object makes'; Text = 'function Invoke-ZSneaky { New-Object System.Net.WebClient }' }
+        @{ Id = 'indirect-call'; Name = 'a helper that a variable names'; Text = 'function Invoke-ZSneaky { $helper = ''Invoke-ScanAzRest''; & $helper -Method DELETE -Uri ''https://x'' }' }
+        @{ Id = 'indirect-call'; Name = 'a helper that a variable of a foreach names'; Text = 'function Invoke-ZSneaky { foreach ($name in @(''Invoke-ScanAzRest'')) { & $name -Method DELETE } }' }
+        @{ Id = 'indirect-call'; Name = 'a command that a parameter names'; Text = 'function Invoke-ZSneaky { param([string]$Name) & $Name -Method DELETE }' }
+        @{ Id = 'indirect-call'; Name = 'a command that a variable names, called with the dot operator'; Text = 'function Invoke-ZSneaky { $path = ''x.ps1''; . $path }' }
+        @{ Id = 'indirect-call'; Name = 'a dot-source that the file may not make'; Text = '. (Join-Path $PSScriptRoot ''other.ps1'')' }
+        @{ Id = 'indirect-call'; Name = 'a command that an expression names'; Text = 'function Invoke-ZSneaky { & (Get-Command ''Invoke-ScanAzRest'') -Method DELETE }' }
+        @{ Id = 'indirect-call'; Name = 'a command that a member of an object names'; Text = 'function Invoke-ZSneaky { & $check.Run }' }
+        @{ Id = 'indirect-call'; Name = 'a command that a string with a variable names'; Text = 'function Invoke-ZSneaky { $verb = ''Rest''; & "Invoke-ScanAz$verb" -Method DELETE }' }
+        @{ Id = 'indirect-call'; Name = 'a variable that holds a script block and, elsewhere, a name'; Text = 'function Invoke-ZSneaky { $x = { 1 }; $x = ''Invoke-ScanAzRest''; & $x -Method DELETE }' }
+        @{ Id = 'indirect-call'; Name = 'a table that holds a name and not only script blocks'; Text = '$runners = [ordered]@{ a = { Get-A }; b = ''Invoke-ScanAzRest'' }; & $runners[$topic]' }
+        @{ Id = 'indirect-call'; Name = 'a script-scope variable that holds a name'; Text = '$script:Run = ''Invoke-ScanAzRest''; function Invoke-ZSneaky { & $script:Run -Method DELETE }' }
+        @{ Id = 'process-or-reflection'; Name = 'a process started through .NET'; Text = 'function Invoke-ZSneaky { [System.Diagnostics.Process]::Start(''az'', ''rest --method delete --url https://x'') }' }
+        @{ Id = 'process-or-reflection'; Name = 'a process by its short name'; Text = 'function Invoke-ZSneaky { [Diagnostics.Process]::Start(''az'') }' }
+        @{ Id = 'process-or-reflection'; Name = 'an object made by the Activator'; Text = 'function Invoke-ZSneaky { [System.Activator]::CreateInstance([type]''X'') }' }
+        @{ Id = 'process-or-reflection'; Name = 'a type that a string names'; Text = 'function Invoke-ZSneaky { [System.Type]::GetType(''System.Net.Http.HttpClient'') }' }
+        @{ Id = 'process-or-reflection'; Name = 'GetType with an argument'; Text = 'function Invoke-ZSneaky { $x.GetType(''System.Net.Http.HttpClient'') }' }
+        @{ Id = 'process-or-reflection'; Name = 'a type that is made from a text'; Text = 'function Invoke-ZSneaky { [type]''System.Net.Http.HttpClient'' }' }
+        @{ Id = 'process-or-reflection'; Name = 'a type that a variable names'; Text = 'function Invoke-ZSneaky { $name -as [type] }' }
+        @{ Id = 'process-or-reflection'; Name = 'a type that is made from a text with -as'; Text = 'function Invoke-ZSneaky { ''System.Net.Http.HttpClient'' -as [type] }' }
+        @{ Id = 'process-or-reflection'; Name = 'an assembly that is loaded by reflection'; Text = 'function Invoke-ZSneaky { [System.Reflection.Assembly]::LoadFrom(''x.dll'') }' }
+        @{ Id = 'code-or-program'; Name = 'Add-Type with a network source'; Text = 'function Invoke-ZSneaky { Add-Type -TypeDefinition ''public class X { System.Net.WebClient c; }'' }' }
+        @{ Id = 'code-or-program'; Name = 'a second Add-Type'; Text = 'Add-Type -TypeDefinition ''public class A {}''; Add-Type -TypeDefinition ''public class B {}''' }
+        @{ Id = 'code-or-program'; Name = 'Add-Type with a source that a variable holds'; Text = 'function Invoke-ZSneaky { Add-Type -TypeDefinition $source }' }
+        @{ Id = 'code-or-program'; Name = 'Invoke-Expression'; Text = 'function Invoke-ZSneaky { Invoke-Expression $text }' }
+        @{ Id = 'code-or-program'; Name = 'iex'; Text = 'function Invoke-ZSneaky { iex $text }' }
+        @{ Id = 'code-or-program'; Name = 'a process started by Start-Process'; Text = 'function Invoke-ZSneaky { Start-Process az -ArgumentList ''rest'' }' }
+        @{ Id = 'code-or-program'; Name = 'az itself'; Text = 'function Invoke-ZSneaky { az rest --method delete --url https://x }' }
+        @{ Id = 'built-from-parts'; Name = 'a write verb built from two constants'; Text = 'function Invoke-ZSneaky { $verb = ''DEL'' + ''ETE'' }' }
+        @{ Id = 'built-from-parts'; Name = 'a write action built from two constants in a path'; Text = 'function Invoke-ZSneaky { $path = $item + ''/'' + ''test'' + ''Failover'' }' }
+    )
 }
