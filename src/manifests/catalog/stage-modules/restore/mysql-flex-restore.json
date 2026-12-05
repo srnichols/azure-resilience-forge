@@ -13,6 +13,12 @@
   "weight": 0,
   "prerequisites": [
     {
+      "id": "backup-provider",
+      "kind": "customer-config",
+      "description": "The manifest names the built-in backups of Azure Database for MySQL flexible server as the backup source (spec.source.backupProvider azure-mysql). A source that no descriptor lists is skipped as not-applicable, so a descriptor without this prerequisite is never chosen.",
+      "values": ["azure-mysql"]
+    },
+    {
       "id": "role",
       "kind": "rbac",
       "description": "The operator can read the source server (Microsoft.DBforMySQL/flexibleServers/read at the source server) and, at the twin resource group, can write and remove a flexible server, join the delegated subnet and write a private DNS zone and its link. The right on the source is the customer's: it is granted by the customer and only verified, and Forge never grants it."

@@ -13,6 +13,12 @@
   "weight": 0,
   "prerequisites": [
     {
+      "id": "backup-provider",
+      "kind": "customer-config",
+      "description": "The manifest names the continuous backup of Azure Cosmos DB as the backup source (spec.source.backupProvider azure-cosmos-db). A source that no descriptor lists is skipped as not-applicable, so a descriptor without this prerequisite is never chosen.",
+      "values": ["azure-cosmos-db"]
+    },
+    {
       "id": "role",
       "kind": "rbac",
       "description": "The operator holds the built-in role CosmosRestoreOperator on the restorable account of the source (never on a resource group) and the right to write and to delete Cosmos DB accounts in the twin group; both are granted by the operator and verified; Forge never grants it"

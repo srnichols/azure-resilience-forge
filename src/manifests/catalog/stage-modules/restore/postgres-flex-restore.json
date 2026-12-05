@@ -13,6 +13,12 @@
   "weight": 0,
   "prerequisites": [
     {
+      "id": "backup-provider",
+      "kind": "customer-config",
+      "description": "The manifest names the built-in backups of Azure Database for PostgreSQL flexible server as the backup source (spec.source.backupProvider azure-postgresql). A source that no descriptor lists is skipped as not-applicable, so a descriptor without this prerequisite is never chosen.",
+      "values": ["azure-postgresql"]
+    },
+    {
       "id": "role",
       "kind": "rbac",
       "description": "The identity of the run can restore into the twin group and read the source server: the actions of the table of calls of the provider (write, read and delete of the server and its administrator, the join of the delegated subnet, the private DNS zone and its link, the tags, and the read of the twin network) at the twin group, and the read of the source server on the source. The custom role of identityRoles is created by an operator and the Reader role on the source is granted by the customer; the role pre-flight verifies both through the permissions API and Forge never grants a role to the operator."

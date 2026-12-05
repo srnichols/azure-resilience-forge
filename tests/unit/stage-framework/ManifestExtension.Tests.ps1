@@ -148,7 +148,7 @@ scenario-unknown-key|scenario|/spec/scenario/title|spec.scenario has the unknown
         @{
             Group = 'backupProvider'; Control = 'source-provider-azure-backup'; Pointer = '/spec/source/backupProvider'; ErrorStart = 'spec.source.backupProvider must be one of'
             Row   = @(
-                '+y"azure-backup"', '+y"azure-site-recovery"', '+y"mars"', '+y"mabs"', '+y"restic"', '+y"kopia"', '+y"velero"', '+y"pgbackrest"', '+y"walg"',
+                '+y"azure-backup"', '+y"azure-site-recovery"', '+y"mars"', '+y"mabs"', '+y"restic"', '+y"kopia"', '+y"velero"', '+y"pgbackrest"', '+y"walg"', '+y"azure-sql"', '+y"azure-cosmos-db"', '+y"azure-postgresql"', '+y"azure-mysql"',
                 '+y"partner:contoso-backup"', '+y"partner:ab"', '+y"partner:a1"', '+y"partner:a-b-c-9"', ('+y' + (ConvertTo-RowJson -Text ('partner:' + $lowerId63))),
                 '-y"Azure-Backup"', '-y"AZURE-BACKUP"', '-y"azure-backup "', '-y" azure-backup"', '-y"azure-backup\n"', '-y"azure_backup"', '-y"azure"', '-y"asr"',
                 '-y"partner"', '-y"partner:"', '-y"partner:a"', '-y"partner:Contoso"', '-y"partner:1ab"', '-y"partner:-ab"', '-y"partner:ab_c"', '-y"partner:ab\n"',
@@ -753,7 +753,7 @@ Describe 'Schema and module keep the same constants' {
     It 'has the nine native backup providers and the partner form, in both' {
         $rule = Get-Rule
         $tree = Get-SchemaTree
-        $expected = @('azure-backup', 'azure-site-recovery', 'mars', 'mabs', 'restic', 'kopia', 'velero', 'pgbackrest', 'walg')
+        $expected = @('azure-backup', 'azure-site-recovery', 'mars', 'mabs', 'restic', 'kopia', 'velero', 'pgbackrest', 'walg', 'azure-sql', 'azure-cosmos-db', 'azure-postgresql', 'azure-mysql')
         ($rule.BackupProviders -join '|') | Should -BeExactly ($expected -join '|')
         $branches = @($tree['$defs']['backupProvider']['anyOf'])
         ($branches[0]['enum'] -join '|') | Should -BeExactly ($expected -join '|')

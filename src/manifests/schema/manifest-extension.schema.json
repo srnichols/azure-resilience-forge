@@ -54,9 +54,9 @@
       "additionalProperties": { "$ref": "#/$defs/entry" }
     },
     "backupProvider": {
-      "description": "The backup provider of the source: azure-backup, azure-site-recovery, mars, mabs, restic, kopia, velero, pgbackrest, walg, or partner:<id> for a partner (an id is 2 to 63 characters, lower case letters, digits and hyphens, starting with a letter).",
+      "description": "The backup provider of the source: azure-backup, azure-site-recovery, mars, mabs, restic, kopia, velero, pgbackrest, walg, azure-sql, azure-cosmos-db, azure-postgresql, azure-mysql, or partner:<id> for a partner (an id is 2 to 63 characters, lower case letters, digits and hyphens, starting with a letter). The last four name the built-in backups of an Azure data service, which Azure Backup does not hold: the automated backups and the long-term retention of Azure SQL Database and SQL Managed Instance (azure-sql), the continuous backup of Azure Cosmos DB (azure-cosmos-db), and the built-in backups of the Azure Database for PostgreSQL and MySQL flexible servers (azure-postgresql, azure-mysql).",
       "anyOf": [
-        { "enum": ["azure-backup", "azure-site-recovery", "mars", "mabs", "restic", "kopia", "velero", "pgbackrest", "walg"] },
+        { "enum": ["azure-backup", "azure-site-recovery", "mars", "mabs", "restic", "kopia", "velero", "pgbackrest", "walg", "azure-sql", "azure-cosmos-db", "azure-postgresql", "azure-mysql"] },
         { "type": "string", "pattern": "^partner:[a-z][a-z0-9-]{1,62}(?![\\s\\S])" }
       ]
     },

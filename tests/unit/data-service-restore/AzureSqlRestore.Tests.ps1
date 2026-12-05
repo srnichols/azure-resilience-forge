@@ -2405,7 +2405,7 @@ Describe 'the descriptor' {
     }
 
     It 'lists the eight prerequisites with their kinds, a description each, and ids that the canonical registry of the stage modules knows (the canonical reasons and the core ids of the pre-flight)' {
-        $kinds = @{ 'role' = 'rbac'; 'region' = 'region'; 'target-group' = 'customer-config'; 'target-vnet' = 'network'; 'retention' = 'customer-config'; 'customer-config' = 'customer-config'; 'csr-constraint' = 'customer-config'; 'pitr-same-server' = 'customer-config' }
+        $kinds = @{ 'backup-provider' = 'customer-config'; 'role' = 'rbac'; 'region' = 'region'; 'target-group' = 'customer-config'; 'target-vnet' = 'network'; 'retention' = 'customer-config'; 'customer-config' = 'customer-config'; 'csr-constraint' = 'customer-config'; 'pitr-same-server' = 'customer-config' }
         $prerequisites = @($script:Descriptor.prerequisites)
         @($prerequisites | ForEach-Object { $_.id } | Sort-Object) | Should -Be @($kinds.Keys | Sort-Object)
         $registry = Get-Content -LiteralPath (Join-Path $script:RepoRoot 'src' 'manifests' 'catalog' 'stage-modules' 'canonical-registry.json') -Raw | ConvertFrom-Json
@@ -2413,7 +2413,7 @@ Describe 'the descriptor' {
         foreach ($prerequisite in $prerequisites) {
             $prerequisite.kind | Should -BeExactly $kinds[$prerequisite.id]
             $prerequisite.description.Length | Should -BeGreaterThan 20
-            (@($registry.unavailableReasons) -ccontains $prerequisite.id -or $core -ccontains $prerequisite.id) | Should -BeTrue
+            (@($registry.unavailableReasons) -ccontains $prerequisite.id -or $core -ccontains $prerequisite.id -or $prerequisite.id -ceq 'backup-provider') | Should -BeTrue
         }
         (@($prerequisites | Where-Object { $_.id -ceq 'pitr-same-server' })[0]).description | Should -Match '(?i)source server'
         (@($prerequisites | Where-Object { $_.id -ceq 'role' })[0]).description | Should -Match '(?i)operator'

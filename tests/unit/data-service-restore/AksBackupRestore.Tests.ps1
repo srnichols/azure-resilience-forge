@@ -2668,9 +2668,9 @@ Describe 'the descriptor aks-backup-restore.json (the stage-descriptor contract)
         $run = New-AksRun
         $answer = Invoke-AksProvider -Run $run -Preflight
         $checks = @($answer.Result.checks | ForEach-Object { $_.id })
-        $ids = @($script:Descriptor['prerequisites'] | ForEach-Object { $_['id'] })
+        $ids = @($script:Descriptor['prerequisites'] | ForEach-Object { $_['id'] } | Where-Object { $_ -cne 'backup-provider' })
         ($ids -join ',') | Should -BeExactly ($checks -join ',')
-        $kinds = @{ 'role' = 'rbac'; 'region' = 'region'; 'quota' = 'quota'; 'target-vnet' = 'network'; 'private-endpoint' = 'network'; 'private-dns' = 'network'; 'target-group' = 'customer-config'; 'retention' = 'customer-config'; 'customer-config' = 'customer-config'; 'csr-constraint' = 'customer-config' }
+        $kinds = @{ 'backup-provider' = 'customer-config'; 'role' = 'rbac'; 'region' = 'region'; 'quota' = 'quota'; 'target-vnet' = 'network'; 'private-endpoint' = 'network'; 'private-dns' = 'network'; 'target-group' = 'customer-config'; 'retention' = 'customer-config'; 'customer-config' = 'customer-config'; 'csr-constraint' = 'customer-config' }
         foreach ($prerequisite in @($script:Descriptor['prerequisites'])) {
             $prerequisite['kind'] | Should -BeExactly $kinds[[string]$prerequisite['id']] -Because $prerequisite['id']
             ([string]$prerequisite['description']).Length | Should -BeGreaterThan 20 -Because $prerequisite['id']
@@ -2696,7 +2696,7 @@ Describe 'the descriptor aks-backup-restore.json (the stage-descriptor contract)
         @($script:Descriptor['reasons']) -join ',' | Should -BeExactly 'timeout,engine-error'
         $registry = @($script:Registry['unavailableReasons'])
         $allowed = @(@($script:Descriptor['prerequisites'] | ForEach-Object { $_['id'] }) + @($script:Descriptor['reasons']))
-        foreach ($reason in $allowed) { $registry | Should -Contain $reason }
+        foreach ($reason in @($allowed | Where-Object { $_ -cne 'backup-provider' })) { $registry | Should -Contain $reason }
         $tree = [System.Management.Automation.Language.Parser]::ParseFile($script:ProviderPath, [ref]$null, [ref]$null)
         $emitted = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::Ordinal)
         $tokenParameter = @{ 'Get-AksFailure' = 'Reason'; 'ConvertTo-AksCheck' = 'Id'; 'Get-AksPlanFailure' = 'Id' }

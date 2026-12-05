@@ -2085,7 +2085,7 @@ Describe 'the descriptor postgres-flex-restore.json (the stage-descriptor contra
     It 'lists the prerequisites role, region, target-group, target-vnet and retention, with their kinds, each described' {
         $byId = @{}
         foreach ($item in @($script:Descriptor['prerequisites'])) { $byId[[string]$item['id']] = $item }
-        @($script:Descriptor['prerequisites'] | ForEach-Object { $_['id'] }) | Should -Be @('role', 'region', 'target-group', 'target-vnet', 'retention')
+        @($script:Descriptor['prerequisites'] | ForEach-Object { $_['id'] }) | Should -Be @('backup-provider', 'role', 'region', 'target-group', 'target-vnet', 'retention')
         $byId['role']['kind'] | Should -BeExactly 'rbac'
         $byId['region']['kind'] | Should -BeExactly 'region'
         $byId['target-group']['kind'] | Should -BeExactly 'customer-config'
@@ -2099,7 +2099,7 @@ Describe 'the descriptor postgres-flex-restore.json (the stage-descriptor contra
     It 'lists in reasons every token that the provider returns and that is no prerequisite id, all of them in canonical-registry.json, none twice' {
         $reasons = @($script:Descriptor['reasons'])
         $reasons | Should -Be @('customer-config', 'engine-error', 'private-dns', 'timeout')
-        $prerequisiteId = @($script:Descriptor['prerequisites'] | ForEach-Object { $_['id'] })
+        $prerequisiteId = @($script:Descriptor['prerequisites'] | ForEach-Object { $_['id'] } | Where-Object { $_ -cne 'backup-provider' })
         foreach ($reason in $reasons) { $script:RegisteredReason | Should -Contain $reason }
         foreach ($id in $prerequisiteId) { $script:RegisteredReason | Should -Contain $id; $reasons | Should -Not -Contain $id }
         $tokens = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::Ordinal)

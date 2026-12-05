@@ -13,6 +13,12 @@
   "weight": 0,
   "prerequisites": [
     {
+      "id": "backup-provider",
+      "kind": "customer-config",
+      "description": "The manifest names Azure Backup as the backup source (spec.source.backupProvider azure-backup); this provider restores an AKS cluster whose backup instance Azure Backup holds. A source that no descriptor lists is skipped as not-applicable, so a descriptor without this prerequisite is never chosen.",
+      "values": ["azure-backup"]
+    },
+    {
       "id": "customer-config",
       "kind": "customer-config",
       "description": "options.sourceResourceId names the Azure Backup instance (Microsoft.DataProtection/backupVaults/backupInstances) of the source cluster, which no discovery finds, and the other options are valid. The restore leaves resources in the staging resource group that no ref of the run names (stagingResidue: residue), so a vault-tier recovery point is unavailable as shipped; operational-tier recovery points are not affected."

@@ -1719,7 +1719,7 @@ Describe 'cosmos-restore: the catalog descriptor' {
     }
 
     It 'names the seven prerequisites with their kinds, and the role prerequisite says that the operator grants what Forge verifies' {
-        @($script:Descriptor.prerequisites | ForEach-Object { '{0}:{1}' -f $_.id, $_.kind }) | Should -Be @('role:rbac', 'region:region', 'target-group:customer-config', 'target-vnet:network', 'retention:customer-config', 'customer-config:customer-config', 'private-endpoint:network')
+        @($script:Descriptor.prerequisites | ForEach-Object { '{0}:{1}' -f $_.id, $_.kind }) | Should -Be @('backup-provider:customer-config', 'role:rbac', 'region:region', 'target-group:customer-config', 'target-vnet:network', 'retention:customer-config', 'customer-config:customer-config', 'private-endpoint:network')
         foreach ($prerequisite in @($script:Descriptor.prerequisites)) { $prerequisite.description | Should -Not -BeNullOrEmpty }
         $role = @($script:Descriptor.prerequisites | Where-Object { $_.id -ceq 'role' })[0]
         $role.description | Should -Match 'CosmosRestoreOperator'
@@ -1731,7 +1731,7 @@ Describe 'cosmos-restore: the catalog descriptor' {
 
     It 'lists the reasons beyond the prerequisite ids and every token is in the canonical registry of the stage-module framework (this group adds none)' {
         @($script:Descriptor.reasons) | Should -Be @('private-dns', 'timeout', 'engine-error')
-        $ids = @($script:Descriptor.prerequisites | ForEach-Object { $_.id })
+        $ids = @($script:Descriptor.prerequisites | ForEach-Object { $_.id } | Where-Object { $_ -cne 'backup-provider' })
         foreach ($token in @($ids) + @($script:Descriptor.reasons)) { @($script:Registry.unavailableReasons) | Should -Contain $token }
         @($script:Descriptor.reasons | Where-Object { $ids -contains $_ }).Count | Should -Be 0
     }
