@@ -93,7 +93,13 @@
 <tr>
 <td><a href="https://learn.microsoft.com/azure/backup/backup-overview">Azure Backup</a></td>
 <td>Protects Azure and hybrid workloads with backups, vaults, restore operations, soft delete, and immutability options.</td>
-<td>Forge asks a backup implementation to restore or mount a selected recovery point into an isolated Forge Cell, then measures whether the restored workload meets recovery time objective (RTO) and recovery point objective (RPO) targets. The current drill pipeline has been exercised with a mock backup plug-in. The Azure Backup restore providers for virtual machines, managed disks, Azure Files and Blob ask Azure Backup to restore into the twin resource group and never over the source; they’re built and tested offline and not yet validated live. The protection-posture modules read the settings, backup policies and protected items of your Recovery Services and Backup vaults and their Resource Guard proxies, with read-only Azure Resource Graph queries and Azure Resource Manager GET calls; they’re built and tested offline and not yet validated live.</td>
+<td>Forge asks a backup implementation to restore or mount a selected recovery point into an isolated Forge Cell, then measures whether the restored workload meets recovery time objective (RTO) and recovery point objective (RPO) targets. The current drill pipeline has been exercised with a mock backup plug-in. The Azure Backup restore providers for virtual machines, managed disks, Azure Files and Blob ask Azure Backup to restore into the twin resource group and never over the source; they’re built and tested offline and not yet validated live. The restore providers for SQL Server databases in virtual machines and for AKS (through Azure Backup for AKS) also ask Azure Backup to restore, into a VM of the twin and a new private cluster of the twin; they’re built and tested offline and not yet validated live too. The protection-posture modules read the settings, backup policies and protected items of your Recovery Services and Backup vaults and their Resource Guard proxies, with read-only Azure Resource Graph queries and Azure Resource Manager GET calls; they’re built and tested offline and not yet validated live.</td>
+<td>In development</td>
+</tr>
+<tr>
+<td>Azure SQL Database, SQL Managed Instance, Azure Cosmos DB, and Azure Database for PostgreSQL and MySQL flexible servers</td>
+<td>Back up their own data and offer point-in-time restore, geo-restore or long-term retention, depending on the service.</td>
+<td>Forge’s restore providers for these services restore a database, an account or a server into a new, private resource of the twin resource group and never over the source. They’re built and tested offline and not yet validated live, and none of them reads the restored data.</td>
 <td>In development</td>
 </tr>
 <tr>

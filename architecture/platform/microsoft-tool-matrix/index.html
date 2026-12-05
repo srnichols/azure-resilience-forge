@@ -232,7 +232,12 @@
 <tbody>
 <tr>
 <td><a href="https://learn.microsoft.com/azure/backup/backup-overview">Azure Backup</a></td>
-<td>Restores protected data or workloads through supported restore operations. Forge tracks the selected recovery point and outcome. Its restore providers for virtual machines, managed disks, Azure Files and Blob ask Azure Backup to restore into the twin resource group and never over the source; they’re built and tested offline and not yet validated live.</td>
+<td>Restores protected data or workloads through supported restore operations. Forge tracks the selected recovery point and outcome. Its restore providers for virtual machines, managed disks, Azure Files and Blob ask Azure Backup to restore into the twin resource group and never over the source; they’re built and tested offline and not yet validated live. The providers for SQL Server databases in virtual machines and for AKS (through Azure Backup for AKS) also ask Azure Backup to restore, into a VM of the twin and a new private cluster of the twin, with the same status.</td>
+<td>In development</td>
+</tr>
+<tr>
+<td>Azure SQL Database, SQL Managed Instance, Azure Cosmos DB, and Azure Database for PostgreSQL and MySQL flexible servers</td>
+<td>Restore a database, an account or a server from the service’s own backups. Forge’s restore providers for these services restore into a new, private resource of the twin resource group and never over the source; they’re built and tested offline and not yet validated live.</td>
 <td>In development</td>
 </tr>
 <tr>
