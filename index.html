@@ -47,7 +47,7 @@ show is a runbook.</p></div></article></div>
 <p><strong>Isolate.</strong> Forge creates an ephemeral <strong>Forge Cell</strong>: its own virtual network with no path to production, deny-by-default rules, dedicated managed identities, and an expiry time. <span class="sl-badge caution small" data-astro-cid-f4zorn72="">In development</span></p>
 </li>
 <li>
-<p><strong>Restore and check.</strong> Your backup is restored into the cell. Forge checks the restored data for integrity problems and asks Microsoft Defender for Cloud about it before anything is trusted. Test failover of replicated virtual machines into the cell is planned. <span class="sl-badge caution small" data-astro-cid-f4zorn72="">In development</span></p>
+<p><strong>Restore and check.</strong> Your backup is restored into the cell. Forge checks the restored data for integrity problems and asks Microsoft Defender for Cloud about it before anything is trusted. Test failover of replicated virtual machines into the cell is in development, and it hasn’t run against Azure yet. <span class="sl-badge caution small" data-astro-cid-f4zorn72="">In development</span></p>
 </li>
 <li>
 <p><strong>Validate and measure.</strong> Your smoke tests run against the restored workload. Forge records actual recovery time and recovery point against your targets, and can inject faults with Azure Chaos Studio. <span class="sl-badge caution small" data-astro-cid-f4zorn72="">In development</span></p>
@@ -95,7 +95,7 @@ confirmation before destructive actions. <span class="sl-badge caution small" da
 <tr>
 <td>Azure Site Recovery</td>
 <td>Replication and test failover</td>
-<td>Planned: uses test failovers as a drill input and adds the checks and evidence around them</td>
+<td>In development, and not yet run against Azure: uses test failovers as a drill input and adds the checks and evidence around them</td>
 </tr>
 <tr>
 <td>Microsoft Defender for Cloud</td>

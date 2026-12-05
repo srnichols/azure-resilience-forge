@@ -105,7 +105,7 @@
 <tr>
 <td><a href="https://learn.microsoft.com/azure/site-recovery/site-recovery-overview">Azure Site Recovery</a></td>
 <td>Replicates supported workloads and can run test failovers into an isolated network.</td>
-<td>A project-source provider maps a test failover into the restore stage and cleanup contract. Live end-to-end acceptance and public import remain open. Standby cell activation is still planned.</td>
+<td>A restore provider maps a test failover into the restore stage and cleanup contract: it starts a test failover of a replicated Azure virtual machine into an isolated network of the twin, and a cleanup handler ends it. Two <code dir="auto">protect</code> modules read the replication health and the hybrid prerequisites of a vault with read-only calls, and an optional provider rehearses an Azure Migrate test migration. They’re in the public tree, built and tested offline against a stateful fake of the Site Recovery service, and they haven’t run against Azure. Live end-to-end acceptance remains open. Standby cell activation is still planned.</td>
 <td>In development</td>
 </tr>
 </tbody>

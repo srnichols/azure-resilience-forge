@@ -80,8 +80,8 @@
 </tr>
 <tr>
 <td><a href="https://learn.microsoft.com/azure/site-recovery/site-recovery-overview">Azure Site Recovery</a></td>
-<td>Supplies replicated workload state and test failover paths for supported workloads. Forge can treat a test failover as a validation source.</td>
-<td>Planned</td>
+<td>Supplies replicated workload state and test failover paths for supported workloads. Forge can treat a test failover as a validation source: a restore provider starts a test failover of a replicated Azure virtual machine into an isolated network of the twin, and a cleanup handler ends it. Two <code dir="auto">protect</code> modules read the replication health and the hybrid prerequisites of a vault, with read-only calls, and an optional provider rehearses an Azure Migrate test migration. They’re built and tested offline against a stateful fake of the Site Recovery service and not yet validated live, and none of them has started a test failover or read a replicated item in a live subscription.</td>
+<td>In development</td>
 </tr>
 <tr>
 <td><a href="https://learn.microsoft.com/azure/governance/resource-graph/overview">Azure Resource Graph</a></td>
