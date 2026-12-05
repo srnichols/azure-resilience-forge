@@ -2,7 +2,7 @@
 #Requires -Modules Pester
 
 # The readers of the hybrid lists of src/scripts/dr-pipeline/lib/AsrReplication.psm1 that the optional and hybrid modules call: Get-AsrVaultIdOfItem,
-# Get-AsrReplicationAppliance, Get-AsrRecoveryServicesProvider, Get-AsrReplicationFabric, Get-AsrMigrationItem and Get-AsrMigrationRecoveryPoint. AsrReplicationStart.Tests.ps1 holds the writes of the module (a test of its reads, its summaries and its job wait is not in this repository yet).
+# Get-AsrReplicationAppliance, Get-AsrRecoveryServicesProvider, Get-AsrReplicationFabric, Get-AsrMigrationItem and Get-AsrMigrationRecoveryPoint. AsrReplicationStart.Tests.ps1 holds the writes of the module, and AsrReplication.Tests.ps1 its reads of the replicated items, the recovery points and the jobs, its summaries and its job wait.
 # What it guards: each reader sends one GET of its own path at the api-version of the module and nothing else (through the mocked Invoke-ScanAzRest and through the real wrapper with az mocked); a list is
 # followed to its last page and is never returned in part; a 403, a 404, a failure with no answer and the deadline raise their own typed error; an id is checked before a path is built from it, and an
 # id of a replicated item never reaches a reader of a migration item or the other way round; a summary holds only the members that the Learn schemas of the lists give, every member is always there, and a member that an answer lacks or holds in another type reads as empty (an empty text, $null for an instant, a number or a count, an empty list) and
