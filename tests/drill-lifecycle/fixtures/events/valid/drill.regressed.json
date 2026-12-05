@@ -1,0 +1,1 @@
+{"schema":"forge.lifecycle/1","type":"drill.regressed","severity":"warning","runId":"dr-20261025-62a956fd","scheduleId":"weekly-validation","baseline":88,"current":71,"drop":17,"points":10}
