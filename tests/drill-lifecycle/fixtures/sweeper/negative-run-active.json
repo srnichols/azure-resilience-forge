@@ -1,0 +1,34 @@
+{
+  "_origin": "synthetic",
+  "_reason": "run-active",
+  "_note": "A run that is still running: its marker group rg-forge-dt-<run id> carries forge-run-state=running and a forge-claimed-utc, read through ARM. The marker tags are hand-built on purpose (a negative-resource fixture). maxRunMinutes is 300, so a claim made less than 300 minutes before the fixed clock is active, and an older one is stale (judged by its expiry like any run).",
+  "now": "2026-10-25T12:00:00Z",
+  "maxRunMinutes": 300,
+  "marker": {
+    "active": { "drillId": "dr-20261025-62a956fd", "forge-expires-utc": "2026-10-25T09:00:00Z", "forge-run-state": "running", "forge-claimed-utc": "2026-10-25T07:30:00Z" },
+    "staleByOneMinute": { "drillId": "dr-20261025-62a956fd", "forge-expires-utc": "2026-10-25T09:00:00Z", "forge-run-state": "running", "forge-claimed-utc": "2026-10-25T06:59:00Z" },
+    "activeByOneMinute": { "drillId": "dr-20261025-62a956fd", "forge-expires-utc": "2026-10-25T09:00:00Z", "forge-run-state": "running", "forge-claimed-utc": "2026-10-25T07:01:00Z" },
+    "exactlyAtTheBound": { "drillId": "dr-20261025-62a956fd", "forge-expires-utc": "2026-10-25T09:00:00Z", "forge-run-state": "running", "forge-claimed-utc": "2026-10-25T07:00:00Z" },
+    "runningWithNoClaim": { "drillId": "dr-20261025-62a956fd", "forge-expires-utc": "2026-10-25T09:00:00Z", "forge-run-state": "running" },
+    "runningWithBadClaim": { "drillId": "dr-20261025-62a956fd", "forge-expires-utc": "2026-10-25T09:00:00Z", "forge-run-state": "running", "forge-claimed-utc": "2026-10-25T07:30:00.5Z" },
+    "completed": { "drillId": "dr-20261025-62a956fd", "forge-expires-utc": "2026-10-25T09:00:00Z", "forge-run-state": "completed", "forge-claimed-utc": "2026-10-25T11:30:00Z" },
+    "failed": { "drillId": "dr-20261025-62a956fd", "forge-expires-utc": "2026-10-25T09:00:00Z", "forge-run-state": "failed", "forge-claimed-utc": "2026-10-25T11:30:00Z" },
+    "noStateTag": { "drillId": "dr-20261025-62a956fd", "forge-expires-utc": "2026-10-25T09:00:00Z" },
+    "late": { "drillId": "dr-20261025-62a956fd", "forge-expires-utc": "2026-10-25T14:31:00Z", "forge-run-state": "running", "forge-claimed-utc": "2026-10-25T14:01:00Z" }
+  },
+  "cases": [
+    {
+      "name": "a resource of a run whose marker group says running (claimed 4.5 hours before the clock)",
+      "marker": "active",
+      "row": {
+        "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-forge-dt-dr-20261025-62a956fd/providers/Microsoft.Storage/storageAccounts/strunactive",
+        "name": "strunactive",
+        "type": "microsoft.storage/storageaccounts",
+        "resourceGroup": "rg-forge-dt-dr-20261025-62a956fd",
+        "subscriptionId": "00000000-0000-0000-0000-000000000000",
+        "location": "westus",
+        "tags": { "drillId": "dr-20261025-62a956fd", "forge-expires-utc": "2026-10-25T09:00:00Z" }
+      }
+    }
+  ]
+}

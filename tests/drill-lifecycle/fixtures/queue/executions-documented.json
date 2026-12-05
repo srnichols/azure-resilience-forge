@@ -1,0 +1,12 @@
+{
+  "_origin": "documented: the shape of the answer of Learn 'Jobs Executions - List' (Microsoft.App jobs, api-version 2026-07-01: value[] of JobExecution with name and properties.status, startTime and endTime, and a nextLink), with the seven values of JobExecutionRunningState; the names and the times are invented and no execution was read",
+  "value": [
+    { "name": "exec-running-one", "properties": { "status": "Running", "startTime": "2026-10-26T03:10:00+00:00", "endTime": null } },
+    { "name": "exec-processing-one", "properties": { "status": "Processing", "startTime": "2026-10-26T03:20:00+00:00", "endTime": null } },
+    { "name": "exec-succeeded-one", "properties": { "status": "Succeeded", "startTime": "2026-10-26T02:00:00+00:00", "endTime": "2026-10-26T02:30:00+00:00" } },
+    { "name": "exec-failed-one", "properties": { "status": "Failed", "startTime": "2026-10-26T01:00:00+00:00", "endTime": "2026-10-26T01:05:00+00:00" } },
+    { "name": "exec-stopped-one", "properties": { "status": "Stopped", "startTime": "2026-10-26T00:30:00+00:00", "endTime": "2026-10-26T00:40:00+00:00" } },
+    { "name": "exec-degraded-one", "properties": { "status": "Degraded", "startTime": "2026-10-26T00:10:00+00:00", "endTime": null } },
+    { "name": "exec-unknown-one", "properties": { "status": "Unknown", "startTime": "2026-10-25T23:00:00+00:00", "endTime": null } }
+  ]
+}

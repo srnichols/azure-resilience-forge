@@ -1,0 +1,19 @@
+{
+  "_origin": "synthetic: a scenario for Get-DrillAdmission written by hand for the queue tests (the start window is 120 minutes: a window 120 minutes old is admitted, one second older expires); every id, customer, region and time is invented. runId is not stored.",
+  "name": "the expiry boundary",
+  "nowUtc": "2026-10-26T04:00:00Z",
+  "limits": { "perCustomerMaxConcurrentDrills": 1, "globalMaxConcurrentDrills": 5, "startWindowMinutes": 120 },
+  "active": { "global": 0, "customer": {} },
+  "waiting": [
+    { "scheduleId": "edge-120", "customerId": "customer-one", "windowStartUtc": "2026-10-26T02:00:00Z", "region": "westus" },
+    { "scheduleId": "edge-121", "customerId": "customer-two", "windowStartUtc": "2026-10-26T01:59:59Z", "region": "westus" },
+    { "scheduleId": "edge-130", "customerId": "customer-three", "windowStartUtc": "2026-10-26T01:50:00Z", "region": "westus" },
+    { "scheduleId": "fresh", "customerId": "customer-four", "windowStartUtc": "2026-10-26T03:59:00Z", "region": "westus" }
+  ],
+  "expected": [
+    { "scheduleId": "edge-130", "decision": "expire", "reason": "expire", "waitMinutes": 130, "position": 0 },
+    { "scheduleId": "edge-121", "decision": "expire", "reason": "expire", "waitMinutes": 120, "position": 0 },
+    { "scheduleId": "edge-120", "decision": "admit", "reason": null, "waitMinutes": 120, "position": 0 },
+    { "scheduleId": "fresh", "decision": "admit", "reason": null, "waitMinutes": 1, "position": 0 }
+  ]
+}

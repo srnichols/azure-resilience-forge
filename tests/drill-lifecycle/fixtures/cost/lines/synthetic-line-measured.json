@@ -1,0 +1,15 @@
+{
+  "runId": "dr-20261025-62a956fd",
+  "scheduleId": "weekly-validation",
+  "state": "measured",
+  "amount": 3.9845,
+  "bandwidthAmount": 1.2345,
+  "currency": "USD",
+  "reason": null,
+  "queryWindow": { "fromUtc": "2026-10-25T00:00:00Z", "toUtc": "2026-10-26T23:59:59Z" },
+  "lagHours": 72,
+  "nextCheckUtc": null,
+  "tagCoverage": { "tagged": 12, "untagged": 0 },
+  "estimate": { "usd": 1, "line": "Estimated egress for this drill: 1.00 USD (synthetic example line)" },
+  "variance": { "usd": 0.2345, "percent": 23.45 }
+}

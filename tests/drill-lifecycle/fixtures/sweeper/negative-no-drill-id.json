@@ -1,0 +1,44 @@
+{
+  "_origin": "synthetic",
+  "_reason": "no-drill-id",
+  "_note": "Tagged things that carry no drillId and are not a pure legacy run.",
+  "now": "2026-10-25T12:00:00Z",
+  "cases": [
+    {
+      "name": "an expiry and nothing else",
+      "row": {
+        "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-forge-dt-dr-20261025-62a956fd/providers/Microsoft.Storage/storageAccounts/stnodrillone",
+        "name": "stnodrillone",
+        "type": "microsoft.storage/storageaccounts",
+        "resourceGroup": "rg-forge-dt-dr-20261025-62a956fd",
+        "subscriptionId": "00000000-0000-0000-0000-000000000000",
+        "location": "westus",
+        "tags": { "forge-expires-utc": "2026-10-25T09:00:00Z" }
+      }
+    },
+    {
+      "name": "forge-drill-id with an expiry (the drillId tag was removed)",
+      "row": {
+        "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-forge-dt-dr-20261025-62a956fd/providers/Microsoft.Storage/storageAccounts/stnodrilltwo",
+        "name": "stnodrilltwo",
+        "type": "microsoft.storage/storageaccounts",
+        "resourceGroup": "rg-forge-dt-dr-20261025-62a956fd",
+        "subscriptionId": "00000000-0000-0000-0000-000000000000",
+        "location": "westus",
+        "tags": { "forge-drill-id": "dr-20261025-62a956fd", "forge-expires-utc": "2026-10-25T09:00:00Z" }
+      }
+    },
+    {
+      "name": "unrelated tags only",
+      "row": {
+        "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-forge-dt-dr-20261025-62a956fd/providers/Microsoft.Storage/storageAccounts/stnodrillthree",
+        "name": "stnodrillthree",
+        "type": "microsoft.storage/storageaccounts",
+        "resourceGroup": "rg-forge-dt-dr-20261025-62a956fd",
+        "subscriptionId": "00000000-0000-0000-0000-000000000000",
+        "location": "westus",
+        "tags": { "owner": "platform" }
+      }
+    }
+  ]
+}

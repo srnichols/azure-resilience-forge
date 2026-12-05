@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "2.0",
+  "runId": "dr-20261025-62a956fd",
+  "evidence": "mock",
+  "stage": 0,
+  "status": "Pass",
+  "timestamp": "2026-10-25T02:00:05Z",
+  "durationMs": 4200,
+  "data": { "gate": { "outcome": "passed", "reasons": [] } },
+  "moduleResults": [
+    {
+      "schemaVersion": "2.0",
+      "stage": "protect",
+      "module": { "id": "egress-cost-model", "version": "0.1.0" },
+      "mode": "advisory",
+      "required": false,
+      "startedAt": "2026-10-25T02:00:01Z",
+      "completedAt": "2026-10-25T02:00:03Z",
+      "durationMs": 2000,
+      "coverage": { "state": "complete", "scope": { "unit": "estimate", "total": 1, "inspected": 1, "skipped": 0, "timedOut": 0, "failed": 0 }, "fraction": 1 },
+      "findings": [
+        { "id": "egress-estimate-line", "severity": "info", "category": "advisory", "title": "Estimated egress for this drill: 3.20 USD (synthetic example line)" }
+      ],
+      "measurements": [],
+      "cost": { "estimatedUsd": 3.2 }
+    }
+  ],
+  "coverage": { "fraction": 1, "recommended": [ "egress-cost-model" ], "incomplete": [], "requiredIncomplete": [] }
+}

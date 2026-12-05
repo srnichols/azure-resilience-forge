@@ -1,0 +1,14 @@
+{
+  "_origin": "synthetic: the completed drills of one schedule, as the drill.completed events and their completion times that a reader of the console log would hand to Get-DrillRegression. The members are the ones the event schema fixes for drill.completed (runId, scheduleId, overall, score) plus completedUtc, the time of the line. No real drill produced these numbers; they are invented, newest first is not assumed (the function orders them itself). Seven drills of one schedule and one of another, so that the median of the last five, the other schedule and the order are all exercised.",
+  "schedule": "weekly-validation",
+  "history": [
+    { "runId": "dr-20261004-11111111", "scheduleId": "weekly-validation", "overall": "pass", "score": 90, "completedUtc": "2026-10-04T02:41:00Z" },
+    { "runId": "dr-20261011-22222222", "scheduleId": "weekly-validation", "overall": "pass", "score": 88, "completedUtc": "2026-10-11T02:39:30Z" },
+    { "runId": "dr-20261018-33333333", "scheduleId": "weekly-validation", "overall": "pass", "score": 92, "completedUtc": "2026-10-18T02:44:12Z" },
+    { "runId": "dr-20261025-44444444", "scheduleId": "weekly-validation", "overall": "pass", "score": 85, "completedUtc": "2026-10-25T02:40:05Z" },
+    { "runId": "dr-20261101-55555555", "scheduleId": "weekly-validation", "overall": "pass", "score": 87.5, "completedUtc": "2026-11-01T02:43:21Z" },
+    { "runId": "dr-20260927-66666666", "scheduleId": "weekly-validation", "overall": "pass", "score": 100, "completedUtc": "2026-09-27T02:40:00Z" },
+    { "runId": "dr-20260920-77777777", "scheduleId": "weekly-validation", "overall": "pass", "score": 100, "completedUtc": "2026-09-20T02:40:00Z" },
+    { "runId": "dr-20261101-88888888", "scheduleId": "nightly-smoke", "overall": "fail", "score": 10, "completedUtc": "2026-11-01T03:10:00Z" }
+  ]
+}

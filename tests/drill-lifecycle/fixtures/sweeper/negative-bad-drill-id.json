@@ -1,0 +1,27 @@
+{
+  "_origin": "synthetic",
+  "_reason": "bad-drill-id",
+  "_note": "Run ids that miss the strict pattern -cmatch ^dr-[0-9]{8}-[0-9a-f]{8}\\z: upper case (-match would pass it), a Unicode digit (\\d would pass it), a final line feed ($ would pass it) and others. The expiry is valid and past in every case.",
+  "now": "2026-10-25T12:00:00Z",
+  "cases": [
+    { "name": "upper case", "drillId": "DR-20261025-62A956FD" },
+    { "name": "mixed case hex", "drillId": "dr-20261025-62A956fd" },
+    { "name": "Arabic-Indic digits in the date", "drillId": "dr-\u0662\u0660\u0662\u0666\u0661\u0660\u0662\u0665-62a956fd" },
+    { "name": "a final line feed", "drillId": "dr-20261025-62a956fd\n" },
+    { "name": "a trailing space", "drillId": "dr-20261025-62a956fd " },
+    { "name": "seven hex digits", "drillId": "dr-20261025-62a956f" },
+    { "name": "nine hex digits", "drillId": "dr-20261025-62a956fda" },
+    { "name": "another prefix", "drillId": "drill-20261025-62a956fd" },
+    { "name": "a date that does not exist", "drillId": "dr-20261340-62a956fd" },
+    { "name": "a zero-width space inside", "drillId": "dr-20261025-62a9\u200b56fd" }
+  ],
+  "template": {
+    "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-forge-dt-dr-20261025-62a956fd/providers/Microsoft.Storage/storageAccounts/stbaddrillid",
+    "name": "stbaddrillid",
+    "type": "microsoft.storage/storageaccounts",
+    "resourceGroup": "rg-forge-dt-dr-20261025-62a956fd",
+    "subscriptionId": "00000000-0000-0000-0000-000000000000",
+    "location": "westus",
+    "expiry": "2026-10-25T09:00:00Z"
+  }
+}

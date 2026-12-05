@@ -1,0 +1,17 @@
+{
+  "_origin": "synthetic",
+  "_note": "The shape is Learn's QueryResult (REST Query - Usage, API Version 2026-06-01, a table of properties.columns, properties.rows and properties.nextLink). Every amount and every meter category word is invented for this test and was never measured; Example Transfer stands for the bandwidth category, which no run has named yet.",
+  "properties": {
+    "columns": [
+      { "name": "PreTaxCost", "type": "Number" },
+      { "name": "MeterCategory", "type": "String" },
+      { "name": "Currency", "type": "String" }
+    ],
+    "rows": [
+      [ 1.2345, "Example Transfer", "USD" ],
+      [ 0.5, "Example Storage", "USD" ],
+      [ 2.25, "Example Network", "USD" ]
+    ],
+    "nextLink": null
+  }
+}

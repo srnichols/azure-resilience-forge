@@ -1,0 +1,19 @@
+{
+  "_origin": "synthetic: a scenario for Get-DrillAdmission written by hand for the queue tests (three waiting windows of one customer and one of another, a limit of two for a customer and two for the subscription: the single window of the second customer must not starve); every id, customer, region and time is invented. runId is not stored.",
+  "name": "three windows of one customer and one of another",
+  "nowUtc": "2026-10-26T04:00:00Z",
+  "limits": { "perCustomerMaxConcurrentDrills": 2, "globalMaxConcurrentDrills": 2, "startWindowMinutes": 120 },
+  "active": { "global": 0, "customer": {} },
+  "waiting": [
+    { "scheduleId": "a-one", "customerId": "contoso-demo", "windowStartUtc": "2026-10-26T02:30:00Z", "region": "westus" },
+    { "scheduleId": "a-two", "customerId": "contoso-demo", "windowStartUtc": "2026-10-26T02:40:00Z", "region": "westus" },
+    { "scheduleId": "a-three", "customerId": "contoso-demo", "windowStartUtc": "2026-10-26T02:50:00Z", "region": "westus" },
+    { "scheduleId": "b-one", "customerId": "fabrikam-demo", "windowStartUtc": "2026-10-26T03:50:00Z", "region": "westus" }
+  ],
+  "expected": [
+    { "scheduleId": "a-one", "decision": "admit", "reason": null, "waitMinutes": 90, "position": 0 },
+    { "scheduleId": "a-two", "decision": "hold", "reason": "global-limit", "waitMinutes": 80, "position": 1 },
+    { "scheduleId": "a-three", "decision": "hold", "reason": "global-limit", "waitMinutes": 70, "position": 2 },
+    { "scheduleId": "b-one", "decision": "admit", "reason": null, "waitMinutes": 10, "position": 0 }
+  ]
+}

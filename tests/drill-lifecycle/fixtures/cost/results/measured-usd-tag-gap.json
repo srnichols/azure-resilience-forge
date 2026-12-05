@@ -1,0 +1,42 @@
+{
+  "schemaVersion": "2.0",
+  "stage": "score",
+  "module": {
+    "id": "drill-cost",
+    "version": "1.0.0",
+    "class": "cost-reporter",
+    "maturity": "ga",
+    "sources": []
+  },
+  "mode": "advisory",
+  "required": false,
+  "startedAt": "2026-10-25T10:00:01.0000000Z",
+  "completedAt": "2026-10-25T10:00:03.0000000Z",
+  "durationMs": 2000,
+  "coverage": {
+    "state": "partial",
+    "reason": "tag-missing",
+    "scope": {
+      "unit": "resource",
+      "total": 12,
+      "inspected": 9,
+      "skipped": 0,
+      "timedOut": 0,
+      "failed": 0
+    },
+    "fraction": 0.75
+  },
+  "findings": [
+    {
+      "id": "drill-cost-tag-gap",
+      "severity": "medium",
+      "category": "configuration",
+      "title": "Run-id tag missing on 3 of 12 resources in the drill group"
+    }
+  ],
+  "measurements": [],
+  "cost": {
+    "estimatedUsd": 1.0,
+    "measuredUsd": 3.9845
+  }
+}

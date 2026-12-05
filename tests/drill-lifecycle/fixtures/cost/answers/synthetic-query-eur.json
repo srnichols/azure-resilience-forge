@@ -1,0 +1,16 @@
+{
+  "_origin": "synthetic",
+  "_note": "The shape of the measured answer in a currency other than USD. Every amount is invented; EUR stands for any currency the service may return.",
+  "properties": {
+    "columns": [
+      { "name": "PreTaxCost", "type": "Number" },
+      { "name": "MeterCategory", "type": "String" },
+      { "name": "Currency", "type": "String" }
+    ],
+    "rows": [
+      [ 3, "Example Transfer", "EUR" ],
+      [ 1.5, "Example Storage", "EUR" ]
+    ],
+    "nextLink": null
+  }
+}

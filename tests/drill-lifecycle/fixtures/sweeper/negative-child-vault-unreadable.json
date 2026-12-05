@@ -1,0 +1,15 @@
+{
+  "_origin": "synthetic",
+  "_reason": "child-conflict",
+  "detail": "vault-unreadable",
+  "_note": "A vault whose item list cannot be read counts as a vault with protected items: the read is refused, the answer has no value member or is empty, or a nextLink cannot be followed (<host-2> stands for a host other than the ARM host).",
+  "drillId": "dr-20261025-62a956fd",
+  "vault": { "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-forge-dt-dr-20261025-62a956fd/providers/Microsoft.RecoveryServices/vaults/rsvblind", "name": "rsvblind", "type": "Microsoft.RecoveryServices/vaults", "location": "westus" },
+  "backupVault": { "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-forge-dt-dr-20261025-62a956fd/providers/Microsoft.DataProtection/backupVaults/bvblind", "name": "bvblind", "type": "Microsoft.DataProtection/backupVaults", "location": "westus" },
+  "cases": [
+    { "name": "the read is refused with 403", "answer": { "status": 403 } },
+    { "name": "the answer has no value member", "answer": { "body": { "unexpected": true } } },
+    { "name": "the answer is empty", "answer": { "body": null } },
+    { "name": "the nextLink points to another host", "answer": { "body": { "value": [], "nextLink": "https://<host-2>/elsewhere?api-version=2026-10-01&$skipToken=x" } } }
+  ]
+}

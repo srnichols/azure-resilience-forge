@@ -1,0 +1,13 @@
+{
+  "_origin": "synthetic",
+  "_note": "An answer with columns and no rows: the group has no usage in the window. Learn's Query - Usage page also lists a 204 answer with no content, which the wrapper returns as nothing.",
+  "properties": {
+    "columns": [
+      { "name": "PreTaxCost", "type": "Number" },
+      { "name": "MeterCategory", "type": "String" },
+      { "name": "Currency", "type": "String" }
+    ],
+    "rows": [],
+    "nextLink": null
+  }
+}

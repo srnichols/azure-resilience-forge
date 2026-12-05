@@ -1,0 +1,31 @@
+{
+  "_origin": "documented and synthetic: a canned bad listing. The action group holds one ITSM receiver, the legacy connector (Learn: itsmc-overview), next to a Logic App receiver. Member names from the Learn reference (itsmReceivers with connectionId, workspaceId, ticketConfiguration, region); the list answer shape is synthetic (see action-groups-good.json). The ITSM members hold short invented words, never an id or an address.",
+  "value": [
+    {
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-forge-lifecycle-example/providers/Microsoft.Insights/actionGroups/ag-forge-drill-notify-example",
+      "name": "ag-forge-drill-notify-example",
+      "type": "Microsoft.Insights/actionGroups",
+      "location": "Global",
+      "properties": {
+        "groupShortName": "ForgeDrill",
+        "enabled": true,
+        "logicAppReceivers": [
+          {
+            "name": "teams-channel-example",
+            "resourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-forge-lifecycle-example/providers/Microsoft.Logic/workflows/logic-forge-teams-example",
+            "useCommonAlertSchema": true
+          }
+        ],
+        "itsmReceivers": [
+          {
+            "name": "legacy-itsm-example",
+            "connectionId": "connection-example",
+            "workspaceId": "workspace-example",
+            "ticketConfiguration": "{}",
+            "region": "centralindia"
+          }
+        ]
+      }
+    }
+  ]
+}

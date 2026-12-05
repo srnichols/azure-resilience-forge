@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "2.0",
+  "stage": "score",
+  "module": {
+    "id": "drill-cost",
+    "version": "1.0.0",
+    "class": "cost-reporter",
+    "maturity": "ga",
+    "sources": []
+  },
+  "mode": "advisory",
+  "required": false,
+  "startedAt": "2026-10-25T10:00:01.0000000Z",
+  "completedAt": "2026-10-25T10:00:03.0000000Z",
+  "durationMs": 2000,
+  "coverage": {
+    "state": "unavailable",
+    "reason": "engine-error",
+    "fraction": 0.0
+  },
+  "findings": [],
+  "measurements": []
+}

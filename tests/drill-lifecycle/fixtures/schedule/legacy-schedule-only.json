@@ -1,0 +1,16 @@
+{
+  "_origin": "synthetic: a CELL manifest written by hand for the scheduler tests: its only schedule is the older spec.validation.schedule, which never starts a drill by itself",
+  "apiVersion": "bcdr/v1",
+  "kind": "CellManifest",
+  "metadata": {
+    "name": "legacy-schedule-only",
+    "customer": "adventure-demo",
+    "tier": "bronze",
+    "created": "2026-10-03"
+  },
+  "spec": {
+    "cell": { "region": "westus", "tenancy": "shared", "recoveryMode": "ephemeral" },
+    "source": { "production": "rg-forge-demo-adventure", "backupProvider": "azure-backup" },
+    "validation": { "schedule": "weekly", "notifyOnFailure": [] }
+  }
+}

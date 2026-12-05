@@ -1,0 +1,30 @@
+{
+  "_origin": "documented and synthetic. The member names of the action group (properties.groupShortName, enabled, logicAppReceivers, webhookReceivers and their members) come from the Microsoft Learn reference of Microsoft.Insights/actionGroups; the list answer value[] is the usual Azure Resource Manager list shape and is synthetic, because no list answer was observed. serviceUri, callbackUrl and identifierUri are left out on purpose: the leak check refuses a URL, and the wiring check never reads them. Every id and name is invented.",
+  "value": [
+    {
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-forge-lifecycle-example/providers/Microsoft.Insights/actionGroups/ag-forge-drill-notify-example",
+      "name": "ag-forge-drill-notify-example",
+      "type": "Microsoft.Insights/actionGroups",
+      "location": "Global",
+      "properties": {
+        "groupShortName": "ForgeDrill",
+        "enabled": true,
+        "logicAppReceivers": [
+          {
+            "name": "teams-channel-example",
+            "resourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-forge-lifecycle-example/providers/Microsoft.Logic/workflows/logic-forge-teams-example",
+            "useCommonAlertSchema": true
+          }
+        ],
+        "webhookReceivers": [
+          {
+            "name": "ticketing-example",
+            "useCommonAlertSchema": true,
+            "useAadAuth": true,
+            "objectId": "00000000-0000-0000-0000-000000000000"
+          }
+        ]
+      }
+    }
+  ]
+}

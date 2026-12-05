@@ -1,0 +1,61 @@
+{
+  "_origin": "synthetic",
+  "_reason": "protected-group",
+  "_note": "Otherwise valid and expired candidates whose group is protected: a CELL group by prefix and in another letter case, the exact name of the reject list of Invoke-TtlCleanup.ps1, and a name that FORGE_PROTECTED_RGS adds (the test passes rg-customer-protected).",
+  "now": "2026-10-25T12:00:00Z",
+  "protectedAdditional": [ "rg-customer-protected" ],
+  "cases": [
+    {
+      "name": "a resource in a CELL group",
+      "source": "resources",
+      "row": {
+        "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-forge-cell-example/providers/Microsoft.Storage/storageAccounts/stprotectedone",
+        "name": "stprotectedone",
+        "type": "microsoft.storage/storageaccounts",
+        "resourceGroup": "rg-forge-cell-example",
+        "subscriptionId": "00000000-0000-0000-0000-000000000000",
+        "location": "westus",
+        "tags": { "drillId": "dr-20261025-62a956fd", "forge-expires-utc": "2026-10-25T09:00:00Z" }
+      }
+    },
+    {
+      "name": "a CELL group itself, in upper case",
+      "source": "groups",
+      "row": {
+        "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/RG-FORGE-CELL-EXAMPLE",
+        "name": "RG-FORGE-CELL-EXAMPLE",
+        "type": "microsoft.resources/subscriptions/resourcegroups",
+        "resourceGroup": "RG-FORGE-CELL-EXAMPLE",
+        "subscriptionId": "00000000-0000-0000-0000-000000000000",
+        "location": "westus",
+        "tags": { "drillId": "dr-20261025-62a956fd", "forge-expires-utc": "2026-10-25T09:00:00Z" }
+      }
+    },
+    {
+      "name": "the exact name of the reject list",
+      "source": "resources",
+      "row": {
+        "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-forge-dev-001/providers/Microsoft.Storage/storageAccounts/stprotectedtwo",
+        "name": "stprotectedtwo",
+        "type": "microsoft.storage/storageaccounts",
+        "resourceGroup": "rg-forge-dev-001",
+        "subscriptionId": "00000000-0000-0000-0000-000000000000",
+        "location": "westus",
+        "tags": { "drillId": "dr-20261025-62a956fd", "forge-expires-utc": "2026-10-25T09:00:00Z" }
+      }
+    },
+    {
+      "name": "a group that the operator protects through the environment",
+      "source": "resources",
+      "row": {
+        "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-customer-protected/providers/Microsoft.Storage/storageAccounts/stprotectedthree",
+        "name": "stprotectedthree",
+        "type": "microsoft.storage/storageaccounts",
+        "resourceGroup": "rg-customer-protected",
+        "subscriptionId": "00000000-0000-0000-0000-000000000000",
+        "location": "westus",
+        "tags": { "drillId": "dr-20261025-62a956fd", "forge-expires-utc": "2026-10-25T09:00:00Z" }
+      }
+    }
+  ]
+}

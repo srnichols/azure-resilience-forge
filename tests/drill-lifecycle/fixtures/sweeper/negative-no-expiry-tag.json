@@ -1,0 +1,32 @@
+{
+  "_origin": "synthetic",
+  "_reason": "no-expiry-tag",
+  "_note": "A drillId and no forge-expires-utc (with the ttl tags or without them).",
+  "now": "2026-10-25T12:00:00Z",
+  "cases": [
+    {
+      "name": "drillId alone",
+      "row": {
+        "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-forge-dt-dr-20261025-62a956fd/providers/Microsoft.Storage/storageAccounts/stnoexpiryone",
+        "name": "stnoexpiryone",
+        "type": "microsoft.storage/storageaccounts",
+        "resourceGroup": "rg-forge-dt-dr-20261025-62a956fd",
+        "subscriptionId": "00000000-0000-0000-0000-000000000000",
+        "location": "westus",
+        "tags": { "drillId": "dr-20261025-62a956fd" }
+      }
+    },
+    {
+      "name": "drillId with the ttl tags",
+      "row": {
+        "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-forge-dt-dr-20261025-62a956fd/providers/Microsoft.Storage/storageAccounts/stnoexpirytwo",
+        "name": "stnoexpirytwo",
+        "type": "microsoft.storage/storageaccounts",
+        "resourceGroup": "rg-forge-dt-dr-20261025-62a956fd",
+        "subscriptionId": "00000000-0000-0000-0000-000000000000",
+        "location": "westus",
+        "tags": { "drillId": "dr-20261025-62a956fd", "forge-drill-id": "dr-20261025-62a956fd", "forge-ttl-minutes": "480" }
+      }
+    }
+  ]
+}

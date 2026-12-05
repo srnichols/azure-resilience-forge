@@ -1,0 +1,60 @@
+{
+  "_origin": "synthetic",
+  "_reason": "reconfirm-failed",
+  "_note": "Candidates that Resource Graph shows as expired and that the ARM Tags read made immediately before the action does not confirm (Resource Graph is not strongly consistent). armTags is what the Tags API answers (properties.tags); armError is a failed read, which fails closed.",
+  "now": "2026-10-25T12:00:00Z",
+  "cases": [
+    {
+      "name": "the expiry changed to a later one (a heartbeat renewal)",
+      "row": {
+        "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-forge-dt-dr-20261025-62a956fd/providers/Microsoft.Storage/storageAccounts/streconfirmone",
+        "name": "streconfirmone",
+        "type": "microsoft.storage/storageaccounts",
+        "resourceGroup": "rg-forge-dt-dr-20261025-62a956fd",
+        "subscriptionId": "00000000-0000-0000-0000-000000000000",
+        "location": "westus",
+        "tags": { "drillId": "dr-20261025-62a956fd", "forge-expires-utc": "2026-10-25T09:00:00Z" }
+      },
+      "armTags": { "drillId": "dr-20261025-62a956fd", "forge-expires-utc": "2026-10-25T15:00:00Z" }
+    },
+    {
+      "name": "the drillId changed to another run",
+      "row": {
+        "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-forge-dt-dr-20261025-62a956fd/providers/Microsoft.Storage/storageAccounts/streconfirmtwo",
+        "name": "streconfirmtwo",
+        "type": "microsoft.storage/storageaccounts",
+        "resourceGroup": "rg-forge-dt-dr-20261025-62a956fd",
+        "subscriptionId": "00000000-0000-0000-0000-000000000000",
+        "location": "westus",
+        "tags": { "drillId": "dr-20261025-62a956fd", "forge-expires-utc": "2026-10-25T09:00:00Z" }
+      },
+      "armTags": { "drillId": "dr-20261025-cff21b4e", "forge-expires-utc": "2026-10-25T09:00:00Z" }
+    },
+    {
+      "name": "the tags were removed",
+      "row": {
+        "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-forge-dt-dr-20261025-62a956fd/providers/Microsoft.Storage/storageAccounts/streconfirmthree",
+        "name": "streconfirmthree",
+        "type": "microsoft.storage/storageaccounts",
+        "resourceGroup": "rg-forge-dt-dr-20261025-62a956fd",
+        "subscriptionId": "00000000-0000-0000-0000-000000000000",
+        "location": "westus",
+        "tags": { "drillId": "dr-20261025-62a956fd", "forge-expires-utc": "2026-10-25T09:00:00Z" }
+      },
+      "armTags": {}
+    },
+    {
+      "name": "the Tags API cannot be read",
+      "row": {
+        "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-forge-dt-dr-20261025-62a956fd/providers/Microsoft.Storage/storageAccounts/streconfirmfour",
+        "name": "streconfirmfour",
+        "type": "microsoft.storage/storageaccounts",
+        "resourceGroup": "rg-forge-dt-dr-20261025-62a956fd",
+        "subscriptionId": "00000000-0000-0000-0000-000000000000",
+        "location": "westus",
+        "tags": { "drillId": "dr-20261025-62a956fd", "forge-expires-utc": "2026-10-25T09:00:00Z" }
+      },
+      "armError": 500
+    }
+  ]
+}

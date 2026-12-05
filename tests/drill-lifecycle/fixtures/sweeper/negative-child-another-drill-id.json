@@ -1,0 +1,11 @@
+{
+  "_origin": "synthetic",
+  "_reason": "child-conflict",
+  "detail": "another-drill-id",
+  "_note": "A child of the twin group that carries another run's drillId. The tags are hand-built on purpose (negative-resource fixture).",
+  "drillId": "dr-20261025-62a956fd",
+  "children": [
+    { "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-forge-dt-dr-20261025-62a956fd/providers/Microsoft.Storage/storageAccounts/stforeignone", "name": "stforeignone", "type": "Microsoft.Storage/storageAccounts", "location": "westus", "tags": { "drillId": "dr-20261025-cff21b4e" } },
+    { "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-forge-dt-dr-20261025-62a956fd/providers/Microsoft.Network/virtualNetworks/vnetuntagged", "name": "vnetuntagged", "type": "Microsoft.Network/virtualNetworks", "location": "westus" }
+  ]
+}

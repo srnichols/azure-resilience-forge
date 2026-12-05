@@ -1,0 +1,11 @@
+{
+  "schema": "forge.signal/1",
+  "signalId": "sig-20261025-0001",
+  "kind": "freshness",
+  "severity": "high",
+  "customerId": "cust-example",
+  "cellId": "cell-example",
+  "observedUtc": "2026-10-25T03:00:00Z",
+  "counts": { "staleItems": 2 },
+  "evidenceRef": "signals/freshness/sig-20261025-0001"
+}
