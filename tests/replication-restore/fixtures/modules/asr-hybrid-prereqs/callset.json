@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "restore": [
+    {
+      "method": "GET",
+      "pathPattern": "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroup}/providers/Microsoft.RecoveryServices/vaults/{vault}/replicationAppliances"
+    },
+    {
+      "method": "GET",
+      "pathPattern": "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroup}/providers/Microsoft.RecoveryServices/vaults/{vault}/replicationFabrics"
+    },
+    {
+      "method": "GET",
+      "pathPattern": "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroup}/providers/Microsoft.RecoveryServices/vaults/{vault}/replicationProtectedItems"
+    },
+    {
+      "method": "GET",
+      "pathPattern": "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroup}/providers/Microsoft.RecoveryServices/vaults/{vault}/replicationRecoveryServicesProviders"
+    }
+  ],
+  "cleanup": []
+}

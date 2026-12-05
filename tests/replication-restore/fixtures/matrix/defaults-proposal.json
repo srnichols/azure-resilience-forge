@@ -1,0 +1,41 @@
+{
+  "provenance": "documented",
+  "note": "The defaults matrix of the five modules of the replication-restore group. It is conservative: every module is advisory and none is required, no module that is not ga is on in any CELL type, and the forensic and analytics types run none of them. The three ga modules are on in the validation twin and in both recovery twins. What on costs: the two protect modules, asr-replication-health and asr-hybrid-prereqs, answer unavailable(customer-config) on every run of a source that names no Site Recovery vault (the option vaultId has no default), with weight 0 and so no effect on the score, and the provider asr-test-failover applies only to a source that declares azure-site-recovery as its backup provider, so it does nothing for any other source; a test failover that does run creates one machine that bills until the cleanup of the drill removes it. The tests compare byCellType only.",
+  "byCellType": {
+    "validation-twin": {
+      "asr-replication-health": { "enabled": true, "mode": "advisory", "required": false },
+      "asr-hybrid-prereqs": { "enabled": true, "mode": "advisory", "required": false },
+      "asr-test-failover": { "enabled": true, "mode": "advisory", "required": false },
+      "azure-local-asr": { "enabled": false, "mode": "advisory", "required": false },
+      "migrate-test-migration": { "enabled": false, "mode": "advisory", "required": false }
+    },
+    "recovery-twin-ephemeral": {
+      "asr-replication-health": { "enabled": true, "mode": "advisory", "required": false },
+      "asr-hybrid-prereqs": { "enabled": true, "mode": "advisory", "required": false },
+      "asr-test-failover": { "enabled": true, "mode": "advisory", "required": false },
+      "azure-local-asr": { "enabled": false, "mode": "advisory", "required": false },
+      "migrate-test-migration": { "enabled": false, "mode": "advisory", "required": false }
+    },
+    "recovery-twin-persistent": {
+      "asr-replication-health": { "enabled": true, "mode": "advisory", "required": false },
+      "asr-hybrid-prereqs": { "enabled": true, "mode": "advisory", "required": false },
+      "asr-test-failover": { "enabled": true, "mode": "advisory", "required": false },
+      "azure-local-asr": { "enabled": false, "mode": "advisory", "required": false },
+      "migrate-test-migration": { "enabled": false, "mode": "advisory", "required": false }
+    },
+    "forensic": {
+      "asr-replication-health": { "enabled": false, "mode": "advisory", "required": false },
+      "asr-hybrid-prereqs": { "enabled": false, "mode": "advisory", "required": false },
+      "asr-test-failover": { "enabled": false, "mode": "advisory", "required": false },
+      "azure-local-asr": { "enabled": false, "mode": "advisory", "required": false },
+      "migrate-test-migration": { "enabled": false, "mode": "advisory", "required": false }
+    },
+    "analytics": {
+      "asr-replication-health": { "enabled": false, "mode": "advisory", "required": false },
+      "asr-hybrid-prereqs": { "enabled": false, "mode": "advisory", "required": false },
+      "asr-test-failover": { "enabled": false, "mode": "advisory", "required": false },
+      "azure-local-asr": { "enabled": false, "mode": "advisory", "required": false },
+      "migrate-test-migration": { "enabled": false, "mode": "advisory", "required": false }
+    }
+  }
+}

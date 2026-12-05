@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "restore": [
+    {
+      "method": "POST",
+      "pathPattern": "/providers/Microsoft.ResourceGraph/resources"
+    },
+    {
+      "method": "PATCH",
+      "pathPattern": "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroup}/providers/Microsoft.Compute/virtualMachines/{item}/providers/Microsoft.Resources/tags/default"
+    },
+    {
+      "method": "GET",
+      "pathPattern": "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroup}/providers/Microsoft.RecoveryServices/vaults/{vault}/replicationFabrics/{fabric}/replicationProtectionContainers/{container}/replicationMigrationItems/{item}"
+    },
+    {
+      "method": "GET",
+      "pathPattern": "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroup}/providers/Microsoft.RecoveryServices/vaults/{vault}/replicationFabrics/{fabric}/replicationProtectionContainers/{container}/replicationMigrationItems/{item}/migrationRecoveryPoints"
+    },
+    {
+      "method": "POST",
+      "pathPattern": "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroup}/providers/Microsoft.RecoveryServices/vaults/{vault}/replicationFabrics/{fabric}/replicationProtectionContainers/{container}/replicationMigrationItems/{item}/testMigrate"
+    },
+    {
+      "method": "GET",
+      "pathPattern": "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroup}/providers/Microsoft.RecoveryServices/vaults/{vault}/replicationFabrics/{fabric}/replicationProtectionContainers/{container}/replicationProtectedItems/{item}"
+    },
+    {
+      "method": "GET",
+      "pathPattern": "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroup}/providers/Microsoft.RecoveryServices/vaults/{vault}/replicationFabrics/{fabric}/replicationProtectionContainers/{container}/replicationProtectedItems/{item}/recoveryPoints"
+    },
+    {
+      "method": "POST",
+      "pathPattern": "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroup}/providers/Microsoft.RecoveryServices/vaults/{vault}/replicationFabrics/{fabric}/replicationProtectionContainers/{container}/replicationProtectedItems/{item}/testFailover"
+    },
+    {
+      "method": "GET",
+      "pathPattern": "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroup}/providers/Microsoft.RecoveryServices/vaults/{vault}/replicationJobs/{job}"
+    },
+    {
+      "method": "GET",
+      "pathPattern": "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroup}/providers/Microsoft.RecoveryServices/vaults/{vault}/replicationMigrationItems"
+    },
+    {
+      "method": "GET",
+      "pathPattern": "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroup}/providers/Microsoft.RecoveryServices/vaults/{vault}/replicationProtectedItems"
+    }
+  ],
+  "cleanup": [
+    {
+      "method": "GET",
+      "pathPattern": "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroup}/providers/Microsoft.RecoveryServices/vaults/{vault}/replicationFabrics/{fabric}/replicationProtectionContainers/{container}/replicationMigrationItems/{item}"
+    },
+    {
+      "method": "POST",
+      "pathPattern": "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroup}/providers/Microsoft.RecoveryServices/vaults/{vault}/replicationFabrics/{fabric}/replicationProtectionContainers/{container}/replicationMigrationItems/{item}/testMigrateCleanup"
+    },
+    {
+      "method": "GET",
+      "pathPattern": "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroup}/providers/Microsoft.RecoveryServices/vaults/{vault}/replicationJobs/{job}"
+    }
+  ]
+}

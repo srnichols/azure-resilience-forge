@@ -1,0 +1,88 @@
+{
+  "provenance": "documented",
+  "note": "The answer of the vault-level list of replicated items for a vault that holds three Azure-to-Azure items, each with replication health Normal and an RPO. Written by hand from the documented members of the item answer: no item of any kind was observed, so the shape is fixture-verified and the words of allowedOperations other than the four of the Learn sample and the word Recovery of activeLocation are unverified: no live call has answered them. Ids and names are tokens that the tests expand.",
+  "nextLink": null,
+  "value": [
+    {
+      "id": "<item-id-1>",
+      "name": "<name-1>",
+      "type": "Microsoft.RecoveryServices/vaults/replicationFabrics/replicationProtectionContainers/replicationProtectedItems",
+      "properties": {
+        "friendlyName": "<name-1>",
+        "protectionState": "Protected",
+        "protectionStateDescription": "Protected",
+        "replicationHealth": "Normal",
+        "testFailoverState": "None",
+        "testFailoverStateDescription": "None",
+        "allowedOperations": ["PlannedFailover", "UnplannedFailover", "DisableProtection", "TestFailover"],
+        "activeLocation": "Primary",
+        "currentScenario": { "scenarioName": "None", "startTime": "1753-01-01T00:00:00Z" },
+        "providerSpecificDetails": {
+          "instanceType": "A2A",
+          "rpoInSeconds": 30,
+          "lastRpoCalculatedTime": "2026-11-07T11:59:30Z",
+          "lastHeartbeat": "2026-11-07T11:59:55Z",
+          "recoveryAzureResourceGroupId": "<recovery-group-id-1>",
+          "recoveryFabricLocation": "eastus",
+          "selectedRecoveryAzureNetworkId": "<network-id-1>",
+          "fabricObjectId": "<source-machine-id-1>",
+          "tfoAzureVMName": "<name-11>"
+        }
+      }
+    },
+    {
+      "id": "<item-id-2>",
+      "name": "<name-2>",
+      "type": "Microsoft.RecoveryServices/vaults/replicationFabrics/replicationProtectionContainers/replicationProtectedItems",
+      "properties": {
+        "friendlyName": "<name-2>",
+        "protectionState": "Protected",
+        "protectionStateDescription": "Protected",
+        "replicationHealth": "Normal",
+        "testFailoverState": "None",
+        "testFailoverStateDescription": "None",
+        "allowedOperations": ["DisableProtection", "TestFailover"],
+        "activeLocation": "Recovery",
+        "currentScenario": { "scenarioName": "None", "startTime": "1753-01-01T00:00:00Z" },
+        "providerSpecificDetails": {
+          "instanceType": "A2A",
+          "rpoInSeconds": 120,
+          "lastRpoCalculatedTime": "2026-11-07T11:58:10Z",
+          "lastHeartbeat": "2026-11-07T11:59:40Z",
+          "recoveryAzureResourceGroupId": "<recovery-group-id-1>",
+          "recoveryFabricLocation": "eastus",
+          "selectedRecoveryAzureNetworkId": "<network-id-1>",
+          "fabricObjectId": "<source-machine-id-2>",
+          "tfoAzureVMName": "<name-12>"
+        }
+      }
+    },
+    {
+      "id": "<item-id-3>",
+      "name": "<name-3>",
+      "type": "Microsoft.RecoveryServices/vaults/replicationFabrics/replicationProtectionContainers/replicationProtectedItems",
+      "properties": {
+        "friendlyName": "<name-3>",
+        "protectionState": "Protected",
+        "protectionStateDescription": "Cleanup test failover pending",
+        "replicationHealth": "Normal",
+        "testFailoverState": "WaitingForCompletion",
+        "testFailoverStateDescription": "Waiting for user input",
+        "allowedOperations": ["TestFailoverCleanup"],
+        "activeLocation": "Primary",
+        "currentScenario": { "jobId": "<job-id-1>", "scenarioName": "TestFailover", "startTime": "2026-11-07T10:57:57.0357829Z" },
+        "providerSpecificDetails": {
+          "instanceType": "A2A",
+          "rpoInSeconds": 45,
+          "lastRpoCalculatedTime": "2026-11-07T11:59:00Z",
+          "lastHeartbeat": "2026-11-07T11:59:50Z",
+          "recoveryAzureResourceGroupId": "<recovery-group-id-1>",
+          "recoveryFabricLocation": "eastus",
+          "selectedRecoveryAzureNetworkId": "<network-id-1>",
+          "fabricObjectId": "<source-machine-id-3>",
+          "tfoAzureVMName": "<name-13>"
+        }
+      }
+    }
+  ]
+}

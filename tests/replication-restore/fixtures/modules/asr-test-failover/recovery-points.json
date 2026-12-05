@@ -1,0 +1,26 @@
+{
+  "provenance": "documented",
+  "source": "Written by hand from the Learn schema of Replication Recovery Points - List By Replication Protected Items: the service lists the latest point first; a point has recoveryPointTime and recoveryPointType (ApplicationConsistent or CrashConsistent).",
+  "body": {
+    "value": [
+      {
+        "id": "/subscriptions/<guid-1>/resourceGroups/rg-vault-test/providers/Microsoft.RecoveryServices/vaults/rsv-test-01/replicationFabrics/asr-fabric-west/replicationProtectionContainers/asr-container-west/replicationProtectedItems/vm-app-01/recoveryPoints/point-0003",
+        "name": "point-0003",
+        "type": "Microsoft.RecoveryServices/vaults/replicationFabrics/replicationProtectionContainers/replicationProtectedItems/recoveryPoints",
+        "properties": { "recoveryPointTime": "2026-11-10T08:55:00Z", "recoveryPointType": "CrashConsistent" }
+      },
+      {
+        "id": "/subscriptions/<guid-1>/resourceGroups/rg-vault-test/providers/Microsoft.RecoveryServices/vaults/rsv-test-01/replicationFabrics/asr-fabric-west/replicationProtectionContainers/asr-container-west/replicationProtectedItems/vm-app-01/recoveryPoints/point-0002",
+        "name": "point-0002",
+        "type": "Microsoft.RecoveryServices/vaults/replicationFabrics/replicationProtectionContainers/replicationProtectedItems/recoveryPoints",
+        "properties": { "recoveryPointTime": "2026-11-10T08:40:00Z", "recoveryPointType": "ApplicationConsistent" }
+      },
+      {
+        "id": "/subscriptions/<guid-1>/resourceGroups/rg-vault-test/providers/Microsoft.RecoveryServices/vaults/rsv-test-01/replicationFabrics/asr-fabric-west/replicationProtectionContainers/asr-container-west/replicationProtectedItems/vm-app-01/recoveryPoints/point-0001",
+        "name": "point-0001",
+        "type": "Microsoft.RecoveryServices/vaults/replicationFabrics/replicationProtectionContainers/replicationProtectedItems/recoveryPoints",
+        "properties": { "recoveryPointTime": "2026-11-10T08:10:00Z", "recoveryPointType": "CrashConsistent" }
+      }
+    ]
+  }
+}

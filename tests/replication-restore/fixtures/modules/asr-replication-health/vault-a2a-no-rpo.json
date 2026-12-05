@@ -1,0 +1,53 @@
+{
+  "provenance": "documented",
+  "note": "The answer of the vault-level list for a vault with two Azure-to-Azure items. The first reports an RPO. The second, an item whose replication was enabled a moment ago, carries no rpoInSeconds and no lastRpoCalculatedTime: the service documents both members as optional (the members of the details have no required list) and no item was observed, so this absence is fixture-verified. Ids and names are tokens that the tests expand.",
+  "nextLink": null,
+  "value": [
+    {
+      "id": "<item-id-1>",
+      "name": "<name-1>",
+      "type": "Microsoft.RecoveryServices/vaults/replicationFabrics/replicationProtectionContainers/replicationProtectedItems",
+      "properties": {
+        "friendlyName": "<name-1>",
+        "protectionState": "Protected",
+        "replicationHealth": "Normal",
+        "testFailoverState": "None",
+        "allowedOperations": ["PlannedFailover", "UnplannedFailover", "DisableProtection", "TestFailover"],
+        "activeLocation": "Primary",
+        "currentScenario": { "scenarioName": "None", "startTime": "1753-01-01T00:00:00Z" },
+        "providerSpecificDetails": {
+          "instanceType": "A2A",
+          "rpoInSeconds": 60,
+          "lastRpoCalculatedTime": "2026-11-07T11:59:30Z",
+          "lastHeartbeat": "2026-11-07T11:59:55Z",
+          "recoveryAzureResourceGroupId": "<recovery-group-id-1>",
+          "recoveryFabricLocation": "eastus",
+          "selectedRecoveryAzureNetworkId": "<network-id-1>",
+          "fabricObjectId": "<source-machine-id-1>",
+          "tfoAzureVMName": "<name-11>"
+        }
+      }
+    },
+    {
+      "id": "<item-id-2>",
+      "name": "<name-2>",
+      "type": "Microsoft.RecoveryServices/vaults/replicationFabrics/replicationProtectionContainers/replicationProtectedItems",
+      "properties": {
+        "friendlyName": "<name-2>",
+        "protectionState": "EnablingProtection",
+        "replicationHealth": "Normal",
+        "testFailoverState": "None",
+        "allowedOperations": ["DisableProtection"],
+        "activeLocation": "Primary",
+        "currentScenario": { "scenarioName": "None", "startTime": "1753-01-01T00:00:00Z" },
+        "providerSpecificDetails": {
+          "instanceType": "A2A",
+          "recoveryAzureResourceGroupId": "<recovery-group-id-1>",
+          "recoveryFabricLocation": "eastus",
+          "selectedRecoveryAzureNetworkId": "<network-id-1>",
+          "fabricObjectId": "<source-machine-id-2>"
+        }
+      }
+    }
+  ]
+}

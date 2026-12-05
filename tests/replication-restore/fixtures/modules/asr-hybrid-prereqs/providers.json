@@ -1,0 +1,49 @@
+{
+  "provenance": "documented",
+  "note": "The answer of the vault-level list of recovery services providers for a vault that holds two Hyper-V site providers. Written by hand from the Learn schema of the list (read 2026-11-10): the one Learn sample holds a connected provider of a Hyper-V site, so no populated list was ever observed. connectionStatus and providerVersionState are plain strings on the page, no page lists their words beyond the samples Connected and Latest, and the words that this fixture uses for a provider that is not healthy are therefore fixture-verified, never observed. The first provider is healthy; the second is not connected, has not sent a heartbeat for two hours, has a version that expires within thirty days and reports a health error. A heartbeat and an expiry are instants relative to the fake clock of the tests, 2026-11-07T12:00:00Z. Ids and names are tokens that the tests expand.",
+  "nextLink": null,
+  "value": [
+    {
+      "id": "<provider-id-1>",
+      "name": "<name-1>",
+      "properties": {
+        "friendlyName": "<name-1>",
+        "machineName": "<name-1>",
+        "draIdentifier": "<dra-id-1>",
+        "fabricType": "HyperVSite",
+        "connectionStatus": "Connected",
+        "lastHeartBeat": "2026-11-07T11:59:30Z",
+        "providerVersion": "5.1.2250",
+        "providerVersionState": "Latest",
+        "providerVersionExpiryDate": "2027-06-30T00:00:00Z",
+        "providerVersionDetails": { "status": "Supported", "version": "5.1.2250", "expiryDate": "2027-06-30T00:00:00Z" },
+        "serverVersion": "3.2.7510",
+        "protectedItemCount": 4,
+        "allowedScenarios": ["DR"],
+        "healthErrorDetails": []
+      }
+    },
+    {
+      "id": "<provider-id-2>",
+      "name": "<name-2>",
+      "properties": {
+        "friendlyName": "<name-2>",
+        "machineName": "<name-2>",
+        "draIdentifier": "<dra-id-2>",
+        "fabricType": "HyperVSite",
+        "connectionStatus": "Disconnected",
+        "lastHeartBeat": "2026-11-07T10:00:00Z",
+        "providerVersion": "5.1.2100",
+        "providerVersionState": "Deprecated",
+        "providerVersionExpiryDate": "2026-11-20T00:00:00Z",
+        "providerVersionDetails": { "status": "Deprecated", "version": "5.1.2100", "expiryDate": "2026-11-20T00:00:00Z" },
+        "serverVersion": "3.2.7510",
+        "protectedItemCount": 2,
+        "allowedScenarios": ["DR"],
+        "healthErrorDetails": [
+          { "errorCode": "ProviderConnectionError", "errorLevel": "Error", "errorMessage": "<text>" }
+        ]
+      }
+    }
+  ]
+}

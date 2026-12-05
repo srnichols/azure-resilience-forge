@@ -1,0 +1,12 @@
+{
+  "provenance": "documented",
+  "source": "Written by hand from the Learn schema of the Azure Resource Graph Resources - Resources answer with resultFormat objectArray (data, count, totalRecords, resultTruncated). The resource group row is the resourcecontainers table (name, location); the network row is the resources table (id, location). The group is the target resource group of the migration item (the group in which the test machine is created); the network is the isolated network of the twin.",
+  "answers": {
+    "group": { "count": 1, "totalRecords": 1, "resultTruncated": "false", "data": [ { "name": "rg-mig-target", "location": "eastus" } ] },
+    "groupOtherRegion": { "count": 1, "totalRecords": 1, "resultTruncated": "false", "data": [ { "name": "rg-mig-target", "location": "westeurope" } ] },
+    "groupMissing": { "count": 0, "totalRecords": 0, "resultTruncated": "false", "data": [] },
+    "network": { "count": 1, "totalRecords": 1, "resultTruncated": "false", "data": [ { "id": "/subscriptions/<guid-1>/resourceGroups/rg-twin-test/providers/Microsoft.Network/virtualNetworks/vnet-isolated-test", "location": "eastus" } ] },
+    "networkOtherRegion": { "count": 1, "totalRecords": 1, "resultTruncated": "false", "data": [ { "id": "/subscriptions/<guid-1>/resourceGroups/rg-twin-test/providers/Microsoft.Network/virtualNetworks/vnet-isolated-test", "location": "westeurope" } ] },
+    "networkMissing": { "count": 0, "totalRecords": 0, "resultTruncated": "false", "data": [] }
+  }
+}

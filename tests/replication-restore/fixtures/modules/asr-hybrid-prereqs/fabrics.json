@@ -1,0 +1,67 @@
+{
+  "provenance": "documented",
+  "note": "The answer of the vault-level list of replication fabrics for a vault that holds one fabric of each type that matters here: an Azure fabric (an Azure-to-Azure vault), a Hyper-V site, a classic VMware configuration server (details type VMware) and a modernized VMware fabric (details type InMageRcm). Written by hand from the Learn schema of the list (read 2026-11-10): the one Learn sample holds a healthy Hyper-V site, and no page says that the type VMware is the classic fabric or that InMageRcm is the modernized one, so the reading of the two type words and every member of VMwareDetails and of InMageRcmFabricSpecificDetails is fixture-verified, never observed. Ids and names are tokens that the tests expand.",
+  "nextLink": null,
+  "value": [
+    {
+      "id": "<fabric-id-1>",
+      "name": "<name-1>",
+      "properties": { "customDetails": { "instanceType": "Azure" }, "health": "Normal", "healthErrorDetails": [] }
+    },
+    {
+      "id": "<fabric-id-2>",
+      "name": "<name-2>",
+      "properties": { "customDetails": { "instanceType": "HyperVSite" }, "health": "Normal", "healthErrorDetails": [] }
+    },
+    {
+      "id": "<fabric-id-3>",
+      "name": "<name-3>",
+      "properties": {
+        "customDetails": {
+          "instanceType": "VMware",
+          "lastHeartbeat": "2026-11-07T11:59:00Z",
+          "agentExpiryDate": "2026-12-31T00:00:00Z",
+          "versionStatus": "UpToDate",
+          "systemLoadStatus": "Normal",
+          "processServers": [
+            { "health": "Normal", "healthErrors": [], "lastHeartbeat": "2026-11-07T11:59:10Z", "versionStatus": "UpToDate" }
+          ],
+          "masterTargetServers": [
+            { "healthErrors": [], "lastHeartbeat": "2026-11-07T11:59:20Z" }
+          ]
+        },
+        "health": "Normal",
+        "healthErrorDetails": []
+      }
+    },
+    {
+      "id": "<fabric-id-4>",
+      "name": "<name-4>",
+      "properties": {
+        "customDetails": {
+          "instanceType": "InMageRcm",
+          "dras": [
+            { "health": "Normal", "healthErrors": [], "lastHeartbeatUtc": "2026-11-07T11:59:40Z", "version": "9.62.7130" }
+          ],
+          "processServers": [
+            {
+              "health": "Normal",
+              "healthErrors": [],
+              "lastHeartbeatUtc": "2026-11-07T11:59:45Z",
+              "version": "9.62.7130",
+              "diskUsageStatus": "Healthy",
+              "memoryUsageStatus": "Healthy",
+              "processorUsageStatus": "Healthy",
+              "systemLoad": 12,
+              "systemLoadStatus": "Healthy",
+              "throughputStatus": "Healthy"
+            }
+          ],
+          "rcmProxies": [{}]
+        },
+        "health": "Normal",
+        "healthErrorDetails": []
+      }
+    }
+  ]
+}

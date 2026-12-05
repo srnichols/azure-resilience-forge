@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "restore": [
+    { "method": "POST", "pathPattern": "/providers/Microsoft.ResourceGraph/resources" },
+    { "method": "GET", "pathPattern": "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroup}/providers/Microsoft.RecoveryServices/vaults/{vault}/replicationProtectedItems" }
+  ],
+  "cleanup": []
+}

@@ -1,0 +1,128 @@
+{
+  "provenance": "documented",
+  "source": "Written by hand from the Learn schema of Replication Jobs - Get: properties.state, stateDescription, startTime, endTime, errors[], scenarioName and, for a test failover, customDetails.protectedItemDetails[] with testVmName, recoveryPointId and recoveryPointTime. A test failover job waits in Suspended with WaitingForStopTestFailover while the machine is up (documented, unverified: no live call has answered it).",
+  "jobs": {
+    "succeeded": {
+      "id": "/subscriptions/<guid-1>/resourceGroups/rg-vault-test/providers/Microsoft.RecoveryServices/vaults/rsv-test-01/replicationJobs/<guid-2>",
+      "name": "<guid-2>",
+      "type": "Microsoft.RecoveryServices/vaults/replicationJobs",
+      "properties": {
+        "scenarioName": "TestFailover",
+        "state": "Succeeded",
+        "stateDescription": "Completed",
+        "startTime": "2026-11-10T09:00:20Z",
+        "endTime": "2026-11-10T09:07:50Z",
+        "errors": [],
+        "customDetails": {
+          "instanceType": "TestFailoverJobDetails",
+          "protectedItemDetails": [
+            {
+              "name": "vm-app-01",
+              "testVmName": "vm-app-01-test",
+              "recoveryPointId": "/subscriptions/<guid-1>/resourceGroups/rg-vault-test/providers/Microsoft.RecoveryServices/vaults/rsv-test-01/replicationFabrics/asr-fabric-west/replicationProtectionContainers/asr-container-west/replicationProtectedItems/vm-app-01/recoveryPoints/point-0003",
+              "recoveryPointTime": "2026-11-10T08:55:00Z"
+            }
+          ]
+        }
+      }
+    },
+    "suspended": {
+      "id": "/subscriptions/<guid-1>/resourceGroups/rg-vault-test/providers/Microsoft.RecoveryServices/vaults/rsv-test-01/replicationJobs/<guid-2>",
+      "name": "<guid-2>",
+      "type": "Microsoft.RecoveryServices/vaults/replicationJobs",
+      "properties": {
+        "scenarioName": "TestFailover",
+        "state": "Suspended",
+        "stateDescription": "WaitingForStopTestFailover",
+        "startTime": "2026-11-10T09:00:20Z",
+        "errors": [],
+        "customDetails": {
+          "instanceType": "TestFailoverJobDetails",
+          "protectedItemDetails": [
+            {
+              "name": "vm-app-01",
+              "testVmName": "vm-app-01-test",
+              "recoveryPointId": "/subscriptions/<guid-1>/resourceGroups/rg-vault-test/providers/Microsoft.RecoveryServices/vaults/rsv-test-01/replicationFabrics/asr-fabric-west/replicationProtectionContainers/asr-container-west/replicationProtectedItems/vm-app-01/recoveryPoints/point-0003",
+              "recoveryPointTime": "2026-11-10T08:55:00Z"
+            }
+          ]
+        }
+      }
+    },
+    "inProgress": {
+      "id": "/subscriptions/<guid-1>/resourceGroups/rg-vault-test/providers/Microsoft.RecoveryServices/vaults/rsv-test-01/replicationJobs/<guid-2>",
+      "name": "<guid-2>",
+      "type": "Microsoft.RecoveryServices/vaults/replicationJobs",
+      "properties": {
+        "scenarioName": "TestFailover",
+        "state": "InProgress",
+        "stateDescription": "InProgress",
+        "startTime": "2026-11-10T09:00:20Z",
+        "errors": []
+      }
+    },
+    "failed": {
+      "id": "/subscriptions/<guid-1>/resourceGroups/rg-vault-test/providers/Microsoft.RecoveryServices/vaults/rsv-test-01/replicationJobs/<guid-2>",
+      "name": "<guid-2>",
+      "type": "Microsoft.RecoveryServices/vaults/replicationJobs",
+      "properties": {
+        "scenarioName": "TestFailover",
+        "state": "Failed",
+        "stateDescription": "Failed",
+        "startTime": "2026-11-10T09:00:20Z",
+        "endTime": "2026-11-10T09:02:00Z",
+        "errors": [ { "serviceErrorDetails": { "code": "ServiceFailure" }, "errorLevel": "Error", "providerErrorDetails": { "errorCode": 150000 } } ]
+      }
+    },
+    "other": {
+      "id": "/subscriptions/<guid-1>/resourceGroups/rg-vault-test/providers/Microsoft.RecoveryServices/vaults/rsv-test-01/replicationJobs/<guid-2>",
+      "name": "<guid-2>",
+      "type": "Microsoft.RecoveryServices/vaults/replicationJobs",
+      "properties": {
+        "scenarioName": "TestFailover",
+        "state": "Other",
+        "stateDescription": "Other",
+        "startTime": "2026-11-10T09:00:20Z",
+        "errors": []
+      }
+    },
+    "cleanupInProgress": {
+      "id": "/subscriptions/<guid-1>/resourceGroups/rg-vault-test/providers/Microsoft.RecoveryServices/vaults/rsv-test-01/replicationJobs/<guid-4>",
+      "name": "<guid-4>",
+      "type": "Microsoft.RecoveryServices/vaults/replicationJobs",
+      "properties": {
+        "scenarioName": "TestFailoverCleanup",
+        "state": "InProgress",
+        "stateDescription": "InProgress",
+        "startTime": "2026-11-10T10:00:00Z",
+        "errors": []
+      }
+    },
+    "cleanupSucceeded": {
+      "id": "/subscriptions/<guid-1>/resourceGroups/rg-vault-test/providers/Microsoft.RecoveryServices/vaults/rsv-test-01/replicationJobs/<guid-4>",
+      "name": "<guid-4>",
+      "type": "Microsoft.RecoveryServices/vaults/replicationJobs",
+      "properties": {
+        "scenarioName": "TestFailoverCleanup",
+        "state": "Succeeded",
+        "stateDescription": "Completed",
+        "startTime": "2026-11-10T10:00:00Z",
+        "endTime": "2026-11-10T10:03:00Z",
+        "errors": []
+      }
+    },
+    "cleanupFailed": {
+      "id": "/subscriptions/<guid-1>/resourceGroups/rg-vault-test/providers/Microsoft.RecoveryServices/vaults/rsv-test-01/replicationJobs/<guid-4>",
+      "name": "<guid-4>",
+      "type": "Microsoft.RecoveryServices/vaults/replicationJobs",
+      "properties": {
+        "scenarioName": "TestFailoverCleanup",
+        "state": "Failed",
+        "stateDescription": "Failed",
+        "startTime": "2026-11-10T10:00:00Z",
+        "endTime": "2026-11-10T10:01:00Z",
+        "errors": [ { "serviceErrorDetails": { "code": "ServiceFailure" }, "errorLevel": "Error", "providerErrorDetails": { "errorCode": 150001 } } ]
+      }
+    }
+  }
+}

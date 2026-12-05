@@ -1,0 +1,42 @@
+{
+  "provenance": "documented",
+  "source": "Written by hand from the Learn schema of Replication Migration Items - List and - Get: properties.allowedOperations, currentJob {jobName, jobId}, machineName, migrationState, migrationStateDescription, providerSpecificDetails (VMwareCbt: vmwareMachineId, targetVmName, testNetworkId, migrationRecoveryPointId), testMigrateState and testMigrateStateDescription. The idle item is the quoted sample: it lists TestMigrateCleanup although no test migration is pending, and its current job is named None and has no jobId. No populated VMwareCbt item was ever observed or quoted: the values of the details are placeholders. unverified: the pending overlay (the current job named TestMigrate with a jobId and a start time, the state TestMigrationSucceeded) is the reading that the constants of the client make, and no live call has answered it.",
+  "body": {
+    "id": "/subscriptions/<guid-1>/resourceGroups/rg-vault-test/providers/Microsoft.RecoveryServices/vaults/rsv-test-01/replicationFabrics/asr-fabric-west/replicationProtectionContainers/asr-container-west/replicationMigrationItems/vm-mig-01",
+    "name": "vm-mig-01",
+    "type": "Microsoft.RecoveryServices/vaults/replicationFabrics/replicationProtectionContainers/replicationMigrationItems",
+    "properties": {
+      "machineName": "vm-mig-01",
+      "migrationState": "Replicating",
+      "migrationStateDescription": "Ready to migrate",
+      "testMigrateState": "None",
+      "testMigrateStateDescription": "None",
+      "allowedOperations": [ "Migrate", "DisableMigration", "TestMigrate", "TestMigrateCleanup" ],
+      "currentJob": { "jobName": "None" },
+      "providerSpecificDetails": {
+        "instanceType": "VMwareCbt",
+        "vmwareMachineId": "/subscriptions/<guid-1>/resourceGroups/rg-migrate-project/providers/Microsoft.OffAzure/VMwareSites/site-01/machines/vm-mig-01",
+        "targetVmName": "vm-mig-01",
+        "testNetworkId": "/subscriptions/<guid-1>/resourceGroups/rg-twin-test/providers/Microsoft.Network/virtualNetworks/vnet-isolated-test",
+        "migrationRecoveryPointId": null
+      }
+    }
+  },
+  "states": {
+    "pending": {
+      "testMigrateState": "TestMigrationSucceeded",
+      "testMigrateStateDescription": "Test migration completed",
+      "allowedOperations": [ "TestMigrateCleanup" ],
+      "currentJob": {
+        "jobName": "TestMigrate",
+        "jobId": "/subscriptions/<guid-1>/resourceGroups/rg-vault-test/providers/Microsoft.RecoveryServices/vaults/rsv-test-01/replicationJobs/<guid-2>"
+      }
+    },
+    "cleaned": {
+      "testMigrateState": "None",
+      "testMigrateStateDescription": "None",
+      "allowedOperations": [ "Migrate", "DisableMigration", "TestMigrate", "TestMigrateCleanup" ],
+      "currentJob": { "jobName": "None" }
+    }
+  }
+}

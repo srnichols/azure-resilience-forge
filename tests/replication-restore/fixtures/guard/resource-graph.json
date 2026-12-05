@@ -1,0 +1,18 @@
+{
+  "provenance": "documented",
+  "note": "Rows of Azure Resource Graph as the objectArray answer of Resources - Resources would carry them for the query that the guard sends (id, name, type, tags of every resource of one group), written by hand from the Learn schema: nothing here was observed. The ids hold the tokens {group} and {otherGroup}. A row that has a runTag stands for a resource that carries the whole run-tag set of that run; the test builds that set with Get-ForgeRunTag itself (so that no tag name is typed in a fixture or in the guard) and merges it into the plain tags. group holds the rows of the recovery group of the items vm-pending-a to vm-pending-c, otherGroup the rows of the group of vm-pending-other-group.",
+  "group": [
+    { "case": "machine-a", "id": "{group}/providers/Microsoft.Compute/virtualMachines/vm-pending-a-test", "name": "vm-pending-a-test", "type": "microsoft.compute/virtualmachines", "tags": { "Owner": "drill-lab" }, "runTag": { "runId": "lab-a", "ttlMinutes": 480 } },
+    { "case": "nic-a", "id": "{group}/providers/Microsoft.Network/networkInterfaces/vm-pending-a-test-nic", "name": "vm-pending-a-test-nic", "type": "microsoft.network/networkinterfaces", "tags": {}, "runTag": { "runId": "lab-a", "ttlMinutes": 480 } },
+    { "case": "disk-a", "id": "{group}/providers/Microsoft.Compute/disks/vm-pending-a-test-osdisk", "name": "vm-pending-a-test-osdisk", "type": "microsoft.compute/disks", "tags": {}, "runTag": { "runId": "lab-a", "ttlMinutes": 480 } },
+    { "case": "machine-b", "id": "{group}/providers/Microsoft.Compute/virtualMachines/vm-pending-b-test", "name": "vm-pending-b-test", "type": "microsoft.compute/virtualmachines", "tags": { "Owner": "drill-lab" }, "runTag": { "runId": "lab-b", "ttlMinutes": 120 } },
+    { "case": "storage-b", "id": "{group}/providers/Microsoft.Storage/storageAccounts/stdrcachelabb", "name": "stdrcachelabb", "type": "microsoft.storage/storageaccounts", "tags": {}, "runTag": { "runId": "lab-b", "ttlMinutes": 120 } },
+    { "case": "machine-c-untagged", "id": "{group}/providers/Microsoft.Compute/virtualMachines/vm-pending-c-test", "name": "vm-pending-c-test", "type": "microsoft.compute/virtualmachines", "tags": { "Owner": "someone-else" } },
+    { "case": "nic-named-like-machine-c", "id": "{group}/providers/Microsoft.Network/networkInterfaces/vm-pending-c-test", "name": "vm-pending-c-test", "type": "microsoft.network/networkinterfaces", "tags": {}, "runTag": { "runId": "lab-c", "ttlMinutes": 480 } },
+    { "case": "unrelated-vm", "id": "{group}/providers/Microsoft.Compute/virtualMachines/vm-unrelated", "name": "vm-unrelated", "type": "microsoft.compute/virtualmachines", "tags": { "Owner": "someone-else", "Environment": "dr" } },
+    { "case": "no-tags", "id": "{group}/providers/Microsoft.Network/virtualNetworks/vnet-dr", "name": "vnet-dr", "type": "microsoft.network/virtualnetworks", "tags": null }
+  ],
+  "otherGroup": [
+    { "case": "machine-other", "id": "{otherGroup}/providers/Microsoft.Compute/virtualMachines/vm-pending-other-test", "name": "vm-pending-other-test", "type": "microsoft.compute/virtualmachines", "tags": {}, "runTag": { "runId": "lab-a", "ttlMinutes": 480 } }
+  ]
+}
