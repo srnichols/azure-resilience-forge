@@ -46,6 +46,7 @@ The Forge manifest describes the intended shape of a Forge Cell and the policies
 | Value | Meaning |
 | --- | --- |
 | `azure-backup`, `azure-site-recovery`, `mars`, `mabs` | Azure services: Azure Backup, Azure Site Recovery, the Azure Recovery Services agent (MARS), and Azure Backup Server (MABS). |
+| `azure-sql`, `azure-cosmos-db`, `azure-postgresql`, `azure-mysql` | The built-in backups of an Azure data service, which Azure Backup doesn't hold: the automated backups and the long-term retention of Azure SQL Database and Azure SQL Managed Instance (`azure-sql`), the continuous backup of Azure Cosmos DB (`azure-cosmos-db`), and the built-in backups of Azure Database for PostgreSQL flexible server (`azure-postgresql`) and Azure Database for MySQL flexible server (`azure-mysql`). The [data-service restore providers](/azure-resilience-forge/manual/foundations/drill-pipeline/#data-service-restore-providers) serve them. |
 | `restic`, `kopia`, `velero`, `pgbackrest`, `walg` | Open-source tools that write to your own Azure storage. Planned. |
 | `partner:<id>` | A third-party adapter. The id is 2 to 63 lowercase letters, digits, and hyphens, and starts with a letter. |
 
