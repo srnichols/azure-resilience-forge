@@ -38,7 +38,7 @@ src/manifests/
     `-- stage-module-entry.schema.json
 ```
 
-There are no recovery-cell templates, provider manifests, agent-state schemas, or partner catalog files in this public release. Ten restore providers have a script, the Azure Backup providers and the data-service providers in `src/scripts/dr-pipeline/stage-modules/restore`; the descriptors of the other restore providers (replication and hybrid backup) name scripts that are not here yet. Documentation in this folder must not assume that those future surfaces exist.
+There are no recovery-cell templates, provider manifests, agent-state schemas, or partner catalog files in this public release. Thirteen restore providers have a script, the Azure Backup providers, the data-service providers and the replication providers in `src/scripts/dr-pipeline/stage-modules/restore`; the descriptors of the other restore providers (hybrid backup) name scripts that are not here yet. Documentation in this folder must not assume that those future surfaces exist.
 
 ## Schemas
 
