@@ -3,7 +3,7 @@
 
 # the writes of src/scripts/dr-pipeline/lib/AsrReplication.psm1: the four start actions (test failover, its cleanup, test migration, its
 # cleanup), the pending-job proof of the cleanup handlers, the replication RPO measurement, the run tags, the run lease, and the call set of the module.
-# The reads, the summaries, the job wait, the budget and the scans of the source are tested by a file that is not in this repository yet.
+# The reads, the summaries, the job wait, the budget and the scans of the source are tested by AsrReplication.Tests.ps1.
 # What it guards: a start request is one POST to one of the four action paths with the documented body, and the job that it returns is the one that the item
 # shows afterwards (never one that was there before, never one of another scenario, never one that started before the request less the clock skew), for
 # at most 300 seconds on the injected clock; a request with no answer or a refusal raises its own typed error and adopts nothing, and no read follows it;
