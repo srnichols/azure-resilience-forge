@@ -1,0 +1,15 @@
+{
+  "_origin": "documented and synthetic: a canned bad listing. The action group is enabled and has no receiver of any kind, so no one will be told. Member names from the Learn reference (groupShortName, enabled); the list answer shape is synthetic (see action-groups-good.json).",
+  "value": [
+    {
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-forge-lifecycle-example/providers/Microsoft.Insights/actionGroups/ag-forge-drill-notify-example",
+      "name": "ag-forge-drill-notify-example",
+      "type": "Microsoft.Insights/actionGroups",
+      "location": "Global",
+      "properties": {
+        "groupShortName": "ForgeDrill",
+        "enabled": true
+      }
+    }
+  ]
+}

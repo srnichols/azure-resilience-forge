@@ -1,0 +1,13 @@
+{
+  "runId": "dr-20261025-62a956fd",
+  "scheduleId": null,
+  "state": "measured",
+  "amount": 4.5,
+  "bandwidthAmount": null,
+  "currency": "EUR",
+  "reason": null,
+  "queryWindow": { "fromUtc": "2026-10-25T00:00:00Z", "toUtc": "2026-10-26T23:59:59Z" },
+  "lagHours": 72,
+  "nextCheckUtc": null,
+  "tagCoverage": null
+}

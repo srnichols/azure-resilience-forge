@@ -1,0 +1,11 @@
+{
+  "_origin": "synthetic",
+  "_reason": "child-conflict",
+  "detail": "foreign-workspace",
+  "_note": "A Log Analytics workspace that does not carry this run's drillId: untagged, and tagged with another run (hand-built tags on purpose).",
+  "drillId": "dr-20261025-62a956fd",
+  "cases": [
+    { "name": "an untagged workspace", "child": { "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-forge-dt-dr-20261025-62a956fd/providers/Microsoft.OperationalInsights/workspaces/lawforeignone", "name": "lawforeignone", "type": "Microsoft.OperationalInsights/workspaces", "location": "westus" } },
+    { "name": "a workspace of another run", "child": { "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-forge-dt-dr-20261025-62a956fd/providers/Microsoft.OperationalInsights/workspaces/lawforeigntwo", "name": "lawforeigntwo", "type": "Microsoft.OperationalInsights/workspaces", "location": "westus", "tags": { "drillId": "dr-20261025-cff21b4e" } } }
+  ]
+}

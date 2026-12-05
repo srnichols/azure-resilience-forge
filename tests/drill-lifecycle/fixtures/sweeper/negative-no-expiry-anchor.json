@@ -1,0 +1,21 @@
+{
+  "_origin": "synthetic",
+  "_reason": "no-expiry-anchor",
+  "_note": "A role assignment whose description is exactly drillId=<run id> and whose run has no expired tagged anchor (no tagged resource or group of that run is a candidate): it is listed and never deleted. The row has the members of a Resource Graph authorizationresources projection that the sweeper asks for; the members other than scope and description are documented (Learn, Role Assignments) and built as synthetic here.",
+  "now": "2026-10-25T12:00:00Z",
+  "cases": [
+    {
+      "name": "an assignment at group scope with no anchor",
+      "row": {
+        "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-forge-dt-dr-20261025-62a956fd/providers/Microsoft.Authorization/roleAssignments/00000000-0000-0000-0000-000000000000",
+        "name": "00000000-0000-0000-0000-000000000000",
+        "type": "microsoft.authorization/roleassignments",
+        "subscriptionId": "00000000-0000-0000-0000-000000000000",
+        "scope": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-forge-dt-dr-20261025-62a956fd",
+        "description": "drillId=dr-20261025-62a956fd",
+        "roleDefinitionId": "/subscriptions/00000000-0000-0000-0000-000000000000/providers/Microsoft.Authorization/roleDefinitions/00000000-0000-0000-0000-000000000000",
+        "principalType": "ServicePrincipal"
+      }
+    }
+  ]
+}

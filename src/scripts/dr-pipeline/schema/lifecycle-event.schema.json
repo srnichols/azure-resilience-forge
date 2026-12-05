@@ -1,0 +1,186 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/srnichols/azure-resilience-forge/main/src/scripts/dr-pipeline/schema/lifecycle-event.schema.json",
+  "title": "Forge lifecycle event",
+  "description": "One line of standard output of a drill lifecycle job: a JSON object whose first three members are schema, type and severity, read back from ContainerAppConsoleLogs_CL by the sweeper (the run context), the cost reconcile job and the alert queries. Ids, counts, timestamps and short words only; a token never appears (New-LifecycleEvent redacts it first). The two run-context types, drill.started and drill.heartbeat, are closed: the sweeper rebuilds its cleanup context from a drill.started record and a deletion rests on it. The other nine types name the members that they list and let more scalar members, one list of scalars or one flat object of scalars through, with names of the form ^[a-z][A-Za-z0-9]{0,39}$ and strings of at most 256 characters. A line is at most 2,047 bytes (New-LifecycleEvent refuses a longer one and never cuts it to fit). Timestamps are UTC text of the form yyyy-MM-ddTHH:mm:ssZ; a run id is dr-<8 digits>-<8 lower-case hex digits> with nothing after it (the end of a pattern is written (?![\\n])$ so that a final line feed fails).",
+  "type": "object",
+  "required": [ "schema", "type", "severity" ],
+  "propertyNames": { "pattern": "^[a-z][A-Za-z0-9]{0,39}(?![\\n])$" },
+  "properties": {
+    "schema": { "const": "forge.lifecycle/1" },
+    "type": {
+      "enum": [
+        "schedule.tick", "drill.started", "drill.heartbeat", "drill.skipped", "drill.completed", "drill.regressed",
+        "drill.cost", "admission.held", "sweep.completed", "sweep.leftover", "sweep.refused"
+      ]
+    },
+    "severity": { "enum": [ "info", "warning", "high" ] }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "type": { "const": "schedule.tick" } }, "required": [ "type" ] },
+      "then": { "additionalProperties": { "$ref": "#/$defs/extension" } }
+    },
+    {
+      "if": { "properties": { "type": { "const": "drill.started" } }, "required": [ "type" ] },
+      "then": {
+        "description": "The run context. Closed: no member beyond these. A dispatcher record has no claimedUtc and no executionName; a runner record has both.",
+        "required": [ "runId", "scheduleId", "origin", "windowStartUtc", "sourceCellRg", "twinSubscriptionId", "twinResourceGroup", "protectedScopes" ],
+        "additionalProperties": false,
+        "properties": {
+          "schema": true,
+          "type": true,
+          "severity": true,
+          "runId": { "$ref": "#/$defs/runId" },
+          "scheduleId": { "$ref": "#/$defs/id" },
+          "origin": { "enum": [ "dispatcher", "runner" ] },
+          "windowStartUtc": { "$ref": "#/$defs/utc" },
+          "sourceCellRg": { "$ref": "#/$defs/groupName" },
+          "twinSubscriptionId": { "$ref": "#/$defs/guid" },
+          "twinResourceGroup": { "$ref": "#/$defs/twinGroup" },
+          "protectedScopes": { "type": "array", "maxItems": 12, "items": { "$ref": "#/$defs/scopeName" } },
+          "claimedUtc": { "$ref": "#/$defs/utc" },
+          "executionName": { "$ref": "#/$defs/id" }
+        },
+        "if": { "properties": { "origin": { "const": "runner" } }, "required": [ "origin" ] },
+        "then": { "required": [ "claimedUtc", "executionName" ] },
+        "else": { "properties": { "claimedUtc": false, "executionName": false } }
+      }
+    },
+    {
+      "if": { "properties": { "type": { "const": "drill.heartbeat" } }, "required": [ "type" ] },
+      "then": {
+        "description": "The heartbeat of a running drill. Closed.",
+        "required": [ "runId", "claimedUtc", "heartbeatUtc", "expiresUtc" ],
+        "additionalProperties": false,
+        "properties": {
+          "schema": true,
+          "type": true,
+          "severity": true,
+          "runId": { "$ref": "#/$defs/runId" },
+          "claimedUtc": { "$ref": "#/$defs/utc" },
+          "heartbeatUtc": { "$ref": "#/$defs/utc" },
+          "expiresUtc": { "$ref": "#/$defs/utc" }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "type": { "const": "drill.skipped" } }, "required": [ "type" ] },
+      "then": {
+        "required": [ "reason" ],
+        "properties": {
+          "reason": { "$ref": "#/$defs/reason" },
+          "scheduleId": { "$ref": "#/$defs/id" },
+          "runId": { "$ref": "#/$defs/runId" },
+          "windowStartUtc": { "$ref": "#/$defs/utc" }
+        },
+        "additionalProperties": { "$ref": "#/$defs/extension" }
+      }
+    },
+    {
+      "if": { "properties": { "type": { "const": "drill.completed" } }, "required": [ "type" ] },
+      "then": {
+        "description": "The verdict of a drill: overall is the verdict word, score the numeric overall of the result file or null, durationSeconds the run time.",
+        "required": [ "runId", "overall", "score", "durationSeconds" ],
+        "properties": {
+          "runId": { "$ref": "#/$defs/runId" },
+          "scheduleId": { "$ref": "#/$defs/id" },
+          "overall": { "enum": [ "pass", "partial", "fail", "error" ] },
+          "score": { "anyOf": [ { "type": "number" }, { "type": "null" } ] },
+          "durationSeconds": { "type": "number", "minimum": 0 }
+        },
+        "additionalProperties": { "$ref": "#/$defs/extension" }
+      }
+    },
+    {
+      "if": { "properties": { "type": { "const": "drill.regressed" } }, "required": [ "type" ] },
+      "then": {
+        "required": [ "runId" ],
+        "properties": {
+          "runId": { "$ref": "#/$defs/runId" },
+          "scheduleId": { "$ref": "#/$defs/id" }
+        },
+        "additionalProperties": { "$ref": "#/$defs/extension" }
+      }
+    },
+    {
+      "if": { "properties": { "type": { "const": "drill.cost" } }, "required": [ "type" ] },
+      "then": {
+        "required": [ "runId", "state" ],
+        "properties": {
+          "runId": { "$ref": "#/$defs/runId" },
+          "scheduleId": { "$ref": "#/$defs/id" },
+          "state": { "enum": [ "pending", "measured", "unavailable" ] }
+        },
+        "additionalProperties": { "$ref": "#/$defs/extension" }
+      }
+    },
+    {
+      "if": { "properties": { "type": { "const": "admission.held" } }, "required": [ "type" ] },
+      "then": {
+        "required": [ "reason" ],
+        "properties": {
+          "reason": { "$ref": "#/$defs/reason" },
+          "runId": { "$ref": "#/$defs/runId" },
+          "requestId": { "$ref": "#/$defs/id" }
+        },
+        "additionalProperties": { "$ref": "#/$defs/extension" }
+      }
+    },
+    {
+      "if": { "properties": { "type": { "const": "sweep.completed" } }, "required": [ "type" ] },
+      "then": { "additionalProperties": { "$ref": "#/$defs/extension" } }
+    },
+    {
+      "if": { "properties": { "type": { "const": "sweep.leftover" } }, "required": [ "type" ] },
+      "then": {
+        "required": [ "reason" ],
+        "properties": {
+          "reason": { "$ref": "#/$defs/reason" },
+          "runId": { "$ref": "#/$defs/runId" }
+        },
+        "additionalProperties": { "$ref": "#/$defs/extension" }
+      }
+    },
+    {
+      "if": { "properties": { "type": { "const": "sweep.refused" } }, "required": [ "type" ] },
+      "then": {
+        "required": [ "reason" ],
+        "properties": {
+          "reason": { "$ref": "#/$defs/reason" }
+        },
+        "additionalProperties": { "$ref": "#/$defs/extension" }
+      }
+    }
+  ],
+  "$defs": {
+    "runId": { "type": "string", "pattern": "^dr-[0-9]{8}-[0-9a-f]{8}(?![\\n])$" },
+    "id": { "type": "string", "maxLength": 80, "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*(?![\\n])$" },
+    "utc": { "type": "string", "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]Z(?![\\n])$" },
+    "guid": { "type": "string", "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}(?![\\n])$" },
+    "groupName": { "type": "string", "pattern": "^[A-Za-z0-9_().-]{1,90}(?![\\n])$" },
+    "scopeName": { "type": "string", "pattern": "^[A-Za-z0-9_().*-]{1,90}(?![\\n])$" },
+    "twinGroup": { "type": "string", "pattern": "^rg-forge-dt-dr-[0-9]{8}-[0-9a-f]{8}(?![\\n])$" },
+    "reason": { "type": "string", "pattern": "^[a-z][a-z0-9-]{0,63}(?![\\n])$" },
+    "scalar": {
+      "anyOf": [
+        { "type": "string", "maxLength": 256 },
+        { "type": "number" },
+        { "type": "boolean" },
+        { "type": "null" }
+      ]
+    },
+    "extension": {
+      "anyOf": [
+        { "$ref": "#/$defs/scalar" },
+        { "type": "array", "maxItems": 12, "items": { "$ref": "#/$defs/scalar" } },
+        {
+          "type": "object",
+          "maxProperties": 12,
+          "propertyNames": { "pattern": "^[a-z][A-Za-z0-9]{0,39}(?![\\n])$" },
+          "additionalProperties": { "$ref": "#/$defs/scalar" }
+        }
+      ]
+    }
+  }
+}

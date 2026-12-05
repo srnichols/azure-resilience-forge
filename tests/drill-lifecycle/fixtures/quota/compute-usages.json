@@ -1,0 +1,23 @@
+{
+  "_origin": "synthetic: the shape of the answer of the Learn page 'Usage - List' of Microsoft.Compute (the usages of one region: value[] of { unit, currentValue, limit, name { value, localizedValue } }), written by hand with invented numbers: the total regional vCPUs are 4 of 100, a headroom of 96. No usage of a real subscription was read.",
+  "value": [
+    {
+      "unit": "Count",
+      "currentValue": 0,
+      "limit": 10,
+      "name": { "value": "standardDSv5Family", "localizedValue": "Standard DSv5 Family vCPUs" }
+    },
+    {
+      "unit": "Count",
+      "currentValue": 4,
+      "limit": 100,
+      "name": { "value": "cores", "localizedValue": "Total Regional vCPUs" }
+    },
+    {
+      "unit": "Count",
+      "currentValue": 0,
+      "limit": 2500,
+      "name": { "value": "availabilitySets", "localizedValue": "Availability Sets" }
+    }
+  ]
+}

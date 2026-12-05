@@ -1,0 +1,25 @@
+{
+  "_origin": "documented",
+  "_source": "Learn REST: Backup Protected Items - List (Recovery Services, 2026-11-01; ProtectedItemResourceList: nextLink and value[]; each item has properties.protectedItemType, sourceResourceId, protectionState) and Backup Instances - List (Data Protection, 2026-07-01; BackupInstanceResourceList: nextLink and value[]; each item has properties.currentProtectionState and properties.dataSourceInfo.resourceID). No vault with items was read, so the items below are built from those pages and are synthetic in value.",
+  "_reason": "child-conflict",
+  "detail": "vault-has-items",
+  "drillId": "dr-20261025-62a956fd",
+  "cases": [
+    {
+      "name": "a Recovery Services vault with one protected item",
+      "vault": { "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-forge-dt-dr-20261025-62a956fd/providers/Microsoft.RecoveryServices/vaults/rsvitems", "name": "rsvitems", "type": "Microsoft.RecoveryServices/vaults", "location": "westus" },
+      "items": { "value": [ { "id": "item-one", "name": "item-one", "type": "Microsoft.RecoveryServices/vaults/backupFabrics/protectionContainers/protectedItems", "properties": { "protectedItemType": "AzureIaaSVMProtectedItem", "protectionState": "Protected", "sourceResourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-contoso-source/providers/Microsoft.Compute/virtualMachines/vmsource" } } ] }
+    },
+    {
+      "name": "a Backup vault with one backup instance",
+      "vault": { "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-forge-dt-dr-20261025-62a956fd/providers/Microsoft.DataProtection/backupVaults/bvitems", "name": "bvitems", "type": "Microsoft.DataProtection/backupVaults", "location": "westus" },
+      "items": { "value": [ { "id": "instance-one", "name": "instance-one", "type": "Microsoft.DataProtection/backupVaults/backupInstances", "properties": { "currentProtectionState": "ProtectionConfigured", "dataSourceInfo": { "resourceID": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-contoso-source/providers/Microsoft.Compute/disks/disksource" } } } ] }
+    },
+    {
+      "name": "a Recovery Services vault whose first page is empty and whose second page holds an item",
+      "vault": { "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-forge-dt-dr-20261025-62a956fd/providers/Microsoft.RecoveryServices/vaults/rsvpaged", "name": "rsvpaged", "type": "Microsoft.RecoveryServices/vaults", "location": "westus" },
+      "items": { "value": [], "nextLink": "https://<host-1>/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-forge-dt-dr-20261025-62a956fd/providers/Microsoft.RecoveryServices/vaults/rsvpaged/backupProtectedItems?api-version=2026-10-01&$skipToken=page2" },
+      "nextItems": { "value": [ { "id": "item-late", "name": "item-late", "type": "Microsoft.RecoveryServices/vaults/backupFabrics/protectionContainers/protectedItems", "properties": { "protectedItemType": "AzureFileShareProtectedItem", "protectionState": "Protected" } } ] }
+    }
+  ]
+}

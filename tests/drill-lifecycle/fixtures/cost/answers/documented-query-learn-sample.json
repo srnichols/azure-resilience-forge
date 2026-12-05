@@ -1,0 +1,15 @@
+{
+  "_origin": "documented",
+  "_note": "The columns and the row are the sample of Learn's REST page Query - Usage (the sample ResourceGroupQuery-Legacy of API Version 2026-06-01, fetched 2026-11-10): a grouping by the resource group and no MeterCategory column, with the cost cell before the group cell. It shows that a reader finds the cost and the currency by the name of the column, and that an answer without a MeterCategory column gives no bandwidth subtotal.",
+  "properties": {
+    "columns": [
+      { "name": "PreTaxCost", "type": "Number" },
+      { "name": "ResourceGroup", "type": "String" },
+      { "name": "Currency", "type": "String" }
+    ],
+    "rows": [
+      [ 2.10333307059661, "ScreenSharingTest-peer1", "USD" ]
+    ],
+    "nextLink": null
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/srnichols/azure-resilience-forge/main/src/scripts/dr-pipeline/schema/drill-request.schema.json",
+  "title": "Forge drill request",
+  "description": "One request for a drill. A signal can only request a drill that a person approves: origin signal requires approval.required true.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "requestId", "origin", "signalIds", "customerId", "cellId", "requestedUtc", "approval"],
+  "properties": {
+    "schema": { "const": "forge.drill-request/1" },
+    "requestId": { "$ref": "#/$defs/id" },
+    "origin": { "enum": ["schedule", "manual", "signal"] },
+    "signalIds": { "type": "array", "maxItems": 50, "uniqueItems": true, "items": { "$ref": "#/$defs/id" } },
+    "customerId": { "$ref": "#/$defs/id" },
+    "cellId": { "$ref": "#/$defs/id" },
+    "requestedUtc": { "$ref": "#/$defs/utc" },
+    "approval": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["required", "state", "approver", "decidedUtc"],
+      "properties": {
+        "required": { "type": "boolean" },
+        "state": { "enum": ["not-required", "awaiting-approval", "approved", "rejected"] },
+        "approver": { "oneOf": [ { "type": "null" }, { "$ref": "#/$defs/id" } ] },
+        "decidedUtc": { "oneOf": [ { "type": "null" }, { "$ref": "#/$defs/utc" } ] }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "origin": { "const": "signal" } }, "required": ["origin"] },
+      "then": { "properties": { "signalIds": { "minItems": 1 }, "approval": { "properties": { "required": { "const": true } } } } }
+    },
+    {
+      "if": { "properties": { "approval": { "properties": { "required": { "const": false } }, "required": ["required"] } }, "required": ["approval"] },
+      "then": { "properties": { "approval": { "properties": { "state": { "const": "not-required" } } } } },
+      "else": { "properties": { "approval": { "properties": { "state": { "enum": ["awaiting-approval", "approved", "rejected"] } } } } }
+    },
+    {
+      "if": { "properties": { "approval": { "properties": { "state": { "enum": ["approved", "rejected"] } }, "required": ["state"] } }, "required": ["approval"] },
+      "then": { "properties": { "approval": { "properties": { "approver": { "type": "string" }, "decidedUtc": { "type": "string" } } } } },
+      "else": { "properties": { "approval": { "properties": { "approver": { "type": "null" }, "decidedUtc": { "type": "null" } } } } }
+    }
+  ],
+  "$defs": {
+    "id": { "type": "string", "maxLength": 80, "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*(?![\\n])$" },
+    "utc": { "type": "string", "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]Z(?![\\n])$" }
+  }
+}

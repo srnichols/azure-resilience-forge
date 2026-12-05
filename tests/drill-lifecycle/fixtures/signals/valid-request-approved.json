@@ -1,0 +1,15 @@
+{
+  "schema": "forge.drill-request/1",
+  "requestId": "req-20261025-0001",
+  "origin": "signal",
+  "signalIds": ["sig-20261025-0001"],
+  "customerId": "cust-example",
+  "cellId": "cell-example",
+  "requestedUtc": "2026-10-25T03:05:00Z",
+  "approval": {
+    "required": true,
+    "state": "approved",
+    "approver": "approver-example",
+    "decidedUtc": "2026-10-25T04:00:00Z"
+  }
+}

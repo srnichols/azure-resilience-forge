@@ -1,0 +1,34 @@
+{
+  "_origin": "synthetic",
+  "_reason": "source-cell-group",
+  "_note": "An otherwise valid, expired candidate that sits in the source CELL group that the run's drill.started record names (run-context/valid-dispatcher.json: rg-contoso-source). The group is on no protected list; only the record knows it is the source (Assert-NotSourceCellRg).",
+  "now": "2026-10-25T12:00:00Z",
+  "cases": [
+    {
+      "name": "a resource in the source group of the run",
+      "source": "resources",
+      "row": {
+        "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-contoso-source/providers/Microsoft.Storage/storageAccounts/stsourceone",
+        "name": "stsourceone",
+        "type": "microsoft.storage/storageaccounts",
+        "resourceGroup": "rg-contoso-source",
+        "subscriptionId": "00000000-0000-0000-0000-000000000000",
+        "location": "westus",
+        "tags": { "drillId": "dr-20261025-62a956fd", "forge-expires-utc": "2026-10-25T09:00:00Z" }
+      }
+    },
+    {
+      "name": "the source group itself, tagged by mistake, in another letter case",
+      "source": "groups",
+      "row": {
+        "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/RG-CONTOSO-SOURCE",
+        "name": "RG-CONTOSO-SOURCE",
+        "type": "microsoft.resources/subscriptions/resourcegroups",
+        "resourceGroup": "RG-CONTOSO-SOURCE",
+        "subscriptionId": "00000000-0000-0000-0000-000000000000",
+        "location": "westus",
+        "tags": { "drillId": "dr-20261025-62a956fd", "forge-expires-utc": "2026-10-25T09:00:00Z" }
+      }
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "_origin": "synthetic",
+  "_reason": "unexpired",
+  "_note": "Resource Graph rows whose forge-expires-utc has not passed by more than the 15-minute selection grace at the fixed clock 2026-10-25T12:00:00Z. The tags are hand-built on purpose (a negative-resource fixture): each plants the one defect that Get-ForgeRunTag, which returns one well-formed set, is not meant to produce.",
+  "now": "2026-10-25T12:00:00Z",
+  "cases": [
+    {
+      "name": "expires in an hour",
+      "row": {
+        "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-forge-dt-dr-20261025-62a956fd/providers/Microsoft.Storage/storageAccounts/stunexpiredone",
+        "name": "stunexpiredone",
+        "type": "microsoft.storage/storageaccounts",
+        "resourceGroup": "rg-forge-dt-dr-20261025-62a956fd",
+        "subscriptionId": "00000000-0000-0000-0000-000000000000",
+        "location": "westus",
+        "tags": { "drillId": "dr-20261025-62a956fd", "forge-expires-utc": "2026-10-25T13:00:00Z" }
+      }
+    },
+    {
+      "name": "expired 14 minutes 59 seconds ago, one second inside the grace",
+      "row": {
+        "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-forge-dt-dr-20261025-62a956fd/providers/Microsoft.Storage/storageAccounts/stunexpiredtwo",
+        "name": "stunexpiredtwo",
+        "type": "microsoft.storage/storageaccounts",
+        "resourceGroup": "rg-forge-dt-dr-20261025-62a956fd",
+        "subscriptionId": "00000000-0000-0000-0000-000000000000",
+        "location": "westus",
+        "tags": { "drillId": "dr-20261025-62a956fd", "forge-expires-utc": "2026-10-25T11:45:01Z" }
+      }
+    },
+    {
+      "name": "expired exactly 15 minutes ago: the selection needs older than the grace",
+      "row": {
+        "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-forge-dt-dr-20261025-62a956fd/providers/Microsoft.Storage/storageAccounts/stunexpiredthree",
+        "name": "stunexpiredthree",
+        "type": "microsoft.storage/storageaccounts",
+        "resourceGroup": "rg-forge-dt-dr-20261025-62a956fd",
+        "subscriptionId": "00000000-0000-0000-0000-000000000000",
+        "location": "westus",
+        "tags": { "drillId": "dr-20261025-62a956fd", "forge-expires-utc": "2026-10-25T11:45:00Z" }
+      }
+    }
+  ]
+}

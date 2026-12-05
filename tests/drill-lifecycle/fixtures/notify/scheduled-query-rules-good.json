@@ -1,0 +1,85 @@
+{
+  "_origin": "documented and synthetic. The member names of a scheduled query rule (kind, properties.displayName, severity, enabled, scopes, evaluationFrequency, windowSize and properties.actions.actionGroups) come from the Microsoft Learn Bicep reference of Microsoft.Insights/scheduledQueryRules and the REST page of 2021-08-01 (which documents the create call only): the member list of the 2021-08-01 answer is therefore unverified. The list answer value[] is the usual Azure Resource Manager list shape and is synthetic, because no list answer was observed. The criteria are left out on purpose (the wiring check never reads them). The five rule names are the five Forge rules; every other id and name is invented.",
+  "value": [
+    {
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-forge-lifecycle-example/providers/Microsoft.Insights/scheduledQueryRules/forge-drill-failed",
+      "name": "forge-drill-failed",
+      "type": "Microsoft.Insights/scheduledQueryRules",
+      "location": "westus",
+      "kind": "LogAlert",
+      "properties": {
+        "displayName": "forge-drill-failed",
+        "severity": 1,
+        "enabled": true,
+        "scopes": [ "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-forge-lifecycle-example/providers/Microsoft.OperationalInsights/workspaces/log-forge-example" ],
+        "evaluationFrequency": "PT15M",
+        "windowSize": "PT30M",
+        "actions": { "actionGroups": [ "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-forge-lifecycle-example/providers/Microsoft.Insights/actionGroups/ag-forge-drill-notify-example" ] }
+      }
+    },
+    {
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-forge-lifecycle-example/providers/Microsoft.Insights/scheduledQueryRules/forge-drill-regressed",
+      "name": "forge-drill-regressed",
+      "type": "Microsoft.Insights/scheduledQueryRules",
+      "location": "westus",
+      "kind": "LogAlert",
+      "properties": {
+        "displayName": "forge-drill-regressed",
+        "severity": 2,
+        "enabled": true,
+        "scopes": [ "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-forge-lifecycle-example/providers/Microsoft.OperationalInsights/workspaces/log-forge-example" ],
+        "evaluationFrequency": "PT15M",
+        "windowSize": "PT30M",
+        "actions": { "actionGroups": [ "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-forge-lifecycle-example/providers/Microsoft.Insights/actionGroups/ag-forge-drill-notify-example" ] }
+      }
+    },
+    {
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-forge-lifecycle-example/providers/Microsoft.Insights/scheduledQueryRules/forge-sweep-leftover",
+      "name": "forge-sweep-leftover",
+      "type": "Microsoft.Insights/scheduledQueryRules",
+      "location": "westus",
+      "kind": "LogAlert",
+      "properties": {
+        "displayName": "forge-sweep-leftover",
+        "severity": 1,
+        "enabled": true,
+        "scopes": [ "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-forge-lifecycle-example/providers/Microsoft.OperationalInsights/workspaces/log-forge-example" ],
+        "evaluationFrequency": "PT15M",
+        "windowSize": "PT30M",
+        "actions": { "actionGroups": [ "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-forge-lifecycle-example/providers/Microsoft.Insights/actionGroups/ag-forge-drill-notify-example" ] }
+      }
+    },
+    {
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-forge-lifecycle-example/providers/Microsoft.Insights/scheduledQueryRules/forge-schedule-skipped",
+      "name": "forge-schedule-skipped",
+      "type": "Microsoft.Insights/scheduledQueryRules",
+      "location": "westus",
+      "kind": "LogAlert",
+      "properties": {
+        "displayName": "forge-schedule-skipped",
+        "severity": 3,
+        "enabled": true,
+        "scopes": [ "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-forge-lifecycle-example/providers/Microsoft.OperationalInsights/workspaces/log-forge-example" ],
+        "evaluationFrequency": "PT15M",
+        "windowSize": "PT30M",
+        "actions": { "actionGroups": [ "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-forge-lifecycle-example/providers/Microsoft.Insights/actionGroups/ag-forge-drill-notify-example" ] }
+      }
+    },
+    {
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-forge-lifecycle-example/providers/Microsoft.Insights/scheduledQueryRules/forge-scheduler-silent",
+      "name": "forge-scheduler-silent",
+      "type": "Microsoft.Insights/scheduledQueryRules",
+      "location": "westus",
+      "kind": "LogAlert",
+      "properties": {
+        "displayName": "forge-scheduler-silent",
+        "severity": 1,
+        "enabled": true,
+        "scopes": [ "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-forge-lifecycle-example/providers/Microsoft.OperationalInsights/workspaces/log-forge-example" ],
+        "evaluationFrequency": "PT15M",
+        "windowSize": "PT45M",
+        "actions": { "actionGroups": [ "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-forge-lifecycle-example/providers/Microsoft.Insights/actionGroups/ag-forge-drill-notify-example" ] }
+      }
+    }
+  ]
+}

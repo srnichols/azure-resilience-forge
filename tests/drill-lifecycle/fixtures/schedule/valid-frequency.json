@@ -1,0 +1,16 @@
+{
+  "_origin": "synthetic: a CELL manifest written by hand for the scheduler tests, following the manifest-extension contract; no value of it comes from a real run",
+  "apiVersion": "bcdr/v1",
+  "kind": "CellManifest",
+  "metadata": {
+    "name": "monthly-recovery",
+    "customer": "fabrikam-demo",
+    "tier": "silver",
+    "created": "2026-10-02"
+  },
+  "spec": {
+    "cell": { "region": "westus", "tenancy": "shared", "recoveryMode": "persistent" },
+    "source": { "production": "rg-forge-demo-fabrikam", "backupProvider": "azure-backup" },
+    "schedule": { "frequency": "monthly" }
+  }
+}

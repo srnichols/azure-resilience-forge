@@ -1,0 +1,13 @@
+{
+  "_origin": "synthetic: the rows that Resource Graph would return for the marker groups of drill runs (name and tags of resourcecontainers), written by hand for the queue tests with the coordination tags that DrillSchedule.psm1 writes (forge-run-state, forge-claimed-utc, forge-customer-id); no row was read from a real group; names, customers and times are invented, and the run ids are not derived from a schedule",
+  "nowUtc": "2026-10-26T04:00:00Z",
+  "rows": [
+    { "name": "rg-forge-dt-dr-20261026-0000000a", "tags": { "forge-run-state": "running", "forge-claimed-utc": "2026-10-26T03:30:00Z", "forge-heartbeat-utc": "2026-10-26T03:55:00Z", "forge-customer-id": "contoso-demo" } },
+    { "name": "rg-forge-dt-dr-20261026-0000000b", "tags": { "forge-run-state": "running", "forge-claimed-utc": "2026-10-26T03:40:00Z", "forge-heartbeat-utc": "2026-10-26T03:55:00Z", "forge-customer-id": "fabrikam-demo" } },
+    { "name": "rg-forge-dt-dr-20261026-0000000c", "tags": { "forge-run-state": "running", "forge-claimed-utc": "2026-10-25T21:00:00Z", "forge-heartbeat-utc": "2026-10-25T21:10:00Z", "forge-customer-id": "contoso-demo" } },
+    { "name": "rg-forge-dt-dr-20261026-0000000d", "tags": { "forge-run-state": "completed", "forge-claimed-utc": "2026-10-26T01:00:00Z", "forge-heartbeat-utc": "2026-10-26T01:20:00Z", "forge-customer-id": "contoso-demo" } },
+    { "name": "rg-forge-dt-dr-20261026-0000000e", "tags": { "forge-run-state": "failed", "forge-claimed-utc": "2026-10-26T02:00:00Z", "forge-heartbeat-utc": "2026-10-26T02:05:00Z", "forge-customer-id": "fabrikam-demo" } },
+    { "name": "rg-forge-dt-dr-20261026-0000000f", "tags": { "forge-run-state": "running", "forge-claimed-utc": "2026-10-26T03:50:00Z", "forge-heartbeat-utc": "2026-10-26T03:55:00Z" } }
+  ],
+  "expected": { "marker": 3, "stale": 1, "customer": { "contoso-demo": 1, "fabrikam-demo": 1 } }
+}

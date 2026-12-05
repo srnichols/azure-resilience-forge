@@ -1,0 +1,10 @@
+{
+  "_origin": "synthetic: every file of this folder is a sample (valid-signal.json, valid-request-approved.json) or a variant that the tests built by hand from those two (valid-request-awaiting.json, valid-request-manual-not-required.json); no id, count or time in it comes from a real run",
+  "files": [
+    "valid-signal.json",
+    "valid-request-approved.json",
+    "valid-request-awaiting.json",
+    "valid-request-manual-not-required.json"
+  ],
+  "why": "The two schemas are closed (additionalProperties is false at every level), so a valid document cannot carry an _origin member; this one note says that the whole folder is synthetic."
+}

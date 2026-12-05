@@ -1,0 +1,14 @@
+{
+  "runId": "dr-20261025-62a956fd",
+  "scheduleId": "weekly-validation",
+  "state": "pending",
+  "amount": null,
+  "bandwidthAmount": null,
+  "currency": null,
+  "reason": "cost-pending",
+  "queryWindow": { "fromUtc": "2026-10-25T00:00:00Z", "toUtc": "2026-10-26T23:59:59Z" },
+  "lagHours": 72,
+  "nextCheckUtc": "2026-10-28T10:00:00Z",
+  "tagCoverage": { "tagged": 0, "untagged": 12 },
+  "estimate": { "usd": 3.2, "line": "Estimated egress for this drill: 3.20 USD (synthetic example line)" }
+}

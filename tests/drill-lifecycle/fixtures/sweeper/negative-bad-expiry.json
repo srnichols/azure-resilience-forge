@@ -1,0 +1,29 @@
+{
+  "_origin": "synthetic",
+  "_reason": "bad-expiry",
+  "_note": "Expiry values that are not the one strict form yyyy-MM-ddTHH:mm:ssZ, or that cannot be that run's expiry. ConvertFrom-Json turns a text of a date into a DateTime (kind Utc for a Z, Local for an offset), which is what the wrappers hand over: the tests read this file with ConvertFrom-Json, so that path is the one that runs.",
+  "now": "2026-10-25T12:00:00Z",
+  "cases": [
+    { "name": "an offset instead of Z", "expiry": "2026-10-25T09:00:00+02:00" },
+    { "name": "a fraction of a second", "expiry": "2026-10-25T09:00:00.5Z" },
+    { "name": "lower-case t and z", "expiry": "2026-10-25t09:00:00z" },
+    { "name": "white space before the instant", "expiry": " 2026-10-25T09:00:00Z" },
+    { "name": "not a date", "expiry": "soon" },
+    { "name": "a day that does not exist", "expiry": "2026-02-30T09:00:00Z" },
+    { "name": "hour 24", "expiry": "2026-10-25T24:00:00Z" },
+    { "name": "a number", "expiry": 20261025 },
+    { "name": "the empty text", "expiry": "" },
+    { "name": "no zone at all", "expiry": "2026-10-25T09:00:00" },
+    { "name": "earlier than the day before the run date", "expiry": "2026-10-23T09:00:00Z" },
+    { "name": "the default date of an unset value", "expiry": "0001-01-01T00:00:00Z" }
+  ],
+  "template": {
+    "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-forge-dt-dr-20261025-62a956fd/providers/Microsoft.Storage/storageAccounts/stbadexpiry",
+    "name": "stbadexpiry",
+    "type": "microsoft.storage/storageaccounts",
+    "resourceGroup": "rg-forge-dt-dr-20261025-62a956fd",
+    "subscriptionId": "00000000-0000-0000-0000-000000000000",
+    "location": "westus",
+    "runId": "dr-20261025-62a956fd"
+  }
+}

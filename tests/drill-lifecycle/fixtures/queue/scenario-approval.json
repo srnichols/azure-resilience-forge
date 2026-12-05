@@ -1,0 +1,19 @@
+{
+  "_origin": "synthetic: a scenario for Get-DrillAdmission written by hand for the queue tests (requests: one awaiting approval, one rejected, one approved long after it was requested, one that needs no approval); every id, customer, region, approver and time is invented. runId is not stored.",
+  "name": "requests and approval",
+  "nowUtc": "2026-10-26T04:00:00Z",
+  "limits": { "perCustomerMaxConcurrentDrills": 1, "globalMaxConcurrentDrills": 2, "startWindowMinutes": 120 },
+  "active": { "global": 0, "customer": {} },
+  "waiting": [
+    { "scheduleId": "req-awaiting", "customerId": "customer-one", "windowStartUtc": "2026-10-26T03:00:00Z", "region": "westus", "approval": { "required": true, "state": "awaiting-approval", "approver": null, "decidedUtc": null } },
+    { "scheduleId": "req-rejected", "customerId": "customer-two", "windowStartUtc": "2026-10-26T03:10:00Z", "region": "westus", "approval": { "required": true, "state": "rejected", "approver": "approver-example", "decidedUtc": "2026-10-26T03:20:00Z" } },
+    { "scheduleId": "req-approved", "customerId": "customer-three", "windowStartUtc": "2026-10-26T01:00:00Z", "region": "westus", "approval": { "required": true, "state": "approved", "approver": "approver-example", "decidedUtc": "2026-10-26T03:30:00Z" } },
+    { "scheduleId": "req-manual", "customerId": "customer-four", "windowStartUtc": "2026-10-26T03:40:00Z", "region": "westus", "approval": { "required": false, "state": "not-required", "approver": null, "decidedUtc": null } }
+  ],
+  "expected": [
+    { "scheduleId": "req-awaiting", "decision": "hold", "reason": "awaiting-approval", "waitMinutes": 60, "position": 0 },
+    { "scheduleId": "req-rejected", "decision": "hold", "reason": "rejected", "waitMinutes": 50, "position": 0 },
+    { "scheduleId": "req-approved", "decision": "admit", "reason": null, "waitMinutes": 30, "position": 0 },
+    { "scheduleId": "req-manual", "decision": "admit", "reason": null, "waitMinutes": 20, "position": 0 }
+  ]
+}

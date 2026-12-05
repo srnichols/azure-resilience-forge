@@ -1,0 +1,34 @@
+{
+  "_origin": "synthetic",
+  "_reason": "legacy-tags",
+  "_note": "A pure legacy twin group: forge-drill-id and forge-ttl-minutes (and the cell type) and no drillId, no expiry. Invoke-TtlCleanup.ps1 cleans it; the sweeper skips it.",
+  "now": "2026-10-25T12:00:00Z",
+  "cases": [
+    {
+      "name": "the legacy tags on a group",
+      "source": "groups",
+      "row": {
+        "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-forge-vtwin-dev-001",
+        "name": "rg-forge-vtwin-dev-001",
+        "type": "microsoft.resources/subscriptions/resourcegroups",
+        "resourceGroup": "rg-forge-vtwin-dev-001",
+        "subscriptionId": "00000000-0000-0000-0000-000000000000",
+        "location": "westus",
+        "tags": { "forge-drill-id": "drill-202610220448", "forge-ttl-minutes": "480", "forge-cell-type": "validationTwin" }
+      }
+    },
+    {
+      "name": "forge-drill-id alone on a resource",
+      "source": "resources",
+      "row": {
+        "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-forge-vtwin-dev-001/providers/Microsoft.Storage/storageAccounts/stlegacyone",
+        "name": "stlegacyone",
+        "type": "microsoft.storage/storageaccounts",
+        "resourceGroup": "rg-forge-vtwin-dev-001",
+        "subscriptionId": "00000000-0000-0000-0000-000000000000",
+        "location": "westus",
+        "tags": { "forge-drill-id": "drill-202610220448" }
+      }
+    }
+  ]
+}

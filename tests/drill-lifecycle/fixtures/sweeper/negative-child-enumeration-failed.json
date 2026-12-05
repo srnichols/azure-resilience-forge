@@ -1,0 +1,18 @@
+{
+  "_origin": "synthetic",
+  "_reason": "child-conflict",
+  "detail": "enumeration-failed",
+  "_note": "The listing of the group cannot be read: an error that is not throttling, throttling that outlasts the retries, a page without value, and a nextLink that cannot be followed (another host, another path, another api-version, a parameter that is not a skip token, no skip token at all, not a URL, plain http). The committed fixtures api/child-guard hold the real shape of a page and of its nextLink: the link holds <host-1>, which a test maps to the ARM host before it follows it; <host-2> stands for any other host.",
+  "drillId": "dr-20261025-62a956fd",
+  "resourceGroup": "rg-forge-dt-dr-20261025-62a956fd",
+  "firstPage": { "value": [ { "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-forge-dt-dr-20261025-62a956fd/providers/Microsoft.Network/virtualNetworks/vnetfirst", "name": "vnetfirst", "type": "Microsoft.Network/virtualNetworks", "location": "westus" } ] },
+  "links": [
+    { "name": "another host", "nextLink": "https://<host-2>/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-forge-dt-dr-20261025-62a956fd/resources?api-version=2021-04-01&$skiptoken=p1" },
+    { "name": "another path", "nextLink": "https://<host-1>/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-other/resources?api-version=2021-04-01&$skiptoken=p1" },
+    { "name": "another api-version", "nextLink": "https://<host-1>/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-forge-dt-dr-20261025-62a956fd/resources?api-version=2020-01-01&$skiptoken=p1" },
+    { "name": "a parameter that is not a skip token", "nextLink": "https://<host-1>/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-forge-dt-dr-20261025-62a956fd/resources?api-version=2021-04-01&$skiptoken=p1&$expand=createdTime" },
+    { "name": "no skip token", "nextLink": "https://<host-1>/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-forge-dt-dr-20261025-62a956fd/resources?api-version=2021-04-01" },
+    { "name": "not a URL", "nextLink": "next page please" },
+    { "name": "plain http", "nextLink": "http://<host-1>/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-forge-dt-dr-20261025-62a956fd/resources?api-version=2021-04-01&$skiptoken=p1" }
+  ]
+}

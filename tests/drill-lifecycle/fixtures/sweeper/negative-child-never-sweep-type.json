@@ -1,0 +1,13 @@
+{
+  "_origin": "synthetic",
+  "_reason": "child-conflict",
+  "detail": "never-sweep-type",
+  "_note": "One child of each never-sweep type that is refused whatever its tags: a Key Vault, a Managed HSM, a Confidential Ledger and a Managed CCF (the type words are Learn's resource types).",
+  "drillId": "dr-20261025-62a956fd",
+  "cases": [
+    { "name": "key vault", "child": { "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-forge-dt-dr-20261025-62a956fd/providers/Microsoft.KeyVault/vaults/kvnever", "name": "kvnever", "type": "Microsoft.KeyVault/vaults", "location": "westus" } },
+    { "name": "managed hsm", "child": { "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-forge-dt-dr-20261025-62a956fd/providers/Microsoft.KeyVault/managedHSMs/hsmnever", "name": "hsmnever", "type": "Microsoft.KeyVault/managedHSMs", "location": "westus" } },
+    { "name": "confidential ledger", "child": { "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-forge-dt-dr-20261025-62a956fd/providers/Microsoft.ConfidentialLedger/ledgers/ledgernever", "name": "ledgernever", "type": "Microsoft.ConfidentialLedger/ledgers", "location": "westus" } },
+    { "name": "managed ccf", "child": { "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-forge-dt-dr-20261025-62a956fd/providers/Microsoft.ConfidentialLedger/managedCCFs/ccfnever", "name": "ccfnever", "type": "Microsoft.ConfidentialLedger/managedCCFs", "location": "westus" } }
+  ]
+}

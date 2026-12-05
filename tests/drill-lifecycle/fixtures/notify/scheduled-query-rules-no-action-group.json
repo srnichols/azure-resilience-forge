@@ -1,0 +1,80 @@
+{
+  "_origin": "documented and synthetic: a canned bad listing. Four of the five Forge rules list the action group; forge-sweep-leftover lists none (an empty actionGroups list), so no one is told when it fires. Member names from the Learn Bicep reference of Microsoft.Insights/scheduledQueryRules; the list answer shape is synthetic and the member list of the 2021-08-01 answer is unverified (see scheduled-query-rules-good.json).",
+  "value": [
+    {
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-forge-lifecycle-example/providers/Microsoft.Insights/scheduledQueryRules/forge-drill-failed",
+      "name": "forge-drill-failed",
+      "type": "Microsoft.Insights/scheduledQueryRules",
+      "location": "westus",
+      "kind": "LogAlert",
+      "properties": {
+        "displayName": "forge-drill-failed",
+        "severity": 1,
+        "enabled": true,
+        "evaluationFrequency": "PT15M",
+        "windowSize": "PT30M",
+        "actions": { "actionGroups": [ "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-forge-lifecycle-example/providers/Microsoft.Insights/actionGroups/ag-forge-drill-notify-example" ] }
+      }
+    },
+    {
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-forge-lifecycle-example/providers/Microsoft.Insights/scheduledQueryRules/forge-drill-regressed",
+      "name": "forge-drill-regressed",
+      "type": "Microsoft.Insights/scheduledQueryRules",
+      "location": "westus",
+      "kind": "LogAlert",
+      "properties": {
+        "displayName": "forge-drill-regressed",
+        "severity": 2,
+        "enabled": true,
+        "evaluationFrequency": "PT15M",
+        "windowSize": "PT30M",
+        "actions": { "actionGroups": [ "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-forge-lifecycle-example/providers/Microsoft.Insights/actionGroups/ag-forge-drill-notify-example" ] }
+      }
+    },
+    {
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-forge-lifecycle-example/providers/Microsoft.Insights/scheduledQueryRules/forge-sweep-leftover",
+      "name": "forge-sweep-leftover",
+      "type": "Microsoft.Insights/scheduledQueryRules",
+      "location": "westus",
+      "kind": "LogAlert",
+      "properties": {
+        "displayName": "forge-sweep-leftover",
+        "severity": 1,
+        "enabled": true,
+        "evaluationFrequency": "PT15M",
+        "windowSize": "PT30M",
+        "actions": { "actionGroups": [] }
+      }
+    },
+    {
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-forge-lifecycle-example/providers/Microsoft.Insights/scheduledQueryRules/forge-schedule-skipped",
+      "name": "forge-schedule-skipped",
+      "type": "Microsoft.Insights/scheduledQueryRules",
+      "location": "westus",
+      "kind": "LogAlert",
+      "properties": {
+        "displayName": "forge-schedule-skipped",
+        "severity": 3,
+        "enabled": true,
+        "evaluationFrequency": "PT15M",
+        "windowSize": "PT30M",
+        "actions": { "actionGroups": [ "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-forge-lifecycle-example/providers/Microsoft.Insights/actionGroups/ag-forge-drill-notify-example" ] }
+      }
+    },
+    {
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-forge-lifecycle-example/providers/Microsoft.Insights/scheduledQueryRules/forge-scheduler-silent",
+      "name": "forge-scheduler-silent",
+      "type": "Microsoft.Insights/scheduledQueryRules",
+      "location": "westus",
+      "kind": "LogAlert",
+      "properties": {
+        "displayName": "forge-scheduler-silent",
+        "severity": 1,
+        "enabled": true,
+        "evaluationFrequency": "PT15M",
+        "windowSize": "PT45M",
+        "actions": { "actionGroups": [ "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-forge-lifecycle-example/providers/Microsoft.Insights/actionGroups/ag-forge-drill-notify-example" ] }
+      }
+    }
+  ]
+}

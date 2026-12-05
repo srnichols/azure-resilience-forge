@@ -1,0 +1,17 @@
+{
+  "_origin": "synthetic: a scenario for Get-DrillAdmission written by hand for the queue tests (two customers over the global limit give admission.held with waits); every id, customer, region and time is invented. runId is not stored: a reader computes it with Get-DrillRunId from the schedule id and the window start.",
+  "name": "two customers over the global limit",
+  "nowUtc": "2026-10-26T04:10:00Z",
+  "limits": { "perCustomerMaxConcurrentDrills": 1, "globalMaxConcurrentDrills": 1, "startWindowMinutes": 120 },
+  "active": { "global": 0, "customer": {} },
+  "waiting": [
+    { "scheduleId": "weekly-validation", "customerId": "contoso-demo", "windowStartUtc": "2026-10-26T03:30:00Z", "region": "westus" },
+    { "scheduleId": "fabrikam-weekly", "customerId": "fabrikam-demo", "windowStartUtc": "2026-10-26T03:45:00Z", "region": "westus" },
+    { "scheduleId": "weekly-validation-b", "customerId": "contoso-demo", "windowStartUtc": "2026-10-26T04:00:00Z", "region": "westus" }
+  ],
+  "expected": [
+    { "scheduleId": "weekly-validation", "decision": "admit", "reason": null, "waitMinutes": 40, "position": 0 },
+    { "scheduleId": "fabrikam-weekly", "decision": "hold", "reason": "global-limit", "waitMinutes": 25, "position": 1 },
+    { "scheduleId": "weekly-validation-b", "decision": "hold", "reason": "customer-limit", "waitMinutes": 10, "position": 2 }
+  ]
+}
