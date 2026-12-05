@@ -1,0 +1,1 @@
+{"schema":"forge.lifecycle/1","type":"sweep.refused","severity":"high","reason":"max-deletions","cap":25,"planned":30}

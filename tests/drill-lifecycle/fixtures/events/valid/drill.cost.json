@@ -1,0 +1,1 @@
+{"schema":"forge.lifecycle/1","type":"drill.cost","severity":"info","runId":"dr-20261025-62a956fd","scheduleId":"weekly-validation","state":"measured","amount":12.34,"currency":"USD","tagCoverage":{"tagged":4,"untagged":0}}
