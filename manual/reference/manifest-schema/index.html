@@ -173,6 +173,10 @@
 <td>Azure services: Azure Backup, Azure Site Recovery, the Azure Recovery Services agent (MARS), and Azure Backup Server (MABS).</td>
 </tr>
 <tr>
+<td><code dir="auto">azure-sql</code>, <code dir="auto">azure-cosmos-db</code>, <code dir="auto">azure-postgresql</code>, <code dir="auto">azure-mysql</code></td>
+<td>The built-in backups of an Azure data service, which Azure Backup doesn’t hold: the automated backups and the long-term retention of Azure SQL Database and Azure SQL Managed Instance (<code dir="auto">azure-sql</code>), the continuous backup of Azure Cosmos DB (<code dir="auto">azure-cosmos-db</code>), and the built-in backups of Azure Database for PostgreSQL flexible server (<code dir="auto">azure-postgresql</code>) and Azure Database for MySQL flexible server (<code dir="auto">azure-mysql</code>). The <a href="/azure-resilience-forge/manual/foundations/drill-pipeline/#data-service-restore-providers">data-service restore providers</a> serve them.</td>
+</tr>
+<tr>
 <td><code dir="auto">restic</code>, <code dir="auto">kopia</code>, <code dir="auto">velero</code>, <code dir="auto">pgbackrest</code>, <code dir="auto">walg</code></td>
 <td>Open-source tools that write to your own Azure storage. Planned.</td>
 </tr>
