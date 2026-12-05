@@ -1,0 +1,42 @@
+{
+  "restore": [
+    { "method": "GET", "pathPattern": "*/providers/Microsoft.Resources/tags/default" },
+    { "method": "GET", "pathPattern": "*/providers/Microsoft.Network/virtualNetworks/*" },
+    { "method": "POST", "pathPattern": "/providers/Microsoft.ResourceGraph/resources" },
+    { "method": "GET", "pathPattern": "*/providers/Microsoft.Authorization/permissions" },
+    { "method": "GET", "pathPattern": "*/providers/Microsoft.Sql/servers/*/databases/*" },
+    { "method": "GET", "pathPattern": "*/providers/Microsoft.Sql/servers/*/databases/*/backupShortTermRetentionPolicies/default" },
+    { "method": "GET", "pathPattern": "*/providers/Microsoft.Sql/servers/*/databases/*/backupLongTermRetentionPolicies/default" },
+    { "method": "GET", "pathPattern": "*/providers/Microsoft.Sql/servers/*/recoverableDatabases" },
+    { "method": "GET", "pathPattern": "*/providers/Microsoft.Sql/locations/*/longTermRetentionServers/*/longTermRetentionDatabases/*/longTermRetentionBackups" },
+    { "method": "GET", "pathPattern": "*/providers/Microsoft.Sql/locations/*/capabilities" },
+    { "method": "GET", "pathPattern": "*/providers/Microsoft.Sql/servers/*" },
+    { "method": "PUT", "pathPattern": "*/providers/Microsoft.Sql/servers/*" },
+    { "method": "PUT", "pathPattern": "*/providers/Microsoft.Sql/servers/*/databases/*" },
+    { "method": "GET", "pathPattern": "*/providers/Microsoft.Sql/servers/*/databases/*/operations" },
+    { "method": "GET", "pathPattern": "*/providers/Microsoft.Network/privateDnsZones/*" },
+    { "method": "GET", "pathPattern": "*/providers/Microsoft.Network/privateEndpoints/*" },
+    { "method": "PUT", "pathPattern": "*/providers/Microsoft.Network/privateDnsZones/*" },
+    { "method": "PUT", "pathPattern": "*/providers/Microsoft.Network/privateDnsZones/*/virtualNetworkLinks/*" },
+    { "method": "PUT", "pathPattern": "*/providers/Microsoft.Network/privateEndpoints/*" },
+    { "method": "PUT", "pathPattern": "*/providers/Microsoft.Network/privateEndpoints/*/privateDnsZoneGroups/default" },
+    { "method": "GET", "pathPattern": "*/providers/Microsoft.Sql/servers/*/firewallRules" },
+    { "method": "GET", "pathPattern": "*/providers/Microsoft.Sql/servers/*/virtualNetworkRules" },
+    { "method": "GET", "pathPattern": "*/providers/Microsoft.Network/privateDnsZones/*/virtualNetworkLinks" },
+    { "method": "GET", "pathPattern": "*/providers/Microsoft.Network/privateEndpoints/*/privateDnsZoneGroups/default" }
+  ],
+  "cleanup": [
+    { "method": "GET", "pathPattern": "*/providers/Microsoft.Resources/tags/default" },
+    { "method": "DELETE", "pathPattern": "*/providers/Microsoft.Network/privateEndpoints/*" },
+    { "method": "GET", "pathPattern": "*/providers/Microsoft.Network/privateEndpoints/*" },
+    { "method": "GET", "pathPattern": "*/providers/Microsoft.Network/privateDnsZones/*/virtualNetworkLinks" },
+    { "method": "DELETE", "pathPattern": "*/providers/Microsoft.Network/privateDnsZones/*/virtualNetworkLinks/*" },
+    { "method": "GET", "pathPattern": "*/providers/Microsoft.Network/privateDnsZones/*/virtualNetworkLinks/*" },
+    { "method": "DELETE", "pathPattern": "*/providers/Microsoft.Network/privateDnsZones/*" },
+    { "method": "GET", "pathPattern": "*/providers/Microsoft.Network/privateDnsZones/*" },
+    { "method": "DELETE", "pathPattern": "*/providers/Microsoft.Sql/servers/*/databases/*" },
+    { "method": "GET", "pathPattern": "*/providers/Microsoft.Sql/servers/*/databases/*" },
+    { "method": "DELETE", "pathPattern": "*/providers/Microsoft.Sql/servers/*" },
+    { "method": "GET", "pathPattern": "*/providers/Microsoft.Sql/servers/*" }
+  ]
+}

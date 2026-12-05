@@ -1,0 +1,19 @@
+{
+  "value": [
+    {
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-forge-vtwin-dr-20261110-0a1b2c3d/providers/Microsoft.Sql/servers/sql-server/databases/sql-database/operations/00000000-0000-0000-0000-000000000000",
+      "name": "00000000-0000-0000-0000-000000000000",
+      "type": "Microsoft.Sql/servers/databases/operations",
+      "properties": {
+        "databaseName": "sql-database",
+        "operation": "CREATE",
+        "operationFriendlyName": "CREATE DATABASE",
+        "percentComplete": 100,
+        "serverName": "sql-server",
+        "startTime": "2026-11-10T12:05:00Z",
+        "state": "Succeeded",
+        "isCancellable": false
+      }
+    }
+  ]
+}

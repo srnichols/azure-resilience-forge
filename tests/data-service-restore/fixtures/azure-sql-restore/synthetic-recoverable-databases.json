@@ -1,0 +1,24 @@
+{
+  "value": [
+    {
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-prod-app/providers/Microsoft.Sql/servers/sql-prod-001/recoverableDatabases/db-other",
+      "name": "db-other",
+      "type": "Microsoft.Sql/servers/recoverableDatabases",
+      "properties": {
+        "edition": "Standard",
+        "serviceLevelObjective": "S0",
+        "lastAvailableBackupDate": "2026-11-10T10:00:00Z"
+      }
+    },
+    {
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-prod-app/providers/Microsoft.Sql/servers/sql-prod-001/recoverableDatabases/db-orders",
+      "name": "db-orders",
+      "type": "Microsoft.Sql/servers/recoverableDatabases",
+      "properties": {
+        "edition": "Standard",
+        "serviceLevelObjective": "S0",
+        "lastAvailableBackupDate": "2026-11-10T11:00:00Z"
+      }
+    }
+  ]
+}

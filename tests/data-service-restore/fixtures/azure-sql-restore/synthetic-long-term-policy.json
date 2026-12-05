@@ -1,0 +1,11 @@
+{
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-prod-app/providers/Microsoft.Sql/servers/sql-prod-001/databases/db-orders/backupLongTermRetentionPolicies/default",
+  "name": "default",
+  "type": "Microsoft.Sql/servers/databases/backupLongTermRetentionPolicies",
+  "properties": {
+    "weeklyRetention": "P4W",
+    "monthlyRetention": "PT0S",
+    "yearlyRetention": "PT0S",
+    "weekOfYear": 0
+  }
+}

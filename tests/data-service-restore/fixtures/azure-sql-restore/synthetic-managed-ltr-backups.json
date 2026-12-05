@@ -1,0 +1,17 @@
+{
+  "value": [
+    {
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/providers/Microsoft.Sql/locations/westus/longTermRetentionManagedInstances/mi-prod-001/longTermRetentionDatabases/db-orders/longTermRetentionManagedInstanceBackups/00000000-0000-0000-0000-000000000000;133000000000000011",
+      "name": "00000000-0000-0000-0000-000000000000;133000000000000011",
+      "type": "Microsoft.Sql/locations/longTermRetentionManagedInstances/longTermRetentionDatabases/longTermRetentionManagedInstanceBackups",
+      "properties": {
+        "managedInstanceName": "mi-prod-001",
+        "managedInstanceCreateTime": "2025-12-01T08:00:00Z",
+        "databaseName": "db-orders",
+        "backupTime": "2026-10-20T00:00:00Z",
+        "backupExpirationTime": "2036-10-20T00:00:00Z",
+        "backupStorageRedundancy": "Geo"
+      }
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-prod-app/providers/Microsoft.DocumentDB/databaseAccounts/cosmos-src-periodic",
+  "name": "cosmos-src-periodic",
+  "type": "Microsoft.DocumentDB/databaseAccounts",
+  "kind": "GlobalDocumentDB",
+  "location": "West US",
+  "tags": {},
+  "identity": {
+    "type": "None"
+  },
+  "systemData": {
+    "createdAt": "2026-01-01T00:00:00Z"
+  },
+  "properties": {
+    "provisioningState": "Succeeded",
+    "instanceId": "{instanceId}",
+    "databaseAccountOfferType": "Standard",
+    "backupPolicy": {
+      "type": "Periodic",
+      "periodicModeProperties": {
+        "backupIntervalInMinutes": 240,
+        "backupRetentionIntervalInHours": 8,
+        "backupStorageRedundancy": "Geo"
+      }
+    },
+    "capabilities": [],
+    "consistencyPolicy": {
+      "defaultConsistencyLevel": "Session",
+      "maxIntervalInSeconds": 5,
+      "maxStalenessPrefix": 100
+    },
+    "disableLocalAuth": true,
+    "enableAutomaticFailover": true,
+    "enableMultipleWriteLocations": false,
+    "publicNetworkAccess": "Disabled",
+    "isVirtualNetworkFilterEnabled": false,
+    "ipRules": [],
+    "virtualNetworkRules": [],
+    "minimalTlsVersion": "Tls12",
+    "locations": [
+      {
+        "locationName": "West US",
+        "failoverPriority": 0,
+        "isZoneRedundant": false,
+        "provisioningState": "Succeeded"
+      }
+    ]
+  }
+}

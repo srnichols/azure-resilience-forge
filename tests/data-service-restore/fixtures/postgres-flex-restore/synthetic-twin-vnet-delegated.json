@@ -1,0 +1,17 @@
+{
+  "note": "Synthetic: the twin virtual network with one subnet delegated to Microsoft.DBforPostgreSQL/flexibleServers and one private-endpoint subnet. The address prefixes are left out (an address is a leak class of the redaction check and nothing reads them). {twinVnet} is replaced by the test.",
+  "id": "{twinVnet}",
+  "name": "vnet-forge-twin",
+  "type": "Microsoft.Network/virtualNetworks",
+  "location": "westus",
+  "properties": {
+    "subnets": [
+      { "id": "{twinVnet}/subnets/snet-forge-pe", "name": "snet-forge-pe", "properties": { "delegations": [] } },
+      {
+        "id": "{twinVnet}/subnets/snet-forge-pg",
+        "name": "snet-forge-pg",
+        "properties": { "delegations": [ { "name": "delegation", "properties": { "serviceName": "Microsoft.DBforPostgreSQL/flexibleServers" } } ] }
+      }
+    ]
+  }
+}

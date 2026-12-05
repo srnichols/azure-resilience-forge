@@ -1,0 +1,22 @@
+{
+  "restore": [
+    { "method": "GET", "pathPattern": "*/providers/Microsoft.DocumentDB/databaseAccounts/*" },
+    { "method": "GET", "pathPattern": "*/providers/Microsoft.DocumentDB/locations/*/restorableDatabaseAccounts/*" },
+    { "method": "GET", "pathPattern": "*/providers/Microsoft.Resources/tags/default" },
+    { "method": "GET", "pathPattern": "*/providers/Microsoft.Authorization/permissions" },
+    { "method": "PUT", "pathPattern": "*/providers/Microsoft.DocumentDB/databaseAccounts/*" },
+    { "method": "PATCH", "pathPattern": "*/providers/Microsoft.DocumentDB/databaseAccounts/*" },
+    { "method": "GET", "pathPattern": "*/providers/Microsoft.Network/virtualNetworks/*" },
+    { "method": "GET", "pathPattern": "*/providers/Microsoft.Network/privateDnsZones/*" },
+    { "method": "GET", "pathPattern": "*/providers/Microsoft.Network/privateEndpoints/*" },
+    { "method": "PUT", "pathPattern": "*/providers/Microsoft.Network/privateDnsZones/*" },
+    { "method": "PUT", "pathPattern": "*/providers/Microsoft.Network/privateDnsZones/*/virtualNetworkLinks/*" },
+    { "method": "PUT", "pathPattern": "*/providers/Microsoft.Network/privateEndpoints/*" },
+    { "method": "PUT", "pathPattern": "*/providers/Microsoft.Network/privateEndpoints/*/privateDnsZoneGroups/default" }
+  ],
+  "cleanup": [
+    { "method": "GET", "pathPattern": "*/providers/Microsoft.Resources/tags/default" },
+    { "method": "DELETE", "pathPattern": "*/providers/Microsoft.DocumentDB/databaseAccounts/*" },
+    { "method": "GET", "pathPattern": "*/providers/Microsoft.DocumentDB/databaseAccounts/*" }
+  ]
+}

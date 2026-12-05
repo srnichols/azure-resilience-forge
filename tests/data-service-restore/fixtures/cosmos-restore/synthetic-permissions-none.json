@@ -1,0 +1,12 @@
+{
+  "value": [
+    {
+      "actions": [
+        "Microsoft.Resources/subscriptions/resourceGroups/read"
+      ],
+      "notActions": [],
+      "dataActions": [],
+      "notDataActions": []
+    }
+  ]
+}

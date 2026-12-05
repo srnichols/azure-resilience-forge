@@ -1,0 +1,29 @@
+{
+  "note": "The calls of the provider postgres-flex-restore and of the cleanup of what it created, in the * style of the RBAC action map: a leading * for the scope, a * for each name segment (default is kept), no version parameter, no query string and no host; each pattern once, in the order of its first call; reads included. The restore section is the run with the source and the administrator discovered (Resource Graph and Microsoft Graph), a private DNS zone and its link created, and the restored server read, switched and verified; the cleanup section is the executor of the stage-module framework over the cleanup refs of that run.",
+  "restore": [
+    { "method": "POST", "pathPattern": "/providers/Microsoft.ResourceGraph/resources" },
+    { "method": "GET", "pathPattern": "*/providers/Microsoft.DBforPostgreSQL/flexibleServers/*" },
+    { "method": "GET", "pathPattern": "/v1.0/me" },
+    { "method": "GET", "pathPattern": "*/providers/Microsoft.Resources/tags/default" },
+    { "method": "GET", "pathPattern": "*/providers/Microsoft.Authorization/permissions" },
+    { "method": "GET", "pathPattern": "*/providers/Microsoft.Network/virtualNetworks/*" },
+    { "method": "GET", "pathPattern": "*/providers/Microsoft.Network/privateDnsZones/*" },
+    { "method": "GET", "pathPattern": "*/providers/Microsoft.Network/privateDnsZones" },
+    { "method": "PUT", "pathPattern": "*/providers/Microsoft.Network/privateDnsZones/*" },
+    { "method": "PUT", "pathPattern": "*/providers/Microsoft.Network/privateDnsZones/*/virtualNetworkLinks/*" },
+    { "method": "PUT", "pathPattern": "*/providers/Microsoft.DBforPostgreSQL/flexibleServers/*" },
+    { "method": "PATCH", "pathPattern": "*/providers/Microsoft.DBforPostgreSQL/flexibleServers/*" },
+    { "method": "GET", "pathPattern": "*/providers/Microsoft.DBforPostgreSQL/flexibleServers/*/administrators/*" },
+    { "method": "PUT", "pathPattern": "*/providers/Microsoft.DBforPostgreSQL/flexibleServers/*/administrators/*" }
+  ],
+  "cleanup": [
+    { "method": "GET", "pathPattern": "*/providers/Microsoft.Resources/tags/default" },
+    { "method": "DELETE", "pathPattern": "*/providers/Microsoft.DBforPostgreSQL/flexibleServers/*" },
+    { "method": "GET", "pathPattern": "*/providers/Microsoft.DBforPostgreSQL/flexibleServers/*" },
+    { "method": "GET", "pathPattern": "*/providers/Microsoft.Network/privateDnsZones/*/virtualNetworkLinks" },
+    { "method": "DELETE", "pathPattern": "*/providers/Microsoft.Network/privateDnsZones/*/virtualNetworkLinks/*" },
+    { "method": "GET", "pathPattern": "*/providers/Microsoft.Network/privateDnsZones/*/virtualNetworkLinks/*" },
+    { "method": "DELETE", "pathPattern": "*/providers/Microsoft.Network/privateDnsZones/*" },
+    { "method": "GET", "pathPattern": "*/providers/Microsoft.Network/privateDnsZones/*" }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "note": "synthetic: what the provider does for a vault-tier request when the staging residue is residue (the value of the key providers.aks-backup-restore.stagingResidue of the recorded manifest of the live reads): the request answers unavailable(customer-config) naming the gap before any create, and an operational-tier request is not blocked by it.",
+  "stagingResidue": "residue",
+  "expect": {
+    "vaultTier": { "state": "unavailable", "reason": "customer-config", "creates": false },
+    "operationalTier": { "state": "complete", "creates": true }
+  }
+}

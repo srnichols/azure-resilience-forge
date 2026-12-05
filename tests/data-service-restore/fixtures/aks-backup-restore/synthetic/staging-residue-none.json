@@ -1,0 +1,8 @@
+{
+  "note": "synthetic: what the provider does for a vault-tier request when the staging residue is none (a value that the recorded manifest of the live reads does not hold; only a test sets it, through a parameter): the request is not blocked, the staging account is a temporary and is removed once the restore job has ended, and its ref stays in cleanupRefs.",
+  "stagingResidue": "none",
+  "expect": {
+    "vaultTier": { "state": "complete", "creates": true, "stagingAccountRemovedInFinally": true },
+    "operationalTier": { "state": "complete", "creates": true }
+  }
+}

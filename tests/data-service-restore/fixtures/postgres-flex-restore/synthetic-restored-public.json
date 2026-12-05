@@ -1,0 +1,17 @@
+{
+  "note": "Synthetic: a restored PostgreSQL flexible server that came back on public access (what Azure does with a public-access source). The provider must fail closed.",
+  "id": "{serverId}",
+  "name": "{serverName}",
+  "type": "Microsoft.DBforPostgreSQL/flexibleServers",
+  "location": "westus",
+  "tags": {},
+  "properties": {
+    "state": "Ready",
+    "version": "16",
+    "createMode": "PointInTimeRestore",
+    "backup": { "backupRetentionDays": 7, "earliestRestoreDate": "2026-11-04T08:00:00.1234567+00:00", "geoRedundantBackup": "Disabled" },
+    "network": { "publicNetworkAccess": "Enabled" },
+    "authConfig": { "activeDirectoryAuth": "Disabled", "passwordAuth": "Enabled" }
+  },
+  "systemData": { "createdAt": "2026-11-10T09:30:00Z" }
+}

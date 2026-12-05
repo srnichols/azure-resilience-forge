@@ -1,0 +1,12 @@
+{
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-prod-app/providers/Microsoft.Sql/managedInstances/mi-prod-001/databases/db-orders",
+  "name": "db-orders",
+  "type": "Microsoft.Sql/managedInstances/databases",
+  "location": "westus",
+  "properties": {
+    "status": "Online",
+    "collation": "SQL_Latin1_General_CP1_CI_AS",
+    "creationDate": "2026-01-15T09:30:00Z",
+    "earliestRestorePoint": "2026-11-03T12:00:00Z"
+  }
+}

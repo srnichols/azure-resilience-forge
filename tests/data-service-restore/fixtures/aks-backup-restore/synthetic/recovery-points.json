@@ -1,0 +1,60 @@
+{
+  "note": "synthetic: built from the Data Protection REST reference (Recovery Points - List) for the backup instance of backup-instance.json: two points in the operational store (rp-0001, rp-0002), one in the vault store only (rp-0003) and one in both (rp-0004). recoveryPointTime is documented (the key retentionSource of the recorded manifest of the live reads); recoveryPointDataStoresDetails and its type member are unverified, the REST names are in no file.",
+  "body": {
+    "value": [
+      {
+        "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-backup-src/providers/Microsoft.DataProtection/backupVaults/bv-forge-src/backupInstances/aks-src-0001/recoveryPoints/rp-0001",
+        "name": "rp-0001",
+        "type": "Microsoft.DataProtection/backupVaults/backupInstances/recoveryPoints",
+        "properties": {
+          "objectType": "AzureBackupDiscreteRecoveryPoint",
+          "recoveryPointTime": "2026-11-01T02:00:00.0000000Z",
+          "recoveryPointType": "Full",
+          "recoveryPointDataStoresDetails": [
+            { "type": "OperationalStore", "state": "COMMITTED", "creationTime": "2026-11-01T02:00:00.0000000Z" }
+          ]
+        }
+      },
+      {
+        "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-backup-src/providers/Microsoft.DataProtection/backupVaults/bv-forge-src/backupInstances/aks-src-0001/recoveryPoints/rp-0002",
+        "name": "rp-0002",
+        "type": "Microsoft.DataProtection/backupVaults/backupInstances/recoveryPoints",
+        "properties": {
+          "objectType": "AzureBackupDiscreteRecoveryPoint",
+          "recoveryPointTime": "2026-11-05T02:00:00.0000000Z",
+          "recoveryPointType": "Full",
+          "recoveryPointDataStoresDetails": [
+            { "type": "OperationalStore", "state": "COMMITTED", "creationTime": "2026-11-05T02:00:00.0000000Z" }
+          ]
+        }
+      },
+      {
+        "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-backup-src/providers/Microsoft.DataProtection/backupVaults/bv-forge-src/backupInstances/aks-src-0001/recoveryPoints/rp-0003",
+        "name": "rp-0003",
+        "type": "Microsoft.DataProtection/backupVaults/backupInstances/recoveryPoints",
+        "properties": {
+          "objectType": "AzureBackupDiscreteRecoveryPoint",
+          "recoveryPointTime": "2026-11-03T02:00:00.0000000Z",
+          "recoveryPointType": "Full",
+          "recoveryPointDataStoresDetails": [
+            { "type": "VaultStore", "state": "COMMITTED", "creationTime": "2026-11-03T03:00:00.0000000Z" }
+          ]
+        }
+      },
+      {
+        "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-backup-src/providers/Microsoft.DataProtection/backupVaults/bv-forge-src/backupInstances/aks-src-0001/recoveryPoints/rp-0004",
+        "name": "rp-0004",
+        "type": "Microsoft.DataProtection/backupVaults/backupInstances/recoveryPoints",
+        "properties": {
+          "objectType": "AzureBackupDiscreteRecoveryPoint",
+          "recoveryPointTime": "2026-11-08T02:00:00.0000000Z",
+          "recoveryPointType": "Full",
+          "recoveryPointDataStoresDetails": [
+            { "type": "OperationalStore", "state": "COMMITTED", "creationTime": "2026-11-08T02:00:00.0000000Z" },
+            { "type": "VaultStore", "state": "COMMITTED", "creationTime": "2026-11-08T03:00:00.0000000Z" }
+          ]
+        }
+      }
+    ]
+  }
+}
