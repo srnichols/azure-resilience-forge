@@ -43,7 +43,7 @@ $script:CronField = foreach ($cronValue in $script:CronValue) {
 
 # The patterns, words and bounds of the manifest-extension contract. The schema holds the same ones, and a test compares the two.
 $script:ExtensionRule = [ordered]@{
-    BackupProviders       = [string[]]@('azure-backup', 'azure-site-recovery', 'mars', 'mabs', 'restic', 'kopia', 'velero', 'pgbackrest', 'walg')
+    BackupProviders       = [string[]]@('azure-backup', 'azure-site-recovery', 'mars', 'mabs', 'restic', 'kopia', 'velero', 'pgbackrest', 'walg', 'azure-sql', 'azure-cosmos-db', 'azure-postgresql', 'azure-mysql')
     PartnerPrefix         = 'partner:'
     LowerIdPattern        = '^[a-z][a-z0-9-]{1,62}(?![\s\S])'
     TokenPattern          = '^[a-z0-9][a-z0-9-]{0,63}(?![\s\S])'

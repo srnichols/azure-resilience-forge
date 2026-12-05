@@ -12,6 +12,7 @@
   "verdictSource": "control-plane",
   "weight": 0,
   "prerequisites": [
+    { "id": "backup-provider", "kind": "customer-config", "description": "The manifest names the automated backups and the long-term retention of Azure SQL Database and SQL Managed Instance as the backup source (spec.source.backupProvider azure-sql). A source that no descriptor lists is skipped as not-applicable, so a descriptor without this prerequisite is never chosen.", "values": ["azure-sql"] },
     { "id": "role", "kind": "rbac", "description": "The operator holds the rights that the restore needs: to create and remove the new server, the database and the private endpoint in the twin group, and to read the source database, its backup policies, its recoverable databases and its long-term retention backups (a right on the source, or on a managed instance, is granted by the customer and only verified here)" },
     { "id": "region", "kind": "region", "description": "The source database is in the same region as the twin, even for a geo-restore (Microsoft Learn may allow another region, but the rule is not settled, so it is read as the same region), because the restored database is created in the region of the twin; a managed instance that is named as the target is in that region too" },
     { "id": "target-group", "kind": "customer-config", "description": "The twin resource group exists and is neither the source CELL group nor the production group; a managed instance that options.targetManagedInstanceId names exists, is ready and lies in the subscription of the twin" },
