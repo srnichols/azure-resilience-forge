@@ -95,7 +95,7 @@ Microsoft already provides the building blocks: Azure Backup, Azure Site Recover
 
 2. **Isolate.** Forge creates an ephemeral **Forge Cell**: its own virtual network with no path to production, deny-by-default rules, dedicated managed identities, and an expiry time. <Badge text="In development" variant="caution" />
 
-3. **Restore and check.** Your backup is restored into the cell. Forge checks the restored data for integrity problems and asks Microsoft Defender for Cloud about it before anything is trusted. Test failover of replicated virtual machines into the cell is planned. <Badge text="In development" variant="caution" />
+3. **Restore and check.** Your backup is restored into the cell. Forge checks the restored data for integrity problems and asks Microsoft Defender for Cloud about it before anything is trusted. Test failover of replicated virtual machines into the cell is in development, and it hasn't run against Azure yet. <Badge text="In development" variant="caution" />
 
 4. **Validate and measure.** Your smoke tests run against the restored workload. Forge records actual recovery time and recovery point against your targets, and can inject faults with Azure Chaos Studio. <Badge text="In development" variant="caution" />
 
@@ -182,7 +182,7 @@ Forge complements Microsoft's first-party services. It doesn't replace them. The
 | --- | --- | --- |
 | Resiliency in Azure | Unified BCDR posture and protection management, including zone-outage drills | Planned source of your protection estate. Forge adds drills from backup, results, and evidence. |
 | Azure Backup | Backup and restore | Restores recovery points into isolated Forge Cells |
-| Azure Site Recovery | Replication and test failover | Planned: uses test failovers as a drill input and adds the checks and evidence around them |
+| Azure Site Recovery | Replication and test failover | In development, and not yet run against Azure: uses test failovers as a drill input and adds the checks and evidence around them |
 | Microsoft Defender for Cloud | Threat and malware detection | Asks Defender about restored data during drills |
 | Microsoft Sentinel and Log Analytics | Security analytics and logging | Stores drill telemetry, scores, and evidence |
 | Azure Chaos Studio | Fault injection | Optional resilience checks on restored workloads |

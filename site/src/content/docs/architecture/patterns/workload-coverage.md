@@ -14,7 +14,7 @@ Restore providers for several workload paths are built and tested offline, and n
 
 Forge is designed around a stable abstraction: restore a workload into an isolated Forge Cell, scan it, validate it, score it, and keep evidence. The cell boundary stays the same across workload types. What changes is the restore adapter and the runtime used inside the cell.
 
-This page describes intended coverage, not released support. Today, the reusable cell infrastructure, plug-in contract, Sentinel content, and mock validation pipeline are in development. Real backup platform adapters are prototypes or stubs, apart from the Azure Backup restore providers and the restore providers for Azure data services, which are built and tested offline and not yet validated live.
+This page describes intended coverage, not released support. Today, the reusable cell infrastructure, plug-in contract, Sentinel content, and mock validation pipeline are in development. Real backup platform adapters are prototypes or stubs, apart from the Azure Backup restore providers, the restore providers for Azure data services and the replication restore providers for Azure Site Recovery and Azure Migrate, which are built and tested offline and not yet validated live.
 
 ![Intended workload source categories mapped to Forge Cell recovery runtime options](../../../../assets/diagrams/workload-coverage-1.svg)
 
@@ -28,7 +28,7 @@ Use this page to plan which workloads should be candidates for future Forge dril
 
 | Workload category | Intended recovery runtime | Current Forge status |
 | --- | --- | --- |
-| Azure virtual machines and managed disks | Azure VMs in an isolated Forge Cell. | In development for infrastructure, and the Azure Backup restore providers for virtual machines and managed disks are built and tested offline; real backup restore is not validated. |
+| Azure virtual machines and managed disks | Azure VMs in an isolated Forge Cell. | In development for infrastructure, and the Azure Backup restore providers for virtual machines and managed disks are built and tested offline; real backup restore is not validated. A test failover of replicated virtual machines through Azure Site Recovery is built and tested offline too, and it has not run against Azure. |
 | File shares and NAS data | Windows or Linux file server in the cell, or Azure Files where appropriate. | In development for Azure Files, where an Azure Backup restore provider is built and tested offline and real backup restore is not validated. Planned for other file shares and NAS data. |
 | SQL Server and other databases on VMs | Database engine restored on recovery VMs, then queried by smoke tests. | In development for SQL Server databases that Azure Backup protects in Windows VMs, where a restore provider is built and tested offline and real backup restore is not validated. Planned for other databases on VMs. |
 | Kubernetes workloads | AKS, lightweight Kubernetes, or container runtime in the cell. | In development for AKS, where an Azure Backup for AKS restore provider is built and tested offline and real backup restore is not validated. Planned for other Kubernetes workloads. |
