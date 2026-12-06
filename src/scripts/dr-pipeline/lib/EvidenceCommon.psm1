@@ -329,7 +329,7 @@ function ConvertFrom-EvidenceJsonElement {
 function Read-EvidenceJson {
     <#
     .SYNOPSIS
-        The date-safe JSON reader (Assumption 23): every string stays a string, where ConvertFrom-Json turns a timestamp-shaped string into a [datetime].
+        The date-safe JSON reader: every string stays a string, where ConvertFrom-Json turns a timestamp-shaped string into a [datetime].
 
     .DESCRIPTION
         Parameter sets: Text (-Json <string>) and Path (-Path <string>, a literal path). It parses with System.Text.Json, which is part of the runtime, so it needs no -DateKind (PowerShell 7.5 and later only).

@@ -790,14 +790,14 @@ Describe 'the descriptor confidential-twin.json: a preview that is never require
         }
     }
 
-    It 'keeps the preview restore constraints of Assumption 19 as prerequisites and not as code' {
+    It 'keeps the preview restore constraints as prerequisites and not as code' {
         $ids = @($script:Descriptor.prerequisites | ForEach-Object { $_.id })
         $ids | Should -Contain 'restore-disk-encryption-set'
         $ids | Should -Contain 'restore-two-step'
         $ids | Should -Contain 'backup-series'
         $ids | Should -Contain 'customer-config'
         $ids | Should -Contain 'region'
-        foreach ($prerequisite in @($script:Descriptor.prerequisites | Where-Object { $_.id -like 'restore-*' -or $_.id -ceq 'backup-series' })) { $prerequisite.description | Should -Match 'Assumption 19' }
+        foreach ($prerequisite in @($script:Descriptor.prerequisites | Where-Object { $_.id -like 'restore-*' -or $_.id -ceq 'backup-series' })) { $prerequisite.description | Should -Match '^Preview constraint:' }
     }
 
     It 'declares one identity role, Reader at the subscription, as data, and no timeoutMinutes' {

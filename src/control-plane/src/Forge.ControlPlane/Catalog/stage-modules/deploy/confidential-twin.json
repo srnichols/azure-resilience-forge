@@ -15,9 +15,9 @@
   "prerequisites": [
     { "id": "customer-config", "kind": "customer-config", "description": "The option sizePattern is a valid regular expression of printable ASCII, 1 to 200 characters" },
     { "id": "region", "kind": "region", "description": "The region of the run is a valid Azure region name (3 to 30 lower-case letters and digits) and offers a confidential size that matches sizePattern, has no restriction for the region and leaves enough vCPUs in the family and in the regional quota" },
-    { "id": "restore-disk-encryption-set", "kind": "customer-config", "description": "Assumption 19 (preview): restoring a confidential VM from a snapshot-tier recovery point needs the original disk encryption set and its keys; this module checks nothing of it" },
-    { "id": "restore-two-step", "kind": "customer-config", "description": "Assumption 19 (preview): a confidential VM is restored in two steps (disks first, then the VM); this module restores nothing" },
-    { "id": "backup-series", "kind": "license", "description": "Assumption 19 (preview): Azure Backup supports confidential VMs of the v6 series and not those of the v5 series, so the default sizePattern selects the v6 series" }
+    { "id": "restore-disk-encryption-set", "kind": "customer-config", "description": "Preview constraint: restoring a confidential VM from a snapshot-tier recovery point needs the original disk encryption set and its keys; this module checks nothing of it" },
+    { "id": "restore-two-step", "kind": "customer-config", "description": "Preview constraint: a confidential VM is restored in two steps (disks first, then the VM); this module restores nothing" },
+    { "id": "backup-series", "kind": "license", "description": "Preview constraint: Azure Backup supports confidential VMs of the v6 series and not those of the v5 series, so the default sizePattern selects the v6 series" }
   ],
   "reasons": [],
   "defaults": {
@@ -40,7 +40,7 @@
         "sizePattern": {
           "type": "string",
           "pattern": "^[\\x20-\\x7E]{1,200}(?![\\s\\S])",
-          "description": "A regular expression for the size names of the Compute SKUs that qualify: printable ASCII, 1 to 200 characters, matched case-sensitively with a one-second timeout. The default selects the v6 series of the confidential families, because Azure Backup supports confidential VMs of the v6 series and not those of the v5 series (Assumption 19). No size is ever read from a constant."
+          "description": "A regular expression for the size names of the Compute SKUs that qualify: printable ASCII, 1 to 200 characters, matched case-sensitively with a one-second timeout. The default selects the v6 series of the confidential families, because Azure Backup supports confidential VMs of the v6 series and not those of the v5 series. No size is ever read from a constant."
         }
       }
     }
