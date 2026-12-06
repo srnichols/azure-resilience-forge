@@ -131,6 +131,7 @@ The application fails startup when a copied descriptor cannot be read, and the t
 | `required` validation error | Set `required: false` for an advisory module or change `mode` to `gate`. |
 | Advisory-only class error | Use `mode: advisory` and `required: false` for `classification` or `ai-triage`. |
 | `not-implemented` | The descriptor is planned and does not name an implementation, or `Get-ScanPlan.ps1` found no script for the module. The twelve planned scan modules have no script in this repository yet. Enabling one does not create an executable scan. |
+| A module is skipped or reports an error in a plan that was made without a `-SubscriptionId` | A plan made without a real `-SubscriptionId` is offline (the default of `Get-ScanPlan.ps1` is an empty value; the all-zero GUID and a value that isn't a GUID count as well): it sends nothing to Azure, so a module that needs a read reports what it reports on a machine with no signed-in Azure CLI, and the table says that the plan is offline. Give the id of a real subscription and the group names that the module reads, and sign in with the Azure CLI, to let its preflight read. |
 | `willRun: true` but a real drill cannot run | `willRun` does not validate runtime files, identity, network, or service configuration. |
 | No scan coverage | The succeeded operation may not contain scan evidence. Demo operation IDs do not represent real scans. |
 | Catalog copy drift | Run `Sync-ScanCatalog.ps1`, then verify with `-Check`. |

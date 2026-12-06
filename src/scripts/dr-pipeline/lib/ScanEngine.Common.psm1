@@ -29,7 +29,9 @@
                                break, -Body is a string, or -Method is not exactly one of the five verbs; the message
                                names the parameter, never the value
         ScanAzRestFailed       a non-zero exit or output that is not JSON; the exception has ExitCode, StatusCode,
-                               ServiceErrorCode and InnerErrorCodes
+                               ServiceErrorCode and InnerErrorCodes. An offline process (a plan made with a placeholder
+                               subscription, see AzureOffline.psm1) gets exit code 1 and no status, which is what a CLI
+                               that is not signed in gives, and az is not started
 
     Get-ScanCleanupContext gives a cleanup that must run after a deadline a copy of the context with a fresh deadline.
     Get-ScanDeadline gives the deadline of one module: its start plus options.timeoutMinutes when that is a usable number, else 15 minutes.
@@ -81,6 +83,8 @@ $script:Categories = New-ScanHashSet -Value @('malware', 'posture', 'threat-inte
 $script:SeverityScore = @{ critical = 0.0; high = 0.25; medium = 0.6; low = 0.85; info = 1.0 }
 $script:TokenPattern = '^[a-z0-9][a-z0-9-]{0,63}(?![\s\S])'
 $script:DefaultTimeoutMinutes = 15.0
+# The variable that Enter-AzureOffline of AzureOffline.psm1 sets. It is read here and not imported from there: many tests copy this module into a tree of their own, and a new import would break each of them.
+$script:OfflineVariable = 'FORGE_AZURE_OFFLINE'
 $script:HttpPhrases = @{
     'Bad Request' = 400; 'Unauthorized' = 401; 'Forbidden' = 403; 'Not Found' = 404; 'Method Not Allowed' = 405; 'Request Timeout' = 408
     'Conflict' = 409; 'Gone' = 410; 'Precondition Failed' = 412; 'Unprocessable Entity' = 422; 'Too Many Requests' = 429
@@ -702,6 +706,32 @@ function Write-ScanAzTempFile {
     $file.FullName
 }
 
+function Test-ScanAzOffline {
+    # Whether the process is offline for Azure: between Enter-AzureOffline and Exit-AzureOffline of AzureOffline.psm1. An environment variable, so that every copy of this module and every child process sees it.
+    [CmdletBinding()]
+    [OutputType([bool])]
+    param()
+
+    [System.Environment]::GetEnvironmentVariable($script:OfflineVariable) -ceq '1'
+}
+
+function New-ScanAzRestFailure {
+    # The one ScanAzRestFailed of the door, with the one fixed-template message: the az call failed, or az was never started because the process is offline.
+    [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseShouldProcessForStateChangingFunctions', '')]
+    [CmdletBinding()]
+    [OutputType([System.Management.Automation.ErrorRecord])]
+    param(
+        [Parameter(Mandatory)][string]$Method,
+        [Parameter(Mandatory)][int]$ExitCode,
+        [Parameter(Mandatory)][pscustomobject]$Detail
+    )
+
+    $status = if ($null -ne $Detail.StatusCode) { [string]$Detail.StatusCode } else { 'unknown' }
+    $service = if ($Detail.ServiceErrorCode) { $Detail.ServiceErrorCode } else { 'none' }
+    $message = 'az rest {0} failed: exit code {1}, status {2}, service code {3}.' -f $Method, $ExitCode, $status, $service
+    New-ScanAzError -Exception ([ScanAzRestFailed]::new($ExitCode, $Detail.StatusCode, $Detail.ServiceErrorCode, $Detail.InnerErrorCodes, $message)) -Id 'ScanAzRestFailed'
+}
+
 function Invoke-ScanAzRest {
     <#
     .SYNOPSIS
@@ -712,7 +742,9 @@ function Invoke-ScanAzRest {
         -Resource is given, --body, --headers and --uri-parameters as @file, and --only-show-errors -o json.
 
         What the wrapper enforces: the deadline, exactly one of the five verbs, none of & % ^ | < > ( ) " or a line break in -Uri
-        and -Resource, no line break in a header and a body that is not a string. Because & is refused, -Uri holds one query
+        and -Resource, no line break in a header and a body that is not a string. While the process is offline (Enter-AzureOffline of
+        AzureOffline.psm1, which a plan script calls when its subscription is a placeholder), the wrapper does these checks and then throws
+        ScanAzRestFailed with exit code 1 and no status, as a CLI that is not signed in does, and starts nothing. Because & is refused, -Uri holds one query
         parameter at most, but nothing checks that it is api-version (?$filter=x passes); other query parameters go in -UriParameter.
         What it does not enforce: the host and the path of -Uri, and the verb beyond the list, so PUT, PATCH and DELETE are allowed
         and so is any host that az rest accepts. That a scan module never changes restored data and that it reaches only the hosts
@@ -777,6 +809,11 @@ function Invoke-ScanAzRest {
         throw (New-ScanAzError -Exception ([ScanAzRestRefused]::new("The parameter $($refused[0]) cannot be passed to az safely.")) -Id 'ScanAzRestRefused')
     }
 
+    # An offline process (a plan made with a placeholder subscription, see AzureOffline.psm1) gets the error that a CLI which is not signed in gives, and az is not started.
+    if (Test-ScanAzOffline) {
+        throw (New-ScanAzRestFailure -Method $Method -ExitCode 1 -Detail ([pscustomobject]@{ StatusCode = $null; ServiceErrorCode = $null; InnerErrorCodes = [string[]]@() }))
+    }
+
     $arguments = [System.Collections.Generic.List[string]]::new()
     $arguments.AddRange([string[]]@('rest', '--method', $Method.ToLowerInvariant(), '--url', $Uri))
     if ($PSBoundParameters.ContainsKey('Resource') -and $Resource.Length -gt 0) { $arguments.AddRange([string[]]@('--resource', $Resource)) }
@@ -803,10 +840,7 @@ function Invoke-ScanAzRest {
         $exit = if ($null -ne $exitVariable -and $null -ne $exitVariable.Value) { [int]$exitVariable.Value } else { 0 }
         if ($exit -ne 0) {
             $detail = Get-ScanAzErrorDetail -Text (($output | ForEach-Object { "$_" }) -join "`n")
-            $status = if ($null -ne $detail.StatusCode) { [string]$detail.StatusCode } else { 'unknown' }
-            $service = if ($detail.ServiceErrorCode) { $detail.ServiceErrorCode } else { 'none' }
-            $message = 'az rest {0} failed: exit code {1}, status {2}, service code {3}.' -f $Method, $exit, $status, $service
-            throw (New-ScanAzError -Exception ([ScanAzRestFailed]::new($exit, $detail.StatusCode, $detail.ServiceErrorCode, $detail.InnerErrorCodes, $message)) -Id 'ScanAzRestFailed')
+            throw (New-ScanAzRestFailure -Method $Method -ExitCode $exit -Detail $detail)
         }
         $json = (@($output | Where-Object { $_ -isnot [System.Management.Automation.ErrorRecord] } | ForEach-Object { "$_" }) -join "`n").Trim()
         if ($json.Length -eq 0) { return $null }
