@@ -7,8 +7,10 @@
 .DESCRIPTION
     Resolves the scan profile of a CELL type as stage 4 does (the defaults of the catalog, then the overrides of an optional JSON
     profile file) and gives one row for each module of the catalog, in id order. It scans nothing. The only call a module ever gets
-    is -Preflight, which has no side effects, and only when the module is switched on, names a script that is a
-    plain file name, and that script is under the engine root. A module that is switched off, has no script or has one that is not
+    is -Preflight, marked as Context.PreflightMode = plan. The Azure wrapper permits GET and the known read-query
+    POST endpoints in that mode and refuses every other REST request before the Azure CLI starts. A real orchestrator leaves the marker absent.
+    A module is called only when it is switched on, names a script that is a plain file name, and that script is under the
+    engine root. A module that is switched off, has no script or has one that is not
     there is never called. The plan does not look at -WhatIf. Invoke-DrDrill.ps1 prints it, and so calls those preflights, also when
     it is run with -WhatIf and a scan parameter. The preflight inherits -WhatIf, so a cmdlet that supports ShouldProcess only says
     what it would do, but -WhatIf does not stop a call to az: the subscription does. With the placeholder subscription (empty, which is
@@ -221,9 +223,9 @@ function Get-PlanRow {
             if ($entryOptions -is [System.Collections.IDictionary]) {
                 foreach ($name in $entryOptions.Keys) { $options[[string]$name] = $entryOptions[$name] }
             }
-            $moduleContext = $Context.PSObject.Copy()
-            Add-Member -InputObject $moduleContext -NotePropertyName 'DeadlineUtc' -NotePropertyValue (Get-ScanDeadline -Start ([datetime]::UtcNow) -Option $options) -Force
-            Add-Member -InputObject $moduleContext -NotePropertyName 'PriorResults' -NotePropertyValue ([object[]]@()) -Force
+            $moduleContext = New-PlanPreflightContext -Context $Context `
+                -DeadlineUtc (Get-ScanDeadline -Start ([datetime]::UtcNow) -Option $options) `
+                -PriorResults @()
 
             $returned = @()
             try {
@@ -293,7 +295,7 @@ function Format-PlanTable {
     # Will run cannot know what only a run knows: whether the restore returns the references that a module reads.
     $lines.Add('Note: "Will run" says that nothing known before the drill stops the module. A module that reads restored data also needs references from the restore, or a run skips it as no-restored-refs.')
     # The second note says which way the plan was made, in the words of Get-StagePlan.ps1: offline (a placeholder subscription) or with the signed-in CLI (a real one).
-    $lines.Add($(if ($Offline) { 'Note: this plan is offline: it reads no Azure, and a module that needs a read reports what it reports without a signed-in CLI; give a real -SubscriptionId to let the preflights read Azure.' } else { 'Note: the preflights read Azure with the signed-in CLI.' }))
+    $lines.Add($(if ($Offline) { 'Note: this plan is offline: it reads no Azure, and a module that needs a read reports what it reports without a signed-in CLI; give a real -SubscriptionId to let the preflights read Azure.' } else { 'Note: the preflights can read Azure with the signed-in CLI; plan REST requests are limited to GET and known read-query POSTs, and the plan does not run a guest command.' }))
 
     $table = [System.Collections.Generic.List[string[]]]::new()
     $table.Add([string[]]@('Module', 'Mode', 'Required', 'Will run', 'Skip reason', 'Estimated cost'))

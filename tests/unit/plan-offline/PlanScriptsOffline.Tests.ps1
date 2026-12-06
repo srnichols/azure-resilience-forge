@@ -180,8 +180,12 @@ Describe 'the plan scripts and Azure' {
             else {
                 @(
                     '$facts = [ordered]@{}'
+                    '$modeMember = $Context.PSObject.Properties[''PreflightMode'']'
+                    '$facts[''preflightMode''] = $(if ($null -eq $modeMember) { '''' } else { [string]$modeMember.Value })'
                     'try { $null = Invoke-ScanAzRest -Context $Context -Uri ''/subscriptions/00000000-0000-0000-0000-000000000003/resourceGroups/rg-probe?api-version=2021-04-01''; $facts[''door''] = ''answered''; $facts[''doorExit''] = 0 }'
                     'catch { $facts[''door''] = $_.FullyQualifiedErrorId; $facts[''doorExit''] = $(if ($null -ne $_.Exception.PSObject.Properties[''ExitCode'']) { $_.Exception.ExitCode } else { -1 }) }'
+                    'try { $null = Invoke-ScanAzRest -Context $Context -Uri ''/subscriptions/00000000-0000-0000-0000-000000000003/resourceGroups/rg-probe/providers/Microsoft.Compute/virtualMachines/vm-probe/runCommand?api-version=2024-07-01'' -Method POST -Body @{ commandId = ''RunPowerShellScript''; script = [string[]]@(''Write-Output probe'') }; $facts[''guest''] = ''answered''; $facts[''guestExit''] = 0 }'
+                    'catch { $facts[''guest''] = $_.FullyQualifiedErrorId; $facts[''guestExit''] = $(if ($null -ne $_.Exception.PSObject.Properties[''ExitCode'']) { $_.Exception.ExitCode } else { -1 }) }'
                     '$global:LASTEXITCODE = 0'
                     '$null = @(& az account show 2>&1)'
                     '$facts[''direct''] = $LASTEXITCODE'
@@ -452,14 +456,17 @@ Describe 'the plan scripts and Azure' {
             $seen.doorExit | Should -Be 99 -Because 'the door started az, which is the counting one that fails with 99'
             $seen.direct | Should -Be 99
             $seen.offline | Should -BeExactly ''
+            $seen.preflightMode | Should -BeExactly 'plan'
+            $seen.guest | Should -BeExactly 'ScanAzRestRefused' -Because 'a plan must not start code on a guest machine'
             @($run.Child.AzCalls) | Should -HaveCount 2
             @($run.Child.AzCalls | Where-Object { $_ -match '^rest --method get --url /subscriptions/00000000-0000-0000-0000-000000000003/' }) | Should -HaveCount 1
             @($run.Child.AzCalls | Where-Object { $_ -match '^account show' }) | Should -HaveCount 1
+            @($run.Child.AzCalls | Where-Object { $_ -match '^rest --method post .*\/runCommand' }) | Should -HaveCount 0
         }
 
         It 'prints a note that says the preflights read Azure with the signed-in CLI, in the <Plan> plan with a real subscription' -ForEach @(
-            @{ Plan = 'stage'; Expected = 'Note: the preflights read Azure with the signed-in CLI. Every module gets a placeholder network of the twin group, so a prerequisite on the twin network is not judged either.' }
-            @{ Plan = 'scan'; Expected = 'Note: the preflights read Azure with the signed-in CLI.' }
+            @{ Plan = 'stage'; Expected = 'Note: the preflights can read Azure with the signed-in CLI; plan REST requests are limited to GET and known read-query POSTs, and the plan does not run a guest command. Every module gets a placeholder network of the twin group, so a prerequisite on the twin network is not judged either.' }
+            @{ Plan = 'scan'; Expected = 'Note: the preflights can read Azure with the signed-in CLI; plan REST requests are limited to GET and known read-query POSTs, and the plan does not run a guest command.' }
         ) {
             $lines = @((Get-ProbePlanOutput -Plan $Plan -Format Table -SubscriptionId $script:RealGuid) -split "`n")
             $lines[2] | Should -BeExactly $Expected

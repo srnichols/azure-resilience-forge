@@ -1005,7 +1005,7 @@ function Invoke-StageModuleEntry {
 
     # DeadlineUtc is the module's start plus options.timeoutMinutes (15 minutes when it has none, the rule that Get-ScanDeadline gives stage 4),
     # or the context's own deadline when that is earlier. The module gets a shallow copy of the context: DeadlineUtc and PriorResults are its
-    # own, but the objects inside the copy are the caller's.
+    # own, but the objects inside the copy are the caller's. A real-run copy has no plan marker.
     $deadline = Get-ScanDeadline -Start $start -Option $Row.Options
     $contextDeadline = ConvertTo-StageRunUtc -Value (Get-OrchestratorMember -InputObject $Context -Name 'DeadlineUtc')
     if ($null -ne $contextDeadline -and $contextDeadline -lt $deadline) { $deadline = $contextDeadline }
