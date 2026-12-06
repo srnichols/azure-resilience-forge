@@ -204,13 +204,13 @@
 <tr>
 <td><a href="https://learn.microsoft.com/azure/governance/resource-graph/overview">Azure Resource Graph</a></td>
 <td>Queries Azure resource inventory across subscriptions with a KQL-like query language.</td>
-<td>Forge uses inventory queries to compare expected cell topology with deployed resources and to support validation evidence. Some infrastructure discovery inputs are simulated. The protection-posture modules also use read-only queries to list the Recovery Services and Backup vaults in scope, their backup policies and their protected items; they’re built and tested offline and not yet validated live.</td>
+<td>Forge uses inventory queries to compare expected cell topology with deployed resources and to support validation evidence. Some infrastructure discovery inputs are simulated. The protection-posture modules also use read-only queries to list the Recovery Services and Backup vaults in scope, their backup policies and their protected items; they’re built and tested offline and not yet validated live. The topology reader reads a source resource group through nine read-only queries, and the drift engine compares a source group with a twin group; both are built and tested offline, are off in every Forge Cell type and are not yet validated live.</td>
 <td>In development</td>
 </tr>
 <tr>
 <td><a href="https://learn.microsoft.com/azure/governance/policy/overview">Azure Policy</a></td>
 <td>Evaluates and enforces resource compliance rules.</td>
-<td>The project-source drift engine compares expected and deployed configuration and normalizes policy-backed resource fields. Public import and complete live acceptance remain open.</td>
+<td>With the option <code dir="auto">profile</code> set to <code dir="auto">full</code>, the drift engine reads the non-compliant policy states of a source group and of a twin group through Azure Resource Graph, and the guardrails module plans three policy assignments of built-in definitions on the twin group and reads them back. Both are built, tested offline where the public tree has the tests, and not yet validated live, and both are off in every Forge Cell type.</td>
 <td>In development</td>
 </tr>
 </tbody>
