@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "rule": "c",
+  "case": "unknown-next-hop-rejected",
+  "source": "documentation",
+  "summary": "A route whose next-hop type is outside the documented vocabulary of next-hop types is not converted by guess: the builder rejects the plan (fail closed) with unavailable(topology-unsupported) and the reason unknown-next-hop, and plans nothing.",
+  "input": {
+    "networks": [
+      {
+        "name": "vnet-1",
+        "type": "microsoft.network/virtualnetworks",
+        "location": "westus",
+        "properties": {
+          "addressSpace": { "addressPrefixes": ["198.51.100.0/24"] },
+          "subnets": [
+            {
+              "name": "subnet-1",
+              "properties": {
+                "addressPrefix": "198.51.100.0/26",
+                "routeTable": { "id": "/subscriptions/<subscription-id>/resourceGroups/rg-1/providers/Microsoft.Network/routeTables/rt-1" }
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "routeTables": [
+      {
+        "name": "rt-1",
+        "type": "microsoft.network/routetables",
+        "location": "westus",
+        "properties": {
+          "routes": [
+            { "name": "route-1", "properties": { "addressPrefix": "192.0.2.0/24", "nextHopType": "FutureNextHop" } }
+          ]
+        }
+      }
+    ],
+    "networkInterfaces": []
+  },
+  "expected": {
+    "addressSpaces": [],
+    "subnets": [],
+    "routes": [],
+    "omitted": [],
+    "substituted": [],
+    "rejected": { "result": "unavailable(topology-unsupported)", "reason": "unknown-next-hop" },
+    "forbiddenValues": []
+  }
+}

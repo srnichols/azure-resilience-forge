@@ -1,0 +1,138 @@
+{
+  "source": "documentation",
+  "stacks": {
+    "createGroup": {
+      "id": "/subscriptions/<subscription-id>/providers/Microsoft.Resources/deploymentStacks/stack-forge-twin-run-1",
+      "name": "stack-forge-twin-run-1",
+      "tags": { "drillId": "run-1", "forge-drill-id": "run-1" },
+      "properties": {
+        "provisioningState": "succeeded",
+        "resources": [
+          { "id": "/subscriptions/<subscription-id>/resourceGroups/rg-forge-dt-16c-run-1", "type": "Microsoft.Resources/resourceGroups", "status": "managed" },
+          { "id": "/subscriptions/<subscription-id>/resourceGroups/rg-forge-dt-16c-run-1/providers/Microsoft.Network/virtualNetworks/vnet-1", "type": "Microsoft.Network/virtualNetworks", "status": "managed" }
+        ]
+      }
+    },
+    "adoptGroup": {
+      "id": "/subscriptions/<subscription-id>/providers/Microsoft.Resources/deploymentStacks/stack-forge-twin-run-1",
+      "name": "stack-forge-twin-run-1",
+      "tags": { "drillId": "run-1", "forge-drill-id": "run-1" },
+      "properties": {
+        "provisioningState": "succeeded",
+        "resources": [
+          { "id": "/subscriptions/<subscription-id>/resourceGroups/rg-forge-dt-run-1/providers/Microsoft.Network/virtualNetworks/vnet-1", "type": "Microsoft.Network/virtualNetworks", "status": "managed" }
+        ]
+      }
+    },
+    "foreignPrefixSameTag": {
+      "id": "/subscriptions/<subscription-id>/providers/Microsoft.Resources/deploymentStacks/stack-forge-twin-other-1",
+      "name": "stack-forge-twin-other-1",
+      "tags": { "drillId": "run-1", "forge-drill-id": "run-1" },
+      "properties": {
+        "provisioningState": "succeeded",
+        "resources": [
+          { "id": "/subscriptions/<subscription-id>/resourceGroups/rg-forge-dt-16c-run-1", "type": "Microsoft.Resources/resourceGroups", "status": "managed" }
+        ]
+      }
+    },
+    "otherRunTag": {
+      "id": "/subscriptions/<subscription-id>/providers/Microsoft.Resources/deploymentStacks/stack-forge-twin-run-1",
+      "name": "stack-forge-twin-run-1",
+      "tags": { "drillId": "run-2", "forge-drill-id": "run-2" },
+      "properties": {
+        "provisioningState": "succeeded",
+        "resources": [
+          { "id": "/subscriptions/<subscription-id>/resourceGroups/rg-forge-dt-16c-run-1", "type": "Microsoft.Resources/resourceGroups", "status": "managed" }
+        ]
+      }
+    },
+    "noTag": {
+      "id": "/subscriptions/<subscription-id>/providers/Microsoft.Resources/deploymentStacks/stack-forge-twin-run-1",
+      "name": "stack-forge-twin-run-1",
+      "tags": {},
+      "properties": {
+        "provisioningState": "succeeded",
+        "resources": [
+          { "id": "/subscriptions/<subscription-id>/resourceGroups/rg-forge-dt-16c-run-1", "type": "Microsoft.Resources/resourceGroups", "status": "managed" }
+        ]
+      }
+    },
+    "managesProtectedGroup": {
+      "id": "/subscriptions/<subscription-id>/providers/Microsoft.Resources/deploymentStacks/stack-forge-twin-run-1",
+      "name": "stack-forge-twin-run-1",
+      "tags": { "drillId": "run-1", "forge-drill-id": "run-1" },
+      "properties": {
+        "provisioningState": "succeeded",
+        "resources": [
+          { "id": "/subscriptions/<subscription-id>/resourceGroups/rg-forge-dt-16c-run-1", "type": "Microsoft.Resources/resourceGroups", "status": "managed" },
+          { "id": "/subscriptions/<subscription-id>/resourceGroups/rg-forge-cell-1", "type": "Microsoft.Resources/resourceGroups", "status": "managed" }
+        ]
+      }
+    },
+    "managesSourceGroup": {
+      "id": "/subscriptions/<subscription-id>/providers/Microsoft.Resources/deploymentStacks/stack-forge-twin-run-1",
+      "name": "stack-forge-twin-run-1",
+      "tags": { "drillId": "run-1", "forge-drill-id": "run-1" },
+      "properties": {
+        "provisioningState": "succeeded",
+        "resources": [
+          { "id": "/subscriptions/<subscription-id>/resourceGroups/rg-forge-dt-16c-run-1", "type": "Microsoft.Resources/resourceGroups", "status": "managed" },
+          { "id": "/subscriptions/<subscription-id>/resourceGroups/rg-source-1", "type": "Microsoft.Resources/resourceGroups", "status": "managed" }
+        ]
+      }
+    },
+    "extraGroup": {
+      "id": "/subscriptions/<subscription-id>/providers/Microsoft.Resources/deploymentStacks/stack-forge-twin-run-1",
+      "name": "stack-forge-twin-run-1",
+      "tags": { "drillId": "run-1", "forge-drill-id": "run-1" },
+      "properties": {
+        "provisioningState": "succeeded",
+        "resources": [
+          { "id": "/subscriptions/<subscription-id>/resourceGroups/rg-forge-dt-16c-run-1", "type": "Microsoft.Resources/resourceGroups", "status": "managed" },
+          { "id": "/subscriptions/<subscription-id>/resourceGroups/rg-forge-dt-16c-extra-1", "type": "Microsoft.Resources/resourceGroups", "status": "managed" }
+        ]
+      }
+    },
+    "subscriptionResource": {
+      "id": "/subscriptions/<subscription-id>/providers/Microsoft.Resources/deploymentStacks/stack-forge-twin-run-1",
+      "name": "stack-forge-twin-run-1",
+      "tags": { "drillId": "run-1", "forge-drill-id": "run-1" },
+      "properties": {
+        "provisioningState": "succeeded",
+        "resources": [
+          { "id": "/subscriptions/<subscription-id>/resourceGroups/rg-forge-dt-16c-run-1", "type": "Microsoft.Resources/resourceGroups", "status": "managed" },
+          { "id": "/subscriptions/<subscription-id>/providers/Microsoft.Authorization/policyAssignments/pa-1", "type": "Microsoft.Authorization/policyAssignments", "status": "managed" }
+        ]
+      }
+    },
+    "adoptManagesOwnGroup": {
+      "id": "/subscriptions/<subscription-id>/providers/Microsoft.Resources/deploymentStacks/stack-forge-twin-run-1",
+      "name": "stack-forge-twin-run-1",
+      "tags": { "drillId": "run-1", "forge-drill-id": "run-1" },
+      "properties": {
+        "provisioningState": "succeeded",
+        "resources": [
+          { "id": "/subscriptions/<subscription-id>/resourceGroups/rg-forge-dt-run-1", "type": "Microsoft.Resources/resourceGroups", "status": "managed" },
+          { "id": "/subscriptions/<subscription-id>/resourceGroups/rg-forge-dt-run-1/providers/Microsoft.Network/virtualNetworks/vnet-1", "type": "Microsoft.Network/virtualNetworks", "status": "managed" }
+        ]
+      }
+    },
+    "otherSubscriptionGroup": {
+      "id": "/subscriptions/<subscription-id>/providers/Microsoft.Resources/deploymentStacks/stack-forge-twin-run-1",
+      "name": "stack-forge-twin-run-1",
+      "tags": { "drillId": "run-1", "forge-drill-id": "run-1" },
+      "properties": {
+        "provisioningState": "succeeded",
+        "resources": [
+          { "id": "/subscriptions/<other-subscription-id>/resourceGroups/rg-forge-dt-16c-run-1", "type": "Microsoft.Resources/resourceGroups", "status": "managed" }
+        ]
+      }
+    },
+    "noManagedList": {
+      "id": "/subscriptions/<subscription-id>/providers/Microsoft.Resources/deploymentStacks/stack-forge-twin-run-1",
+      "name": "stack-forge-twin-run-1",
+      "tags": { "drillId": "run-1", "forge-drill-id": "run-1" },
+      "properties": { "provisioningState": "succeeded" }
+    }
+  }
+}

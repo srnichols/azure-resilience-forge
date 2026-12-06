@@ -1,0 +1,48 @@
+{
+  "schemaVersion": "2.0",
+  "stage": "deploy",
+  "module": {
+    "id": "drift-engine",
+    "version": "1.0.0",
+    "class": "twin-builder",
+    "maturity": "ga",
+    "sources": [
+      "azure-resource-graph"
+    ]
+  },
+  "mode": "advisory",
+  "required": false,
+  "startedAt": "2026-11-11T10:00:00.0000000Z",
+  "completedAt": "2026-11-11T10:00:01.0000000Z",
+  "durationMs": 1000,
+  "coverage": {
+    "state": "complete",
+    "scope": {
+      "unit": "category",
+      "total": 0,
+      "inspected": 0,
+      "skipped": 0,
+      "timedOut": 0,
+      "failed": 0
+    },
+    "fraction": 1.0
+  },
+  "findings": [
+    {
+      "id": "twin-drift",
+      "severity": "critical",
+      "category": "configuration",
+      "title": "Twin drift is critical on the ratio basis at 100%: the source resource group was not found",
+      "remediation": "Review the changes in the drift artifact, then align the twin with the source or declare the difference in the twin plan.",
+      "confidence": 0.8
+    }
+  ],
+  "measurements": [],
+  "evidence": {
+    "artifactPath": "stage-modules/deploy/drift-engine.drift.json"
+  },
+  "cost": {
+    "meteredUnits": 2.0,
+    "unit": "query"
+  }
+}

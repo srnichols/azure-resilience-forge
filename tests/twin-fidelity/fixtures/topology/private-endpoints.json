@@ -1,0 +1,54 @@
+{
+  "source": "documentation",
+  "summary": "Two private endpoints: one with an automatic connection to a storage account (group id blob) and one with a manual connection to a SQL server. The shape is the documented one (properties.subnet.id, properties.privateLinkServiceConnections[] and properties.manualPrivateLinkServiceConnections[] with properties.privateLinkServiceId and properties.groupIds).",
+  "rows": [
+    {
+      "id": "/subscriptions/<subscription-id>/resourceGroups/rg-1/providers/Microsoft.Network/privateEndpoints/pe-1",
+      "location": "westus",
+      "name": "pe-1",
+      "properties": {
+        "manualPrivateLinkServiceConnections": [],
+        "privateLinkServiceConnections": [
+          {
+            "name": "conn-1",
+            "properties": {
+              "groupIds": ["blob"],
+              "privateLinkServiceConnectionState": { "status": "Approved" },
+              "privateLinkServiceId": "/subscriptions/<subscription-id>/resourceGroups/rg-2/providers/Microsoft.Storage/storageAccounts/res-1"
+            },
+            "type": "Microsoft.Network/privateEndpoints/privateLinkServiceConnections"
+          }
+        ],
+        "provisioningState": "Succeeded",
+        "subnet": { "id": "/subscriptions/<subscription-id>/resourceGroups/rg-1/providers/Microsoft.Network/virtualNetworks/vnet-1/subnets/subnet-1" }
+      },
+      "resourceGroup": "rg-1",
+      "tags": {},
+      "type": "microsoft.network/privateendpoints"
+    },
+    {
+      "id": "/subscriptions/<subscription-id>/resourceGroups/rg-1/providers/Microsoft.Network/privateEndpoints/pe-2",
+      "location": "westus",
+      "name": "pe-2",
+      "properties": {
+        "manualPrivateLinkServiceConnections": [
+          {
+            "name": "conn-2",
+            "properties": {
+              "groupIds": ["sqlServer"],
+              "privateLinkServiceConnectionState": { "status": "Pending" },
+              "privateLinkServiceId": "/subscriptions/<subscription-id>/resourceGroups/rg-2/providers/Microsoft.Sql/servers/res-2"
+            },
+            "type": "Microsoft.Network/privateEndpoints/manualPrivateLinkServiceConnections"
+          }
+        ],
+        "privateLinkServiceConnections": [],
+        "provisioningState": "Succeeded",
+        "subnet": { "id": "/subscriptions/<subscription-id>/resourceGroups/rg-1/providers/Microsoft.Network/virtualNetworks/vnet-1/subnets/subnet-2" }
+      },
+      "resourceGroup": "rg-1",
+      "tags": {},
+      "type": "microsoft.network/privateendpoints"
+    }
+  ]
+}

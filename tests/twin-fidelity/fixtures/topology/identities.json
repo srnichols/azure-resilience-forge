@@ -1,0 +1,20 @@
+{
+  "source": "observed-shape",
+  "summary": "One user-assigned identity, in the shape of a recorded row that this repository does not carry. Its client, principal and tenant ids are placeholders that the reader never copies.",
+  "rows": [
+    {
+      "id": "/subscriptions/<subscription-id>/resourceGroups/rg-1/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-1",
+      "location": "westus",
+      "name": "id-1",
+      "properties": {
+        "clientId": "<guid-1>",
+        "isolationScope": "None",
+        "principalId": "<guid-2>",
+        "tenantId": "<guid-3>"
+      },
+      "resourceGroup": "rg-1",
+      "tags": {},
+      "type": "microsoft.managedidentity/userassignedidentities"
+    }
+  ]
+}

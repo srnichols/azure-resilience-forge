@@ -1,0 +1,337 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/srnichols/azure-resilience-forge/main/src/scripts/dr-pipeline/schema/twin-plan.schema.json",
+  "title": "TwinPlan",
+  "description": "What the twin builder decided to build from a SourceTopology: the group and its tag set, the isolated network (the address space of the source, with nothing that leads out of the twin), the compute shells by OS family, the one identity, and the allowances (what was left out, what was changed and what was added on purpose, so that the drift engine does not count them). The plan holds names and never ids, no address of a network interface, no DNS server address and no value that can be a secret: a Linux shell has auth kind ssh (the public key travels only in the parameters file of the stack), a Windows shell has auth kind keyVaultSecret (the pair adminCredentialVaultId and adminCredentialName, a reference that ARM resolves at deploy time, never a value). Every member is always present. The plan is closed: a member that this schema does not name is refused, and a member whose name looks like a secret is refused wherever the key set is open.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "runId", "group", "tags", "network", "compute", "identity", "omitted", "substituted", "added", "addOns", "flavor"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "source": { "const": "documentation", "description": "Present only in a hand-written fixture, which says so; the builder never writes it." },
+    "runId": { "$ref": "#/$defs/runId" },
+    "group": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "mode", "region"],
+      "properties": {
+        "name": { "$ref": "#/$defs/groupName" },
+        "mode": { "enum": ["create", "adopt"], "description": "create: the stack owns the group, whose name is exactly rg-forge-dt-16c-<runId>; adopt: an existing group that carries this run's tag." },
+        "region": { "$ref": "#/$defs/region" }
+      },
+      "if": { "properties": { "mode": { "const": "create" } }, "required": ["mode"] },
+      "then": { "properties": { "name": { "pattern": "^rg-forge-dt-16c-[a-z0-9][a-z0-9-]{0,39}(?![\\s\\S])" } } }
+    },
+    "tags": { "$ref": "#/$defs/groupTags" },
+    "network": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["vnets", "securityGroups", "routeTables", "privateDnsZones"],
+      "properties": {
+        "vnets": { "type": "array", "maxItems": 2000, "items": { "$ref": "#/$defs/vnet" } },
+        "securityGroups": { "type": "array", "maxItems": 2000, "items": { "$ref": "#/$defs/securityGroup" } },
+        "routeTables": { "type": "array", "maxItems": 2000, "items": { "$ref": "#/$defs/routeTable" } },
+        "privateDnsZones": { "type": "array", "maxItems": 2000, "items": { "$ref": "#/$defs/privateDnsZone" } }
+      }
+    },
+    "compute": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["shells"],
+      "properties": {
+        "shells": { "type": "array", "maxItems": 6, "items": { "$ref": "#/$defs/shell" } }
+      }
+    },
+    "identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name"],
+      "properties": {
+        "name": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}(?![\\s\\S])" }
+      }
+    },
+    "omitted": { "type": "array", "maxItems": 8000, "items": { "$ref": "#/$defs/omittedItem" } },
+    "substituted": { "type": "array", "maxItems": 8000, "items": { "$ref": "#/$defs/substitutedItem" } },
+    "added": { "type": "array", "maxItems": 64, "items": { "$ref": "#/$defs/addedItem" } },
+    "addOns": { "type": "array", "maxItems": 0, "items": false, "description": "The seam for the twin add-ons: an array that allows no item yet, so that no add-on is built before its exact requirement is known." },
+    "flavor": { "enum": ["handwritten", "avm"], "description": "handwritten by default; avm when the avm-blocks module is enabled." },
+    "guardrails": { "type": "object", "propertyNames": { "$ref": "#/$defs/memberName" }, "additionalProperties": { "$ref": "#/$defs/guardrailValue" }, "description": "Filled by the guardrails module; its members are constrained only by the secret-name rule." }
+  },
+  "$defs": {
+    "memberName": {
+      "type": "string",
+      "description": "A member name that holds password, secret, token, connectionstring, accountkey or sastoken in any letter case is refused (the classes spell both cases, so no flag is needed).",
+      "not": {
+        "pattern": "[Pp][Aa][Ss][Ss][Ww][Oo][Rr][Dd]|[Ss][Ee][Cc][Rr][Ee][Tt]|[Tt][Oo][Kk][Ee][Nn]|[Cc][Oo][Nn][Nn][Ee][Cc][Tt][Ii][Oo][Nn][Ss][Tt][Rr][Ii][Nn][Gg]|[Aa][Cc][Cc][Oo][Uu][Nn][Tt][Kk][Ee][Yy]|[Ss][Aa][Ss][Tt][Oo][Kk][Ee][Nn]"
+      }
+    },
+    "guardrailValue": {
+      "description": "A value of the guardrails object: a scalar, a list or an object whose member names pass the secret-name rule. Test-Json cannot read a schema that refers to itself, so the nesting is unrolled to six levels (guardrailValue to guardrailValue6, which holds scalars only).",
+      "anyOf": [
+        { "type": ["string", "number", "boolean", "null"] },
+        { "type": "array", "items": { "$ref": "#/$defs/guardrailValue2" } },
+        { "type": "object", "propertyNames": { "$ref": "#/$defs/memberName" }, "additionalProperties": { "$ref": "#/$defs/guardrailValue2" } }
+      ]
+    },
+    "guardrailValue2": {
+      "anyOf": [
+        { "type": ["string", "number", "boolean", "null"] },
+        { "type": "array", "items": { "$ref": "#/$defs/guardrailValue3" } },
+        { "type": "object", "propertyNames": { "$ref": "#/$defs/memberName" }, "additionalProperties": { "$ref": "#/$defs/guardrailValue3" } }
+      ]
+    },
+    "guardrailValue3": {
+      "anyOf": [
+        { "type": ["string", "number", "boolean", "null"] },
+        { "type": "array", "items": { "$ref": "#/$defs/guardrailValue4" } },
+        { "type": "object", "propertyNames": { "$ref": "#/$defs/memberName" }, "additionalProperties": { "$ref": "#/$defs/guardrailValue4" } }
+      ]
+    },
+    "guardrailValue4": {
+      "anyOf": [
+        { "type": ["string", "number", "boolean", "null"] },
+        { "type": "array", "items": { "$ref": "#/$defs/guardrailValue5" } },
+        { "type": "object", "propertyNames": { "$ref": "#/$defs/memberName" }, "additionalProperties": { "$ref": "#/$defs/guardrailValue5" } }
+      ]
+    },
+    "guardrailValue5": {
+      "anyOf": [
+        { "type": ["string", "number", "boolean", "null"] },
+        { "type": "array", "items": { "$ref": "#/$defs/guardrailValue6" } },
+        { "type": "object", "propertyNames": { "$ref": "#/$defs/memberName" }, "additionalProperties": { "$ref": "#/$defs/guardrailValue6" } }
+      ]
+    },
+    "guardrailValue6": { "type": ["string", "number", "boolean", "null"] },
+    "runId": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,39}(?![\\s\\S])" },
+    "groupName": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_().-]{0,89}[A-Za-z0-9_()-](?![\\s\\S])",
+      "description": "1 to 90 ASCII letters, digits, hyphens, underscores, periods and parentheses, not ending in a period."
+    },
+    "region": { "type": "string", "pattern": "^[a-z][a-z0-9]{2,29}(?![\\s\\S])" },
+    "name": { "type": "string", "minLength": 1, "maxLength": 256 },
+    "nameOrNull": { "type": ["string", "null"], "minLength": 1, "maxLength": 256 },
+    "text": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "textList": { "type": "array", "maxItems": 2000, "items": { "$ref": "#/$defs/text" } },
+    "textListNotEmpty": { "type": "array", "minItems": 1, "maxItems": 2000, "items": { "$ref": "#/$defs/text" } },
+    "tagValue": { "type": "string", "minLength": 1, "maxLength": 256 },
+    "tagName": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}(?![\\s\\S])" },
+    "groupTags": {
+      "type": "object",
+      "description": "The twelve ForgeTags (the keys of type ForgeTags in src/bicep/foundation/cell-core/types.bicep) and the whole map that Get-ForgeRunTag returns for the group; the values are text.",
+      "required": [
+        "forge-environment", "forge-owner", "forge-cost-center", "forge-customer-id", "forge-cell-type", "forge-cell-id",
+        "forge-data-residency", "forge-classification-level", "forge-immutability-policy", "forge-deployment-model", "forge-partner-name", "forge-created-date",
+        "drillId", "forge-drill-id", "forge-ttl-minutes", "forge-expires-utc"
+      ],
+      "propertyNames": { "allOf": [{ "$ref": "#/$defs/tagName" }, { "$ref": "#/$defs/memberName" }] },
+      "additionalProperties": { "$ref": "#/$defs/tagValue" }
+    },
+    "shellTags": {
+      "type": "object",
+      "description": "The twelve ForgeTags, the whole map that Get-ForgeRunTag returns for a compute shell, and the group-local tag forge-os-family; the values are text.",
+      "required": [
+        "forge-environment", "forge-owner", "forge-cost-center", "forge-customer-id", "forge-cell-type", "forge-cell-id",
+        "forge-data-residency", "forge-classification-level", "forge-immutability-policy", "forge-deployment-model", "forge-partner-name", "forge-created-date",
+        "drillId", "forge-drill-id", "forge-ttl-minutes", "forge-expires-utc", "forge-os-family"
+      ],
+      "properties": { "forge-os-family": { "enum": ["linux", "windows"] } },
+      "propertyNames": { "allOf": [{ "$ref": "#/$defs/tagName" }, { "$ref": "#/$defs/memberName" }] },
+      "additionalProperties": { "$ref": "#/$defs/tagValue" }
+    },
+    "vnet": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "addressSpaces", "subnets"],
+      "properties": {
+        "name": { "$ref": "#/$defs/name" },
+        "addressSpaces": { "$ref": "#/$defs/textListNotEmpty" },
+        "subnets": { "type": "array", "maxItems": 2000, "items": { "$ref": "#/$defs/subnet" } }
+      }
+    },
+    "subnet": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "prefixes", "delegations", "serviceEndpoints", "defaultOutboundAccess", "nsg", "routeTable"],
+      "properties": {
+        "name": { "$ref": "#/$defs/name" },
+        "prefixes": { "$ref": "#/$defs/textListNotEmpty" },
+        "delegations": { "$ref": "#/$defs/textList", "description": "The service names of the delegations of the source subnet, copied as read." },
+        "serviceEndpoints": { "$ref": "#/$defs/textList", "description": "The services of the service endpoints of the source subnet, copied as read." },
+        "defaultOutboundAccess": { "const": false, "description": "Every subnet of the twin is private: no platform-assigned outbound address." },
+        "nsg": { "$ref": "#/$defs/nameOrNull", "description": "The name of a security group of the twin, or null." },
+        "routeTable": { "$ref": "#/$defs/nameOrNull", "description": "The name of a route table of the twin, or null." }
+      }
+    },
+    "securityGroup": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "rules"],
+      "properties": {
+        "name": { "$ref": "#/$defs/name" },
+        "rules": { "type": "array", "maxItems": 1000, "items": { "$ref": "#/$defs/securityRule" } }
+      }
+    },
+    "securityRule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "priority", "direction", "access", "protocol", "sourcePorts", "destinationPorts", "sources", "destinations"],
+      "properties": {
+        "name": { "$ref": "#/$defs/name" },
+        "priority": { "type": "integer", "minimum": 1, "maximum": 65535 },
+        "direction": { "enum": ["Inbound", "Outbound"] },
+        "access": { "enum": ["Allow", "Deny"] },
+        "protocol": { "type": "string", "minLength": 1, "maxLength": 16 },
+        "sourcePorts": { "$ref": "#/$defs/textListNotEmpty" },
+        "destinationPorts": { "$ref": "#/$defs/textListNotEmpty" },
+        "sources": { "$ref": "#/$defs/textListNotEmpty", "description": "Never empty: a rule with an application security group is left out of the plan, and an empty list is never read as any." },
+        "destinations": { "$ref": "#/$defs/textListNotEmpty" }
+      }
+    },
+    "routeTable": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "routes"],
+      "properties": {
+        "name": { "$ref": "#/$defs/name" },
+        "routes": { "type": "array", "maxItems": 400, "items": { "$ref": "#/$defs/route" } }
+      }
+    },
+    "route": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "prefix", "nextHopType", "nextHopIp"],
+      "properties": {
+        "name": { "$ref": "#/$defs/name" },
+        "prefix": { "$ref": "#/$defs/text" },
+        "nextHopType": { "enum": ["None", "VnetLocal", "VirtualAppliance"], "description": "The closed allowlist: every other next hop of the source became a None route." },
+        "nextHopIp": { "type": ["string", "null"], "maxLength": 64 }
+      },
+      "if": { "properties": { "nextHopType": { "const": "VirtualAppliance" } }, "required": ["nextHopType"] },
+      "then": { "properties": { "nextHopIp": { "type": "string", "minLength": 1 } } },
+      "else": { "properties": { "nextHopIp": { "type": "null" } } }
+    },
+    "privateDnsZone": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "linkedVnets"],
+      "properties": {
+        "name": { "$ref": "#/$defs/name" },
+        "linkedVnets": { "type": "array", "maxItems": 2000, "items": { "$ref": "#/$defs/name" }, "description": "The names of networks of the twin; a link to a network outside the source group is left out." }
+      }
+    },
+    "image": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["publisher", "offer", "sku", "version"],
+      "properties": {
+        "publisher": { "type": "string", "pattern": "^[A-Za-z0-9._-]{1,128}(?![\\s\\S])" },
+        "offer": { "type": "string", "pattern": "^[A-Za-z0-9._-]{1,128}(?![\\s\\S])" },
+        "sku": { "type": "string", "pattern": "^[A-Za-z0-9._-]{1,128}(?![\\s\\S])" },
+        "version": { "type": "string", "pattern": "^(?:latest|[0-9]+\\.[0-9]+\\.[0-9]+)(?![\\s\\S])" }
+      }
+    },
+    "vaultId": {
+      "type": "string",
+      "pattern": "^/[Ss]ubscriptions/(?:[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}|<subscription-id>)/[Rr]esource[Gg]roups/[A-Za-z0-9_().-]{1,90}/[Pp]roviders/[Mm]icrosoft\\.[Kk]ey[Vv]ault/[Vv]aults/[A-Za-z0-9-]{3,24}(?![\\s\\S])",
+      "description": "The resource id of an existing Key Vault. The case of the fixed words is the case that the portal wrote; the id is compared without regard to case."
+    },
+    "credentialName": { "type": "string", "pattern": "^[A-Za-z0-9-]{1,127}(?![\\s\\S])", "description": "The name of the secret in the vault: 1 to 127 letters, digits and hyphens. Never the value." },
+    "shell": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "osFamily", "size", "image", "securityType", "subnetRef", "auth", "tags"],
+      "properties": {
+        "name": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9-]{0,62}(?![\\s\\S])", "description": "The name of the virtual machine and, for Windows, its computer name (at most 15 characters)." },
+        "osFamily": { "enum": ["linux", "windows"] },
+        "size": { "type": "string", "pattern": "^Standard_[A-Za-z0-9_]{1,60}(?![\\s\\S])" },
+        "image": { "$ref": "#/$defs/image" },
+        "securityType": { "enum": ["TrustedLaunch", "Standard", "ConfidentialVM"] },
+        "subnetRef": { "type": "string", "pattern": "^[^/\\s]{1,64}/[^/\\s]{1,80}(?![\\s\\S])", "description": "<network name>/<subnet name>, names of the plan." },
+        "auth": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["kind"],
+              "properties": { "kind": { "const": "ssh" } }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["kind", "adminCredentialVaultId", "adminCredentialName"],
+              "properties": {
+                "kind": { "const": "keyVaultSecret" },
+                "adminCredentialVaultId": { "$ref": "#/$defs/vaultId" },
+                "adminCredentialName": { "$ref": "#/$defs/credentialName" }
+              }
+            }
+          ]
+        },
+        "tags": { "$ref": "#/$defs/shellTags" }
+      },
+      "if": { "properties": { "osFamily": { "const": "windows" } }, "required": ["osFamily"] },
+      "then": { "properties": { "auth": { "required": ["kind"], "properties": { "kind": { "const": "keyVaultSecret" } } } } },
+      "else": { "properties": { "auth": { "required": ["kind"], "properties": { "kind": { "const": "ssh" } } } } }
+    },
+    "allowanceRef": { "type": "string", "minLength": 1, "maxLength": 513, "description": "The bare name of the thing, or <parent>/<child> when the same child name occurs under two parents of the topology." },
+    "omittedItem": {
+      "oneOf": [
+        { "type": "object", "additionalProperties": false, "required": ["kind", "ref", "reason"], "properties": { "kind": { "const": "subnet" }, "ref": { "$ref": "#/$defs/allowanceRef" }, "reason": { "const": "platform-subnet" } } },
+        { "type": "object", "additionalProperties": false, "required": ["kind", "ref", "reason"], "properties": { "kind": { "const": "peering" }, "ref": { "$ref": "#/$defs/allowanceRef" }, "reason": { "const": "peering" } } },
+        { "type": "object", "additionalProperties": false, "required": ["kind", "ref", "reason"], "properties": { "kind": { "const": "privateEndpoint" }, "ref": { "$ref": "#/$defs/allowanceRef" }, "reason": { "const": "external-target" } } },
+        { "type": "object", "additionalProperties": false, "required": ["kind", "ref", "reason"], "properties": { "kind": { "const": "dnsZoneLink" }, "ref": { "$ref": "#/$defs/allowanceRef" }, "reason": { "const": "external-network" } } },
+        { "type": "object", "additionalProperties": false, "required": ["kind", "ref", "reason"], "properties": { "kind": { "const": "securityRule" }, "ref": { "$ref": "#/$defs/allowanceRef" }, "reason": { "const": "asg-reference" } } },
+        { "type": "object", "additionalProperties": false, "required": ["kind", "ref", "reason"], "properties": { "kind": { "const": "subnetLink" }, "ref": { "$ref": "#/$defs/allowanceRef" }, "reason": { "const": "external-target" } } }
+      ]
+    },
+    "substitutedItem": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "ref", "from", "to", "reason"],
+          "properties": {
+            "kind": { "const": "route" },
+            "ref": { "$ref": "#/$defs/allowanceRef" },
+            "from": { "enum": ["Internet", "VirtualNetworkGateway", "VirtualApplianceEcmp", "VirtualNetworkServiceEndpoint", "VirtualAppliance"] },
+            "to": { "const": "None" },
+            "reason": { "const": "next-hop-not-allowed" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "ref", "from", "to", "reason"],
+          "properties": {
+            "kind": { "const": "dnsServers" },
+            "ref": { "$ref": "#/$defs/allowanceRef" },
+            "from": { "const": "custom" },
+            "to": { "const": "azure-provided" },
+            "reason": { "const": "external-dns" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "ref", "from", "to", "reason"],
+          "properties": {
+            "kind": { "const": "securityType" },
+            "ref": { "$ref": "#/$defs/allowanceRef" },
+            "from": { "const": "TrustedLaunch" },
+            "to": { "const": "Standard" },
+            "reason": { "const": "gen1-image" }
+          }
+        }
+      ]
+    },
+    "addedItem": {
+      "oneOf": [
+        { "type": "object", "additionalProperties": false, "required": ["kind", "ref", "reason"], "properties": { "kind": { "const": "identity" }, "ref": { "$ref": "#/$defs/allowanceRef" }, "reason": { "const": "twin-only" } } },
+        { "type": "object", "additionalProperties": false, "required": ["kind", "ref", "reason"], "properties": { "kind": { "const": "virtualMachine" }, "ref": { "$ref": "#/$defs/allowanceRef" }, "reason": { "const": "compute-shell" } } },
+        { "type": "object", "additionalProperties": false, "required": ["kind", "ref", "reason"], "properties": { "kind": { "const": "networkInterface" }, "ref": { "$ref": "#/$defs/allowanceRef" }, "reason": { "const": "compute-shell" } } },
+        { "type": "object", "additionalProperties": false, "required": ["kind", "ref", "reason"], "properties": { "kind": { "const": "disk" }, "ref": { "$ref": "#/$defs/allowanceRef" }, "reason": { "const": "compute-shell" } } }
+      ]
+    }
+  }
+}

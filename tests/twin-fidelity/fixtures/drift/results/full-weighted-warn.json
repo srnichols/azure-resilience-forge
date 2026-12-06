@@ -1,0 +1,184 @@
+{
+  "schemaVersion": 1,
+  "runId": "drift-001",
+  "profile": "full",
+  "thresholds": {
+    "warnPercent": 20.0,
+    "criticalPercent": 50.0,
+    "basis": "weighted"
+  },
+  "state": "scored",
+  "score": {
+    "ratioPercent": 14.2857,
+    "weightedPercent": 31.8182,
+    "lowerBound": false
+  },
+  "severity": "warn",
+  "categories": [
+    {
+      "id": "networking",
+      "state": "compared",
+      "reason": null,
+      "controls": {
+        "total": 10,
+        "changed": 0
+      },
+      "weight": 20,
+      "changes": []
+    },
+    {
+      "id": "sku-size",
+      "state": "not-applicable",
+      "reason": "no-controls",
+      "controls": {
+        "total": 0,
+        "changed": 0
+      },
+      "weight": 15,
+      "changes": []
+    },
+    {
+      "id": "encryption",
+      "state": "not-applicable",
+      "reason": "no-controls",
+      "controls": {
+        "total": 0,
+        "changed": 0
+      },
+      "weight": 20,
+      "changes": []
+    },
+    {
+      "id": "tags",
+      "state": "not-applicable",
+      "reason": "no-controls",
+      "controls": {
+        "total": 0,
+        "changed": 0
+      },
+      "weight": 10,
+      "changes": []
+    },
+    {
+      "id": "rbac",
+      "state": "compared",
+      "reason": null,
+      "controls": {
+        "total": 2,
+        "changed": 1
+      },
+      "weight": 25,
+      "changes": [
+        {
+          "controlId": "rbac/roleAssignment/res-4|<guid-2>|user|/providers/microsoft.compute/virtualmachines/vm-1",
+          "kind": "missing",
+          "field": null
+        }
+      ]
+    },
+    {
+      "id": "policies",
+      "state": "compared",
+      "reason": null,
+      "controls": {
+        "total": 2,
+        "changed": 1
+      },
+      "weight": 10,
+      "changes": [
+        {
+          "controlId": "policies/policyState/res-2|res-5",
+          "kind": "missing",
+          "field": null
+        }
+      ]
+    }
+  ],
+  "allowances": [
+    {
+      "kind": "subnet",
+      "ref": "GatewaySubnet",
+      "reason": "platform-subnet"
+    },
+    {
+      "kind": "peering",
+      "ref": "vnet-1",
+      "reason": "peering"
+    },
+    {
+      "kind": "privateEndpoint",
+      "ref": "pe-1",
+      "reason": "external-target"
+    },
+    {
+      "kind": "dnsZoneLink",
+      "ref": "zone-2",
+      "reason": "external-network"
+    },
+    {
+      "kind": "securityRule",
+      "ref": "rule-4",
+      "reason": "asg-reference"
+    },
+    {
+      "kind": "route",
+      "ref": "route-1",
+      "reason": "next-hop-not-allowed"
+    },
+    {
+      "kind": "dnsServers",
+      "ref": "vnet-1",
+      "reason": "external-dns"
+    },
+    {
+      "kind": "securityType",
+      "ref": "vm-91",
+      "reason": "gen1-image"
+    },
+    {
+      "kind": "identity",
+      "ref": "id-91",
+      "reason": "twin-only"
+    },
+    {
+      "kind": "virtualMachine",
+      "ref": "vm-91",
+      "reason": "compute-shell"
+    },
+    {
+      "kind": "networkInterface",
+      "ref": "nic-91",
+      "reason": "compute-shell"
+    },
+    {
+      "kind": "disk",
+      "ref": "disk-91",
+      "reason": "compute-shell"
+    },
+    {
+      "kind": "disk",
+      "ref": "disk-1",
+      "reason": "restored-later"
+    },
+    {
+      "kind": "identity",
+      "ref": "id-1",
+      "reason": "restored-later"
+    },
+    {
+      "kind": "networkInterface",
+      "ref": "nic-1",
+      "reason": "restored-later"
+    },
+    {
+      "kind": "virtualMachine",
+      "ref": "vm-1",
+      "reason": "restored-later"
+    }
+  ],
+  "sides": {
+    "source": "read",
+    "twin": "read"
+  },
+  "readAt": "2026-11-11T10:00:00Z"
+}

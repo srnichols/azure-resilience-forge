@@ -1,0 +1,85 @@
+{
+  "source": "observed-shape",
+  "summary": "Two private DNS zones and the links of their virtual networks, in the shape of a recorded row that this repository does not carry (its propertyPaths hold the members of a link row: properties.virtualNetwork.id, registrationEnabled, virtualNetworkLinkState and resolutionPolicy). One query asks for both types, so a link row follows its zone in the same answer.",
+  "rows": [
+    {
+      "id": "/subscriptions/<subscription-id>/resourceGroups/rg-1/providers/Microsoft.Network/privateDnsZones/zone-1",
+      "location": "global",
+      "name": "zone-1",
+      "properties": {
+        "maxNumberOfRecordSets": 25000,
+        "maxNumberOfVirtualNetworkLinks": 1000,
+        "maxNumberOfVirtualNetworkLinksWithRegistration": 100,
+        "numberOfRecordSets": 1,
+        "numberOfVirtualNetworkLinks": 1,
+        "numberOfVirtualNetworkLinksWithRegistration": 0,
+        "provisioningState": "Succeeded"
+      },
+      "resourceGroup": "rg-1",
+      "tags": {},
+      "type": "microsoft.network/privatednszones"
+    },
+    {
+      "id": "/subscriptions/<subscription-id>/resourceGroups/rg-1/providers/Microsoft.Network/privateDnsZones/zone-2",
+      "location": "global",
+      "name": "zone-2",
+      "properties": {
+        "maxNumberOfRecordSets": 25000,
+        "maxNumberOfVirtualNetworkLinks": 1000,
+        "maxNumberOfVirtualNetworkLinksWithRegistration": 100,
+        "numberOfRecordSets": 1,
+        "numberOfVirtualNetworkLinks": 2,
+        "numberOfVirtualNetworkLinksWithRegistration": 0,
+        "provisioningState": "Succeeded"
+      },
+      "resourceGroup": "rg-1",
+      "tags": {},
+      "type": "microsoft.network/privatednszones"
+    },
+    {
+      "id": "/subscriptions/<subscription-id>/resourceGroups/rg-1/providers/Microsoft.Network/privateDnsZones/zone-1/virtualNetworkLinks/link-1",
+      "location": "global",
+      "name": "link-1",
+      "properties": {
+        "provisioningState": "Succeeded",
+        "registrationEnabled": false,
+        "resolutionPolicy": "Default",
+        "virtualNetwork": { "id": "/subscriptions/<subscription-id>/resourceGroups/rg-1/providers/Microsoft.Network/virtualNetworks/vnet-1" },
+        "virtualNetworkLinkState": "Completed"
+      },
+      "resourceGroup": "rg-1",
+      "tags": {},
+      "type": "microsoft.network/privatednszones/virtualnetworklinks"
+    },
+    {
+      "id": "/subscriptions/<subscription-id>/resourceGroups/rg-1/providers/Microsoft.Network/privateDnsZones/zone-2/virtualNetworkLinks/link-2",
+      "location": "global",
+      "name": "link-2",
+      "properties": {
+        "provisioningState": "Succeeded",
+        "registrationEnabled": false,
+        "resolutionPolicy": "Default",
+        "virtualNetwork": { "id": "/subscriptions/<subscription-id>/resourceGroups/rg-2/providers/Microsoft.Network/virtualNetworks/vnet-2" },
+        "virtualNetworkLinkState": "Completed"
+      },
+      "resourceGroup": "rg-1",
+      "tags": {},
+      "type": "microsoft.network/privatednszones/virtualnetworklinks"
+    },
+    {
+      "id": "/subscriptions/<subscription-id>/resourceGroups/rg-1/providers/Microsoft.Network/privateDnsZones/zone-2/virtualNetworkLinks/link-3",
+      "location": "global",
+      "name": "link-3",
+      "properties": {
+        "provisioningState": "Succeeded",
+        "registrationEnabled": false,
+        "resolutionPolicy": "Default",
+        "virtualNetwork": { "id": "/subscriptions/<subscription-id>/resourceGroups/rg-1/providers/Microsoft.Network/virtualNetworks/vnet-1" },
+        "virtualNetworkLinkState": "Completed"
+      },
+      "resourceGroup": "rg-1",
+      "tags": {},
+      "type": "microsoft.network/privatednszones/virtualnetworklinks"
+    }
+  ]
+}

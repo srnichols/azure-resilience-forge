@@ -1,0 +1,28 @@
+{
+  "source": "documentation",
+  "summary": "The answer of the policyresources query for the source group (the full profile): two policy states that are NonCompliant, of two policy definitions under one assignment. The query keeps the states of the group whose complianceState is NonCompliant, as the drift specification writes it. The members are the documented ones (properties.policyAssignmentName, policyDefinitionName, complianceState and resourceGroup; the names are placeholders). unverified: the shape of the row.",
+  "rows": [
+    {
+      "id": "/subscriptions/<subscription-id>/resourceGroups/rg-1/providers/Microsoft.PolicyInsights/policyStates/res-1",
+      "name": "res-1",
+      "properties": {
+        "complianceState": "NonCompliant",
+        "policyAssignmentName": "res-2",
+        "policyDefinitionName": "res-3",
+        "resourceGroup": "rg-1"
+      },
+      "type": "microsoft.policyinsights/policystates"
+    },
+    {
+      "id": "/subscriptions/<subscription-id>/resourceGroups/rg-1/providers/Microsoft.PolicyInsights/policyStates/res-4",
+      "name": "res-4",
+      "properties": {
+        "complianceState": "NonCompliant",
+        "policyAssignmentName": "res-2",
+        "policyDefinitionName": "res-5",
+        "resourceGroup": "rg-1"
+      },
+      "type": "microsoft.policyinsights/policystates"
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "source": "documentation",
+  "summary": "The answer of the policyresources query for the twin group (the full profile): one NonCompliant state of the assignment that the source has and of the first of its two definitions, and one NonCompliant state of an assignment that only the twin has (a guardrail of the twin). The second definition of the source has no state in the twin. unverified: the shape of the row.",
+  "rows": [
+    {
+      "id": "/subscriptions/<subscription-id>/resourceGroups/rg-2/providers/Microsoft.PolicyInsights/policyStates/res-6",
+      "name": "res-6",
+      "properties": {
+        "complianceState": "NonCompliant",
+        "policyAssignmentName": "res-2",
+        "policyDefinitionName": "res-3",
+        "resourceGroup": "rg-2"
+      },
+      "type": "microsoft.policyinsights/policystates"
+    },
+    {
+      "id": "/subscriptions/<subscription-id>/resourceGroups/rg-2/providers/Microsoft.PolicyInsights/policyStates/res-7",
+      "name": "res-7",
+      "properties": {
+        "complianceState": "NonCompliant",
+        "policyAssignmentName": "res-8",
+        "policyDefinitionName": "res-9",
+        "resourceGroup": "rg-2"
+      },
+      "type": "microsoft.policyinsights/policystates"
+    }
+  ]
+}

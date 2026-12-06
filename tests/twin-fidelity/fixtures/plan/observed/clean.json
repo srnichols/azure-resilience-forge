@@ -1,0 +1,72 @@
+{
+  "source": "documentation",
+  "summary": "The answers that Get-ObservedTwin reads for a deployed twin that holds one network, one route table and one network interface, in the shape that the Resource Manager documents for each list (a value member, no next link). The group, its generic resource list and the four typed lists. Hand-written from the documentation: no twin has been deployed yet, and no real read has been compared with these shapes.",
+  "group": {
+    "id": "/subscriptions/<subscription-id>/resourceGroups/rg-twin-1",
+    "name": "rg-twin-1",
+    "location": "westus",
+    "tags": {}
+  },
+  "resources": {
+    "value": [
+      { "id": "/subscriptions/<subscription-id>/resourceGroups/rg-twin-1/providers/Microsoft.Network/virtualNetworks/vnet-1", "name": "vnet-1", "type": "Microsoft.Network/virtualNetworks" },
+      { "id": "/subscriptions/<subscription-id>/resourceGroups/rg-twin-1/providers/Microsoft.Network/routeTables/rt-1", "name": "rt-1", "type": "Microsoft.Network/routeTables" },
+      { "id": "/subscriptions/<subscription-id>/resourceGroups/rg-twin-1/providers/Microsoft.Network/networkInterfaces/nic-1", "name": "nic-1", "type": "Microsoft.Network/networkInterfaces" },
+      { "id": "/subscriptions/<subscription-id>/resourceGroups/rg-twin-1/providers/Microsoft.Compute/virtualMachines/vm-1", "name": "vm-1", "type": "Microsoft.Compute/virtualMachines" },
+      { "id": "/subscriptions/<subscription-id>/resourceGroups/rg-twin-1/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-1", "name": "id-1", "type": "Microsoft.ManagedIdentity/userAssignedIdentities" }
+    ]
+  },
+  "virtualNetworks": {
+    "value": [
+      {
+        "id": "/subscriptions/<subscription-id>/resourceGroups/rg-twin-1/providers/Microsoft.Network/virtualNetworks/vnet-1",
+        "name": "vnet-1",
+        "type": "Microsoft.Network/virtualNetworks",
+        "location": "westus",
+        "properties": {
+          "addressSpace": { "addressPrefixes": ["192.0.2.0/25", "192.0.2.128/25"] },
+          "subnets": [
+            { "name": "subnet-1", "properties": { "addressPrefix": "192.0.2.0/26", "defaultOutboundAccess": false } },
+            { "name": "subnet-2", "properties": { "addressPrefix": "192.0.2.64/26", "defaultOutboundAccess": false } }
+          ],
+          "virtualNetworkPeerings": []
+        }
+      }
+    ]
+  },
+  "networkInterfaces": {
+    "value": [
+      {
+        "id": "/subscriptions/<subscription-id>/resourceGroups/rg-twin-1/providers/Microsoft.Network/networkInterfaces/nic-1",
+        "name": "nic-1",
+        "type": "Microsoft.Network/networkInterfaces",
+        "location": "westus",
+        "properties": {
+          "ipConfigurations": [
+            { "name": "ipconfig1", "properties": { "privateIPAllocationMethod": "Dynamic", "subnet": { "id": "/subscriptions/<subscription-id>/resourceGroups/rg-twin-1/providers/Microsoft.Network/virtualNetworks/vnet-1/subnets/subnet-2" } } }
+          ]
+        }
+      }
+    ]
+  },
+  "routeTables": {
+    "value": [
+      {
+        "id": "/subscriptions/<subscription-id>/resourceGroups/rg-twin-1/providers/Microsoft.Network/routeTables/rt-1",
+        "name": "rt-1",
+        "type": "Microsoft.Network/routeTables",
+        "location": "westus",
+        "properties": {
+          "routes": [
+            { "name": "route-1", "properties": { "addressPrefix": "198.51.100.0/24", "nextHopType": "None" } },
+            { "name": "route-2", "properties": { "addressPrefix": "203.0.113.0/24", "nextHopType": "VnetLocal" } },
+            { "name": "route-3", "properties": { "addressPrefix": "198.51.100.0/25", "nextHopType": "VirtualAppliance", "nextHopIpAddress": "192.0.2.4" } }
+          ]
+        }
+      }
+    ]
+  },
+  "privateEndpoints": {
+    "value": []
+  }
+}

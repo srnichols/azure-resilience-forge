@@ -1,0 +1,27 @@
+{
+  "source": "documentation",
+  "summary": "One route table with seven routes, one for each next-hop case of rule (c) of the reip fixtures: Internet, VirtualNetworkGateway, VirtualApplianceEcmp, a service-endpoint next hop, an appliance with an empty address, an appliance inside the twin address space and one outside it. The shape is the documented one of the reip fixtures (properties.routes[].properties).",
+  "rows": [
+    {
+      "id": "/subscriptions/<subscription-id>/resourceGroups/rg-1/providers/Microsoft.Network/routeTables/rt-1",
+      "location": "westus",
+      "name": "rt-1",
+      "properties": {
+        "disableBgpRoutePropagation": false,
+        "provisioningState": "Succeeded",
+        "routes": [
+          { "name": "route-1", "properties": { "addressPrefix": "192.0.2.0/24", "nextHopType": "Internet" } },
+          { "name": "route-2", "properties": { "addressPrefix": "198.51.100.0/24", "nextHopType": "VirtualNetworkGateway" } },
+          { "name": "route-3", "properties": { "addressPrefix": "203.0.113.0/24", "nextHopType": "VirtualApplianceEcmp" } },
+          { "name": "route-4", "properties": { "addressPrefix": "192.0.2.0/25", "nextHopType": "VirtualNetworkServiceEndpoint" } },
+          { "name": "route-5", "properties": { "addressPrefix": "198.51.100.0/25", "nextHopType": "VirtualAppliance", "nextHopIpAddress": "" } },
+          { "name": "route-6", "properties": { "addressPrefix": "203.0.113.0/25", "nextHopType": "VirtualAppliance", "nextHopIpAddress": "192.0.2.4" } },
+          { "name": "route-7", "properties": { "addressPrefix": "192.0.2.128/26", "nextHopType": "VirtualAppliance", "nextHopIpAddress": "198.51.100.4" } }
+        ]
+      },
+      "resourceGroup": "rg-1",
+      "tags": {},
+      "type": "microsoft.network/routetables"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "description": "The names of the built-in Azure roles that the stage-module descriptors of the twin-fidelity group may name in identityRoles. Written by hand from the list of Azure built-in roles; it holds no recorded answer.",
+  "roles": [
+    { "name": "Azure Deployment Stack Owner" },
+    { "name": "Azure Deployment Stack Contributor" },
+    { "name": "Contributor" },
+    { "name": "Reader" },
+    { "name": "Resource Policy Contributor" }
+  ]
+}

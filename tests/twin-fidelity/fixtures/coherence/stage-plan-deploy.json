@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "stage": "deploy",
+  "plans": {
+    "validation-twin": {
+      "schemaVersion": "1.0",
+      "cellType": "validation-twin",
+      "stages": ["deploy"],
+      "rows": [
+        {"estimatedCost":{"estimate":"none","model":"none","unit":"query"},"id":"topology-reader","maturity":"ga","mode":"advisory","native":true,"prerequisites":[],"required":false,"skipReason":"disabled","stage":"deploy","tier":"P2","willRun":false},
+        {"estimatedCost":{"estimate":"none","model":"none","unit":"run"},"id":"twin-builder","maturity":"ga","mode":"advisory","native":true,"prerequisites":[],"required":false,"skipReason":"disabled","stage":"deploy","tier":"P2","willRun":false},
+        {"estimatedCost":{"estimate":"none","model":"none","unit":"run"},"id":"isolated-reip","maturity":"ga","mode":"advisory","native":true,"prerequisites":[],"required":false,"skipReason":"disabled","stage":"deploy","tier":"P2","willRun":false},
+        {"estimatedCost":{"estimate":"metered after run","model":"episodic","unit":"run"},"id":"twin-stack","maturity":"ga","mode":"advisory","native":true,"prerequisites":[],"required":false,"skipReason":"disabled","stage":"deploy","tier":"P2","willRun":false},
+        {"estimatedCost":{"estimate":"none","model":"none","unit":"run"},"id":"twin-guardrails","maturity":"ga","mode":"advisory","native":true,"prerequisites":[],"required":false,"skipReason":"disabled","stage":"deploy","tier":"P2","willRun":false},
+        {"estimatedCost":{"estimate":"none","model":"none","unit":"query"},"id":"drift-engine","maturity":"ga","mode":"advisory","native":true,"prerequisites":[],"required":false,"skipReason":"disabled","stage":"deploy","tier":"P2","willRun":false},
+        {"estimatedCost":{"estimate":"none","model":"none","unit":"run"},"id":"confidential-twin","maturity":"preview","mode":"advisory","native":true,"prerequisites":[],"required":false,"skipReason":"disabled","stage":"deploy","tier":"P2","willRun":false},
+        {"estimatedCost":{"estimate":"none","model":"none","unit":"run"},"id":"template-derive","maturity":"ga","mode":"advisory","native":true,"prerequisites":[],"required":false,"skipReason":"disabled","stage":"deploy","tier":"P2","willRun":false},
+        {"estimatedCost":{"estimate":"none","model":"none","unit":"run"},"id":"avm-blocks","maturity":"preview","mode":"advisory","native":true,"prerequisites":[],"required":false,"skipReason":"disabled","stage":"deploy","tier":"P2","willRun":false}
+      ]
+    },
+    "recovery-twin-ephemeral": {
+      "schemaVersion": "1.0",
+      "cellType": "recovery-twin-ephemeral",
+      "stages": ["deploy"],
+      "rows": [
+        {"estimatedCost":{"estimate":"none","model":"none","unit":"query"},"id":"topology-reader","maturity":"ga","mode":"advisory","native":true,"prerequisites":[],"required":false,"skipReason":"disabled","stage":"deploy","tier":"P2","willRun":false},
+        {"estimatedCost":{"estimate":"none","model":"none","unit":"run"},"id":"twin-builder","maturity":"ga","mode":"advisory","native":true,"prerequisites":[],"required":false,"skipReason":"disabled","stage":"deploy","tier":"P2","willRun":false},
+        {"estimatedCost":{"estimate":"none","model":"none","unit":"run"},"id":"isolated-reip","maturity":"ga","mode":"advisory","native":true,"prerequisites":[],"required":false,"skipReason":"disabled","stage":"deploy","tier":"P2","willRun":false},
+        {"estimatedCost":{"estimate":"metered after run","model":"episodic","unit":"run"},"id":"twin-stack","maturity":"ga","mode":"advisory","native":true,"prerequisites":[],"required":false,"skipReason":"disabled","stage":"deploy","tier":"P2","willRun":false},
+        {"estimatedCost":{"estimate":"none","model":"none","unit":"run"},"id":"twin-guardrails","maturity":"ga","mode":"advisory","native":true,"prerequisites":[],"required":false,"skipReason":"disabled","stage":"deploy","tier":"P2","willRun":false},
+        {"estimatedCost":{"estimate":"none","model":"none","unit":"query"},"id":"drift-engine","maturity":"ga","mode":"advisory","native":true,"prerequisites":[],"required":false,"skipReason":"disabled","stage":"deploy","tier":"P2","willRun":false},
+        {"estimatedCost":{"estimate":"none","model":"none","unit":"run"},"id":"confidential-twin","maturity":"preview","mode":"advisory","native":true,"prerequisites":[],"required":false,"skipReason":"disabled","stage":"deploy","tier":"P2","willRun":false},
+        {"estimatedCost":{"estimate":"none","model":"none","unit":"run"},"id":"template-derive","maturity":"ga","mode":"advisory","native":true,"prerequisites":[],"required":false,"skipReason":"disabled","stage":"deploy","tier":"P2","willRun":false},
+        {"estimatedCost":{"estimate":"none","model":"none","unit":"run"},"id":"avm-blocks","maturity":"preview","mode":"advisory","native":true,"prerequisites":[],"required":false,"skipReason":"disabled","stage":"deploy","tier":"P2","willRun":false}
+      ]
+    },
+    "recovery-twin-persistent": {
+      "schemaVersion": "1.0",
+      "cellType": "recovery-twin-persistent",
+      "stages": ["deploy"],
+      "rows": [
+        {"estimatedCost":{"estimate":"none","model":"none","unit":"query"},"id":"topology-reader","maturity":"ga","mode":"advisory","native":true,"prerequisites":[],"required":false,"skipReason":"disabled","stage":"deploy","tier":"P2","willRun":false},
+        {"estimatedCost":{"estimate":"none","model":"none","unit":"run"},"id":"twin-builder","maturity":"ga","mode":"advisory","native":true,"prerequisites":[],"required":false,"skipReason":"disabled","stage":"deploy","tier":"P2","willRun":false},
+        {"estimatedCost":{"estimate":"none","model":"none","unit":"run"},"id":"isolated-reip","maturity":"ga","mode":"advisory","native":true,"prerequisites":[],"required":false,"skipReason":"disabled","stage":"deploy","tier":"P2","willRun":false},
+        {"estimatedCost":{"estimate":"metered after run","model":"episodic","unit":"run"},"id":"twin-stack","maturity":"ga","mode":"advisory","native":true,"prerequisites":[],"required":false,"skipReason":"disabled","stage":"deploy","tier":"P2","willRun":false},
+        {"estimatedCost":{"estimate":"none","model":"none","unit":"run"},"id":"twin-guardrails","maturity":"ga","mode":"advisory","native":true,"prerequisites":[],"required":false,"skipReason":"disabled","stage":"deploy","tier":"P2","willRun":false},
+        {"estimatedCost":{"estimate":"none","model":"none","unit":"query"},"id":"drift-engine","maturity":"ga","mode":"advisory","native":true,"prerequisites":[],"required":false,"skipReason":"disabled","stage":"deploy","tier":"P2","willRun":false},
+        {"estimatedCost":{"estimate":"none","model":"none","unit":"run"},"id":"confidential-twin","maturity":"preview","mode":"advisory","native":true,"prerequisites":[],"required":false,"skipReason":"disabled","stage":"deploy","tier":"P2","willRun":false},
+        {"estimatedCost":{"estimate":"none","model":"none","unit":"run"},"id":"template-derive","maturity":"ga","mode":"advisory","native":true,"prerequisites":[],"required":false,"skipReason":"disabled","stage":"deploy","tier":"P2","willRun":false},
+        {"estimatedCost":{"estimate":"none","model":"none","unit":"run"},"id":"avm-blocks","maturity":"preview","mode":"advisory","native":true,"prerequisites":[],"required":false,"skipReason":"disabled","stage":"deploy","tier":"P2","willRun":false}
+      ]
+    },
+    "forensic": {
+      "schemaVersion": "1.0",
+      "cellType": "forensic",
+      "stages": ["deploy"],
+      "rows": [
+        {"estimatedCost":{"estimate":"none","model":"none","unit":"query"},"id":"topology-reader","maturity":"ga","mode":"advisory","native":true,"prerequisites":[],"required":false,"skipReason":"disabled","stage":"deploy","tier":"P2","willRun":false},
+        {"estimatedCost":{"estimate":"none","model":"none","unit":"run"},"id":"twin-builder","maturity":"ga","mode":"advisory","native":true,"prerequisites":[],"required":false,"skipReason":"disabled","stage":"deploy","tier":"P2","willRun":false},
+        {"estimatedCost":{"estimate":"none","model":"none","unit":"run"},"id":"isolated-reip","maturity":"ga","mode":"advisory","native":true,"prerequisites":[],"required":false,"skipReason":"disabled","stage":"deploy","tier":"P2","willRun":false},
+        {"estimatedCost":{"estimate":"metered after run","model":"episodic","unit":"run"},"id":"twin-stack","maturity":"ga","mode":"advisory","native":true,"prerequisites":[],"required":false,"skipReason":"disabled","stage":"deploy","tier":"P2","willRun":false},
+        {"estimatedCost":{"estimate":"none","model":"none","unit":"run"},"id":"twin-guardrails","maturity":"ga","mode":"advisory","native":true,"prerequisites":[],"required":false,"skipReason":"disabled","stage":"deploy","tier":"P2","willRun":false},
+        {"estimatedCost":{"estimate":"none","model":"none","unit":"query"},"id":"drift-engine","maturity":"ga","mode":"advisory","native":true,"prerequisites":[],"required":false,"skipReason":"disabled","stage":"deploy","tier":"P2","willRun":false},
+        {"estimatedCost":{"estimate":"none","model":"none","unit":"run"},"id":"confidential-twin","maturity":"preview","mode":"advisory","native":true,"prerequisites":[],"required":false,"skipReason":"disabled","stage":"deploy","tier":"P2","willRun":false},
+        {"estimatedCost":{"estimate":"none","model":"none","unit":"run"},"id":"template-derive","maturity":"ga","mode":"advisory","native":true,"prerequisites":[],"required":false,"skipReason":"disabled","stage":"deploy","tier":"P2","willRun":false},
+        {"estimatedCost":{"estimate":"none","model":"none","unit":"run"},"id":"avm-blocks","maturity":"preview","mode":"advisory","native":true,"prerequisites":[],"required":false,"skipReason":"disabled","stage":"deploy","tier":"P2","willRun":false}
+      ]
+    },
+    "analytics": {
+      "schemaVersion": "1.0",
+      "cellType": "analytics",
+      "stages": ["deploy"],
+      "rows": [
+        {"estimatedCost":{"estimate":"none","model":"none","unit":"query"},"id":"topology-reader","maturity":"ga","mode":"advisory","native":true,"prerequisites":[],"required":false,"skipReason":"disabled","stage":"deploy","tier":"P2","willRun":false},
+        {"estimatedCost":{"estimate":"none","model":"none","unit":"run"},"id":"twin-builder","maturity":"ga","mode":"advisory","native":true,"prerequisites":[],"required":false,"skipReason":"disabled","stage":"deploy","tier":"P2","willRun":false},
+        {"estimatedCost":{"estimate":"none","model":"none","unit":"run"},"id":"isolated-reip","maturity":"ga","mode":"advisory","native":true,"prerequisites":[],"required":false,"skipReason":"disabled","stage":"deploy","tier":"P2","willRun":false},
+        {"estimatedCost":{"estimate":"metered after run","model":"episodic","unit":"run"},"id":"twin-stack","maturity":"ga","mode":"advisory","native":true,"prerequisites":[],"required":false,"skipReason":"disabled","stage":"deploy","tier":"P2","willRun":false},
+        {"estimatedCost":{"estimate":"none","model":"none","unit":"run"},"id":"twin-guardrails","maturity":"ga","mode":"advisory","native":true,"prerequisites":[],"required":false,"skipReason":"disabled","stage":"deploy","tier":"P2","willRun":false},
+        {"estimatedCost":{"estimate":"none","model":"none","unit":"query"},"id":"drift-engine","maturity":"ga","mode":"advisory","native":true,"prerequisites":[],"required":false,"skipReason":"disabled","stage":"deploy","tier":"P2","willRun":false},
+        {"estimatedCost":{"estimate":"none","model":"none","unit":"run"},"id":"confidential-twin","maturity":"preview","mode":"advisory","native":true,"prerequisites":[],"required":false,"skipReason":"disabled","stage":"deploy","tier":"P2","willRun":false},
+        {"estimatedCost":{"estimate":"none","model":"none","unit":"run"},"id":"template-derive","maturity":"ga","mode":"advisory","native":true,"prerequisites":[],"required":false,"skipReason":"disabled","stage":"deploy","tier":"P2","willRun":false},
+        {"estimatedCost":{"estimate":"none","model":"none","unit":"run"},"id":"avm-blocks","maturity":"preview","mode":"advisory","native":true,"prerequisites":[],"required":false,"skipReason":"disabled","stage":"deploy","tier":"P2","willRun":false}
+      ]
+    }
+  }
+}

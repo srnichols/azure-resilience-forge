@@ -1,0 +1,16 @@
+{
+  "source": "documentation",
+  "value": [
+    {
+      "id": "/subscriptions/<subscription-id>/resourceGroups/rg-forge-dt-16c-run-1/providers/Microsoft.Compute/disks/disk-1",
+      "name": "disk-1",
+      "type": "Microsoft.Compute/disks",
+      "tags": { "drillId": "run-1", "forge-drill-id": "run-1" }
+    },
+    {
+      "id": "/subscriptions/<subscription-id>/resourceGroups/rg-forge-dt-16c-run-1/providers/Microsoft.Network/networkInterfaces/nic-1",
+      "name": "nic-1",
+      "type": "Microsoft.Network/networkInterfaces"
+    }
+  ]
+}

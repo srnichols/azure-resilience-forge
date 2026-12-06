@@ -1,0 +1,148 @@
+{
+  "schemaVersion": 1,
+  "runId": "drift-001",
+  "profile": "isolated-twin",
+  "thresholds": {
+    "warnPercent": 20.0,
+    "criticalPercent": 50.0,
+    "basis": "ratio"
+  },
+  "state": "skipped",
+  "score": null,
+  "severity": "unknown",
+  "categories": [
+    {
+      "id": "networking",
+      "state": "unknown",
+      "reason": "twin-absent",
+      "controls": {
+        "total": 0,
+        "changed": 0
+      },
+      "weight": 20,
+      "changes": []
+    },
+    {
+      "id": "sku-size",
+      "state": "unknown",
+      "reason": "twin-absent",
+      "controls": {
+        "total": 0,
+        "changed": 0
+      },
+      "weight": 15,
+      "changes": []
+    },
+    {
+      "id": "encryption",
+      "state": "unknown",
+      "reason": "twin-absent",
+      "controls": {
+        "total": 0,
+        "changed": 0
+      },
+      "weight": 20,
+      "changes": []
+    },
+    {
+      "id": "tags",
+      "state": "unknown",
+      "reason": "twin-absent",
+      "controls": {
+        "total": 0,
+        "changed": 0
+      },
+      "weight": 10,
+      "changes": []
+    },
+    {
+      "id": "rbac",
+      "state": "not-applicable",
+      "reason": "by-design",
+      "controls": {
+        "total": 0,
+        "changed": 0
+      },
+      "weight": 25,
+      "changes": []
+    },
+    {
+      "id": "policies",
+      "state": "not-applicable",
+      "reason": "by-design",
+      "controls": {
+        "total": 0,
+        "changed": 0
+      },
+      "weight": 10,
+      "changes": []
+    }
+  ],
+  "allowances": [
+    {
+      "kind": "subnet",
+      "ref": "GatewaySubnet",
+      "reason": "platform-subnet"
+    },
+    {
+      "kind": "peering",
+      "ref": "vnet-1",
+      "reason": "peering"
+    },
+    {
+      "kind": "privateEndpoint",
+      "ref": "pe-1",
+      "reason": "external-target"
+    },
+    {
+      "kind": "dnsZoneLink",
+      "ref": "zone-2",
+      "reason": "external-network"
+    },
+    {
+      "kind": "securityRule",
+      "ref": "rule-4",
+      "reason": "asg-reference"
+    },
+    {
+      "kind": "route",
+      "ref": "route-1",
+      "reason": "next-hop-not-allowed"
+    },
+    {
+      "kind": "dnsServers",
+      "ref": "vnet-1",
+      "reason": "external-dns"
+    },
+    {
+      "kind": "securityType",
+      "ref": "vm-91",
+      "reason": "gen1-image"
+    },
+    {
+      "kind": "identity",
+      "ref": "id-91",
+      "reason": "twin-only"
+    },
+    {
+      "kind": "virtualMachine",
+      "ref": "vm-91",
+      "reason": "compute-shell"
+    },
+    {
+      "kind": "networkInterface",
+      "ref": "nic-91",
+      "reason": "compute-shell"
+    },
+    {
+      "kind": "disk",
+      "ref": "disk-91",
+      "reason": "compute-shell"
+    }
+  ],
+  "sides": {
+    "source": "read",
+    "twin": "absent"
+  },
+  "readAt": "2026-11-11T10:00:00Z"
+}

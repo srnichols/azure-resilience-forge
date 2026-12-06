@@ -1,0 +1,28 @@
+{
+  "source": "documentation",
+  "id": "/subscriptions/<subscription-id>/providers/Microsoft.Resources/deploymentStacks/stack-forge-twin-run-1",
+  "name": "stack-forge-twin-run-1",
+  "type": "Microsoft.Resources/deploymentStacks",
+  "location": "westus",
+  "tags": {
+    "drillId": "run-1",
+    "forge-drill-id": "run-1",
+    "forge-ttl-minutes": "150",
+    "forge-expires-utc": "2026-11-10T12:00:00Z"
+  },
+  "properties": {
+    "provisioningState": "deploying",
+    "actionOnUnmanage": {
+      "resources": "delete",
+      "resourceGroups": "delete",
+      "managementGroups": "delete"
+    },
+    "denySettings": {
+      "mode": "none",
+      "excludedPrincipals": [],
+      "excludedActions": [],
+      "applyToChildScopes": false
+    },
+    "resources": []
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "source": "documentation",
+  "id": "/subscriptions/<subscription-id>/providers/Microsoft.Resources/deploymentStacks/stack-forge-twin-run-1",
+  "name": "stack-forge-twin-run-1",
+  "type": "Microsoft.Resources/deploymentStacks",
+  "location": "westus",
+  "tags": {
+    "drillId": "run-1",
+    "forge-drill-id": "run-1",
+    "forge-ttl-minutes": "150",
+    "forge-expires-utc": "2026-11-10T12:00:00Z"
+  },
+  "properties": {
+    "provisioningState": "succeeded",
+    "actionOnUnmanage": {
+      "resources": "delete",
+      "resourceGroups": "delete",
+      "managementGroups": "delete"
+    },
+    "denySettings": {
+      "mode": "none",
+      "excludedPrincipals": [],
+      "excludedActions": [],
+      "applyToChildScopes": false
+    },
+    "resources": [
+      {
+        "id": "/subscriptions/<subscription-id>/resourceGroups/rg-forge-dt-16c-run-1",
+        "type": "Microsoft.Resources/resourceGroups",
+        "status": "managed",
+        "denyStatus": "none",
+        "apiVersion": "2021-04-01"
+      },
+      {
+        "id": "/subscriptions/<subscription-id>/resourceGroups/rg-forge-dt-16c-run-1/providers/Microsoft.Network/virtualNetworks/vnet-1",
+        "type": "Microsoft.Network/virtualNetworks",
+        "status": "managed",
+        "denyStatus": "none",
+        "apiVersion": "2025-09-01"
+      },
+      {
+        "id": "/subscriptions/<subscription-id>/resourceGroups/rg-forge-dt-16c-run-1/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-1",
+        "type": "Microsoft.ManagedIdentity/userAssignedIdentities",
+        "status": "managed",
+        "denyStatus": "none",
+        "apiVersion": "2023-01-31"
+      }
+    ],
+    "outputs": {
+      "groupName": { "type": "String", "value": "rg-forge-dt-16c-run-1" },
+      "vnetId": { "type": "String", "value": "/subscriptions/<subscription-id>/resourceGroups/rg-forge-dt-16c-run-1/providers/Microsoft.Network/virtualNetworks/vnet-1" }
+    }
+  }
+}

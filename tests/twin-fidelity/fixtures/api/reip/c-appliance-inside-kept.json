@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "rule": "c",
+  "case": "appliance-inside-kept",
+  "source": "documentation",
+  "summary": "A route whose next hop is a VirtualAppliance with an address inside the twin address space is the one appliance route that is kept, address included.",
+  "input": {
+    "networks": [
+      {
+        "name": "vnet-1",
+        "type": "microsoft.network/virtualnetworks",
+        "location": "westus",
+        "properties": {
+          "addressSpace": { "addressPrefixes": ["198.51.100.0/24"] },
+          "subnets": [
+            {
+              "name": "subnet-1",
+              "properties": {
+                "addressPrefix": "198.51.100.0/26",
+                "routeTable": { "id": "/subscriptions/<subscription-id>/resourceGroups/rg-1/providers/Microsoft.Network/routeTables/rt-1" }
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "routeTables": [
+      {
+        "name": "rt-1",
+        "type": "microsoft.network/routetables",
+        "location": "westus",
+        "properties": {
+          "routes": [
+            { "name": "route-1", "properties": { "addressPrefix": "203.0.113.0/24", "nextHopType": "VirtualAppliance", "nextHopIpAddress": "198.51.100.4" } }
+          ]
+        }
+      }
+    ],
+    "networkInterfaces": []
+  },
+  "expected": {
+    "addressSpaces": [
+      { "vnet": "vnet-1", "prefixes": ["198.51.100.0/24"] }
+    ],
+    "subnets": [
+      { "vnet": "vnet-1", "name": "subnet-1", "addressPrefix": "198.51.100.0/26", "defaultOutboundAccess": false }
+    ],
+    "routes": [
+      { "routeTable": "rt-1", "name": "route-1", "addressPrefix": "203.0.113.0/24", "nextHopType": "VirtualAppliance", "nextHopIpAddress": "198.51.100.4" }
+    ],
+    "omitted": [],
+    "substituted": [],
+    "rejected": null,
+    "forbiddenValues": []
+  }
+}

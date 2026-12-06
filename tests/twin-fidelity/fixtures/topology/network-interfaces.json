@@ -1,0 +1,65 @@
+{
+  "source": "documentation",
+  "summary": "Two network interfaces: one in the delegated subnet and one in the plain subnet, which links a public address. The recorded row, which this repository does not carry, shows no public address link: properties.ipConfigurations[].properties.publicIPAddress.id is the documented path. The private addresses must never reach the topology.",
+  "rows": [
+    {
+      "id": "/subscriptions/<subscription-id>/resourceGroups/rg-1/providers/Microsoft.Network/networkInterfaces/nic-1",
+      "location": "westus",
+      "name": "nic-1",
+      "properties": {
+        "enableIPForwarding": false,
+        "ipConfigurations": [
+          {
+            "id": "/subscriptions/<subscription-id>/resourceGroups/rg-1/providers/Microsoft.Network/networkInterfaces/nic-1/ipConfigurations/ipconfig-1",
+            "name": "ipconfig-1",
+            "properties": {
+              "primary": true,
+              "privateIPAddress": "192.0.2.70",
+              "privateIPAddressVersion": "IPv4",
+              "privateIPAllocationMethod": "Dynamic",
+              "provisioningState": "Succeeded",
+              "subnet": { "id": "/subscriptions/<subscription-id>/resourceGroups/rg-1/providers/Microsoft.Network/virtualNetworks/vnet-1/subnets/subnet-1" }
+            },
+            "type": "Microsoft.Network/networkInterfaces/ipConfigurations"
+          }
+        ],
+        "macAddress": "<mac-address>",
+        "provisioningState": "Succeeded",
+        "virtualMachine": { "id": "/subscriptions/<subscription-id>/resourceGroups/rg-1/providers/Microsoft.Compute/virtualMachines/vm-1" }
+      },
+      "resourceGroup": "rg-1",
+      "tags": {},
+      "type": "microsoft.network/networkinterfaces"
+    },
+    {
+      "id": "/subscriptions/<subscription-id>/resourceGroups/rg-1/providers/Microsoft.Network/networkInterfaces/nic-2",
+      "location": "westus",
+      "name": "nic-2",
+      "properties": {
+        "enableIPForwarding": false,
+        "ipConfigurations": [
+          {
+            "id": "/subscriptions/<subscription-id>/resourceGroups/rg-1/providers/Microsoft.Network/networkInterfaces/nic-2/ipConfigurations/ipconfig-1",
+            "name": "ipconfig-1",
+            "properties": {
+              "primary": true,
+              "privateIPAddress": "192.0.2.140",
+              "privateIPAddressVersion": "IPv4",
+              "privateIPAllocationMethod": "Dynamic",
+              "provisioningState": "Succeeded",
+              "publicIPAddress": { "id": "/subscriptions/<subscription-id>/resourceGroups/rg-1/providers/Microsoft.Network/publicIPAddresses/res-1" },
+              "subnet": { "id": "/subscriptions/<subscription-id>/resourceGroups/rg-1/providers/Microsoft.Network/virtualNetworks/vnet-1/subnets/subnet-2" }
+            },
+            "type": "Microsoft.Network/networkInterfaces/ipConfigurations"
+          }
+        ],
+        "macAddress": "<mac-address>",
+        "provisioningState": "Succeeded",
+        "virtualMachine": { "id": "/subscriptions/<subscription-id>/resourceGroups/rg-1/providers/Microsoft.Compute/virtualMachines/vm-2" }
+      },
+      "resourceGroup": "rg-1",
+      "tags": {},
+      "type": "microsoft.network/networkinterfaces"
+    }
+  ]
+}

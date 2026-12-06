@@ -1,0 +1,19 @@
+{
+  "source": "documentation",
+  "summary": "A second route table with one route whose next-hop type is outside the documented vocabulary. The reader keeps it exactly as read, so that it reaches the twin builder, which rejects it.",
+  "rows": [
+    {
+      "id": "/subscriptions/<subscription-id>/resourceGroups/rg-1/providers/Microsoft.Network/routeTables/rt-2",
+      "location": "westus",
+      "name": "rt-2",
+      "properties": {
+        "routes": [
+          { "name": "route-1", "properties": { "addressPrefix": "192.0.2.0/24", "nextHopType": "FutureNextHop" } }
+        ]
+      },
+      "resourceGroup": "rg-1",
+      "tags": {},
+      "type": "microsoft.network/routetables"
+    }
+  ]
+}
