@@ -1,0 +1,38 @@
+{
+  "source": "documentation",
+  "value": [
+    {
+      "id": "/subscriptions/<subscription-id>/providers/Microsoft.Authorization/policyAssignments/forge-twin-no-public-ip",
+      "name": "forge-twin-no-public-ip",
+      "type": "Microsoft.Authorization/policyAssignments",
+      "properties": {
+        "displayName": "A subscription assignment with the name of a twin guardrail",
+        "enforcementMode": "Default",
+        "policyDefinitionId": "/providers/Microsoft.Authorization/policyDefinitions/<definition-id>",
+        "scope": "/subscriptions/<subscription-id>"
+      }
+    },
+    {
+      "id": "/providers/Microsoft.Management/managementGroups/mg-1/providers/Microsoft.Authorization/policyAssignments/forge-twin-allowed-locations",
+      "name": "forge-twin-allowed-locations",
+      "type": "Microsoft.Authorization/policyAssignments",
+      "properties": {
+        "displayName": "A management group assignment with the name of a twin guardrail",
+        "enforcementMode": "Default",
+        "policyDefinitionId": "/providers/Microsoft.Authorization/policyDefinitions/<definition-id>",
+        "scope": "/providers/Microsoft.Management/managementGroups/mg-1"
+      }
+    },
+    {
+      "id": "/subscriptions/<subscription-id>/resourceGroups/rg-2/providers/Microsoft.Authorization/policyAssignments/forge-twin-blocked-types",
+      "name": "forge-twin-blocked-types",
+      "type": "Microsoft.Authorization/policyAssignments",
+      "properties": {
+        "displayName": "An assignment of another group with the name of a twin guardrail",
+        "enforcementMode": "Default",
+        "policyDefinitionId": "/providers/Microsoft.Authorization/policyDefinitions/<definition-id>",
+        "scope": "/subscriptions/<subscription-id>/resourceGroups/rg-2"
+      }
+    }
+  ]
+}

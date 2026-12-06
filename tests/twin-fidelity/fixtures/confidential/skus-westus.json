@@ -1,0 +1,146 @@
+{
+  "source": "documentation",
+  "value": [
+    {
+      "capabilities": [
+        { "name": "vCPUs", "value": "4" },
+        { "name": "HyperVGenerations", "value": "V1,V2" }
+      ],
+      "family": "standardDSv5Family",
+      "locations": ["westus"],
+      "name": "Standard_D4s_v5",
+      "resourceType": "virtualMachines",
+      "restrictions": [],
+      "size": "D4s_v5",
+      "tier": "Standard"
+    },
+    {
+      "capabilities": [
+        { "name": "vCPUs", "value": "4" },
+        { "name": "ConfidentialComputingType", "value": "SNP" },
+        { "name": "HyperVGenerations", "value": "V2" }
+      ],
+      "family": "standardDCASv5Family",
+      "locations": ["westus"],
+      "name": "Standard_DC4as_v5",
+      "resourceType": "virtualMachines",
+      "restrictions": [],
+      "size": "DC4as_v5",
+      "tier": "Standard"
+    },
+    {
+      "capabilities": [
+        { "name": "vCPUs", "value": "8" },
+        { "name": "ConfidentialComputingType", "value": "SNP" },
+        { "name": "HyperVGenerations", "value": "V2" }
+      ],
+      "family": "standardDCasv6Family",
+      "locations": ["westus"],
+      "name": "Standard_DC8as_v6",
+      "resourceType": "virtualMachines",
+      "restrictions": [],
+      "size": "DC8as_v6",
+      "tier": "Standard"
+    },
+    {
+      "capabilities": [
+        { "name": "vCPUs", "value": "2" },
+        { "name": "ConfidentialComputingType", "value": "TDX" },
+        { "name": "HyperVGenerations", "value": "V2" }
+      ],
+      "family": "standardDCesv6Family",
+      "locations": ["westus"],
+      "name": "Standard_DC2es_v6",
+      "resourceType": "virtualMachines",
+      "restrictions": [],
+      "size": "DC2es_v6",
+      "tier": "Standard"
+    },
+    {
+      "capabilities": [
+        { "name": "vCPUs", "value": "2" },
+        { "name": "ConfidentialComputingType", "value": "SNP" },
+        { "name": "HyperVGenerations", "value": "V2" }
+      ],
+      "family": "standardDCasv6Family",
+      "locations": ["westus"],
+      "name": "Standard_DC2as_v6",
+      "resourceType": "virtualMachines",
+      "restrictions": [],
+      "size": "DC2as_v6",
+      "tier": "Standard"
+    },
+    {
+      "capabilities": [
+        { "name": "vCPUs", "value": "2" },
+        { "name": "ConfidentialComputingType", "value": "SNP" },
+        { "name": "HyperVGenerations", "value": "V2" }
+      ],
+      "family": "standardDCadsv6Family",
+      "locations": ["westus"],
+      "name": "Standard_DC2ads_v6",
+      "resourceType": "virtualMachines",
+      "restrictions": [],
+      "size": "DC2ads_v6",
+      "tier": "Standard"
+    },
+    {
+      "capabilities": [
+        { "name": "vCPUs", "value": "2" },
+        { "name": "ConfidentialComputingType", "value": "TDX" },
+        { "name": "HyperVGenerations", "value": "V2" }
+      ],
+      "family": "standardDCedsv6Family",
+      "locations": ["westus"],
+      "name": "Standard_DC2eds_v6",
+      "resourceType": "virtualMachines",
+      "restrictions": [
+        { "type": "Location", "values": ["westus"], "reasonCode": "NotAvailableForSubscription" }
+      ],
+      "size": "DC2eds_v6",
+      "tier": "Standard"
+    },
+    {
+      "capabilities": [
+        { "name": "vCPUs", "value": "2" },
+        { "name": "ConfidentialComputingType", "value": "SNP" },
+        { "name": "HyperVGenerations", "value": "V2" }
+      ],
+      "family": "standardECasv6Family",
+      "locations": ["westus"],
+      "name": "Standard_EC2as_v6",
+      "resourceType": "virtualMachines",
+      "restrictions": [
+        { "type": "Zone", "values": ["westus"], "reasonCode": "NotAvailableForSubscription" }
+      ],
+      "size": "EC2as_v6",
+      "tier": "Standard"
+    },
+    {
+      "capabilities": [
+        { "name": "ConfidentialComputingType", "value": "SNP" },
+        { "name": "HyperVGenerations", "value": "V2" }
+      ],
+      "family": "standardDCasv6Family",
+      "locations": ["westus"],
+      "name": "Standard_DC1as_v6",
+      "resourceType": "virtualMachines",
+      "restrictions": [],
+      "size": "DC1as_v6",
+      "tier": "Standard"
+    },
+    {
+      "capabilities": [
+        { "name": "vCPUs", "value": "1" },
+        { "name": "ConfidentialComputingType", "value": "SNP" }
+      ],
+      "family": "",
+      "locations": ["westus"],
+      "name": "Premium_LRS",
+      "resourceType": "disks",
+      "restrictions": [],
+      "size": "P1",
+      "tier": "Premium"
+    }
+  ]
+}
