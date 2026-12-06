@@ -62,7 +62,7 @@ The score is a number from 0 to 100 that summarizes how well a drill went. The P
 | Dimension | Weight | Inputs |
 | --- | ---: | --- |
 | Data health | 30% | Successful restores compared with attempted restores, and data integrity. |
-| Infrastructure health | 20% | Cell readiness and infrastructure checks that the stages report. Drift scoring is planned. |
+| Infrastructure health | 20% | Cell readiness and infrastructure checks that the stages report. Drift isn't an input of this formula yet: the drift engine, which is off by default, reports its own drift percentage and severity. |
 | Recovery health | 30% | Recovery and functional outcomes that the stages report. Measured RTO and RPO aren't an input to this formula; the opt-in engine below takes them. |
 | Security health | 20% | Identity and network test results, plus scan outcomes. |
 

@@ -81,7 +81,7 @@ Persistent cells can be paired with a secondary cell in an Azure paired region:
 | `active-passive` | Secondary is running but idle. | You need lower recovery time with manual promotion. |
 | `active-sync` | Secondary participates continuously. | Future high-end patterns that need near-real-time synchronization. |
 
-Configuration drift detection is implemented in project source but pending public import and complete live acceptance. Until the public path is available, treat pairing configuration as infrastructure that must be reviewed and validated through `what-if`, tests, and operational checks.
+The drift engine, which compares the resource group of a Validation Twin with its source resource group, is in the public tree, built and tested offline and not yet validated live, and it doesn't compare the two cells of a pair. Until a drift check covers pairing, treat pairing configuration as infrastructure that must be reviewed and validated through `what-if`, tests, and operational checks.
 
 ## Related
 
