@@ -1,0 +1,98 @@
+{
+  "source": "documentation",
+  "summary": "A Linux machine in the shape of a recorded row that this repository does not carry (no securityProfile and no zones), a Windows machine with a securityProfile and a zone (the documented members properties.securityProfile.securityType and the zones column of Resource Graph; unverified), and the disk row that the same query returns, which the reader ignores.",
+  "rows": [
+    {
+      "id": "/subscriptions/<subscription-id>/resourceGroups/rg-1/providers/Microsoft.Compute/virtualMachines/vm-1",
+      "location": "westus",
+      "name": "vm-1",
+      "properties": {
+        "hardwareProfile": { "vmSize": "Standard_D4s_v5" },
+        "networkProfile": {
+          "networkInterfaces": [
+            { "id": "/subscriptions/<subscription-id>/resourceGroups/rg-1/providers/Microsoft.Network/networkInterfaces/nic-1" }
+          ]
+        },
+        "osProfile": {
+          "adminUsername": "user-1",
+          "computerName": "vm-1",
+          "linuxConfiguration": {
+            "disablePasswordAuthentication": true,
+            "ssh": { "publicKeys": [{ "keyData": "", "path": "/home/<name-1>/.ssh/authorized_keys" }] }
+          },
+          "secrets": []
+        },
+        "provisioningState": "Succeeded",
+        "storageProfile": {
+          "dataDisks": [],
+          "imageReference": { "exactVersion": "24.04.202606060", "offer": "ubuntu-24_04-lts", "publisher": "Canonical", "sku": "server", "version": "latest" },
+          "osDisk": {
+            "caching": "ReadWrite",
+            "createOption": "FromImage",
+            "deleteOption": "Detach",
+            "managedDisk": { "id": "/subscriptions/<subscription-id>/resourceGroups/rg-1/providers/Microsoft.Compute/disks/disk-1" },
+            "name": "<name-2>",
+            "osType": "Linux"
+          }
+        }
+      },
+      "resourceGroup": "rg-1",
+      "tags": {},
+      "type": "microsoft.compute/virtualmachines"
+    },
+    {
+      "id": "/subscriptions/<subscription-id>/resourceGroups/rg-1/providers/Microsoft.Compute/virtualMachines/vm-2",
+      "location": "westus",
+      "name": "vm-2",
+      "properties": {
+        "hardwareProfile": { "vmSize": "Standard_D2s_v5" },
+        "networkProfile": {
+          "networkInterfaces": [
+            { "id": "/subscriptions/<subscription-id>/resourceGroups/rg-1/providers/Microsoft.Network/networkInterfaces/nic-2" }
+          ]
+        },
+        "osProfile": {
+          "adminUsername": "user-1",
+          "computerName": "vm-2",
+          "secrets": [],
+          "windowsConfiguration": { "enableAutomaticUpdates": true, "provisionVMAgent": true }
+        },
+        "provisioningState": "Succeeded",
+        "securityProfile": {
+          "securityType": "TrustedLaunch",
+          "uefiSettings": { "secureBootEnabled": true, "vTpmEnabled": true }
+        },
+        "storageProfile": {
+          "dataDisks": [],
+          "imageReference": { "exactVersion": "20348.2402.240301", "offer": "WindowsServer", "publisher": "MicrosoftWindowsServer", "sku": "2022-datacenter-azure-edition", "version": "latest" },
+          "osDisk": {
+            "caching": "ReadWrite",
+            "createOption": "FromImage",
+            "deleteOption": "Delete",
+            "managedDisk": { "id": "/subscriptions/<subscription-id>/resourceGroups/rg-1/providers/Microsoft.Compute/disks/disk-2" },
+            "name": "<name-3>",
+            "osType": "Windows"
+          }
+        }
+      },
+      "resourceGroup": "rg-1",
+      "tags": {},
+      "type": "microsoft.compute/virtualmachines",
+      "zones": ["1"]
+    },
+    {
+      "id": "/subscriptions/<subscription-id>/resourceGroups/rg-1/providers/Microsoft.Compute/disks/disk-1",
+      "location": "westus",
+      "name": "disk-1",
+      "properties": {
+        "diskSizeGB": 30,
+        "diskState": "Reserved",
+        "osType": "Linux",
+        "provisioningState": "Succeeded"
+      },
+      "resourceGroup": "rg-1",
+      "tags": {},
+      "type": "microsoft.compute/disks"
+    }
+  ]
+}

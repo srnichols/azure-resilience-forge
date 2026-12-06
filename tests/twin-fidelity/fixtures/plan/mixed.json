@@ -1,0 +1,393 @@
+{
+  "schemaVersion": 1,
+  "runId": "run-1",
+  "group": {
+    "name": "rg-forge-dt-16c-run-1",
+    "mode": "create",
+    "region": "westeurope"
+  },
+  "tags": {
+    "forge-environment": "dev",
+    "forge-owner": "owner-1",
+    "forge-cost-center": "cc-1",
+    "forge-customer-id": "customer-1",
+    "forge-cell-type": "validation-twin",
+    "forge-cell-id": "cell-1",
+    "forge-data-residency": "eu",
+    "forge-classification-level": "internal",
+    "forge-immutability-policy": "none",
+    "forge-deployment-model": "standalone",
+    "forge-partner-name": "none",
+    "forge-created-date": "2026-11-12T10:00:00Z",
+    "drillId": "run-1",
+    "forge-drill-id": "run-1",
+    "forge-expires-utc": "2026-11-12T18:00:00Z",
+    "forge-ttl-minutes": "480"
+  },
+  "network": {
+    "vnets": [
+      {
+        "name": "vnet-1",
+        "addressSpaces": [
+          "192.0.2.0/25",
+          "192.0.2.128/25"
+        ],
+        "subnets": [
+          {
+            "name": "subnet-1",
+            "prefixes": [
+              "192.0.2.0/26"
+            ],
+            "delegations": [
+              "Microsoft.DBforMySQL/flexibleServers"
+            ],
+            "serviceEndpoints": [
+              "Microsoft.Storage"
+            ],
+            "defaultOutboundAccess": false,
+            "nsg": "nsg-1",
+            "routeTable": "rt-1"
+          },
+          {
+            "name": "subnet-2",
+            "prefixes": [
+              "192.0.2.64/26"
+            ],
+            "delegations": [],
+            "serviceEndpoints": [],
+            "defaultOutboundAccess": false,
+            "nsg": null,
+            "routeTable": null
+          }
+        ]
+      }
+    ],
+    "securityGroups": [
+      {
+        "name": "nsg-1",
+        "rules": [
+          {
+            "name": "rule-1",
+            "priority": 100,
+            "direction": "Inbound",
+            "access": "Allow",
+            "protocol": "Tcp",
+            "sourcePorts": [
+              "*"
+            ],
+            "destinationPorts": [
+              "22"
+            ],
+            "sources": [
+              "192.0.2.0/26"
+            ],
+            "destinations": [
+              "*"
+            ]
+          },
+          {
+            "name": "rule-2",
+            "priority": 200,
+            "direction": "Inbound",
+            "access": "Allow",
+            "protocol": "Tcp",
+            "sourcePorts": [
+              "*"
+            ],
+            "destinationPorts": [
+              "80",
+              "443"
+            ],
+            "sources": [
+              "198.51.100.0/24",
+              "203.0.113.0/24"
+            ],
+            "destinations": [
+              "VirtualNetwork"
+            ]
+          },
+          {
+            "name": "rule-3",
+            "priority": 4096,
+            "direction": "Inbound",
+            "access": "Deny",
+            "protocol": "*",
+            "sourcePorts": [
+              "*"
+            ],
+            "destinationPorts": [
+              "*"
+            ],
+            "sources": [
+              "*"
+            ],
+            "destinations": [
+              "*"
+            ]
+          }
+        ]
+      }
+    ],
+    "routeTables": [
+      {
+        "name": "rt-1",
+        "routes": [
+          {
+            "name": "route-1",
+            "prefix": "192.0.2.0/24",
+            "nextHopType": "None",
+            "nextHopIp": null
+          },
+          {
+            "name": "route-2",
+            "prefix": "198.51.100.0/24",
+            "nextHopType": "None",
+            "nextHopIp": null
+          },
+          {
+            "name": "route-3",
+            "prefix": "203.0.113.0/24",
+            "nextHopType": "None",
+            "nextHopIp": null
+          },
+          {
+            "name": "route-4",
+            "prefix": "192.0.2.0/25",
+            "nextHopType": "None",
+            "nextHopIp": null
+          },
+          {
+            "name": "route-5",
+            "prefix": "198.51.100.0/25",
+            "nextHopType": "None",
+            "nextHopIp": null
+          },
+          {
+            "name": "route-6",
+            "prefix": "203.0.113.0/25",
+            "nextHopType": "VirtualAppliance",
+            "nextHopIp": "192.0.2.4"
+          },
+          {
+            "name": "route-7",
+            "prefix": "192.0.2.128/26",
+            "nextHopType": "None",
+            "nextHopIp": null
+          }
+        ]
+      }
+    ],
+    "privateDnsZones": [
+      {
+        "name": "zone-1",
+        "linkedVnets": [
+          "vnet-1"
+        ]
+      },
+      {
+        "name": "zone-2",
+        "linkedVnets": [
+          "vnet-1"
+        ]
+      }
+    ]
+  },
+  "compute": {
+    "shells": [
+      {
+        "name": "tl-4e65d3fb-1",
+        "osFamily": "linux",
+        "size": "Standard_D4s_v5",
+        "image": {
+          "publisher": "Canonical",
+          "offer": "0001-com-ubuntu-server-jammy",
+          "sku": "22_04-lts-gen2",
+          "version": "latest"
+        },
+        "securityType": "TrustedLaunch",
+        "subnetRef": "vnet-1/subnet-2",
+        "auth": {
+          "kind": "ssh"
+        },
+        "tags": {
+          "forge-environment": "dev",
+          "forge-owner": "owner-1",
+          "forge-cost-center": "cc-1",
+          "forge-customer-id": "customer-1",
+          "forge-cell-type": "validation-twin",
+          "forge-cell-id": "cell-1",
+          "forge-data-residency": "eu",
+          "forge-classification-level": "internal",
+          "forge-immutability-policy": "none",
+          "forge-deployment-model": "standalone",
+          "forge-partner-name": "none",
+          "forge-created-date": "2026-11-12T10:00:00Z",
+          "drillId": "run-1",
+          "forge-drill-id": "run-1",
+          "forge-expires-utc": "2026-11-12T18:00:00Z",
+          "forge-role": "compute-shell",
+          "forge-ttl-minutes": "480",
+          "forge-os-family": "linux"
+        }
+      },
+      {
+        "name": "tw-4e65d3fb-1",
+        "osFamily": "windows",
+        "size": "Standard_D4s_v5",
+        "image": {
+          "publisher": "MicrosoftWindowsServer",
+          "offer": "WindowsServer",
+          "sku": "2022-datacenter-azure-edition",
+          "version": "latest"
+        },
+        "securityType": "TrustedLaunch",
+        "subnetRef": "vnet-1/subnet-2",
+        "auth": {
+          "kind": "keyVaultSecret",
+          "adminCredentialVaultId": "/subscriptions/<subscription-id>/resourceGroups/rg-kv/providers/Microsoft.KeyVault/vaults/kv-twin1",
+          "adminCredentialName": "twin-admin"
+        },
+        "tags": {
+          "forge-environment": "dev",
+          "forge-owner": "owner-1",
+          "forge-cost-center": "cc-1",
+          "forge-customer-id": "customer-1",
+          "forge-cell-type": "validation-twin",
+          "forge-cell-id": "cell-1",
+          "forge-data-residency": "eu",
+          "forge-classification-level": "internal",
+          "forge-immutability-policy": "none",
+          "forge-deployment-model": "standalone",
+          "forge-partner-name": "none",
+          "forge-created-date": "2026-11-12T10:00:00Z",
+          "drillId": "run-1",
+          "forge-drill-id": "run-1",
+          "forge-expires-utc": "2026-11-12T18:00:00Z",
+          "forge-role": "compute-shell",
+          "forge-ttl-minutes": "480",
+          "forge-os-family": "windows"
+        }
+      }
+    ]
+  },
+  "identity": {
+    "name": "id-twin-4e65d3fb"
+  },
+  "omitted": [
+    {
+      "kind": "subnet",
+      "ref": "GatewaySubnet",
+      "reason": "platform-subnet"
+    },
+    {
+      "kind": "peering",
+      "ref": "vnet-1",
+      "reason": "peering"
+    },
+    {
+      "kind": "privateEndpoint",
+      "ref": "pe-1",
+      "reason": "external-target"
+    },
+    {
+      "kind": "privateEndpoint",
+      "ref": "pe-2",
+      "reason": "external-target"
+    },
+    {
+      "kind": "dnsZoneLink",
+      "ref": "zone-2",
+      "reason": "external-network"
+    }
+  ],
+  "substituted": [
+    {
+      "kind": "route",
+      "ref": "route-1",
+      "from": "Internet",
+      "to": "None",
+      "reason": "next-hop-not-allowed"
+    },
+    {
+      "kind": "route",
+      "ref": "route-2",
+      "from": "VirtualNetworkGateway",
+      "to": "None",
+      "reason": "next-hop-not-allowed"
+    },
+    {
+      "kind": "route",
+      "ref": "route-3",
+      "from": "VirtualApplianceEcmp",
+      "to": "None",
+      "reason": "next-hop-not-allowed"
+    },
+    {
+      "kind": "route",
+      "ref": "route-4",
+      "from": "VirtualNetworkServiceEndpoint",
+      "to": "None",
+      "reason": "next-hop-not-allowed"
+    },
+    {
+      "kind": "route",
+      "ref": "route-5",
+      "from": "VirtualAppliance",
+      "to": "None",
+      "reason": "next-hop-not-allowed"
+    },
+    {
+      "kind": "route",
+      "ref": "route-7",
+      "from": "VirtualAppliance",
+      "to": "None",
+      "reason": "next-hop-not-allowed"
+    },
+    {
+      "kind": "dnsServers",
+      "ref": "vnet-1",
+      "from": "custom",
+      "to": "azure-provided",
+      "reason": "external-dns"
+    }
+  ],
+  "added": [
+    {
+      "kind": "identity",
+      "ref": "id-twin-4e65d3fb",
+      "reason": "twin-only"
+    },
+    {
+      "kind": "virtualMachine",
+      "ref": "tl-4e65d3fb-1",
+      "reason": "compute-shell"
+    },
+    {
+      "kind": "virtualMachine",
+      "ref": "tw-4e65d3fb-1",
+      "reason": "compute-shell"
+    },
+    {
+      "kind": "networkInterface",
+      "ref": "tl-4e65d3fb-1-nic",
+      "reason": "compute-shell"
+    },
+    {
+      "kind": "networkInterface",
+      "ref": "tw-4e65d3fb-1-nic",
+      "reason": "compute-shell"
+    },
+    {
+      "kind": "disk",
+      "ref": "tl-4e65d3fb-1-osdisk",
+      "reason": "compute-shell"
+    },
+    {
+      "kind": "disk",
+      "ref": "tw-4e65d3fb-1-osdisk",
+      "reason": "compute-shell"
+    }
+  ],
+  "addOns": [],
+  "flavor": "handwritten"
+}

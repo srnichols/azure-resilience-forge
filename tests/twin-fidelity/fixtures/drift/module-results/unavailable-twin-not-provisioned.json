@@ -1,0 +1,32 @@
+{
+  "schemaVersion": "2.0",
+  "stage": "deploy",
+  "module": {
+    "id": "drift-engine",
+    "version": "1.0.0",
+    "class": "twin-builder",
+    "maturity": "ga",
+    "sources": [
+      "azure-resource-graph"
+    ]
+  },
+  "mode": "advisory",
+  "required": false,
+  "startedAt": "2026-11-11T10:00:00.0000000Z",
+  "completedAt": "2026-11-11T10:00:01.0000000Z",
+  "durationMs": 1000,
+  "coverage": {
+    "state": "unavailable",
+    "reason": "twin-not-provisioned",
+    "fraction": 0.0
+  },
+  "findings": [],
+  "measurements": [],
+  "evidence": {
+    "artifactPath": "stage-modules/deploy/drift-engine.drift.json"
+  },
+  "cost": {
+    "meteredUnits": 2.0,
+    "unit": "query"
+  }
+}

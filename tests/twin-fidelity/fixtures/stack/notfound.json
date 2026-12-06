@@ -1,0 +1,8 @@
+{
+  "source": "documentation",
+  "statusCode": 404,
+  "error": {
+    "code": "DeploymentStackNotFound",
+    "message": "The deployment stack could not be found."
+  }
+}

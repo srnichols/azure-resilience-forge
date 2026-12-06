@@ -1,0 +1,28 @@
+{
+  "source": "documentation",
+  "summary": "The answer of the authorizationresources query for the twin group (the full profile): the assignment at the scope of the group that the source has (another assignment name, the same role, principal and kind of principal), one assignment that only the twin has (a role of the twin's own identity), and none for the machine of the source, which does not exist in the twin yet. unverified: the shape of the row.",
+  "rows": [
+    {
+      "id": "/subscriptions/<subscription-id>/resourceGroups/rg-2/providers/Microsoft.Authorization/roleAssignments/res-5",
+      "name": "res-5",
+      "properties": {
+        "principalId": "<guid-1>",
+        "principalType": "ServicePrincipal",
+        "roleDefinitionId": "/subscriptions/<subscription-id>/providers/Microsoft.Authorization/roleDefinitions/res-2",
+        "scope": "/subscriptions/<subscription-id>/resourceGroups/rg-2"
+      },
+      "type": "microsoft.authorization/roleassignments"
+    },
+    {
+      "id": "/subscriptions/<subscription-id>/resourceGroups/rg-2/providers/Microsoft.Authorization/roleAssignments/res-6",
+      "name": "res-6",
+      "properties": {
+        "principalId": "<guid-4>",
+        "principalType": "ServicePrincipal",
+        "roleDefinitionId": "/subscriptions/<subscription-id>/providers/Microsoft.Authorization/roleDefinitions/res-7",
+        "scope": "/subscriptions/<subscription-id>/resourceGroups/rg-2"
+      },
+      "type": "microsoft.authorization/roleassignments"
+    }
+  ]
+}

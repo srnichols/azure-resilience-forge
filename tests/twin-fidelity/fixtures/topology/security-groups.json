@@ -1,0 +1,124 @@
+{
+  "source": "documentation",
+  "summary": "One security group with three rules of its own (a single prefix and port, lists of prefixes and ports, a deny-all) and two default rules. The members are the ones of a recorded row that this repository does not carry, but every list of that row was empty, so the items of destinationPortRanges and sourceAddressPrefixes are the documented form: a list of texts.",
+  "rows": [
+    {
+      "id": "/subscriptions/<subscription-id>/resourceGroups/rg-1/providers/Microsoft.Network/networkSecurityGroups/nsg-1",
+      "location": "westus",
+      "name": "nsg-1",
+      "properties": {
+        "defaultSecurityRules": [
+          {
+            "id": "/subscriptions/<subscription-id>/resourceGroups/rg-1/providers/Microsoft.Network/networkSecurityGroups/nsg-1/defaultSecurityRules/rule-4",
+            "name": "rule-4",
+            "properties": {
+              "access": "Allow",
+              "description": "",
+              "destinationAddressPrefix": "VirtualNetwork",
+              "destinationAddressPrefixes": [],
+              "destinationPortRange": "*",
+              "destinationPortRanges": [],
+              "direction": "Inbound",
+              "priority": 65000,
+              "protocol": "*",
+              "provisioningState": "Succeeded",
+              "sourceAddressPrefix": "VirtualNetwork",
+              "sourceAddressPrefixes": [],
+              "sourcePortRange": "*",
+              "sourcePortRanges": []
+            },
+            "type": "Microsoft.Network/networkSecurityGroups/defaultSecurityRules"
+          },
+          {
+            "id": "/subscriptions/<subscription-id>/resourceGroups/rg-1/providers/Microsoft.Network/networkSecurityGroups/nsg-1/defaultSecurityRules/rule-5",
+            "name": "rule-5",
+            "properties": {
+              "access": "Deny",
+              "description": "",
+              "destinationAddressPrefix": "*",
+              "destinationAddressPrefixes": [],
+              "destinationPortRange": "*",
+              "destinationPortRanges": [],
+              "direction": "Inbound",
+              "priority": 65500,
+              "protocol": "*",
+              "provisioningState": "Succeeded",
+              "sourceAddressPrefix": "*",
+              "sourceAddressPrefixes": [],
+              "sourcePortRange": "*",
+              "sourcePortRanges": []
+            },
+            "type": "Microsoft.Network/networkSecurityGroups/defaultSecurityRules"
+          }
+        ],
+        "provisioningState": "Succeeded",
+        "securityRules": [
+          {
+            "id": "/subscriptions/<subscription-id>/resourceGroups/rg-1/providers/Microsoft.Network/networkSecurityGroups/nsg-1/securityRules/rule-1",
+            "name": "rule-1",
+            "properties": {
+              "access": "Allow",
+              "destinationAddressPrefix": "*",
+              "destinationAddressPrefixes": [],
+              "destinationPortRange": "22",
+              "destinationPortRanges": [],
+              "direction": "Inbound",
+              "priority": 100,
+              "protocol": "Tcp",
+              "provisioningState": "Succeeded",
+              "sourceAddressPrefix": "192.0.2.0/26",
+              "sourceAddressPrefixes": [],
+              "sourcePortRange": "*",
+              "sourcePortRanges": []
+            },
+            "type": "Microsoft.Network/networkSecurityGroups/securityRules"
+          },
+          {
+            "id": "/subscriptions/<subscription-id>/resourceGroups/rg-1/providers/Microsoft.Network/networkSecurityGroups/nsg-1/securityRules/rule-2",
+            "name": "rule-2",
+            "properties": {
+              "access": "Allow",
+              "destinationAddressPrefix": "VirtualNetwork",
+              "destinationAddressPrefixes": [],
+              "destinationPortRanges": ["80", "443"],
+              "direction": "Inbound",
+              "priority": 200,
+              "protocol": "Tcp",
+              "provisioningState": "Succeeded",
+              "sourceAddressPrefixes": ["198.51.100.0/24", "203.0.113.0/24"],
+              "sourcePortRange": "*",
+              "sourcePortRanges": []
+            },
+            "type": "Microsoft.Network/networkSecurityGroups/securityRules"
+          },
+          {
+            "id": "/subscriptions/<subscription-id>/resourceGroups/rg-1/providers/Microsoft.Network/networkSecurityGroups/nsg-1/securityRules/rule-3",
+            "name": "rule-3",
+            "properties": {
+              "access": "Deny",
+              "destinationAddressPrefix": "*",
+              "destinationAddressPrefixes": [],
+              "destinationPortRange": "*",
+              "destinationPortRanges": [],
+              "direction": "Inbound",
+              "priority": 4096,
+              "protocol": "*",
+              "provisioningState": "Succeeded",
+              "sourceAddressPrefix": "*",
+              "sourceAddressPrefixes": [],
+              "sourcePortRange": "*",
+              "sourcePortRanges": []
+            },
+            "type": "Microsoft.Network/networkSecurityGroups/securityRules"
+          }
+        ],
+        "subnets": [
+          { "id": "/subscriptions/<subscription-id>/resourceGroups/rg-1/providers/Microsoft.Network/virtualNetworks/vnet-1/subnets/subnet-1" }
+        ]
+      },
+      "resourceGroup": "rg-1",
+      "tags": {},
+      "type": "microsoft.network/networksecuritygroups"
+    }
+  ]
+}

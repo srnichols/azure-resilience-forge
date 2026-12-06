@@ -1,0 +1,78 @@
+{
+  "source": "documentation",
+  "summary": "One virtual network with two address prefixes, a custom DNS server, one peering, a delegated subnet that has a service endpoint, a security group and a route table, a plain subnet and a GatewaySubnet. The delegation, the service endpoint, the route table link, dhcpOptions and the peering row have no recorded row: they follow the Learn shapes of the reip fixtures.",
+  "rows": [
+    {
+      "id": "/subscriptions/<subscription-id>/resourceGroups/rg-1/providers/Microsoft.Network/virtualNetworks/vnet-1",
+      "location": "westus",
+      "name": "vnet-1",
+      "properties": {
+        "addressSpace": { "addressPrefixes": ["192.0.2.0/25", "192.0.2.128/25"] },
+        "dhcpOptions": { "dnsServers": ["198.51.100.5"] },
+        "enableDdosProtection": false,
+        "provisioningState": "Succeeded",
+        "subnets": [
+          {
+            "id": "/subscriptions/<subscription-id>/resourceGroups/rg-1/providers/Microsoft.Network/virtualNetworks/vnet-1/subnets/subnet-1",
+            "name": "subnet-1",
+            "properties": {
+              "addressPrefix": "192.0.2.0/26",
+              "defaultOutboundAccess": false,
+              "delegations": [
+                {
+                  "name": "res-1",
+                  "properties": { "serviceName": "Microsoft.DBforMySQL/flexibleServers" },
+                  "type": "Microsoft.Network/virtualNetworks/subnets/delegations"
+                }
+              ],
+              "ipConfigurations": [
+                { "id": "/subscriptions/<subscription-id>/resourceGroups/rg-1/providers/Microsoft.Network/networkInterfaces/nic-1/ipConfigurations/ipconfig-1" }
+              ],
+              "networkSecurityGroup": { "id": "/subscriptions/<subscription-id>/resourceGroups/rg-1/providers/Microsoft.Network/networkSecurityGroups/nsg-1" },
+              "provisioningState": "Succeeded",
+              "routeTable": { "id": "/subscriptions/<subscription-id>/resourceGroups/rg-1/providers/Microsoft.Network/routeTables/rt-1" },
+              "serviceEndpoints": [
+                { "locations": ["westus"], "provisioningState": "Succeeded", "service": "Microsoft.Storage" }
+              ]
+            },
+            "type": "Microsoft.Network/virtualNetworks/subnets"
+          },
+          {
+            "id": "/subscriptions/<subscription-id>/resourceGroups/rg-1/providers/Microsoft.Network/virtualNetworks/vnet-1/subnets/subnet-2",
+            "name": "subnet-2",
+            "properties": {
+              "addressPrefix": "192.0.2.64/26",
+              "delegations": [],
+              "provisioningState": "Succeeded"
+            },
+            "type": "Microsoft.Network/virtualNetworks/subnets"
+          },
+          {
+            "id": "/subscriptions/<subscription-id>/resourceGroups/rg-1/providers/Microsoft.Network/virtualNetworks/vnet-1/subnets/GatewaySubnet",
+            "name": "GatewaySubnet",
+            "properties": {
+              "addressPrefix": "192.0.2.192/27",
+              "delegations": [],
+              "provisioningState": "Succeeded"
+            },
+            "type": "Microsoft.Network/virtualNetworks/subnets"
+          }
+        ],
+        "virtualNetworkPeerings": [
+          {
+            "id": "/subscriptions/<subscription-id>/resourceGroups/rg-1/providers/Microsoft.Network/virtualNetworks/vnet-1/virtualNetworkPeerings/peering-1",
+            "name": "peering-1",
+            "properties": {
+              "peeringState": "Connected",
+              "remoteVirtualNetwork": { "id": "/subscriptions/<subscription-id>/resourceGroups/rg-2/providers/Microsoft.Network/virtualNetworks/vnet-2" }
+            },
+            "type": "Microsoft.Network/virtualNetworks/virtualNetworkPeerings"
+          }
+        ]
+      },
+      "resourceGroup": "rg-1",
+      "tags": {},
+      "type": "microsoft.network/virtualnetworks"
+    }
+  ]
+}

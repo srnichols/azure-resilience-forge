@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "capturedAtUtc": "2026-11-03T10:00:00Z",
+  "source": { "resourceGroup": "rg-1", "region": "westus" },
+  "networks": [],
+  "securityGroups": [],
+  "routeTables": [],
+  "privateEndpoints": [],
+  "privateDnsZones": [],
+  "identities": [],
+  "nics": [],
+  "compute": [],
+  "limits": { "maxItems": 500, "truncated": [] },
+  "extra": "x"
+}

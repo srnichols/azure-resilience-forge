@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "runId": "drift-001",
+  "profile": "isolated-twin",
+  "thresholds": { "warnPercent": 20, "criticalPercent": 50, "basis": "ratio" },
+  "state": "scored",
+  "score": null,
+  "severity": "ok",
+  "categories": [
+    { "id": "networking", "state": "compared", "reason": null, "controls": { "total": 3, "changed": 0 }, "weight": 20, "changes": [] },
+    { "id": "sku-size", "state": "not-applicable", "reason": "no-controls", "controls": { "total": 0, "changed": 0 }, "weight": 15, "changes": [] },
+    { "id": "encryption", "state": "not-applicable", "reason": "no-controls", "controls": { "total": 0, "changed": 0 }, "weight": 20, "changes": [] },
+    { "id": "tags", "state": "not-applicable", "reason": "no-controls", "controls": { "total": 0, "changed": 0 }, "weight": 10, "changes": [] },
+    { "id": "rbac", "state": "not-applicable", "reason": "by-design", "controls": { "total": 0, "changed": 0 }, "weight": 25, "changes": [] },
+    { "id": "policies", "state": "not-applicable", "reason": "by-design", "controls": { "total": 0, "changed": 0 }, "weight": 10, "changes": [] }
+  ],
+  "allowances": [],
+  "sides": { "source": "read", "twin": "read" },
+  "readAt": "2026-11-11T10:00:00Z"
+}

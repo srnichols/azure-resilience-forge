@@ -1,0 +1,7 @@
+{
+  "source": "documentation",
+  "summary": "What a throttled Resource Graph read looks like to the reader: Invoke-ScanAzRest raises ScanAzRestFailed with the HTTP status 429 and the service error code of the throttling answer (the code word is unverified: no throttled answer was read). The tests build the typed error from these two members.",
+  "exitCode": 1,
+  "statusCode": 429,
+  "serviceErrorCode": "RateLimiting"
+}

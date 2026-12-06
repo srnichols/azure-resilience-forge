@@ -1,0 +1,143 @@
+{
+  "schemaVersion": 1,
+  "capturedAtUtc": "2026-11-03T10:00:00Z",
+  "source": { "resourceGroup": "rg-1", "region": "westus" },
+  "networks": [
+    {
+      "id": "/subscriptions/<subscription-id>/resourceGroups/rg-1/providers/Microsoft.Network/virtualNetworks/vnet-1",
+      "name": "vnet-1",
+      "addressSpaces": ["192.0.2.0/25", "192.0.2.128/25"],
+      "dnsServers": ["198.51.100.5"],
+      "subnets": [
+        {
+          "name": "subnet-1",
+          "prefixes": ["192.0.2.0/26"],
+          "delegations": ["Microsoft.DBforMySQL/flexibleServers"],
+          "serviceEndpoints": ["Microsoft.Storage"],
+          "defaultOutboundAccess": false,
+          "nsgRef": "/subscriptions/<subscription-id>/resourceGroups/rg-1/providers/Microsoft.Network/networkSecurityGroups/nsg-1",
+          "routeTableRef": "/subscriptions/<subscription-id>/resourceGroups/rg-1/providers/Microsoft.Network/routeTables/rt-1",
+          "platform": false
+        },
+        {
+          "name": "subnet-2",
+          "prefixes": ["192.0.2.64/26"],
+          "delegations": [],
+          "serviceEndpoints": [],
+          "defaultOutboundAccess": null,
+          "nsgRef": null,
+          "routeTableRef": null,
+          "platform": false
+        },
+        {
+          "name": "GatewaySubnet",
+          "prefixes": ["192.0.2.192/27"],
+          "delegations": [],
+          "serviceEndpoints": [],
+          "defaultOutboundAccess": null,
+          "nsgRef": null,
+          "routeTableRef": null,
+          "platform": true
+        }
+      ],
+      "peeringCount": 1
+    }
+  ],
+  "securityGroups": [
+    {
+      "id": "/subscriptions/<subscription-id>/resourceGroups/rg-1/providers/Microsoft.Network/networkSecurityGroups/nsg-1",
+      "name": "nsg-1",
+      "rules": [
+        { "name": "rule-1", "priority": 100, "direction": "Inbound", "access": "Allow", "protocol": "Tcp", "sourcePorts": ["*"], "destinationPorts": ["22"], "sources": ["192.0.2.0/26"], "destinations": ["*"] },
+        { "name": "rule-2", "priority": 200, "direction": "Inbound", "access": "Allow", "protocol": "Tcp", "sourcePorts": ["*"], "destinationPorts": ["80", "443"], "sources": ["198.51.100.0/24", "203.0.113.0/24"], "destinations": ["VirtualNetwork"] },
+        { "name": "rule-3", "priority": 4096, "direction": "Inbound", "access": "Deny", "protocol": "*", "sourcePorts": ["*"], "destinationPorts": ["*"], "sources": ["*"], "destinations": ["*"] }
+      ]
+    }
+  ],
+  "routeTables": [
+    {
+      "id": "/subscriptions/<subscription-id>/resourceGroups/rg-1/providers/Microsoft.Network/routeTables/rt-1",
+      "name": "rt-1",
+      "routes": [
+        { "name": "route-1", "prefix": "192.0.2.0/24", "nextHopType": "Internet", "nextHopIp": null },
+        { "name": "route-2", "prefix": "198.51.100.0/24", "nextHopType": "VirtualNetworkGateway", "nextHopIp": null },
+        { "name": "route-3", "prefix": "203.0.113.0/24", "nextHopType": "VirtualApplianceEcmp", "nextHopIp": null },
+        { "name": "route-4", "prefix": "192.0.2.0/25", "nextHopType": "VirtualNetworkServiceEndpoint", "nextHopIp": null },
+        { "name": "route-5", "prefix": "198.51.100.0/25", "nextHopType": "VirtualAppliance", "nextHopIp": "" },
+        { "name": "route-6", "prefix": "203.0.113.0/25", "nextHopType": "VirtualAppliance", "nextHopIp": "192.0.2.4" },
+        { "name": "route-7", "prefix": "192.0.2.128/26", "nextHopType": "VirtualAppliance", "nextHopIp": "198.51.100.4" }
+      ]
+    }
+  ],
+  "privateEndpoints": [
+    {
+      "id": "/subscriptions/<subscription-id>/resourceGroups/rg-1/providers/Microsoft.Network/privateEndpoints/pe-1",
+      "name": "pe-1",
+      "subnetRef": "/subscriptions/<subscription-id>/resourceGroups/rg-1/providers/Microsoft.Network/virtualNetworks/vnet-1/subnets/subnet-1",
+      "targetType": "Microsoft.Storage/storageAccounts",
+      "groupIds": ["blob"]
+    },
+    {
+      "id": "/subscriptions/<subscription-id>/resourceGroups/rg-1/providers/Microsoft.Network/privateEndpoints/pe-2",
+      "name": "pe-2",
+      "subnetRef": "/subscriptions/<subscription-id>/resourceGroups/rg-1/providers/Microsoft.Network/virtualNetworks/vnet-1/subnets/subnet-2",
+      "targetType": "Microsoft.Sql/servers",
+      "groupIds": ["sqlServer"]
+    }
+  ],
+  "privateDnsZones": [
+    {
+      "name": "zone-1",
+      "linkedNetworkRefs": ["/subscriptions/<subscription-id>/resourceGroups/rg-1/providers/Microsoft.Network/virtualNetworks/vnet-1"]
+    },
+    {
+      "name": "zone-2",
+      "linkedNetworkRefs": [
+        "/subscriptions/<subscription-id>/resourceGroups/rg-1/providers/Microsoft.Network/virtualNetworks/vnet-1",
+        "/subscriptions/<subscription-id>/resourceGroups/rg-2/providers/Microsoft.Network/virtualNetworks/vnet-2"
+      ]
+    }
+  ],
+  "identities": [
+    {
+      "id": "/subscriptions/<subscription-id>/resourceGroups/rg-1/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-1",
+      "name": "id-1",
+      "kind": "userAssigned"
+    }
+  ],
+  "nics": [
+    {
+      "id": "/subscriptions/<subscription-id>/resourceGroups/rg-1/providers/Microsoft.Network/networkInterfaces/nic-1",
+      "name": "nic-1",
+      "subnetRef": "/subscriptions/<subscription-id>/resourceGroups/rg-1/providers/Microsoft.Network/virtualNetworks/vnet-1/subnets/subnet-1",
+      "hasPublicAddress": false,
+      "vmRef": "/subscriptions/<subscription-id>/resourceGroups/rg-1/providers/Microsoft.Compute/virtualMachines/vm-1"
+    },
+    {
+      "id": "/subscriptions/<subscription-id>/resourceGroups/rg-1/providers/Microsoft.Network/networkInterfaces/nic-2",
+      "name": "nic-2",
+      "subnetRef": "/subscriptions/<subscription-id>/resourceGroups/rg-1/providers/Microsoft.Network/virtualNetworks/vnet-1/subnets/subnet-2",
+      "hasPublicAddress": true,
+      "vmRef": "/subscriptions/<subscription-id>/resourceGroups/rg-1/providers/Microsoft.Compute/virtualMachines/vm-2"
+    }
+  ],
+  "compute": [
+    {
+      "id": "/subscriptions/<subscription-id>/resourceGroups/rg-1/providers/Microsoft.Compute/virtualMachines/vm-1",
+      "name": "vm-1",
+      "osFamily": "linux",
+      "size": "Standard_D4s_v5",
+      "securityType": null,
+      "zones": []
+    },
+    {
+      "id": "/subscriptions/<subscription-id>/resourceGroups/rg-1/providers/Microsoft.Compute/virtualMachines/vm-2",
+      "name": "vm-2",
+      "osFamily": "windows",
+      "size": "Standard_D2s_v5",
+      "securityType": "TrustedLaunch",
+      "zones": ["1"]
+    }
+  ],
+  "limits": { "maxItems": 500, "truncated": [] }
+}

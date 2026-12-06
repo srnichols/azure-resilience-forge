@@ -1,0 +1,32 @@
+{
+  "source": "documentation",
+  "refs": {
+    "created": {
+      "kind": "twin-stack",
+      "resourceId": "/subscriptions/<subscription-id>/providers/Microsoft.Resources/deploymentStacks/stack-forge-twin-run-1",
+      "createdByRunId": "run-1",
+      "groupId": "/subscriptions/<subscription-id>/resourceGroups/rg-forge-dt-16c-run-1",
+      "groupMode": "create",
+      "stackName": "stack-forge-twin-run-1"
+    },
+    "adopted": {
+      "kind": "twin-stack",
+      "resourceId": "/subscriptions/<subscription-id>/providers/Microsoft.Resources/deploymentStacks/stack-forge-twin-run-1",
+      "createdByRunId": "run-1",
+      "groupId": "/subscriptions/<subscription-id>/resourceGroups/rg-forge-dt-run-1",
+      "groupMode": "adopt",
+      "stackName": "stack-forge-twin-run-1"
+    },
+    "noProof": {
+      "kind": "twin-stack",
+      "resourceId": "/subscriptions/<subscription-id>/providers/Microsoft.Resources/deploymentStacks/stack-forge-twin-run-1",
+      "createdByRunId": "run-1"
+    },
+    "sweeper": {
+      "kind": "twin-stack",
+      "resourceId": "/subscriptions/<subscription-id>/providers/Microsoft.Resources/deploymentStacks/stack-forge-twin-run-1",
+      "createdByRunId": "run-1",
+      "stackName": "stack-forge-twin-run-1"
+    }
+  }
+}

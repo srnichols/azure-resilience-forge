@@ -1,0 +1,5 @@
+{
+  "source": "documentation",
+  "exitCode": 1,
+  "output": "ERROR: The deployment stack 'stack-forge-twin-run-1' might not have an accurate list of managed resources. To prevent resources from being accidentally deleted, check that the managed resource list doesn't have any additional values. If there is any uncertainty, it's recommended to redeploy the stack with the same template and parameters as the current iteration. To bypass this warning, specify the 'BypassStackOutOfSyncError' flag."
+}

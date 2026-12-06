@@ -1,0 +1,362 @@
+{
+  "source": "documentation",
+  "summary": "The answer of the resources query for the source group, as one list of rows: a virtual network with three subnets and a peering, a security group with three rules of its own and one rule that names an application security group, a route table with three routes, two private DNS zones with three links (one to a network of another group), a user-assigned identity, a private endpoint and the three resources of a machine. The row shapes are those of the topology fixtures (networks, security groups, route tables, zones, identities, network interfaces, machines) and the documented Learn shapes where those have none; the disk row carries the sku column of Resource Graph, which is documented only (unverified).",
+  "rows": [
+    {
+      "id": "/subscriptions/<subscription-id>/resourceGroups/rg-1/providers/Microsoft.Network/virtualNetworks/vnet-1",
+      "location": "westus",
+      "name": "vnet-1",
+      "properties": {
+        "addressSpace": { "addressPrefixes": ["192.0.2.0/25", "192.0.2.128/25"] },
+        "dhcpOptions": { "dnsServers": ["198.51.100.5"] },
+        "enableDdosProtection": false,
+        "provisioningState": "Succeeded",
+        "subnets": [
+          {
+            "id": "/subscriptions/<subscription-id>/resourceGroups/rg-1/providers/Microsoft.Network/virtualNetworks/vnet-1/subnets/subnet-1",
+            "name": "subnet-1",
+            "properties": {
+              "addressPrefix": "192.0.2.0/26",
+              "delegations": [
+                {
+                  "name": "res-1",
+                  "properties": { "serviceName": "Microsoft.DBforMySQL/flexibleServers" },
+                  "type": "Microsoft.Network/virtualNetworks/subnets/delegations"
+                }
+              ],
+              "networkSecurityGroup": { "id": "/subscriptions/<subscription-id>/resourceGroups/rg-1/providers/Microsoft.Network/networkSecurityGroups/nsg-1" },
+              "provisioningState": "Succeeded",
+              "routeTable": { "id": "/subscriptions/<subscription-id>/resourceGroups/rg-1/providers/Microsoft.Network/routeTables/rt-1" },
+              "serviceEndpoints": [
+                { "locations": ["westus"], "provisioningState": "Succeeded", "service": "Microsoft.Storage" }
+              ]
+            },
+            "type": "Microsoft.Network/virtualNetworks/subnets"
+          },
+          {
+            "id": "/subscriptions/<subscription-id>/resourceGroups/rg-1/providers/Microsoft.Network/virtualNetworks/vnet-1/subnets/subnet-2",
+            "name": "subnet-2",
+            "properties": {
+              "addressPrefix": "192.0.2.64/26",
+              "delegations": [],
+              "provisioningState": "Succeeded"
+            },
+            "type": "Microsoft.Network/virtualNetworks/subnets"
+          },
+          {
+            "id": "/subscriptions/<subscription-id>/resourceGroups/rg-1/providers/Microsoft.Network/virtualNetworks/vnet-1/subnets/GatewaySubnet",
+            "name": "GatewaySubnet",
+            "properties": {
+              "addressPrefix": "192.0.2.192/27",
+              "delegations": [],
+              "provisioningState": "Succeeded"
+            },
+            "type": "Microsoft.Network/virtualNetworks/subnets"
+          }
+        ],
+        "virtualNetworkPeerings": [
+          {
+            "id": "/subscriptions/<subscription-id>/resourceGroups/rg-1/providers/Microsoft.Network/virtualNetworks/vnet-1/virtualNetworkPeerings/peering-1",
+            "name": "peering-1",
+            "properties": {
+              "peeringState": "Connected",
+              "remoteVirtualNetwork": { "id": "/subscriptions/<subscription-id>/resourceGroups/rg-3/providers/Microsoft.Network/virtualNetworks/vnet-2" }
+            },
+            "type": "Microsoft.Network/virtualNetworks/virtualNetworkPeerings"
+          }
+        ]
+      },
+      "resourceGroup": "rg-1",
+      "tags": {},
+      "type": "microsoft.network/virtualnetworks"
+    },
+    {
+      "id": "/subscriptions/<subscription-id>/resourceGroups/rg-1/providers/Microsoft.Network/networkSecurityGroups/nsg-1",
+      "location": "westus",
+      "name": "nsg-1",
+      "properties": {
+        "provisioningState": "Succeeded",
+        "securityRules": [
+          {
+            "id": "/subscriptions/<subscription-id>/resourceGroups/rg-1/providers/Microsoft.Network/networkSecurityGroups/nsg-1/securityRules/rule-1",
+            "name": "rule-1",
+            "properties": {
+              "access": "Allow",
+              "destinationAddressPrefix": "*",
+              "destinationAddressPrefixes": [],
+              "destinationPortRange": "22",
+              "destinationPortRanges": [],
+              "direction": "Inbound",
+              "priority": 100,
+              "protocol": "Tcp",
+              "provisioningState": "Succeeded",
+              "sourceAddressPrefix": "192.0.2.0/26",
+              "sourceAddressPrefixes": [],
+              "sourcePortRange": "*",
+              "sourcePortRanges": []
+            },
+            "type": "Microsoft.Network/networkSecurityGroups/securityRules"
+          },
+          {
+            "id": "/subscriptions/<subscription-id>/resourceGroups/rg-1/providers/Microsoft.Network/networkSecurityGroups/nsg-1/securityRules/rule-2",
+            "name": "rule-2",
+            "properties": {
+              "access": "Allow",
+              "destinationAddressPrefix": "VirtualNetwork",
+              "destinationAddressPrefixes": [],
+              "destinationPortRanges": ["80", "443"],
+              "direction": "Inbound",
+              "priority": 200,
+              "protocol": "Tcp",
+              "provisioningState": "Succeeded",
+              "sourceAddressPrefixes": ["198.51.100.0/24", "203.0.113.0/24"],
+              "sourcePortRange": "*",
+              "sourcePortRanges": []
+            },
+            "type": "Microsoft.Network/networkSecurityGroups/securityRules"
+          },
+          {
+            "id": "/subscriptions/<subscription-id>/resourceGroups/rg-1/providers/Microsoft.Network/networkSecurityGroups/nsg-1/securityRules/rule-3",
+            "name": "rule-3",
+            "properties": {
+              "access": "Deny",
+              "destinationAddressPrefix": "*",
+              "destinationAddressPrefixes": [],
+              "destinationPortRange": "*",
+              "destinationPortRanges": [],
+              "direction": "Inbound",
+              "priority": 4096,
+              "protocol": "*",
+              "provisioningState": "Succeeded",
+              "sourceAddressPrefix": "*",
+              "sourceAddressPrefixes": [],
+              "sourcePortRange": "*",
+              "sourcePortRanges": []
+            },
+            "type": "Microsoft.Network/networkSecurityGroups/securityRules"
+          },
+          {
+            "id": "/subscriptions/<subscription-id>/resourceGroups/rg-1/providers/Microsoft.Network/networkSecurityGroups/nsg-1/securityRules/rule-4",
+            "name": "rule-4",
+            "properties": {
+              "access": "Allow",
+              "destinationAddressPrefix": "*",
+              "destinationPortRange": "443",
+              "direction": "Inbound",
+              "priority": 300,
+              "protocol": "Tcp",
+              "provisioningState": "Succeeded",
+              "sourceApplicationSecurityGroups": [
+                { "id": "/subscriptions/<subscription-id>/resourceGroups/rg-1/providers/Microsoft.Network/applicationSecurityGroups/res-1" }
+              ],
+              "sourcePortRange": "*"
+            },
+            "type": "Microsoft.Network/networkSecurityGroups/securityRules"
+          }
+        ]
+      },
+      "resourceGroup": "rg-1",
+      "tags": {},
+      "type": "microsoft.network/networksecuritygroups"
+    },
+    {
+      "id": "/subscriptions/<subscription-id>/resourceGroups/rg-1/providers/Microsoft.Network/routeTables/rt-1",
+      "location": "westus",
+      "name": "rt-1",
+      "properties": {
+        "disableBgpRoutePropagation": false,
+        "provisioningState": "Succeeded",
+        "routes": [
+          { "name": "route-1", "properties": { "addressPrefix": "192.0.2.0/24", "nextHopType": "Internet" } },
+          { "name": "route-2", "properties": { "addressPrefix": "198.51.100.0/24", "nextHopType": "None" } },
+          { "name": "route-3", "properties": { "addressPrefix": "203.0.113.0/24", "nextHopType": "VnetLocal" } }
+        ]
+      },
+      "resourceGroup": "rg-1",
+      "tags": {},
+      "type": "microsoft.network/routetables"
+    },
+    {
+      "id": "/subscriptions/<subscription-id>/resourceGroups/rg-1/providers/Microsoft.Network/privateDnsZones/zone-1",
+      "location": "global",
+      "name": "zone-1",
+      "properties": {
+        "maxNumberOfRecordSets": 25000,
+        "numberOfRecordSets": 1,
+        "numberOfVirtualNetworkLinks": 1,
+        "provisioningState": "Succeeded"
+      },
+      "resourceGroup": "rg-1",
+      "tags": {},
+      "type": "microsoft.network/privatednszones"
+    },
+    {
+      "id": "/subscriptions/<subscription-id>/resourceGroups/rg-1/providers/Microsoft.Network/privateDnsZones/zone-2",
+      "location": "global",
+      "name": "zone-2",
+      "properties": {
+        "maxNumberOfRecordSets": 25000,
+        "numberOfRecordSets": 1,
+        "numberOfVirtualNetworkLinks": 2,
+        "provisioningState": "Succeeded"
+      },
+      "resourceGroup": "rg-1",
+      "tags": {},
+      "type": "microsoft.network/privatednszones"
+    },
+    {
+      "id": "/subscriptions/<subscription-id>/resourceGroups/rg-1/providers/Microsoft.Network/privateDnsZones/zone-1/virtualNetworkLinks/link-1",
+      "location": "global",
+      "name": "link-1",
+      "properties": {
+        "provisioningState": "Succeeded",
+        "registrationEnabled": false,
+        "resolutionPolicy": "Default",
+        "virtualNetwork": { "id": "/subscriptions/<subscription-id>/resourceGroups/rg-1/providers/Microsoft.Network/virtualNetworks/vnet-1" },
+        "virtualNetworkLinkState": "Completed"
+      },
+      "resourceGroup": "rg-1",
+      "tags": {},
+      "type": "microsoft.network/privatednszones/virtualnetworklinks"
+    },
+    {
+      "id": "/subscriptions/<subscription-id>/resourceGroups/rg-1/providers/Microsoft.Network/privateDnsZones/zone-2/virtualNetworkLinks/link-2",
+      "location": "global",
+      "name": "link-2",
+      "properties": {
+        "provisioningState": "Succeeded",
+        "registrationEnabled": false,
+        "resolutionPolicy": "Default",
+        "virtualNetwork": { "id": "/subscriptions/<subscription-id>/resourceGroups/rg-3/providers/Microsoft.Network/virtualNetworks/vnet-2" },
+        "virtualNetworkLinkState": "Completed"
+      },
+      "resourceGroup": "rg-1",
+      "tags": {},
+      "type": "microsoft.network/privatednszones/virtualnetworklinks"
+    },
+    {
+      "id": "/subscriptions/<subscription-id>/resourceGroups/rg-1/providers/Microsoft.Network/privateDnsZones/zone-2/virtualNetworkLinks/link-3",
+      "location": "global",
+      "name": "link-3",
+      "properties": {
+        "provisioningState": "Succeeded",
+        "registrationEnabled": false,
+        "resolutionPolicy": "Default",
+        "virtualNetwork": { "id": "/subscriptions/<subscription-id>/resourceGroups/rg-1/providers/Microsoft.Network/virtualNetworks/vnet-1" },
+        "virtualNetworkLinkState": "Completed"
+      },
+      "resourceGroup": "rg-1",
+      "tags": {},
+      "type": "microsoft.network/privatednszones/virtualnetworklinks"
+    },
+    {
+      "id": "/subscriptions/<subscription-id>/resourceGroups/rg-1/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-1",
+      "location": "westus",
+      "name": "id-1",
+      "properties": {
+        "clientId": "<guid-1>",
+        "isolationScope": "None",
+        "principalId": "<guid-2>",
+        "tenantId": "<guid-3>"
+      },
+      "resourceGroup": "rg-1",
+      "tags": {},
+      "type": "microsoft.managedidentity/userassignedidentities"
+    },
+    {
+      "id": "/subscriptions/<subscription-id>/resourceGroups/rg-1/providers/Microsoft.Network/privateEndpoints/pe-1",
+      "location": "westus",
+      "name": "pe-1",
+      "properties": {
+        "privateLinkServiceConnections": [
+          {
+            "name": "conn-1",
+            "properties": {
+              "groupIds": ["blob"],
+              "privateLinkServiceId": "/subscriptions/<subscription-id>/resourceGroups/rg-3/providers/Microsoft.Storage/storageAccounts/res-2"
+            }
+          }
+        ],
+        "provisioningState": "Succeeded",
+        "subnet": { "id": "/subscriptions/<subscription-id>/resourceGroups/rg-1/providers/Microsoft.Network/virtualNetworks/vnet-1/subnets/subnet-1" }
+      },
+      "resourceGroup": "rg-1",
+      "tags": {},
+      "type": "microsoft.network/privateendpoints"
+    },
+    {
+      "id": "/subscriptions/<subscription-id>/resourceGroups/rg-1/providers/Microsoft.Network/networkInterfaces/nic-1",
+      "location": "westus",
+      "name": "nic-1",
+      "properties": {
+        "enableIPForwarding": false,
+        "ipConfigurations": [
+          {
+            "id": "/subscriptions/<subscription-id>/resourceGroups/rg-1/providers/Microsoft.Network/networkInterfaces/nic-1/ipConfigurations/ipconfig-1",
+            "name": "ipconfig-1",
+            "properties": {
+              "primary": true,
+              "privateIPAddressVersion": "IPv4",
+              "privateIPAllocationMethod": "Dynamic",
+              "provisioningState": "Succeeded",
+              "subnet": { "id": "/subscriptions/<subscription-id>/resourceGroups/rg-1/providers/Microsoft.Network/virtualNetworks/vnet-1/subnets/subnet-1" }
+            },
+            "type": "Microsoft.Network/networkInterfaces/ipConfigurations"
+          }
+        ],
+        "provisioningState": "Succeeded",
+        "virtualMachine": { "id": "/subscriptions/<subscription-id>/resourceGroups/rg-1/providers/Microsoft.Compute/virtualMachines/vm-1" }
+      },
+      "resourceGroup": "rg-1",
+      "tags": {},
+      "type": "microsoft.network/networkinterfaces"
+    },
+    {
+      "id": "/subscriptions/<subscription-id>/resourceGroups/rg-1/providers/Microsoft.Compute/virtualMachines/vm-1",
+      "location": "westus",
+      "name": "vm-1",
+      "properties": {
+        "hardwareProfile": { "vmSize": "Standard_D4s_v5" },
+        "networkProfile": {
+          "networkInterfaces": [
+            { "id": "/subscriptions/<subscription-id>/resourceGroups/rg-1/providers/Microsoft.Network/networkInterfaces/nic-1" }
+          ]
+        },
+        "provisioningState": "Succeeded",
+        "securityProfile": {
+          "securityType": "TrustedLaunch",
+          "uefiSettings": { "secureBootEnabled": true, "vTpmEnabled": true }
+        },
+        "storageProfile": {
+          "dataDisks": [],
+          "osDisk": {
+            "caching": "ReadWrite",
+            "createOption": "FromImage",
+            "managedDisk": { "id": "/subscriptions/<subscription-id>/resourceGroups/rg-1/providers/Microsoft.Compute/disks/disk-1" },
+            "name": "<name-1>",
+            "osType": "Linux"
+          }
+        }
+      },
+      "resourceGroup": "rg-1",
+      "tags": {},
+      "type": "microsoft.compute/virtualmachines"
+    },
+    {
+      "id": "/subscriptions/<subscription-id>/resourceGroups/rg-1/providers/Microsoft.Compute/disks/disk-1",
+      "location": "westus",
+      "name": "disk-1",
+      "properties": {
+        "diskSizeGB": 30,
+        "diskState": "Attached",
+        "encryption": { "type": "EncryptionAtRestWithPlatformKey" },
+        "osType": "Linux",
+        "provisioningState": "Succeeded"
+      },
+      "resourceGroup": "rg-1",
+      "sku": { "name": "Premium_LRS", "tier": "Premium" },
+      "tags": {},
+      "type": "microsoft.compute/disks"
+    }
+  ]
+}

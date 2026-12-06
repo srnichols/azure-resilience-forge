@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "source": "documentation",
+  "runId": "run-1",
+  "group": { "name": "rg-forge-dt-16c-run-1", "mode": "create", "region": "westeurope" },
+  "tags": {
+    "forge-environment": "dev", "forge-owner": "owner-1", "forge-cost-center": "cc-1", "forge-customer-id": "customer-1", "forge-cell-type": "validation-twin", "forge-cell-id": "cell-1",
+    "forge-data-residency": "eu", "forge-classification-level": "internal", "forge-immutability-policy": "none", "forge-deployment-model": "standalone", "forge-partner-name": "none", "forge-created-date": "2026-11-12T10:00:00Z",
+    "drillId": "run-1", "forge-drill-id": "run-1", "forge-expires-utc": "2026-11-12T18:00:00Z", "forge-ttl-minutes": "480"
+  },
+  "network": {
+    "vnets": [
+      {
+        "name": "vnet-1",
+        "addressSpaces": ["192.0.2.0/24"],
+        "subnets": [
+          { "name": "subnet-1", "prefixes": ["192.0.2.0/26"], "delegations": [], "serviceEndpoints": [], "defaultOutboundAccess": false, "nsg": null, "routeTable": null }
+        ]
+      }
+    ],
+    "securityGroups": [],
+    "routeTables": [],
+    "privateDnsZones": []
+  },
+  "compute": { "shells": [] },
+  "identity": { "name": "id-twin-4e65d3fb" },
+  "omitted": [
+    { "kind": "subnet", "ref": "GatewaySubnet", "reason": "platform-subnet" },
+    { "kind": "subnet", "ref": "AzureFirewallSubnet", "reason": "platform-subnet" },
+    { "kind": "subnet", "ref": "AzureFirewallManagementSubnet", "reason": "platform-subnet" },
+    { "kind": "subnet", "ref": "AzureBastionSubnet", "reason": "platform-subnet" }
+  ],
+  "substituted": [],
+  "added": [
+    { "kind": "identity", "ref": "id-twin-4e65d3fb", "reason": "twin-only" }
+  ],
+  "addOns": [],
+  "flavor": "handwritten"
+}

@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "rule": "d",
+  "case": "azure-dns-unchanged",
+  "source": "documentation",
+  "summary": "A source that already uses Azure-provided DNS (no custom server in dhcpOptions, which may be present with an empty list) has nothing to substitute.",
+  "input": {
+    "networks": [
+      {
+        "name": "vnet-1",
+        "type": "microsoft.network/virtualnetworks",
+        "location": "westus",
+        "properties": {
+          "addressSpace": { "addressPrefixes": ["198.51.100.0/24"] },
+          "dhcpOptions": { "dnsServers": [] },
+          "subnets": [
+            { "name": "subnet-1", "properties": { "addressPrefix": "198.51.100.0/26" } }
+          ]
+        }
+      }
+    ],
+    "routeTables": [],
+    "networkInterfaces": []
+  },
+  "expected": {
+    "addressSpaces": [
+      { "vnet": "vnet-1", "prefixes": ["198.51.100.0/24"] }
+    ],
+    "subnets": [
+      { "vnet": "vnet-1", "name": "subnet-1", "addressPrefix": "198.51.100.0/26", "defaultOutboundAccess": false }
+    ],
+    "routes": [],
+    "omitted": [],
+    "substituted": [],
+    "rejected": null,
+    "forbiddenValues": []
+  }
+}

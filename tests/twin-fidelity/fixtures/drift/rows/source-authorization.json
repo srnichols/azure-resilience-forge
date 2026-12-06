@@ -1,0 +1,28 @@
+{
+  "source": "documentation",
+  "summary": "The answer of the authorizationresources query for the source group (the full profile): a role assignment at the scope of the group and one at the scope of a machine of the group. The members are the documented ones (properties.roleDefinitionId, principalId, principalType and scope; the role and the principal are placeholders). unverified: the shape of the row and the filter on the scope.",
+  "rows": [
+    {
+      "id": "/subscriptions/<subscription-id>/resourceGroups/rg-1/providers/Microsoft.Authorization/roleAssignments/res-1",
+      "name": "res-1",
+      "properties": {
+        "principalId": "<guid-1>",
+        "principalType": "ServicePrincipal",
+        "roleDefinitionId": "/subscriptions/<subscription-id>/providers/Microsoft.Authorization/roleDefinitions/res-2",
+        "scope": "/subscriptions/<subscription-id>/resourceGroups/rg-1"
+      },
+      "type": "microsoft.authorization/roleassignments"
+    },
+    {
+      "id": "/subscriptions/<subscription-id>/resourceGroups/rg-1/providers/Microsoft.Compute/virtualMachines/vm-1/providers/Microsoft.Authorization/roleAssignments/res-3",
+      "name": "res-3",
+      "properties": {
+        "principalId": "<guid-2>",
+        "principalType": "User",
+        "roleDefinitionId": "/subscriptions/<subscription-id>/providers/Microsoft.Authorization/roleDefinitions/res-4",
+        "scope": "/subscriptions/<subscription-id>/resourceGroups/rg-1/providers/Microsoft.Compute/virtualMachines/vm-1"
+      },
+      "type": "microsoft.authorization/roleassignments"
+    }
+  ]
+}

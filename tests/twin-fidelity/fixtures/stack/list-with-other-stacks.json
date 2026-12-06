@@ -1,0 +1,26 @@
+{
+  "source": "documentation",
+  "value": [
+    {
+      "id": "/subscriptions/<subscription-id>/providers/Microsoft.Resources/deploymentStacks/stack-forge-twin-run-2",
+      "name": "stack-forge-twin-run-2",
+      "type": "Microsoft.Resources/deploymentStacks",
+      "tags": { "drillId": "run-2", "forge-drill-id": "run-2" },
+      "properties": { "provisioningState": "succeeded", "resources": [] }
+    },
+    {
+      "id": "/subscriptions/<subscription-id>/providers/Microsoft.Resources/deploymentStacks/stack-forge-twin-run-1",
+      "name": "stack-forge-twin-run-1",
+      "type": "Microsoft.Resources/deploymentStacks",
+      "tags": { "drillId": "run-1", "forge-drill-id": "run-1" },
+      "properties": { "provisioningState": "succeeded", "resources": [] }
+    },
+    {
+      "id": "/subscriptions/<subscription-id>/providers/Microsoft.Resources/deploymentStacks/stack-forge-twin-src-run-1",
+      "name": "stack-forge-twin-src-run-1",
+      "type": "Microsoft.Resources/deploymentStacks",
+      "tags": { "drillId": "run-1", "forge-drill-id": "run-1" },
+      "properties": { "provisioningState": "succeeded", "resources": [] }
+    }
+  ]
+}
