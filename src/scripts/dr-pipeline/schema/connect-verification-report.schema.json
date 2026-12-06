@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/srnichols/azure-resilience-forge/main/src/scripts/dr-pipeline/schema/connect-verification-report.schema.json",
+  "title": "Forge Connect verification report",
+  "description": "ConnectVerificationReport 1.0: what Install-ForgeConnect.ps1 -PlanPath -VerifyOnly reports. A check carries one of four states and a reason that is a short token, the empty string when there is none; a state is never defaulted. overall follows from the checks and the schema enforces it: fail when a check failed; pass only when every applicable check passed and at least one did; partial when none failed and an owner-operated step is still pending (a check unavailable with the reason manual-steps, carried by the checks and by no extra member); incomplete when there is no applicable check or any other check is unavailable.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["planId", "checks", "overall"],
+  "properties": {
+    "planId": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,63}(?![\\s\\S])" },
+    "checks": {
+      "type": "array",
+      "maxItems": 8,
+      "items": { "$ref": "#/$defs/check" }
+    },
+    "overall": { "enum": ["pass", "partial", "incomplete", "fail"] }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "overall": { "const": "pass" } }, "required": ["overall"] },
+      "then": {
+        "properties": {
+          "checks": {
+            "allOf": [
+              { "items": { "properties": { "state": { "enum": ["pass", "not-applicable"] } } } },
+              { "contains": { "properties": { "state": { "const": "pass" } }, "required": ["state"] } }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "checks": { "contains": { "properties": { "state": { "const": "fail" } }, "required": ["state"] } } }, "required": ["checks"] },
+      "then": { "properties": { "overall": { "const": "fail" } } }
+    },
+    {
+      "if": { "properties": { "overall": { "const": "fail" } }, "required": ["overall"] },
+      "then": { "properties": { "checks": { "contains": { "properties": { "state": { "const": "fail" } }, "required": ["state"] } } } }
+    },
+    {
+      "if": { "properties": { "overall": { "const": "partial" } }, "required": ["overall"] },
+      "then": {
+        "properties": {
+          "checks": {
+            "allOf": [
+              { "contains": { "properties": { "state": { "const": "unavailable" }, "reason": { "const": "manual-steps" } }, "required": ["state", "reason"] } },
+              { "items": { "not": { "properties": { "state": { "const": "unavailable" }, "reason": { "not": { "const": "manual-steps" } } }, "required": ["state", "reason"] } } }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "overall": { "const": "incomplete" } }, "required": ["overall"] },
+      "then": {
+        "properties": {
+          "checks": {
+            "anyOf": [
+              { "items": { "properties": { "state": { "const": "not-applicable" } } } },
+              { "contains": { "properties": { "state": { "const": "unavailable" }, "reason": { "not": { "const": "manual-steps" } } }, "required": ["state", "reason"] } }
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "check": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "state", "reason"],
+      "properties": {
+        "id": { "enum": ["arc-connected", "arc-gateway", "endpoints", "mars-installed", "mars-registered", "passphrase-secret", "mars-policy", "defender-state"] },
+        "state": { "enum": ["pass", "fail", "unavailable", "not-applicable"] },
+        "reason": { "type": "string", "pattern": "^(?:[a-z0-9][a-z0-9-]{0,63})?(?![\\s\\S])" }
+      },
+      "allOf": [
+        { "if": { "properties": { "state": { "enum": ["fail", "unavailable"] } }, "required": ["state"] }, "then": { "properties": { "reason": { "minLength": 1 } } } },
+        { "if": { "properties": { "state": { "const": "pass" } }, "required": ["state"] }, "then": { "properties": { "reason": { "maxLength": 0 } } } }
+      ]
+    }
+  }
+}
