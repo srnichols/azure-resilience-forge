@@ -1,0 +1,53 @@
+{
+  "source": "documentation",
+  "value": [
+    {
+      "currentValue": 4,
+      "limit": 100,
+      "name": { "localizedValue": "Standard DSv5 Family vCPUs", "value": "standardDSv5Family" },
+      "unit": "Count"
+    },
+    {
+      "currentValue": 0,
+      "limit": 20,
+      "name": { "localizedValue": "Standard DCadsv6 Family vCPUs", "value": "standardDCadsv6Family" },
+      "unit": "Count"
+    },
+    {
+      "currentValue": 0,
+      "limit": 20,
+      "name": { "localizedValue": "Standard DCasv6 Family vCPUs", "value": "standardDCasv6Family" },
+      "unit": "Count"
+    },
+    {
+      "currentValue": 0,
+      "limit": 20,
+      "name": { "localizedValue": "Standard DCesv6 Family vCPUs", "value": "standardDCesv6Family" },
+      "unit": "Count"
+    },
+    {
+      "currentValue": 0,
+      "limit": 20,
+      "name": { "localizedValue": "Standard ECasv6 Family vCPUs", "value": "standardECasv6Family" },
+      "unit": "Count"
+    },
+    {
+      "currentValue": 0,
+      "limit": 20,
+      "name": { "localizedValue": "Standard DCASv5 Family vCPUs", "value": "standardDCASv5Family" },
+      "unit": "Count"
+    },
+    {
+      "currentValue": 4,
+      "limit": 100,
+      "name": { "localizedValue": "Total Regional vCPUs", "value": "cores" },
+      "unit": "Count"
+    },
+    {
+      "currentValue": 1,
+      "limit": 25000,
+      "name": { "localizedValue": "Virtual Machines", "value": "virtualMachines" },
+      "unit": "Count"
+    }
+  ]
+}

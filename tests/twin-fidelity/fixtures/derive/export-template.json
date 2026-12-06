@@ -1,0 +1,53 @@
+{
+  "$schema": "<template-schema-url>",
+  "contentVersion": "<content-version>",
+  "metadata": {
+    "source": "documentation",
+    "description": "The shape of the output of az group export for a small group. Every name and value is invented. The planted markers (planted-1 to planted-8) are replaced by the test with values that must not survive the scrub, the schema marker with the schema address and the version marker with the content version of a real export."
+  },
+  "parameters": {
+    "virtualNetworks_vnet_app_name": { "defaultValue": "vnet-app", "type": "String" },
+    "virtualMachines_vm_app_name": { "defaultValue": "vm-app", "type": "String" },
+    "location": { "defaultValue": "westus", "type": "String" },
+    "adminUsername": { "defaultValue": "forgeadmin", "type": "String" },
+    "adminPassword": { "defaultValue": "<planted-1>", "type": "SecureString" },
+    "bootstrapSettings": { "defaultValue": { "setting": "<planted-2>" }, "type": "SecureObject" },
+    "storageAccountKey": { "defaultValue": "<planted-3>", "type": "String" },
+    "sqlConnectionString": { "defaultValue": "<planted-4>", "type": "String" },
+    "clientSecretValue": { "defaultValue": "<planted-5>", "type": "String" },
+    "apiTokenValue": { "defaultValue": "<planted-6>", "type": "String" },
+    "serviceCredentialName": { "defaultValue": "<planted-7>", "type": "String" },
+    "licenseText": { "defaultValue": "<planted-8>", "type": "SecureString" }
+  },
+  "variables": {
+    "createdOn": "2026-11-05T10:20:30Z",
+    "retentionDays": 30,
+    "ratio": 1.0,
+    "scale": 1E2,
+    "orderNumber": 12345678901234567890,
+    "label": "caf\u00e9 <b> & 'q'"
+  },
+  "resources": [
+    {
+      "type": "Microsoft.Network/virtualNetworks",
+      "apiVersion": "2023-09-01",
+      "name": "[parameters('virtualNetworks_vnet_app_name')]",
+      "location": "[parameters('location')]",
+      "properties": { "subnets": [ { "name": "default" } ] }
+    },
+    {
+      "type": "Microsoft.Compute/virtualMachines",
+      "apiVersion": "2023-09-01",
+      "name": "[parameters('virtualMachines_vm_app_name')]",
+      "location": "[parameters('location')]",
+      "properties": {
+        "osProfile": {
+          "computerName": "vm-app",
+          "adminUsername": "[parameters('adminUsername')]",
+          "adminPassword": "[parameters('adminPassword')]"
+        }
+      }
+    }
+  ],
+  "outputs": {}
+}

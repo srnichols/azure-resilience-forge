@@ -1,0 +1,27 @@
+{
+  "source": "documentation",
+  "value": [
+    {
+      "id": "/subscriptions/<subscription-id>/resourceGroups/rg-1/providers/Microsoft.Authorization/policyAssignments/forge-twin-no-public-ip",
+      "name": "forge-twin-no-public-ip",
+      "type": "Microsoft.Authorization/policyAssignments",
+      "properties": {
+        "displayName": "Forge twin guardrail (nic-public-ip)",
+        "enforcementMode": "Default",
+        "policyDefinitionId": "/providers/Microsoft.Authorization/policyDefinitions/<definition-id>",
+        "scope": "/subscriptions/<subscription-id>/resourceGroups/rg-1"
+      }
+    },
+    {
+      "id": "/subscriptions/<subscription-id>/resourceGroups/rg-1/providers/Microsoft.Authorization/policyAssignments/some-other-assignment",
+      "name": "some-other-assignment",
+      "type": "Microsoft.Authorization/policyAssignments",
+      "properties": {
+        "displayName": "An assignment that is not a twin guardrail",
+        "enforcementMode": "Default",
+        "policyDefinitionId": "/providers/Microsoft.Authorization/policyDefinitions/<definition-id>",
+        "scope": "/subscriptions/<subscription-id>/resourceGroups/rg-1"
+      }
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "source": "documentation",
+  "description": "The shape of the answer of the registry to the tag list of one module (GET /v2/<repository>/tags/list): a JSON object with the repository name and the list of tags. The names are the public ones of the Azure Verified Module; the tags are a short, invented list.",
+  "name": "bicep/avm/res/network/virtual-network",
+  "tags": ["0.9.0", "0.10.1", "0.10.2"]
+}
