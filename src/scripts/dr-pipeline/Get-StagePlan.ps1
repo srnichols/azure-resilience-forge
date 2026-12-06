@@ -16,11 +16,16 @@
     prerequisites that the scan plan gives it. Every other stage is planned here with the rules of Get-ScanPlan.ps1: the same reasons in the same
     order of precedence, and the same cleaning of what a module says.
 
-    Azure is never read. The context of a module is built by New-StageContext, the one constructor, and a module's own preflight may reach
-    Azure if it wants to (a test double does not). The twin lookup of New-StageContext, which would read Azure, is given a placeholder network
-    of the twin group as the network of Stage 1, so a prerequisite on the twin network (target-vnet) is not judged by this plan: it can only
-    be judged by a drill that has a twin. The table says so under its title. Nothing is written and the artifacts folder is not created. Give the
-    real -SubscriptionId, -TwinRg and the other run parameters when a module's preflight reads Azure: with the placeholders it can only find nothing.
+    With the placeholder subscription (the default, the all-zero GUID, or a value that is not a GUID) the plan is offline: no module of the shipped catalog
+    can reach Azure, whatever a profile switches on. Invoke-ScanAzRest, the wrapper of az rest that the modules call Azure through, refuses without starting az, and for the time of the plan
+    the Azure CLI on the PATH refuses and AZURE_CONFIG_DIR is a new empty folder (AzureOffline.psm1), so a preflight that needs Azure reports what it reports
+    on a machine with no signed-in CLI, and a placeholder is never sent to Azure with the identity of the user who is signed in. This is not a sandbox: a module
+    that someone adds and that reaches the network without that door and without az is not stopped (AzureOffline.psm1 says so too). Give a real
+    -SubscriptionId, -TwinRg and the other run parameters of the drill to let the preflights read Azure with the signed-in CLI: only then can a plan
+    find what a drill would find. The context of a module is built by New-StageContext, the one constructor. The twin lookup of New-StageContext,
+    which would read Azure, is given a placeholder network of the twin group as the network of Stage 1, so a prerequisite on the twin network
+    (target-vnet) is not judged by this plan: it can only be judged by a drill that has a twin. The table says so under its title. Nothing is
+    written but the short-lived folder of the offline CLI (in the temporary folder, removed when the plan ends), and the artifacts folder is not created.
 
     A row has these members, in this order:
       stage          the stage of the module
@@ -80,7 +85,8 @@
     Table (the default) or Json.
 
 .PARAMETER SubscriptionId
-    The subscription of the module context, a GUID. The default is the all-zero GUID.
+    The subscription of the module context, a GUID. The default is the all-zero GUID, which is a placeholder: the plan is then offline (see above). A value that is
+    not a GUID is a placeholder too. Give the id of a real subscription to let the preflights read Azure.
 
 .PARAMETER Region
     The region of the module context. The default is plan.
@@ -139,6 +145,7 @@ $ErrorActionPreference = 'Stop'
 
 # No -Force: a test that mocks a function of these modules keeps its mock.
 Import-Module (Join-Path $PSScriptRoot 'lib' 'ScanEngine.Common.psm1')
+Import-Module (Join-Path $PSScriptRoot 'lib' 'AzureOffline.psm1')
 Import-Module (Join-Path $PSScriptRoot 'lib' 'StageProfile.psm1')
 Import-Module (Join-Path $PSScriptRoot 'lib' 'StageOrchestrator.psm1')
 
@@ -443,14 +450,18 @@ function Format-PlanTable {
         [Parameter(Mandatory)] [string]$CellType,
         [Parameter(Mandatory)] [string[]]$StageName,
         [Parameter(Mandatory)] [AllowEmptyCollection()] [string[]]$RequiredUnmet,
-        [Parameter(Mandatory)] [AllowEmptyCollection()] [string[]]$Warning
+        [Parameter(Mandatory)] [AllowEmptyCollection()] [string[]]$Warning,
+        [Parameter()] [switch]$Offline
     )
 
     $lines = [System.Collections.Generic.List[string]]::new()
     $running = @($Row | Where-Object { $_.willRun }).Count
     $lines.Add("Stage plan for CELL type '$CellType' (stages: $($StageName -join ', ')): $running of $(@($Row).Count) modules will run")
     $lines.Add('Note: "Will run" says that nothing known before the drill stops the module. What only a run knows, such as the references that the restore returns, is not judged.')
-    $lines.Add('Note: the plan reads no Azure and gives every module a placeholder network of the twin group, so a prerequisite on the twin network is not judged either.')
+    # The second note says which way the plan was made: offline (a placeholder subscription) or with the signed-in CLI (a real one).
+    $azureNote = if ($Offline) { 'this plan is offline: it reads no Azure, and a module that needs a read reports what it reports without a signed-in CLI; give a real -SubscriptionId to let the preflights read Azure.' }
+    else { 'the preflights read Azure with the signed-in CLI.' }
+    $lines.Add("Note: $azureNote Every module gets a placeholder network of the twin group, so a prerequisite on the twin network is not judged either.")
 
     $table = [System.Collections.Generic.List[string[]]]::new()
     $table.Add([string[]]@('Stage', 'Module', 'Mode', 'Required', 'Will run', 'Skip reason', 'Estimated cost'))
@@ -516,7 +527,10 @@ $requiredUnmet = [System.Collections.Generic.List[string]]::new()
 $warnings = [System.Collections.Generic.List[string]]::new()
 $stageNames = [string[]]@()
 $asJson = $false
+# A plan with no real subscription is offline until it has been made: the door of the modules and the Azure CLI on the PATH both refuse (AzureOffline.psm1).
+$offlineState = $null
 try {
+    if (Test-PlaceholderSubscription -SubscriptionId $SubscriptionId) { $offlineState = Enter-AzureOffline }
     $stageNames = [string[]]@(Get-PlanStageName -Given $PSBoundParameters.ContainsKey('Stage') -Requested $Stage)
     if ([string]::Equals($Format, 'Json', [System.StringComparison]::Ordinal)) { $asJson = $true }
     elseif (-not [string]::Equals($Format, 'Table', [System.StringComparison]::Ordinal)) { throw 'The parameter Format must be Table or Json.' }
@@ -588,6 +602,9 @@ catch {
     foreach ($message in @(Get-PlanErrorMessage -ErrorRecord $_)) { [Console]::Error.WriteLine("Get-StagePlan.ps1: $message") }
     exit 2
 }
+finally {
+    if ($null -ne $offlineState) { Exit-AzureOffline -State $offlineState }
+}
 
 # A warning that two stages both raise (a manifest key that looks like a typo is read for every stage) is listed once.
 $distinctWarning = [string[]]@($warnings | Select-Object -Unique)
@@ -602,7 +619,7 @@ if ($asJson) {
         })
 }
 else {
-    Format-PlanTable -Row $rows.ToArray() -CellType $CellType -StageName $stageNames -RequiredUnmet $requiredUnmet.ToArray() -Warning $distinctWarning
+    Format-PlanTable -Row $rows.ToArray() -CellType $CellType -StageName $stageNames -RequiredUnmet $requiredUnmet.ToArray() -Warning $distinctWarning -Offline:($null -ne $offlineState)
 }
 
 if ($requiredUnmet.Count -gt 0) { exit 1 }

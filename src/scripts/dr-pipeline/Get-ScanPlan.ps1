@@ -11,8 +11,13 @@
     plain file name, and that script is under the engine root. A module that is switched off, has no script or has one that is not
     there is never called. The plan does not look at -WhatIf. Invoke-DrDrill.ps1 prints it, and so calls those preflights, also when
     it is run with -WhatIf and a scan parameter. The preflight inherits -WhatIf, so a cmdlet that supports ShouldProcess only says
-    what it would do, but -WhatIf does not stop a call to az. The core-security group, which builds the first module whose preflight calls Azure,
-    revisits what -WhatIf means for it.
+    what it would do, but -WhatIf does not stop a call to az: the subscription does. With the placeholder subscription (empty, which is
+    the default, the all-zero GUID, or a value that is not a GUID) the plan is offline: no module of the shipped catalog can reach Azure,
+    whatever a profile switches on. Invoke-ScanAzRest, the wrapper of az rest that the modules call Azure through, refuses without starting the Azure CLI, and for the time of the plan the CLI on
+    the PATH refuses and AZURE_CONFIG_DIR is a new empty folder (AzureOffline.psm1). A preflight that needs Azure then reports what it
+    reports on a machine with no signed-in CLI. This is not a sandbox: a module that someone adds and that reaches the network without that door and without
+    the CLI is not stopped (AzureOffline.psm1 says so too). Give the id of a real subscription to let the preflights read Azure with the signed-in
+    CLI. The core-security group, which builds the first module whose preflight calls Azure, revisits what -WhatIf means for it.
 
     A row has these members:
       id             the catalog id of the module
@@ -47,7 +52,8 @@
 
     The module context is built as stage 4 builds it, from the parameters of this script: no restored references, no workspace and no
     drill window (the driver gives the stage no more), a deadline of 15 minutes for each module, or options.timeoutMinutes, and no
-    prior results. Nothing is written, the artifacts folder is not created, and Azure is reached only by a module of its own accord.
+    prior results. Nothing is written but the short-lived folder of the offline CLI (in the temporary folder, removed when the plan ends), the
+    artifacts folder is not created, and Azure is reached only by a module of its own accord and only when a real -SubscriptionId was given.
 
     Exit code: 1 when a module that is switched on and required fails its prerequisite check (a check that is not met, a preflight
     that threw or ran past its deadline, or a row that could not be read). The plan is printed first. In every other case 0, so
@@ -64,7 +70,8 @@
     Table (the default) or Json.
 
 .PARAMETER SubscriptionId
-    Azure subscription ID for the module context. Empty by default.
+    Azure subscription ID for the module context. Empty by default, which is a placeholder: the plan is then offline (see above). The all-zero
+    GUID and a value that is not a GUID are placeholders too. Give the id of a real subscription to let the preflights read Azure.
 
 .PARAMETER Region
     Azure region for the module context. Empty by default.
@@ -276,7 +283,8 @@ function Format-PlanTable {
         [Parameter(Mandatory)] [string]$CellType,
         [Parameter(Mandatory)] [string]$ProfileName,
         [Parameter(Mandatory)] [AllowEmptyCollection()] [string[]]$RequiredUnmet,
-        [Parameter(Mandatory)] [AllowEmptyCollection()] [string[]]$Warning
+        [Parameter(Mandatory)] [AllowEmptyCollection()] [string[]]$Warning,
+        [Parameter()] [switch]$Offline
     )
 
     $lines = [System.Collections.Generic.List[string]]::new()
@@ -284,6 +292,8 @@ function Format-PlanTable {
     $lines.Add("Scan plan for CELL type '$CellType' (profile: $ProfileName): $running of $(@($Row).Count) modules will run")
     # Will run cannot know what only a run knows: whether the restore returns the references that a module reads.
     $lines.Add('Note: "Will run" says that nothing known before the drill stops the module. A module that reads restored data also needs references from the restore, or a run skips it as no-restored-refs.')
+    # The second note says which way the plan was made, in the words of Get-StagePlan.ps1: offline (a placeholder subscription) or with the signed-in CLI (a real one).
+    $lines.Add($(if ($Offline) { 'Note: this plan is offline: it reads no Azure, and a module that needs a read reports what it reports without a signed-in CLI; give a real -SubscriptionId to let the preflights read Azure.' } else { 'Note: the preflights read Azure with the signed-in CLI.' }))
 
     $table = [System.Collections.Generic.List[string[]]]::new()
     $table.Add([string[]]@('Module', 'Mode', 'Required', 'Will run', 'Skip reason', 'Estimated cost'))
@@ -341,6 +351,7 @@ if (-not $asJson -and -not [string]::Equals($Format, 'Table', [System.StringComp
 
 # No -Force: a test that mocks a function of these modules keeps its mock.
 Import-Module (Join-Path $PSScriptRoot 'lib' 'ScanEngine.Common.psm1')
+Import-Module (Join-Path $PSScriptRoot 'lib' 'AzureOffline.psm1')
 Import-Module (Join-Path $PSScriptRoot 'lib' 'ScanProfile.psm1')
 
 $repoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..' '..' '..')).Path
@@ -369,10 +380,18 @@ $baseContext = [pscustomobject]@{
 
 $rows = [System.Collections.Generic.List[object]]::new()
 $requiredUnmet = [System.Collections.Generic.List[string]]::new()
-foreach ($entry in $resolved.entries) {
-    $planned = Get-PlanRow -Entry $entry -EngineRoot $engineRoot -Context $baseContext
-    $rows.Add($planned.Row)
-    if ($planned.Unmet) { $requiredUnmet.Add([string]$planned.Row.id) }
+# The preflights are the only place where a plan can reach Azure. With no real subscription they run offline: the door of the modules and the Azure CLI on the PATH both refuse (AzureOffline.psm1).
+$offlineState = $null
+try {
+    if (Test-PlaceholderSubscription -SubscriptionId $SubscriptionId) { $offlineState = Enter-AzureOffline }
+    foreach ($entry in $resolved.entries) {
+        $planned = Get-PlanRow -Entry $entry -EngineRoot $engineRoot -Context $baseContext
+        $rows.Add($planned.Row)
+        if ($planned.Unmet) { $requiredUnmet.Add([string]$planned.Row.id) }
+    }
+}
+finally {
+    if ($null -ne $offlineState) { Exit-AzureOffline -State $offlineState }
 }
 Write-Verbose "Scan plan for '$($resolved.cellType)': $($rows.Count) module(s), $($requiredUnmet.Count) required module(s) with an unmet prerequisite"
 
@@ -387,7 +406,7 @@ if ($asJson) {
         })
 }
 else {
-    Format-PlanTable -Row $rows.ToArray() -CellType ([string]$resolved.cellType) -ProfileName ([string]$resolved.source) -RequiredUnmet $requiredUnmet.ToArray() -Warning ([string[]]@($resolved.warnings))
+    Format-PlanTable -Row $rows.ToArray() -CellType ([string]$resolved.cellType) -ProfileName ([string]$resolved.source) -RequiredUnmet $requiredUnmet.ToArray() -Warning ([string[]]@($resolved.warnings)) -Offline:($null -ne $offlineState)
 }
 
 if ($requiredUnmet.Count -gt 0) { exit 1 }
