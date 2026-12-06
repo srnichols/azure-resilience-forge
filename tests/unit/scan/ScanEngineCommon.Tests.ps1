@@ -170,9 +170,10 @@ BeforeAll {
 
     function New-TestContext {
         [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseShouldProcessForStateChangingFunctions', '')]
-        param([AllowNull()][object]$DeadlineUtc = $null)
+        param([AllowNull()][object]$DeadlineUtc = $null, [ValidateSet('', 'plan')][string]$PreflightMode = '')
         $context = [pscustomobject]@{ RunId = 'run-test'; CellType = 'recovery-twin-ephemeral'; Region = 'westus3'; ArtifactsDir = Join-Path $TestDrive 'artifacts' }
         if ($null -ne $DeadlineUtc) { Add-Member -InputObject $context -NotePropertyName 'DeadlineUtc' -NotePropertyValue $DeadlineUtc }
+        if ($PreflightMode.Length -gt 0) { Add-Member -InputObject $context -NotePropertyName 'PreflightMode' -NotePropertyValue $PreflightMode }
         $context
     }
 }
@@ -190,9 +191,9 @@ AfterAll {
 
 Describe 'the module surface' {
 
-    It 'exports exactly the ten documented functions' {
+    It 'exports exactly the eleven documented functions' {
         $exported = @((Get-Module ScanEngine.Common).ExportedFunctions.Keys | Sort-Object)
-        ($exported -join ',') | Should -BeExactly 'ConvertTo-ScanDouble,ConvertTo-ScanEngineResultFromLegacy,ConvertTo-ScanRedactedMessage,Get-CoverageFactor,Get-DerivedEngineScore,Get-ScanCleanupContext,Get-ScanDeadline,Invoke-ScanAzRest,New-ScanEngineResult,New-ScanFinding'
+        ($exported -join ',') | Should -BeExactly 'ConvertTo-ScanDouble,ConvertTo-ScanEngineResultFromLegacy,ConvertTo-ScanRedactedMessage,Get-CoverageFactor,Get-DerivedEngineScore,Get-ScanCleanupContext,Get-ScanDeadline,Invoke-ScanAzRest,New-PlanPreflightContext,New-ScanEngineResult,New-ScanFinding'
     }
 
     It 'defines the three typed errors, each an Exception' {
@@ -203,6 +204,28 @@ Describe 'the module surface' {
         }
         $members = @('ExitCode', 'StatusCode', 'ServiceErrorCode', 'InnerErrorCodes')
         foreach ($member in $members) { ('ScanAzRestFailed' -as [type]).GetProperty($member) | Should -Not -BeNullOrEmpty }
+    }
+}
+
+Describe 'New-PlanPreflightContext' {
+
+    It 'copies a context and labels a plan without changing the original' {
+        $original = New-TestContext
+        $deadline = [datetime]::UtcNow.AddMinutes(5)
+        $copy = New-PlanPreflightContext -Context $original -DeadlineUtc $deadline -PriorResults @()
+        [object]::ReferenceEquals($copy, $original) | Should -BeFalse
+        $copy.PreflightMode | Should -BeExactly 'plan'
+        $copy.DeadlineUtc | Should -Be $deadline
+        @($copy.PriorResults) | Should -HaveCount 0
+        $original.PSObject.Properties['PreflightMode'] | Should -BeNullOrEmpty
+    }
+
+    It 'leaves members that the caller did not ask to replace alone' {
+        $original = New-TestContext -DeadlineUtc ([datetime]::UtcNow.AddMinutes(1))
+        $copy = New-PlanPreflightContext -Context $original
+        $copy.PreflightMode | Should -BeExactly 'plan'
+        $copy.DeadlineUtc | Should -Be $original.DeadlineUtc
+        $copy.PSObject.Properties['PriorResults'] | Should -BeNullOrEmpty
     }
 }
 
@@ -998,6 +1021,37 @@ Describe 'Invoke-ScanAzRest' {
         $state.Calls[0].Arguments[2] | Should -BeExactly 'get'
     }
 
+    It 'allows <Method> <Uri> in a plan preflight' -ForEach @(
+        @{ Method = 'GET'; Uri = '/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-test?api-version=2021-04-01' }
+        @{ Method = 'POST'; Uri = 'https://management.azure.com/providers/Microsoft.ResourceGraph/resources?api-version=2022-10-01' }
+        @{ Method = 'POST'; Uri = 'https://api.loganalytics.io/v1/workspaces/00000000-0000-0000-0000-000000000001/query' }
+        @{ Method = 'POST'; Uri = '/subscriptions/00000000-0000-0000-0000-000000000000/providers/Microsoft.DataProtection/backupVaults/vault/backupInstances/item/findRestorableTimeRanges?api-version=2025-01-01' }
+    ) {
+        $null = Invoke-ScanAzRest -Context (New-TestContext -PreflightMode plan) -Uri $Uri -Method $Method -Body @{ query = 'probe' }
+        $state.Calls | Should -HaveCount 1
+        $state.Calls[0].Arguments[2] | Should -BeExactly $Method.ToLowerInvariant()
+    }
+
+    It 'refuses <Method> <Uri> in a plan preflight before it makes a temp file or starts az' -ForEach @(
+        @{ Method = 'POST'; Uri = '/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-test/providers/Microsoft.Compute/virtualMachines/vm-test/runCommand?api-version=2024-07-01' }
+        @{ Method = 'POST'; Uri = '/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-test/providers/Microsoft.Storage/storageAccounts/st-test/listKeys?api-version=2023-05-01' }
+        @{ Method = 'PUT'; Uri = '/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-test/providers/Microsoft.Storage/storageAccounts/st-test?api-version=2023-05-01' }
+        @{ Method = 'PATCH'; Uri = '/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-test?api-version=2021-04-01' }
+        @{ Method = 'DELETE'; Uri = '/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-test?api-version=2021-04-01' }
+    ) {
+        $failure = Get-Failure { Invoke-ScanAzRest -Context (New-TestContext -PreflightMode plan) -Uri $Uri -Method $Method -Body @{ probe = $true } }
+        $failure.FullyQualifiedErrorId | Should -BeExactly 'ScanAzRestRefused'
+        $failure.Exception.Message | Should -BeExactly "A plan preflight cannot send a non-read request with -Method $Method."
+        $failure.Exception.Message | Should -Not -Match ([regex]::Escape($Uri))
+        $state.Calls | Should -HaveCount 0
+    }
+
+    It 'keeps the full verb set when a run has no plan marker' {
+        $null = Invoke-ScanAzRest -Context (New-TestContext) -Uri '/x?api-version=1' -Method POST -Body @{ probe = $true }
+        $state.Calls | Should -HaveCount 1
+        $state.Calls[0].Arguments[2] | Should -BeExactly 'post'
+    }
+
     It 'refuses a method that is not one of the five, with a soft hyphen too' {
         { Invoke-ScanAzRest -Context (New-TestContext) -Uri '/x' -Method 'get' } | Should -Throw
         { Invoke-ScanAzRest -Context (New-TestContext) -Uri '/x' -Method 'HEAD' } | Should -Throw
@@ -1266,12 +1320,18 @@ Describe 'Invoke-ScanAzRest: what its help says the wrapper enforces and what it
         $script:WrapperHelp | Should -Match 'Because & is refused, -Uri holds one query parameter at most, but nothing checks that it is api-version \(\?\$filter=x passes\); other query parameters go in -UriParameter'
     }
 
-    It 'says that the host, the path and the verb beyond the five are not enforced, so PUT, PATCH, DELETE and any host are allowed' {
-        $script:WrapperHelp | Should -Match 'What it does not enforce: the host and the path of -Uri, and the verb beyond the list, so PUT, PATCH and DELETE are allowed and so is any host that az rest accepts'
+    It 'says that a plan context allows GET and the three read-query POST shapes and refuses every other request' {
+        $script:WrapperHelp | Should -Match 'A plan preflight is the caller that sets Context\.PreflightMode to plan\. For that caller, GET and the three known read-query POST shapes are allowed'
+        $script:WrapperHelp | Should -Match 'Every other verb and path is refused before a body file is made or az starts'
+        $script:WrapperHelp | Should -Match 'The real orchestrator leaves PreflightMode absent'
+    }
+
+    It 'says that the host, the path and the verb are not limited outside a plan context' {
+        $script:WrapperHelp | Should -Match 'What it does not enforce outside a plan context: the host and the path of -Uri, and the verb beyond the list, so PUT, PATCH and DELETE are allowed and so is any host that az rest accepts'
     }
 
     It 'says that never changing restored data and the declared egress are design rules that nothing checks yet' {
-        $script:WrapperHelp | Should -Match 'That a scan module never changes restored data and that it reaches only the hosts its descriptor declares in egress are design rules, and nothing in this wrapper or in the orchestrator checks them yet'
+        $script:WrapperHelp | Should -Match 'That a scan module never changes restored data and that it reaches only the hosts its descriptor declares in egress are design rules, and the run side does not check them yet'
     }
 
     It 'says that -WhatIf is not looked at and that a call with -Body, -Headers or -UriParameter fails under it' {
@@ -1282,8 +1342,8 @@ Describe 'Invoke-ScanAzRest: what its help says the wrapper enforces and what it
         $script:WrapperHelp | Should -Match 'the core-security group, which builds the first modules that call Azure, revisits all of this'
     }
 
-    It 'says in the help of -Uri that only the shim characters are checked, and no longer that it carries at most ?api-version' {
-        $script:UriHelp | Should -Match 'It must not hold & % \^ \| < > \( \) " or a line break, the characters that the Windows az\.cmd shim damages, and that is all that is checked of the URI'
+    It 'says in the help of -Uri that the shim characters and the plan read policy are checked, and no longer that it carries at most ?api-version' {
+        $script:UriHelp | Should -Match 'It must not hold & % \^ \| < > \( \) " or a line break, the characters that the Windows az\.cmd shim damages\. A plan context also checks the path to the allow-list of read operations'
         $script:UriHelp | Should -Match 'a URI holds one query parameter at most, and it is not checked to be \?api-version=<value>'
         $script:UriHelp | Should -Match 'Other query parameters go in -UriParameter'
         $script:UriHelp | Should -Not -Match 'with at most \?api-version'
@@ -1291,7 +1351,7 @@ Describe 'Invoke-ScanAzRest: what its help says the wrapper enforces and what it
 
     It 'no longer says in the module help that -Uri carries at most ?api-version' {
         $script:ModuleHeader | Should -Not -Match 'and -Uri carries at most \?api-version'
-        $script:ModuleHeader | Should -Match '-Uri is checked for the characters that the Windows az\.cmd shim damages and for nothing else'
+        $script:ModuleHeader | Should -Match 'A plan preflight context also applies a read-request policy: GET and the known query POST endpoints are allowed, and every other request is refused before az starts'
     }
 }
 

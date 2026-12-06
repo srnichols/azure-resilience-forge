@@ -18,16 +18,18 @@
 
     It returns the parsed JSON body only ($null when the body is empty): az rest prints neither the status code nor a
     header. The body, the headers and the query parameters reach az only as one-line temporary JSON files that are removed
-    in a finally block. -Uri is checked for the characters that the Windows az.cmd shim damages and for nothing else; the
-    help of Invoke-ScanAzRest says what the wrapper enforces and what it leaves to the core-security group. A context without DeadlineUtc has no
-    deadline.
+    in a finally block. -Uri is checked for the characters that the Windows az.cmd shim damages. A plan preflight context
+    also applies a read-request policy: GET and the known query POST endpoints are allowed, and every other request is
+    refused before az starts. A run context is not subject to that plan policy. The help of Invoke-ScanAzRest says what the wrapper
+    enforces and what it leaves to the caller. A context without DeadlineUtc has no deadline.
     It throws only these typed errors (throw <ErrorRecord>, so the FullyQualifiedErrorId is the name), each with a
     fixed-template message that holds no text of the service answer and no identity:
 
         ScanDeadlineExceeded   the deadline has passed; nothing was sent
         ScanAzRestRefused      -Uri or -Resource holds a character the Windows az.cmd shim damages, a header holds a line
-                               break, -Body is a string, or -Method is not exactly one of the five verbs; the message
-                               names the parameter, never the value
+                               break, -Body is a string, -Method is not exactly one of the five verbs, or a plan
+                               preflight tries a request that is not a read; the message names the parameter or verb,
+                               never the URI or its value
         ScanAzRestFailed       a non-zero exit or output that is not JSON; the exception has ExitCode, StatusCode,
                                ServiceErrorCode and InnerErrorCodes. An offline process (a plan made with a placeholder
                                subscription, see AzureOffline.psm1) gets exit code 1 and no status, which is what a CLI
@@ -37,6 +39,9 @@
     Get-ScanDeadline gives the deadline of one module: its start plus options.timeoutMinutes when that is a usable number, else 15 minutes.
     ConvertTo-ScanDouble reads a value as a finite number when its type is a number type, and is the one place where the deadline, the legacy
     adapter and the table of the orchestrator decide what a number is.
+    New-PlanPreflightContext makes the shallow module copy that carries DeadlineUtc, PriorResults and the plan marker
+    without changing the caller-owned context. Real-run contexts do not gain a contract member; only an explicit plan marker
+    changes the request policy.
     ConvertTo-ScanRedactedMessage is the one redaction of the orchestrator and Get-ScanPlan.ps1 for the text they keep of a module.
 
     The module is pure apart from Invoke-ScanAzRest, uses no module-level state that a caller can change, and is ASCII.
@@ -85,6 +90,11 @@ $script:TokenPattern = '^[a-z0-9][a-z0-9-]{0,63}(?![\s\S])'
 $script:DefaultTimeoutMinutes = 15.0
 # The variable that Enter-AzureOffline of AzureOffline.psm1 sets. It is read here and not imported from there: many tests copy this module into a tree of their own, and a new import would break each of them.
 $script:OfflineVariable = 'FORGE_AZURE_OFFLINE'
+$script:PlanReadPostUriPattern = @(
+    '\Ahttps://management\.azure\.com/providers/Microsoft\.ResourceGraph/resources\z'
+    '\Ahttps://api\.loganalytics\.io/v1/workspaces/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/query\z'
+    '\A/subscriptions/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/.+/backupInstances/[^/]+/findRestorableTimeRanges\z'
+)
 $script:HttpPhrases = @{
     'Bad Request' = 400; 'Unauthorized' = 401; 'Forbidden' = 403; 'Not Found' = 404; 'Method Not Allowed' = 405; 'Request Timeout' = 408
     'Conflict' = 409; 'Gone' = 410; 'Precondition Failed' = 412; 'Unprocessable Entity' = 422; 'Too Many Requests' = 429
@@ -715,6 +725,60 @@ function Test-ScanAzOffline {
     [System.Environment]::GetEnvironmentVariable($script:OfflineVariable) -ceq '1'
 }
 
+function Test-ScanAzPlanContext {
+    [CmdletBinding()]
+    [OutputType([bool])]
+    param([AllowNull()][object]$Context)
+
+    [string]::Equals([string](Get-ScanMember -InputObject $Context -Name 'PreflightMode'), 'plan', [System.StringComparison]::Ordinal)
+}
+
+function New-PlanPreflightContext {
+    <#
+    .SYNOPSIS
+        Makes the shallow context copy for one module preflight and labels the copy as a plan.
+
+    .DESCRIPTION
+        DeadlineUtc and PriorResults are copied only when their parameters are given. The caller-owned context is not
+        changed, and nested members remain the same objects. A real-run context needs no marker.
+    #>
+    [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseShouldProcessForStateChangingFunctions', '')]
+    [CmdletBinding()]
+    [OutputType([pscustomobject])]
+    param(
+        [Parameter(Mandatory)][pscustomobject]$Context,
+        [AllowNull()][object]$DeadlineUtc,
+        [AllowEmptyCollection()][object[]]$PriorResults = @()
+    )
+
+    $copy = $Context.PSObject.Copy()
+    Add-Member -InputObject $copy -NotePropertyName 'PreflightMode' -NotePropertyValue 'plan' -Force
+    if ($PSBoundParameters.ContainsKey('DeadlineUtc')) {
+        Add-Member -InputObject $copy -NotePropertyName 'DeadlineUtc' -NotePropertyValue $DeadlineUtc -Force
+    }
+    if ($PSBoundParameters.ContainsKey('PriorResults')) {
+        Add-Member -InputObject $copy -NotePropertyName 'PriorResults' -NotePropertyValue ([object[]]$PriorResults) -Force
+    }
+    $copy
+}
+
+function Test-ScanAzPlanRead {
+    [CmdletBinding()]
+    [OutputType([bool])]
+    param(
+        [Parameter(Mandatory)][string]$Method,
+        [Parameter(Mandatory)][string]$Uri
+    )
+
+    if ([string]::Equals($Method, 'GET', [System.StringComparison]::Ordinal)) { return $true }
+    if (-not [string]::Equals($Method, 'POST', [System.StringComparison]::Ordinal)) { return $false }
+    $path = ($Uri -split '\?', 2)[0]
+    foreach ($pattern in $script:PlanReadPostUriPattern) {
+        if ([regex]::IsMatch($path, $pattern, [System.Text.RegularExpressions.RegexOptions]::IgnoreCase)) { return $true }
+    }
+    $false
+}
+
 function New-ScanAzRestFailure {
     # The one ScanAzRestFailed of the door, with the one fixed-template message: the az call failed, or az was never started because the process is offline.
     [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseShouldProcessForStateChangingFunctions', '')]
@@ -746,10 +810,15 @@ function Invoke-ScanAzRest {
         AzureOffline.psm1, which a plan script calls when its subscription is a placeholder), the wrapper does these checks and then throws
         ScanAzRestFailed with exit code 1 and no status, as a CLI that is not signed in does, and starts nothing. Because & is refused, -Uri holds one query
         parameter at most, but nothing checks that it is api-version (?$filter=x passes); other query parameters go in -UriParameter.
-        What it does not enforce: the host and the path of -Uri, and the verb beyond the list, so PUT, PATCH and DELETE are allowed
-        and so is any host that az rest accepts. That a scan module never changes restored data and that it reaches only the hosts
-        its descriptor declares in egress are design rules, and nothing in this wrapper or in the orchestrator
-        checks them yet. -WhatIf is not looked at either: the cmdlets that the wrapper calls inherit it, so under -WhatIf a call with
+        A plan preflight is the caller that sets Context.PreflightMode to plan. For that caller, GET and the three known read-query
+        POST shapes are allowed: the Azure Resource Graph resources endpoint, a Log Analytics workspace /query endpoint and a
+        findRestorableTimeRanges action. Every other verb and path is refused before a body file is made or az starts. The real
+        orchestrator leaves PreflightMode absent, so its preflights and run bodies keep the full five-verb grammar.
+
+        What it does not enforce outside a plan context: the host and the path of -Uri, and the verb beyond the list, so PUT, PATCH
+        and DELETE are allowed and so is any host that az rest accepts. That a scan module never changes restored data and that it
+        reaches only the hosts its descriptor declares in egress are design rules, and the run side does not check
+        them yet. -WhatIf is not looked at either: the cmdlets that the wrapper calls inherit it, so under -WhatIf a call with
         -Body, -Headers or -UriParameter fails, because New-TemporaryFile then makes no file. The core-security group, which builds the first modules
         that call Azure, revisits all of this.
 
@@ -758,8 +827,9 @@ function Invoke-ScanAzRest {
 
     .PARAMETER Uri
         An Azure resource id or URL. It must not hold & % ^ | < > ( ) " or a line break, the characters that the Windows az.cmd shim
-        damages, and that is all that is checked of the URI: because & is refused, a URI holds one query parameter at most, and it is
-        not checked to be ?api-version=<value>. Other query parameters go in -UriParameter.
+        damages. A plan context also checks the path to the allow-list of read operations; other contexts do no path check.
+        Because & is refused, a URI holds one query parameter at most, and it is not checked to be ?api-version=<value>. Other query
+        parameters go in -UriParameter.
 
     .PARAMETER Body
         An object that is sent as JSON. A string is refused.
@@ -807,6 +877,10 @@ function Invoke-ScanAzRest {
     }
     if ($refused.Count -gt 0) {
         throw (New-ScanAzError -Exception ([ScanAzRestRefused]::new("The parameter $($refused[0]) cannot be passed to az safely.")) -Id 'ScanAzRestRefused')
+    }
+
+    if ((Test-ScanAzPlanContext -Context $Context) -and -not (Test-ScanAzPlanRead -Method $Method -Uri $Uri)) {
+        throw (New-ScanAzError -Exception ([ScanAzRestRefused]::new("A plan preflight cannot send a non-read request with -Method $Method.")) -Id 'ScanAzRestRefused')
     }
 
     # An offline process (a plan made with a placeholder subscription, see AzureOffline.psm1) gets the error that a CLI which is not signed in gives, and az is not started.
@@ -922,4 +996,4 @@ function Get-ScanCleanupContext {
     $copy
 }
 
-Export-ModuleMember -Function New-ScanFinding, New-ScanEngineResult, Get-DerivedEngineScore, Get-CoverageFactor, ConvertTo-ScanEngineResultFromLegacy, Invoke-ScanAzRest, Get-ScanCleanupContext, Get-ScanDeadline, ConvertTo-ScanRedactedMessage, ConvertTo-ScanDouble
+Export-ModuleMember -Function New-ScanFinding, New-ScanEngineResult, Get-DerivedEngineScore, Get-CoverageFactor, ConvertTo-ScanEngineResultFromLegacy, Invoke-ScanAzRest, New-PlanPreflightContext, Get-ScanCleanupContext, Get-ScanDeadline, ConvertTo-ScanRedactedMessage, ConvertTo-ScanDouble

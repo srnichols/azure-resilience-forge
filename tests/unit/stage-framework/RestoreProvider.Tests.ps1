@@ -1162,6 +1162,20 @@ return $Context.Result
         $result.provider.id | Should -BeExactly 'prov'
     }
 
+    It 'preserves an explicit caller safety marker for both the provider pre-flight and body' {
+        $body = @'
+$mode = if ($null -eq $Context.PSObject.Properties['PreflightMode']) { '' } else { [string]$Context.PreflightMode }
+$Context.Spy.Add($(if ($Preflight) { 'preflight:' + $mode } else { 'main:' + $mode }))
+if ($Preflight) { return [pscustomobject]@{ checks = @([pscustomobject]@{ id = 'target-vnet'; state = 'pass'; reason = $null }) } }
+return $Context.Result
+'@
+        Write-ProviderScript -Root $script:Root -Id 'prov' -Body $body
+        Add-Member -InputObject $script:Ctx -NotePropertyName 'PreflightMode' -NotePropertyValue 'plan' -Force
+        $null = Invoke-RestoreProvider -Plan $script:Plan -Context $script:Ctx -ProviderRoot $script:Root
+        (@($script:Ctx.Spy) -join ',') | Should -BeExactly 'preflight:plan,main:plan'
+        $script:Ctx.PreflightMode | Should -BeExactly 'plan'
+    }
+
     It 'adds the resolution of the plan to the result and the result still validates' {
         $result = Invoke-RestoreProvider -Plan $script:Plan -Context $script:Ctx -ProviderRoot $script:Root
         $result.resolution.chosen | Should -BeExactly 'prov'

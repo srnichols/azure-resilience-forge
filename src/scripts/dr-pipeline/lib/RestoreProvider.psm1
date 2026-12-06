@@ -800,6 +800,8 @@ function Invoke-RestoreProvider {
     .DESCRIPTION
         Refuses a Context.TwinRg or Context.SourceCellRg that is not a text (a list, a number, a boolean, an object, nothing, an empty or blank text)
         with an ArgumentException that names the member and never its value, and then calls Assert-NotSourceCellRg: nothing runs before those two.
+        The provider receives the caller-owned context for both the pre-flight and the body, so a context mutation such as a deadline hook
+        remains visible to the provider and an explicit plan marker cannot be silently upgraded to a run.
         Runs the pre-flight of the provider (-Preflight, answering {checks[]}) before the provider itself; a
         check that is unavailable, and a pre-flight that throws or answers something else (check-error), returns a result with the
         pre-flight, no recovery point, no timing and no ref, and the provider is never run. Otherwise it runs the provider once with the

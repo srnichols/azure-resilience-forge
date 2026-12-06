@@ -7,9 +7,10 @@
 .DESCRIPTION
     Resolves the profile of each stage as Resolve-StageProfile does (the defaults of the catalog, then the manifest, then an optional profile
     file) and gives one row for each module of the stages it plans, ordered by stage (protect, deploy, restore, integrity, scan, functional,
-    score, respond) and then by id (ordinal). It runs no module. The only call a module script ever gets is -Preflight, which has no side
-    effect, and only for a module that is switched on and whose script is <StageModuleRoot>/<stage>/<id>.ps1. A module that is switched off,
-    or has no script, is never called. The plan does not look at -WhatIf.
+    score, respond) and then by id (ordinal). It runs no module body. The only call a module script ever gets is -Preflight, and it is marked
+    as Context.PreflightMode = plan. The Azure wrapper permits GET and the known read-query POST endpoints in that mode and refuses every
+    other REST request before the Azure CLI starts. The real orchestrator leaves the marker absent. A module that is switched off, or has
+    no script, is never called. The plan does not look at -WhatIf. This is not a sandbox for a module that bypasses the wrapper.
 
     The stage scan is not planned here: its rows are the rows of Get-ScanPlan.ps1 -Format Json, for the same CELL type, catalog and
     scan profile file, with the maturity, tier and native of the descriptor added. A scan module therefore gets exactly the reason and the
@@ -286,9 +287,9 @@ function Invoke-PlanPreflight {
     if ($Entry.options -is [System.Collections.IDictionary]) {
         foreach ($name in $Entry.options.Keys) { $options[[string]$name] = $Entry.options[$name] }
     }
-    $moduleContext = $Context.PSObject.Copy()
-    Add-Member -InputObject $moduleContext -NotePropertyName 'DeadlineUtc' -NotePropertyValue (Get-ScanDeadline -Start ([datetime]::UtcNow) -Option $options) -Force
-    Add-Member -InputObject $moduleContext -NotePropertyName 'PriorResults' -NotePropertyValue ([object[]]@()) -Force
+    $moduleContext = New-PlanPreflightContext -Context $Context `
+        -DeadlineUtc (Get-ScanDeadline -Start ([datetime]::UtcNow) -Option $options) `
+        -PriorResults @()
 
     $skipReason = $null
     $failed = $false
@@ -460,7 +461,7 @@ function Format-PlanTable {
     $lines.Add('Note: "Will run" says that nothing known before the drill stops the module. What only a run knows, such as the references that the restore returns, is not judged.')
     # The second note says which way the plan was made: offline (a placeholder subscription) or with the signed-in CLI (a real one).
     $azureNote = if ($Offline) { 'this plan is offline: it reads no Azure, and a module that needs a read reports what it reports without a signed-in CLI; give a real -SubscriptionId to let the preflights read Azure.' }
-    else { 'the preflights read Azure with the signed-in CLI.' }
+    else { 'the preflights can read Azure with the signed-in CLI; plan REST requests are limited to GET and known read-query POSTs, and the plan does not run a guest command.' }
     $lines.Add("Note: $azureNote Every module gets a placeholder network of the twin group, so a prerequisite on the twin network is not judged either.")
 
     $table = [System.Collections.Generic.List[string[]]]::new()
