@@ -58,7 +58,7 @@ Stage 4 can run a set of **scan modules** instead of one plug-in call. A scan mo
 | Mode | Each module can be off, **advisory** (it reports and never blocks), or **gate** (a high or critical finding fails the stage). A gate module can also be **required**, which means it must be complete or the stage fails. |
 | Failure isolation | A module that throws, or returns something that isn't a valid result, becomes `unavailable` for that module only. The other modules still run. |
 | Coverage | Every result says what the module inspected: complete, partial, skipped, unavailable, or not applicable. A module that is off, skipped, or only partly covered can lower `securityHealth` and never raises it. |
-| Preview | A preview script shows before a drill which modules would run, which would be skipped and why, and what each one bills. The driver prints it first. |
+| Preview | A preview script shows before a drill which modules would run, which would be skipped and why, and what each one bills. It sends nothing to Azure unless it is given a real subscription. The driver prints it first. |
 
 Four scan modules exist, and twelve more are planned.
 
