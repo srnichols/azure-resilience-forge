@@ -472,7 +472,7 @@ Describe 'ConvertTo-CanonicalJson: the bytes, the parameters and the refused val
         { ConvertTo-CanonicalJson -InputObject @{ a = @(1, $value) } } | Should -Throw -ErrorId 'CanonicalJsonUnsupportedType'
     }
 
-    It 'throws CanonicalJsonUnsupportedType for a datetime read by ConvertFrom-Json from a timestamp (Assumption 23)' {
+    It 'throws CanonicalJsonUnsupportedType for a datetime read by ConvertFrom-Json from a timestamp' {
         $read = '{"at":"2026-10-20T10:00:00Z"}' | ConvertFrom-Json
         $read.at | Should -BeOfType ([datetime])
         { ConvertTo-CanonicalJson -InputObject $read } | Should -Throw -ErrorId 'CanonicalJsonUnsupportedType'
@@ -582,7 +582,7 @@ Describe 'Get-EvidenceHash' {
     }
 }
 
-Describe 'Read-EvidenceJson: the date-safe reader (Assumption 23)' {
+Describe 'Read-EvidenceJson: the date-safe reader' {
     It 'keeps a timestamp-shaped string a string, where ConvertFrom-Json makes a datetime' -ForEach @(
         @{ Text = '2026-10-20T10:00:00Z' }
         @{ Text = '2026-10-20T10:00:00.1234567+02:00' }
