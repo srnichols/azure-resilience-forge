@@ -1,0 +1,22 @@
+{
+  "count": 2,
+  "data": [
+    {
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example/providers/Microsoft.Network/connections/connection-example",
+      "name": "connection-example",
+      "location": "westus",
+      "tags": {},
+      "properties": { "connectionStatus": "Connected" }
+    },
+    {
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example/providers/Microsoft.Network/connections/connection-second",
+      "name": "connection-second",
+      "location": "westus",
+      "tags": {},
+      "properties": { "connectionStatus": "NotConnected" }
+    }
+  ],
+  "facets": [],
+  "resultTruncated": "false",
+  "totalRecords": 2
+}

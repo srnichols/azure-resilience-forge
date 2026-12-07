@@ -1,0 +1,115 @@
+{
+  "pass-with-an-unavailable-check": {
+    "planId": "plan-20261110-0002",
+    "checks": [
+      { "id": "arc-connected", "state": "pass", "reason": "" },
+      { "id": "mars-registered", "state": "unavailable", "reason": "manual-steps" }
+    ],
+    "overall": "pass"
+  },
+  "pass-with-no-check": { "planId": "plan-20261110-0001", "checks": [], "overall": "pass" },
+  "pass-with-only-not-applicable": {
+    "planId": "plan-20261110-0001",
+    "checks": [ { "id": "mars-installed", "state": "not-applicable", "reason": "not-in-plan" } ],
+    "overall": "pass"
+  },
+  "pass-with-a-failed-check": {
+    "planId": "plan-20261110-0002",
+    "checks": [ { "id": "arc-connected", "state": "pass", "reason": "" }, { "id": "mars-installed", "state": "fail", "reason": "not-installed" } ],
+    "overall": "pass"
+  },
+  "failed-check-but-partial": {
+    "planId": "plan-20261110-0002",
+    "checks": [ { "id": "arc-connected", "state": "fail", "reason": "not-connected" }, { "id": "mars-registered", "state": "unavailable", "reason": "manual-steps" } ],
+    "overall": "partial"
+  },
+  "overall-fail-without-a-failed-check": {
+    "planId": "plan-20261110-0002",
+    "checks": [ { "id": "arc-connected", "state": "pass", "reason": "" } ],
+    "overall": "fail"
+  },
+  "partial-with-another-unavailable-check": {
+    "planId": "plan-20261110-0002",
+    "checks": [
+      { "id": "arc-connected", "state": "pass", "reason": "" },
+      { "id": "mars-registered", "state": "unavailable", "reason": "manual-steps" },
+      { "id": "defender-state", "state": "unavailable", "reason": "engine-error" }
+    ],
+    "overall": "partial"
+  },
+  "partial-without-a-pending-manual-step": {
+    "planId": "plan-20261110-0002",
+    "checks": [ { "id": "arc-connected", "state": "pass", "reason": "" } ],
+    "overall": "partial"
+  },
+  "incomplete-when-it-is-a-pass": {
+    "planId": "plan-20261110-0002",
+    "checks": [ { "id": "arc-connected", "state": "pass", "reason": "" } ],
+    "overall": "incomplete"
+  },
+  "incomplete-when-it-is-partial": {
+    "planId": "plan-20261110-0002",
+    "checks": [ { "id": "arc-connected", "state": "pass", "reason": "" }, { "id": "mars-registered", "state": "unavailable", "reason": "manual-steps" } ],
+    "overall": "incomplete"
+  },
+  "null-reason": {
+    "planId": "plan-20261110-0002",
+    "checks": [ { "id": "arc-connected", "state": "pass", "reason": null } ],
+    "overall": "pass"
+  },
+  "pass-with-a-reason": {
+    "planId": "plan-20261110-0002",
+    "checks": [ { "id": "arc-connected", "state": "pass", "reason": "all-good" } ],
+    "overall": "pass"
+  },
+  "unavailable-without-a-reason": {
+    "planId": "plan-20261110-0002",
+    "checks": [ { "id": "arc-connected", "state": "unavailable", "reason": "" } ],
+    "overall": "incomplete"
+  },
+  "fail-without-a-reason": {
+    "planId": "plan-20261110-0002",
+    "checks": [ { "id": "arc-connected", "state": "fail", "reason": "" } ],
+    "overall": "fail"
+  },
+  "state-missing": {
+    "planId": "plan-20261110-0002",
+    "checks": [ { "id": "arc-connected", "reason": "" } ],
+    "overall": "incomplete"
+  },
+  "state-unknown": {
+    "planId": "plan-20261110-0002",
+    "checks": [ { "id": "arc-connected", "state": "skipped", "reason": "x" } ],
+    "overall": "incomplete"
+  },
+  "unknown-check-id": {
+    "planId": "plan-20261110-0002",
+    "checks": [ { "id": "partner-connected", "state": "pass", "reason": "" } ],
+    "overall": "pass"
+  },
+  "secret-member-in-a-check": {
+    "planId": "plan-20261110-0002",
+    "checks": [ { "id": "arc-connected", "state": "pass", "reason": "", "passphrase": "placeholder" } ],
+    "overall": "pass"
+  },
+  "member-at-the-top": {
+    "planId": "plan-20261110-0002",
+    "checks": [ { "id": "arc-connected", "state": "pass", "reason": "" } ],
+    "overall": "pass",
+    "partialReason": "manual-steps"
+  },
+  "overall-missing": {
+    "planId": "plan-20261110-0002",
+    "checks": [ { "id": "arc-connected", "state": "pass", "reason": "" } ]
+  },
+  "overall-other-word": {
+    "planId": "plan-20261110-0002",
+    "checks": [ { "id": "arc-connected", "state": "pass", "reason": "" } ],
+    "overall": "success"
+  },
+  "reason-is-a-sentence": {
+    "planId": "plan-20261110-0002",
+    "checks": [ { "id": "arc-connected", "state": "fail", "reason": "The agent is not connected." } ],
+    "overall": "fail"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example/providers/Microsoft.HybridCompute/machines/host-example",
+  "name": "host-example",
+  "type": "Microsoft.HybridCompute/machines",
+  "location": "westus",
+  "properties": {
+    "status": "Disconnected",
+    "agentVersion": "1.68.0.0"
+  }
+}

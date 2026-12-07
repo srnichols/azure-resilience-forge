@@ -1,0 +1,36 @@
+{
+  "question": "storage-mover-ingest",
+  "kind": "azure-read",
+  "basis": "synthetic",
+  "observed": false,
+  "pending": "No page says what the status words of a job run, the status words of an agent and the order of a job-run list mean, and the dev subscription holds no Storage Mover: the words below (Succeeded, Failed, Online, Executing, Offline) and the member names are the ones of the specification repository, held as unverified constants by the reader. A job definition holds only the latest run in a non-terminal state, so the last successful run comes from the job-run list.",
+  "now": "2026-11-10T12:00:00Z",
+  "movers": [
+    {
+      "name": "mover-a",
+      "agents": [
+        { "name": "agent-1", "agentStatus": "Online" }
+      ],
+      "projects": [
+        {
+          "name": "proj-1",
+          "jobDefinitions": [
+            {
+              "name": "jd-nightly",
+              "runs": [
+                { "name": "run-3", "status": "Succeeded", "start": "2026-11-10T02:00:00Z", "end": "2026-11-10T03:00:00Z" },
+                { "name": "run-2", "status": "Failed", "start": "2026-11-09T02:00:00Z", "end": "2026-11-09T02:10:00Z" }
+              ]
+            },
+            {
+              "name": "jd-weekly",
+              "runs": [
+                { "name": "run-1", "status": "Succeeded", "start": "2026-11-08T04:00:00Z", "end": "2026-11-08T05:00:00Z" }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

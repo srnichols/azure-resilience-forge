@@ -1,0 +1,10 @@
+{
+  "count": 2,
+  "data": [
+    { "type": "microsoft.scvmm/vmmservers", "count_": 1 },
+    { "type": "microsoft.azurearcdata/sqlserverinstances", "count_": 3 }
+  ],
+  "facets": [],
+  "resultTruncated": "false",
+  "totalRecords": 2
+}

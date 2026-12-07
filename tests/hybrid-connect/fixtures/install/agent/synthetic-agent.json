@@ -1,0 +1,13 @@
+{
+  "showConnected": "{\"status\":\"Connected\",\"lastHeartbeat\":\"2026-11-10T08:00:00Z\"}",
+  "showDisconnected": "{\"status\":\"Disconnected\",\"lastHeartbeat\":\"2026-11-10T07:00:00Z\"}",
+  "showExpired": "{\"status\":\"Expired\"}",
+  "showNoStatus": "{\"lastHeartbeat\":\"2026-11-10T08:00:00Z\"}",
+  "showStatusIsNumber": "{\"status\":1}",
+  "showNotJson": "agent status: connected",
+  "checkAllReachable": "[{\"endpoint\":\"<host-1>\",\"reachable\":true},{\"endpoint\":\"<host-2>\",\"reachable\":true}]",
+  "checkOneBlocked": "[{\"endpoint\":\"<host-1>\",\"reachable\":true},{\"endpoint\":\"<host-2>\",\"reachable\":false}]",
+  "checkEmpty": "[]",
+  "checkNoReachableMember": "[{\"endpoint\":\"<host-1>\"}]",
+  "checkNotJson": "Endpoint  Reachable"
+}

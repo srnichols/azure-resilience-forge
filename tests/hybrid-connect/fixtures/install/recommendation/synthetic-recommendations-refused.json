@@ -1,0 +1,89 @@
+{
+  "tier-ab": {
+    "tier": "AB",
+    "partnerRequired": false,
+    "steps": [ { "id": "arc-onboard", "kind": "automated", "runsOn": "host", "why": "x", "prerequisite": "p", "maturity": "ga" } ],
+    "optional": [],
+    "findings": []
+  },
+  "partner-required": {
+    "tier": "A",
+    "partnerRequired": true,
+    "steps": [ { "id": "arc-onboard", "kind": "automated", "runsOn": "host", "why": "x", "prerequisite": "p", "maturity": "ga" } ],
+    "optional": [],
+    "findings": []
+  },
+  "unknown-step-id": {
+    "tier": "A",
+    "partnerRequired": false,
+    "steps": [ { "id": "partner-connect", "kind": "automated", "runsOn": "host", "why": "x", "prerequisite": "p", "maturity": "ga" } ],
+    "optional": [],
+    "findings": []
+  },
+  "mars-encrypt-automated": {
+    "tier": "A",
+    "partnerRequired": false,
+    "steps": [ { "id": "mars-encrypt", "kind": "automated", "runsOn": "host", "why": "x", "prerequisite": "p", "maturity": "ga" } ],
+    "optional": [],
+    "findings": []
+  },
+  "mars-encrypt-on-control": {
+    "tier": "A",
+    "partnerRequired": false,
+    "steps": [ { "id": "mars-encrypt", "kind": "manual-guided", "runsOn": "control", "why": "x", "prerequisite": "p", "maturity": "ga" } ],
+    "optional": [],
+    "findings": []
+  },
+  "arc-onboard-on-control": {
+    "tier": "A",
+    "partnerRequired": false,
+    "steps": [ { "id": "arc-onboard", "kind": "automated", "runsOn": "control", "why": "x", "prerequisite": "p", "maturity": "ga" } ],
+    "optional": [],
+    "findings": []
+  },
+  "defender-review-automated": {
+    "tier": "A",
+    "partnerRequired": false,
+    "steps": [ { "id": "defender-review", "kind": "automated", "runsOn": "control", "why": "x", "prerequisite": "p", "maturity": "ga" } ],
+    "optional": [],
+    "findings": []
+  },
+  "mars-policy-on-control": {
+    "tier": "A",
+    "partnerRequired": false,
+    "steps": [ { "id": "mars-policy", "kind": "manual-guided", "runsOn": "control", "why": "x", "prerequisite": "p", "maturity": "ga" } ],
+    "optional": [],
+    "findings": []
+  },
+  "mabs-protect-on-control": {
+    "tier": "A",
+    "partnerRequired": false,
+    "steps": [ { "id": "mabs-protect", "kind": "manual-guided", "runsOn": "control", "why": "x", "prerequisite": "p", "maturity": "ga" } ],
+    "optional": [],
+    "findings": []
+  },
+  "defender-review-on-host": {
+    "tier": "A",
+    "partnerRequired": false,
+    "steps": [ { "id": "defender-review", "kind": "manual-guided", "runsOn": "host", "why": "x", "prerequisite": "p", "maturity": "ga" } ],
+    "optional": [],
+    "findings": []
+  },
+  "duplicate-step": {
+    "tier": "A",
+    "partnerRequired": false,
+    "steps": [
+      { "id": "arc-onboard", "kind": "automated", "runsOn": "host", "why": "x", "prerequisite": "p", "maturity": "ga" },
+      { "id": "arc-onboard", "kind": "automated", "runsOn": "host", "why": "x", "prerequisite": "p", "maturity": "ga" }
+    ],
+    "optional": [],
+    "findings": []
+  },
+  "preview-step": {
+    "tier": "A",
+    "partnerRequired": false,
+    "steps": [ { "id": "arc-onboard", "kind": "automated", "runsOn": "host", "why": "x", "prerequisite": "p", "maturity": "preview" } ],
+    "optional": [],
+    "findings": []
+  }
+}

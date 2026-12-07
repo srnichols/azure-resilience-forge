@@ -1,0 +1,42 @@
+{
+  "schemaVersion": "2.0.0",
+  "generatedAt": "2026-11-10T09:00:00Z",
+  "host": {
+    "os": "windows",
+    "osVersion": "10.0.20348",
+    "architecture": "x64",
+    "role": "server",
+    "hypervisor": "hyper-v",
+    "isServerCore": false
+  },
+  "arc": {
+    "state": "connected",
+    "agentVersion": "1.68.0.0",
+    "gatewayId": null,
+    "resourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example/providers/Microsoft.HybridCompute/machines/host-example"
+  },
+  "connectivity": {
+    "checks": [
+      { "id": "endpoint-management-azure-com", "state": "pass", "reason": "" },
+      { "id": "endpoint-gbl-his-arc-azure-com", "state": "pass", "reason": "" },
+      { "id": "endpoint-gateway-set", "state": "not-applicable", "reason": "no-gateway" }
+    ]
+  },
+  "backup": {
+    "mars": {
+      "installed": true,
+      "version": "2.0.9249.0",
+      "registered": true,
+      "vaultId": null,
+      "lastBackupAt": "2026-11-09T02:00:00Z"
+    },
+    "mabs": { "installed": null, "version": null }
+  },
+  "defender": { "state": "enabled" },
+  "sources": [
+    { "kind": "windows-volume", "name": "D:", "fileSystem": "ntfs" },
+    { "kind": "smb-share", "name": "Synthetic-Share", "protocol": "smb3" }
+  ],
+  "limits": [],
+  "coverage": { "state": "partial", "reason": "customer-config", "scope": "host" }
+}

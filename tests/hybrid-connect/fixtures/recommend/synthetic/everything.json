@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "2.0.0",
+  "generatedAt": "2026-11-10T08:00:00Z",
+  "host": { "os": "windows", "osVersion": "10.0.20348", "architecture": "x64", "role": "hypervisor", "hypervisor": "hyper-v", "isServerCore": false },
+  "arc": { "state": "absent", "agentVersion": null, "gatewayId": null, "resourceId": null },
+  "connectivity": {
+    "checks": [
+      { "id": "endpoint-management", "state": "fail", "reason": "blocked" },
+      { "id": "endpoint-login", "state": "pass", "reason": "" },
+      { "id": "endpoint-gateway-set", "state": "pass", "reason": "" }
+    ]
+  },
+  "backup": {
+    "mars": { "installed": false, "version": null, "registered": false, "vaultId": null, "lastBackupAt": null },
+    "mabs": { "installed": false, "version": null }
+  },
+  "defender": { "state": "not-enabled" },
+  "sources": [
+    { "kind": "smb-share", "name": "<share-name-1>", "protocol": "smb3" },
+    { "kind": "windows-volume", "name": "<volume-name-1>", "fileSystem": "ntfs" }
+  ],
+  "limits": [
+    { "id": "scvmm-onboarding-ended" },
+    { "id": "arc-sql-not-vaulted" },
+    { "id": "azure-local-mabs-route" }
+  ],
+  "coverage": { "state": "complete", "reason": "", "scope": "both" }
+}

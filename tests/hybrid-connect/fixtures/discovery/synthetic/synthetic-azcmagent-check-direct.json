@@ -1,0 +1,5 @@
+[
+  { "endpoint": "management.azure.com", "reachable": true, "usedGateway": false },
+  { "endpoint": "gbl.his.arc.azure.com", "reachable": true, "usedGateway": false },
+  { "endpoint": "login.microsoftonline.com", "reachable": false, "usedGateway": false }
+]

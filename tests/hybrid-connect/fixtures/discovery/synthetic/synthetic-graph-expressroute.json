@@ -1,0 +1,16 @@
+{
+  "count": 1,
+  "data": [
+    {
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example/providers/Microsoft.Network/expressRouteCircuits/circuit-example",
+      "name": "circuit-example",
+      "location": "westus",
+      "tags": {},
+      "sku": { "name": "Standard_MeteredData", "tier": "Standard" },
+      "properties": { "circuitProvisioningState": "Enabled", "serviceProviderProvisioningState": "Provisioned" }
+    }
+  ],
+  "facets": [],
+  "resultTruncated": "false",
+  "totalRecords": 1
+}
