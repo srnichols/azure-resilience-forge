@@ -79,6 +79,16 @@
 <td>In development</td>
 </tr>
 <tr>
+<td>Azure Storage Mover and Azure File Sync</td>
+<td>Provide health facts for file and object ingest paths. The readers, lag measurement and synthetic coverage are built and tested offline, not yet validated live; no live file ingest is claimed.</td>
+<td>In development</td>
+</tr>
+<tr>
+<td>Azure Arc Gateway</td>
+<td>Provides a read path for host and gateway discovery. Discovery uses GET and Resource Graph through the shared wrappers, is built and tested offline, not yet validated live, and never uses Arc Run Command.</td>
+<td>In development</td>
+</tr>
+<tr>
 <td><a href="https://learn.microsoft.com/azure/site-recovery/site-recovery-overview">Azure Site Recovery</a></td>
 <td>Supplies replicated workload state and test failover paths for supported workloads. Forge can treat a test failover as a validation source: a restore provider starts a test failover of a replicated Azure virtual machine into an isolated network of the twin, and a cleanup handler ends it. Two <code dir="auto">protect</code> modules read the replication health and the hybrid prerequisites of a vault, with read-only calls, and an optional provider rehearses an Azure Migrate test migration. They’re built and tested offline against a stateful fake of the Site Recovery service and not yet validated live, and none of them has started a test failover or read a replicated item in a live subscription.</td>
 <td>In development</td>
@@ -233,6 +243,11 @@
 <tr>
 <td><a href="https://learn.microsoft.com/azure/backup/backup-overview">Azure Backup</a></td>
 <td>Restores protected data or workloads through supported restore operations. Forge tracks the selected recovery point and outcome. Its restore providers for virtual machines, managed disks, Azure Files and Blob ask Azure Backup to restore into the twin resource group and never over the source; they’re built and tested offline and not yet validated live. The providers for SQL Server databases in virtual machines and for AKS (through Azure Backup for AKS) also ask Azure Backup to restore, into a VM of the twin and a new private cluster of the twin, with the same status.</td>
+<td>In development</td>
+</tr>
+<tr>
+<td>MARS and Microsoft Azure Backup Server (MABS)</td>
+<td>MARS is Windows-only and supplies a file restore adapter; the optional MABS adapter remains unavailable unless a documented scripted restore exists. Both are off in every Forge Cell type and built and tested offline, not yet validated live. MARS uses an Azure VM Run Command <code dir="auto">Check</code> only in a real drill preflight; a plan never sends that command, and no live MARS or MABS restore has run.</td>
 <td>In development</td>
 </tr>
 <tr>
