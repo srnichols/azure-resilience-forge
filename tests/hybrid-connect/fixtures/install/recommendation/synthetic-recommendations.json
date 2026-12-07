@@ -1,0 +1,47 @@
+{
+  "windows-host-with-gateway": {
+    "tier": "A",
+    "partnerRequired": false,
+    "steps": [
+      { "id": "arc-onboard", "kind": "automated", "runsOn": "host", "why": "The host is not connected to Azure Arc.", "prerequisite": "arc.state is absent or disconnected", "maturity": "ga" },
+      { "id": "arc-gateway-create", "kind": "automated", "runsOn": "control", "why": "Required endpoints are blocked.", "prerequisite": "required endpoints are blocked", "maturity": "ga" },
+      { "id": "arc-gateway-attach", "kind": "automated", "runsOn": "control", "why": "The gateway is used by the connected machine.", "prerequisite": "the gateway exists", "maturity": "ga" },
+      { "id": "connectivity-validate", "kind": "automated", "runsOn": "host", "why": "An Arc step ran.", "prerequisite": "an Arc step ran", "maturity": "ga" },
+      { "id": "mars-install", "kind": "automated", "runsOn": "host", "why": "No MARS agent is installed.", "prerequisite": "Windows, not Server Core", "maturity": "ga" },
+      { "id": "mars-register", "kind": "automated", "runsOn": "host", "why": "The agent is not registered.", "prerequisite": "the MARS agent is installed", "maturity": "ga" },
+      { "id": "mars-encrypt", "kind": "manual-guided", "runsOn": "host", "why": "The encryption setup needs the owner.", "prerequisite": "mars-register is done", "maturity": "ga" },
+      { "id": "mars-policy", "kind": "manual-guided", "runsOn": "host", "why": "A backup policy is needed.", "prerequisite": "the machine is registered", "maturity": "ga" },
+      { "id": "mabs-protect", "kind": "manual-guided", "runsOn": "host", "why": "Optional: a hypervisor source.", "prerequisite": "a Hyper-V or VMware source", "maturity": "ga" },
+      { "id": "defender-review", "kind": "manual-guided", "runsOn": "control", "why": "Defender for Servers is not enabled.", "prerequisite": "Defender for Servers is not enabled", "maturity": "ga" }
+    ],
+    "optional": [],
+    "findings": []
+  },
+  "arc-only": {
+    "tier": "A",
+    "partnerRequired": false,
+    "steps": [
+      { "id": "arc-onboard", "kind": "automated", "runsOn": "host", "why": "The host is not connected to Azure Arc.", "prerequisite": "arc.state is absent or disconnected", "maturity": "ga" },
+      { "id": "connectivity-validate", "kind": "automated", "runsOn": "host", "why": "An Arc step ran.", "prerequisite": "an Arc step ran", "maturity": "ga" }
+    ],
+    "optional": [],
+    "findings": [ { "id": "mars-windows-only" } ]
+  },
+  "no-steps": {
+    "tier": "A",
+    "partnerRequired": false,
+    "steps": [],
+    "optional": [],
+    "findings": [ { "id": "discovery-incomplete" } ]
+  },
+  "partner-key-ignored": {
+    "tier": "A",
+    "partnerRequired": false,
+    "partnerDetected": true,
+    "steps": [
+      { "id": "arc-onboard", "kind": "automated", "runsOn": "host", "why": "x", "prerequisite": "p", "maturity": "ga" }
+    ],
+    "optional": [],
+    "findings": []
+  }
+}

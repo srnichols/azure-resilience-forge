@@ -1,0 +1,22 @@
+{
+  "count": 2,
+  "data": [
+    {
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example/providers/Microsoft.RecoveryServices/vaults/vault-example/backupFabrics/Azure/protectionContainers/container-example/protectedItems/item-example",
+      "name": "item-example",
+      "friendlyName": "host-example",
+      "containerName": "container-example",
+      "lastBackupTime": "2026-11-09T02:00:00Z"
+    },
+    {
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example/providers/Microsoft.RecoveryServices/vaults/vault-other/backupFabrics/Azure/protectionContainers/container-other/protectedItems/item-other",
+      "name": "item-other",
+      "friendlyName": "other-machine",
+      "containerName": "container-other",
+      "lastBackupTime": "2026-11-08T02:00:00Z"
+    }
+  ],
+  "facets": [],
+  "resultTruncated": "false",
+  "totalRecords": 2
+}

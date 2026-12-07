@@ -1,0 +1,99 @@
+{
+  "secret-field-registration-token": {
+    "schemaVersion": "1.0.0", "planId": "plan-20261110-0101", "tier": "A", "registrationToken": "placeholder",
+    "steps": [ { "id": "arc-onboard", "kind": "automated", "runsOn": "host", "precondition": "p", "status": "planned", "whatIf": "w" } ]
+  },
+  "secret-field-in-options": {
+    "schemaVersion": "1.0.0", "planId": "plan-20261110-0102", "tier": "A", "options": { "passphrase": "placeholder" },
+    "steps": [ { "id": "arc-onboard", "kind": "automated", "runsOn": "host", "precondition": "p", "status": "planned", "whatIf": "w" } ]
+  },
+  "secret-field-in-step": {
+    "schemaVersion": "1.0.0", "planId": "plan-20261110-0103", "tier": "A",
+    "steps": [ { "id": "mars-register", "kind": "automated", "runsOn": "host", "precondition": "p", "status": "planned", "whatIf": "w", "securityPin": "placeholder" } ]
+  },
+  "partner-key": {
+    "schemaVersion": "1.0.0", "planId": "plan-20261110-0104", "tier": "A", "partnerDetected": true,
+    "steps": [ { "id": "arc-onboard", "kind": "automated", "runsOn": "host", "precondition": "p", "status": "planned", "whatIf": "w" } ]
+  },
+  "tier-ab": {
+    "schemaVersion": "1.0.0", "planId": "plan-20261110-0105", "tier": "AB",
+    "steps": [ { "id": "arc-onboard", "kind": "automated", "runsOn": "host", "precondition": "p", "status": "planned", "whatIf": "w" } ]
+  },
+  "missing-schema-version": {
+    "planId": "plan-20261110-0106", "tier": "A",
+    "steps": [ { "id": "arc-onboard", "kind": "automated", "runsOn": "host", "precondition": "p", "status": "planned", "whatIf": "w" } ]
+  },
+  "wrong-schema-version": {
+    "schemaVersion": "2.0.0", "planId": "plan-20261110-0107", "tier": "A",
+    "steps": [ { "id": "arc-onboard", "kind": "automated", "runsOn": "host", "precondition": "p", "status": "planned", "whatIf": "w" } ]
+  },
+  "no-steps": { "schemaVersion": "1.0.0", "planId": "plan-20261110-0108", "tier": "A", "steps": [] },
+  "runs-on-other": {
+    "schemaVersion": "1.0.0", "planId": "plan-20261110-0109", "tier": "A",
+    "steps": [ { "id": "arc-onboard", "kind": "automated", "runsOn": "everywhere", "precondition": "p", "status": "planned", "whatIf": "w" } ]
+  },
+  "status-done": {
+    "schemaVersion": "1.0.0", "planId": "plan-20261110-0110", "tier": "A",
+    "steps": [ { "id": "arc-onboard", "kind": "automated", "runsOn": "host", "precondition": "p", "status": "done", "whatIf": "w" } ]
+  },
+  "status-outcome-word": {
+    "schemaVersion": "1.0.0", "planId": "plan-20261110-0111", "tier": "A",
+    "steps": [ { "id": "mars-encrypt", "kind": "manual-guided", "runsOn": "host", "precondition": "p", "status": "manual-pending", "whatIf": "w" } ]
+  },
+  "unknown-step-id": {
+    "schemaVersion": "1.0.0", "planId": "plan-20261110-0112", "tier": "A",
+    "steps": [ { "id": "partner-connect", "kind": "automated", "runsOn": "host", "precondition": "p", "status": "planned", "whatIf": "w" } ]
+  },
+  "mars-encrypt-automated": {
+    "schemaVersion": "1.0.0", "planId": "plan-20261110-0113", "tier": "A",
+    "steps": [ { "id": "mars-encrypt", "kind": "automated", "runsOn": "host", "precondition": "p", "status": "planned", "whatIf": "w" } ]
+  },
+  "mars-encrypt-on-control": {
+    "schemaVersion": "1.0.0", "planId": "plan-20261110-0114", "tier": "A",
+    "steps": [ { "id": "mars-encrypt", "kind": "manual-guided", "runsOn": "control", "precondition": "p", "status": "planned", "whatIf": "w" } ]
+  },
+  "arc-onboard-on-control": {
+    "schemaVersion": "1.0.0", "planId": "plan-20261110-0115", "tier": "A",
+    "steps": [ { "id": "arc-onboard", "kind": "automated", "runsOn": "control", "precondition": "p", "status": "planned", "whatIf": "w" } ]
+  },
+  "defender-review-automated": {
+    "schemaVersion": "1.0.0", "planId": "plan-20261110-0116", "tier": "A",
+    "steps": [ { "id": "defender-review", "kind": "automated", "runsOn": "control", "precondition": "p", "status": "planned", "whatIf": "w" } ]
+  },
+  "mars-policy-on-control": {
+    "schemaVersion": "1.0.0", "planId": "plan-20261110-0122", "tier": "A",
+    "steps": [ { "id": "mars-policy", "kind": "manual-guided", "runsOn": "control", "precondition": "p", "status": "planned", "whatIf": "w" } ]
+  },
+  "mabs-protect-on-control": {
+    "schemaVersion": "1.0.0", "planId": "plan-20261110-0123", "tier": "A",
+    "steps": [ { "id": "mabs-protect", "kind": "manual-guided", "runsOn": "control", "precondition": "p", "status": "planned", "whatIf": "w" } ]
+  },
+  "defender-review-on-host": {
+    "schemaVersion": "1.0.0", "planId": "plan-20261110-0124", "tier": "A",
+    "steps": [ { "id": "defender-review", "kind": "manual-guided", "runsOn": "host", "precondition": "p", "status": "planned", "whatIf": "w" } ]
+  },
+  "step-member-missing": {
+    "schemaVersion": "1.0.0", "planId": "plan-20261110-0117", "tier": "A",
+    "steps": [ { "id": "arc-onboard", "kind": "automated", "runsOn": "host", "status": "planned", "whatIf": "w" } ]
+  },
+  "options-name-with-dots": {
+    "schemaVersion": "1.0.0", "planId": "plan-20261110-0118", "tier": "A", "options": { "keyVaultName": "kv.connect.example" },
+    "steps": [ { "id": "arc-onboard", "kind": "automated", "runsOn": "host", "precondition": "p", "status": "planned", "whatIf": "w" } ]
+  },
+  "options-auth-method-other": {
+    "schemaVersion": "1.0.0", "planId": "plan-20261110-0119", "tier": "A", "options": { "authMethod": "service-principal" },
+    "steps": [ { "id": "arc-onboard", "kind": "automated", "runsOn": "host", "precondition": "p", "status": "planned", "whatIf": "w" } ]
+  },
+  "options-subscription-not-guid": {
+    "schemaVersion": "1.0.0", "planId": "plan-20261110-0120", "tier": "A", "options": { "subscriptionId": "<guid-1>" },
+    "steps": [ { "id": "arc-onboard", "kind": "automated", "runsOn": "host", "precondition": "p", "status": "planned", "whatIf": "w" } ]
+  },
+  "plan-id-upper-case": {
+    "schemaVersion": "1.0.0", "planId": "PLAN-1", "tier": "A",
+    "steps": [ { "id": "arc-onboard", "kind": "automated", "runsOn": "host", "precondition": "p", "status": "planned", "whatIf": "w" } ]
+  },
+  "text-not-ascii": {
+    "schemaVersion": "1.0.0", "planId": "plan-20261110-0121", "tier": "A",
+    "steps": [ { "id": "arc-onboard", "kind": "automated", "runsOn": "host", "precondition": "caf\u00e9", "status": "planned", "whatIf": "w" } ]
+  }
+}

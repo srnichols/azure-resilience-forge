@@ -1,0 +1,25 @@
+{
+  "question": "file-sync-ingest",
+  "kind": "azure-read",
+  "basis": "synthetic",
+  "observed": false,
+  "pending": "There is no Learn REST page for Storage Sync, and the dev subscription holds no Storage Sync service: the members (syncStatus with uploadStatus and downloadStatus, each with lastSyncResult, lastSyncTimestamp and lastSyncSuccessTimestamp; combinedHealth; the registered server's lastHeartBeat) and the words (Healthy, Error, Unavailable) are those of the specification repository, held as unverified constants by the reader. Which timestamp is the last success, what Unavailable means and the heartbeat age after which a server counts as offline are not stated by any page.",
+  "now": "2026-11-10T12:00:00Z",
+  "services": [
+    {
+      "name": "sync-a",
+      "registeredServers": [
+        { "name": "server-1", "lastHeartBeat": "2026-11-10T11:50:00Z" }
+      ],
+      "syncGroups": [
+        {
+          "name": "sg-1",
+          "serverEndpoints": [
+            { "name": "ep-1", "combinedHealth": "Healthy", "uploadSuccess": "2026-11-10T11:00:00Z", "downloadSuccess": "2026-11-01T00:00:00Z" },
+            { "name": "ep-2", "combinedHealth": "Error", "uploadSuccess": "2026-11-09T12:00:00Z", "downloadSuccess": "2026-11-01T00:00:00Z" }
+          ]
+        }
+      ]
+    }
+  ]
+}

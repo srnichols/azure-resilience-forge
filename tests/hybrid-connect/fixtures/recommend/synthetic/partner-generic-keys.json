@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "2.0.0",
+  "generatedAt": "2026-11-10T08:00:00Z",
+  "partnerDetected": true,
+  "partners": { "agent-one": { "detected": true, "type": "agent", "apiReachable": true }, "agent-two": { "detected": true, "type": "cluster-api" } },
+  "recommendation": { "tier": "AB", "description": "a tier that names a partner", "partnerDetected": true },
+  "host": { "os": "windows", "osVersion": "10.0.20348", "architecture": "x64", "role": "file-server", "hypervisor": "none", "isServerCore": false, "partnerAgent": "agent-one" },
+  "arc": { "state": "connected", "agentVersion": "1.68", "gatewayId": null, "resourceId": "<arc-machine-resource-id>" },
+  "connectivity": {
+    "checks": [
+      { "id": "endpoint-management", "state": "pass", "reason": "" },
+      { "id": "endpoint-login", "state": "pass", "reason": "" },
+      { "id": "endpoint-gateway-set", "state": "not-applicable", "reason": "no-gateway" }
+    ]
+  },
+  "backup": {
+    "mars": { "installed": true, "version": "2.0.9249.0", "registered": true, "vaultId": "<vault-resource-id>", "lastBackupAt": "2026-11-09T02:00:00Z" },
+    "mabs": { "installed": false, "version": null },
+    "partnerRepository": { "detected": true }
+  },
+  "defender": { "state": "enabled" },
+  "sources": [ { "kind": "smb-share", "name": "<share-name-1>", "protocol": "smb3", "partnerTarget": "agent-two" } ],
+  "limits": [],
+  "coverage": { "state": "complete", "reason": "", "scope": "both" }
+}

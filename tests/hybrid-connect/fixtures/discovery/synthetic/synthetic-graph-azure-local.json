@@ -1,0 +1,15 @@
+{
+  "count": 1,
+  "data": [
+    {
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example/providers/Microsoft.AzureStackHCI/clusters/cluster-example",
+      "name": "cluster-example",
+      "location": "westus",
+      "tags": {},
+      "properties": { "status": "ConnectedRecently" }
+    }
+  ],
+  "facets": [],
+  "resultTruncated": "false",
+  "totalRecords": 1
+}

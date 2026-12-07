@@ -1,0 +1,6 @@
+{
+  "status": "Connected",
+  "lastHeartbeat": "2026-11-10T08:59:00Z",
+  "resourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example/providers/Microsoft.HybridCompute/machines/host-example",
+  "agentVersion": "1.68.0.0"
+}

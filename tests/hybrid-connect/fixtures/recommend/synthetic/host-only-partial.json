@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "2.0.0",
+  "generatedAt": "2026-11-10T08:00:00Z",
+  "host": { "os": "windows", "osVersion": "10.0.20348", "architecture": "x64", "role": "file-server", "hypervisor": "none", "isServerCore": false },
+  "arc": { "state": "connected", "agentVersion": "1.68", "gatewayId": null, "resourceId": null },
+  "connectivity": {
+    "checks": [
+      { "id": "endpoint-management", "state": "pass", "reason": "" },
+      { "id": "endpoint-login", "state": "pass", "reason": "" },
+      { "id": "endpoint-gateway-set", "state": "not-applicable", "reason": "no-gateway" }
+    ]
+  },
+  "backup": {
+    "mars": { "installed": true, "version": "2.0.9249.0", "registered": true, "vaultId": null, "lastBackupAt": "2026-11-09T02:00:00Z" },
+    "mabs": { "installed": false, "version": null }
+  },
+  "defender": { "state": "enabled" },
+  "sources": [],
+  "limits": [],
+  "coverage": { "state": "partial", "reason": "customer-config", "scope": "host" }
+}

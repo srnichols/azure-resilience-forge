@@ -1,0 +1,21 @@
+{
+  "generatedAt": "2026-11-10T09:00:00Z",
+  "host": {
+    "os": "windows",
+    "osVersion": "10.0.20348",
+    "architecture": "x64",
+    "role": "server",
+    "hypervisor": "hyper-v",
+    "isServerCore": false
+  },
+  "arc": { "state": "absent", "agentVersion": null, "gatewayId": null, "resourceId": null },
+  "connectivity": { "checks": [] },
+  "backup": {
+    "mars": { "installed": null, "version": null, "registered": null, "vaultId": null, "lastBackupAt": null },
+    "mabs": { "installed": null, "version": null }
+  },
+  "defender": { "state": "unknown" },
+  "sources": [],
+  "limits": [],
+  "coverage": { "state": "partial", "reason": "customer-config", "scope": "host" }
+}

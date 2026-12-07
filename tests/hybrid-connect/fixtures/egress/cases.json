@@ -1,0 +1,182 @@
+{
+  "description": "Synthetic inputs and expected answers of Get-ConnectEgressEstimate. The rates come from the documented westus rows in egress-rates.json; sourceUrl 'ratesFile' stands for the address that the rates file holds. today is the day that the test fixes for the staleness rule.",
+  "cases": [
+    {
+      "id": "azure-out-500",
+      "title": "Azure outbound, 500 GB: the first 100 GB are free, 400 GB at 0.087 (not the rounded 0.09)",
+      "input": { "sourceCloud": "azure", "direction": "out", "region": "westus", "dataGb": 500 },
+      "today": "2026-11-10",
+      "expected": {
+        "state": "estimated",
+        "estimatedUsd": 34.8,
+        "confidence": "high",
+        "asOf": "2026-11-10",
+        "sourceUrl": "ratesFile",
+        "breakdown": [
+          { "tier": "0-100 GB", "gb": 100, "rateUsdPerGb": 0, "subtotalUsd": 0 },
+          { "tier": "100-10335 GB", "gb": 400, "rateUsdPerGb": 0.087, "subtotalUsd": 34.8 }
+        ],
+        "assumptionContains": ["The first 100 GB per month are free", "The tiers are monthly", "data transfer only"]
+      }
+    },
+    {
+      "id": "azure-out-60000",
+      "title": "Azure outbound, 60000 GB: four tiers, each with its own rate",
+      "input": { "sourceCloud": "azure", "direction": "out", "region": "westus", "dataGb": 60000 },
+      "today": "2026-11-10",
+      "expected": {
+        "state": "estimated",
+        "estimatedUsd": 4899.475,
+        "confidence": "high",
+        "asOf": "2026-11-10",
+        "sourceUrl": "ratesFile",
+        "breakdown": [
+          { "tier": "0-100 GB", "gb": 100, "rateUsdPerGb": 0, "subtotalUsd": 0 },
+          { "tier": "100-10335 GB", "gb": 10235, "rateUsdPerGb": 0.087, "subtotalUsd": 890.445 },
+          { "tier": "10335-51295 GB", "gb": 40960, "rateUsdPerGb": 0.083, "subtotalUsd": 3399.68 },
+          { "tier": "51295-153695 GB", "gb": 8705, "rateUsdPerGb": 0.07, "subtotalUsd": 609.35 }
+        ],
+        "assumptionContains": ["The first 100 GB per month are free"]
+      }
+    },
+    {
+      "id": "azure-in-100",
+      "title": "Azure data in is not charged",
+      "input": { "sourceCloud": "azure", "direction": "in", "region": "westus", "dataGb": 100 },
+      "today": "2026-11-10",
+      "expected": {
+        "state": "estimated",
+        "estimatedUsd": 0,
+        "confidence": "high",
+        "asOf": "2026-11-10",
+        "sourceUrl": "ratesFile",
+        "breakdown": [
+          { "tier": "0+ GB", "gb": 100, "rateUsdPerGb": 0, "subtotalUsd": 0 }
+        ],
+        "assumptionContains": ["Data in is not charged by Azure"]
+      }
+    },
+    {
+      "id": "azure-inter-region-250",
+      "title": "Azure inter-region data transfer at 0.02 per GB",
+      "input": { "sourceCloud": "azure", "direction": "inter-region", "region": "westus", "dataGb": 250 },
+      "today": "2026-11-10",
+      "expected": {
+        "state": "estimated",
+        "estimatedUsd": 5,
+        "confidence": "high",
+        "asOf": "2026-11-10",
+        "sourceUrl": "ratesFile",
+        "breakdown": [
+          { "tier": "0+ GB", "gb": 250, "rateUsdPerGb": 0.02, "subtotalUsd": 5 }
+        ],
+        "assumptionContains": ["data transfer only"]
+      }
+    },
+    {
+      "id": "azure-inter-az-250",
+      "title": "Azure inter-availability-zone data transfer: the sending side only, and the estimate says so",
+      "input": { "sourceCloud": "azure", "direction": "inter-az", "region": "westus", "dataGb": 250 },
+      "today": "2026-11-10",
+      "expected": {
+        "state": "estimated",
+        "estimatedUsd": 2.5,
+        "confidence": "high",
+        "asOf": "2026-11-10",
+        "sourceUrl": "ratesFile",
+        "breakdown": [
+          { "tier": "0+ GB", "gb": 250, "rateUsdPerGb": 0.01, "subtotalUsd": 2.5 }
+        ],
+        "assumptionContains": ["metered on both sides"]
+      }
+    },
+    {
+      "id": "customer-aws-1000",
+      "title": "A rate that the customer supplied for another cloud: one flat rate, medium confidence, the customer's source",
+      "input": { "sourceCloud": "aws", "direction": "out", "region": "useast1", "dataGb": 1000, "customerRates": { "rateUsdPerGb": 0.09, "asOf": "2026-11-01", "source": "Contoso rate card Q4" } },
+      "today": "2026-11-10",
+      "expected": {
+        "state": "estimated",
+        "estimatedUsd": 90,
+        "confidence": "medium",
+        "asOf": "2026-11-01",
+        "sourceUrl": "Contoso rate card Q4",
+        "breakdown": [
+          { "tier": "customer rate", "gb": 1000, "rateUsdPerGb": 0.09, "subtotalUsd": 90 }
+        ],
+        "assumptionContains": ["The rate is the one that the customer supplied"]
+      }
+    },
+    {
+      "id": "customer-stale",
+      "title": "A customer rate older than 180 days is used, and the estimate says it is stale and has low confidence",
+      "input": { "sourceCloud": "azure", "direction": "out", "region": "westus", "dataGb": 1000, "customerRates": { "rateUsdPerGb": 0.05, "asOf": "2026-01-01", "source": "Contoso enterprise agreement" } },
+      "today": "2026-11-10",
+      "expected": {
+        "state": "estimated",
+        "estimatedUsd": 50,
+        "confidence": "low",
+        "asOf": "2026-01-01",
+        "sourceUrl": "Contoso enterprise agreement",
+        "breakdown": [
+          { "tier": "customer rate", "gb": 1000, "rateUsdPerGb": 0.05, "subtotalUsd": 50 }
+        ],
+        "assumptionContains": ["stale-rate:", "The rate is the one that the customer supplied"]
+      }
+    },
+    {
+      "id": "file-stale",
+      "title": "The rows of the rates file are older than 180 days on the day of the estimate: still used, and low confidence",
+      "input": { "sourceCloud": "azure", "direction": "out", "region": "westus", "dataGb": 500 },
+      "today": "2027-06-01",
+      "expected": {
+        "state": "estimated",
+        "estimatedUsd": 34.8,
+        "confidence": "low",
+        "asOf": "2026-11-10",
+        "sourceUrl": "ratesFile",
+        "breakdown": [
+          { "tier": "0-100 GB", "gb": 100, "rateUsdPerGb": 0, "subtotalUsd": 0 },
+          { "tier": "100-10335 GB", "gb": 400, "rateUsdPerGb": 0.087, "subtotalUsd": 34.8 }
+        ],
+        "assumptionContains": ["stale-rate:"]
+      }
+    },
+    {
+      "id": "aws-without-rates",
+      "title": "Another cloud without customer rates: unavailable, rate-missing, no amount",
+      "input": { "sourceCloud": "aws", "direction": "out", "region": "useast1", "dataGb": 500 },
+      "today": "2026-11-10",
+      "expected": {
+        "state": "unavailable",
+        "reason": "rate-missing",
+        "confidence": "none",
+        "assumptionContains": ["customer's to supply"]
+      }
+    },
+    {
+      "id": "archive-without-rate",
+      "title": "Archive retrieval has no rate in the file: unavailable, rate-missing, no amount",
+      "input": { "sourceCloud": "azure", "direction": "archive-retrieval", "region": "westus", "dataGb": 500 },
+      "today": "2026-11-10",
+      "expected": {
+        "state": "unavailable",
+        "reason": "rate-missing",
+        "confidence": "none",
+        "assumptionContains": ["No archive retrieval rate is held"]
+      }
+    },
+    {
+      "id": "region-without-rows",
+      "title": "A region that the file does not hold: unavailable, rate-missing",
+      "input": { "sourceCloud": "azure", "direction": "out", "region": "westeurope", "dataGb": 500 },
+      "today": "2026-11-10",
+      "expected": {
+        "state": "unavailable",
+        "reason": "rate-missing",
+        "confidence": "none",
+        "assumptionContains": ["No rate is held for this region and direction"]
+      }
+    }
+  ]
+}

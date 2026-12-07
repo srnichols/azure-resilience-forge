@@ -1,0 +1,16 @@
+{
+  "source": "Synthetic contract for the kind and venue of each step id: the ten ids emitted by ConnectRecommend.psm1 and provider-register, which the engine never recommends.",
+  "steps": [
+    { "id": "provider-register", "kind": "manual-guided", "runsOn": "control" },
+    { "id": "arc-onboard", "kind": "automated", "runsOn": "host" },
+    { "id": "arc-gateway-create", "kind": "automated", "runsOn": "control" },
+    { "id": "arc-gateway-attach", "kind": "automated", "runsOn": "control" },
+    { "id": "connectivity-validate", "kind": "automated", "runsOn": "host" },
+    { "id": "mars-install", "kind": "automated", "runsOn": "host" },
+    { "id": "mars-register", "kind": "automated", "runsOn": "host" },
+    { "id": "mars-encrypt", "kind": "manual-guided", "runsOn": "host" },
+    { "id": "mars-policy", "kind": "manual-guided", "runsOn": "host" },
+    { "id": "mabs-protect", "kind": "manual-guided", "runsOn": "host" },
+    { "id": "defender-review", "kind": "manual-guided", "runsOn": "control" }
+  ]
+}

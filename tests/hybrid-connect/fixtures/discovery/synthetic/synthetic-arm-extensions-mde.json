@@ -1,0 +1,16 @@
+{
+  "value": [
+    {
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example/providers/Microsoft.HybridCompute/machines/host-example/extensions/MDE.Windows",
+      "name": "MDE.Windows",
+      "type": "Microsoft.HybridCompute/machines/extensions",
+      "properties": { "provisioningState": "Succeeded" }
+    },
+    {
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example/providers/Microsoft.HybridCompute/machines/host-example/extensions/AzureMonitorWindowsAgent",
+      "name": "AzureMonitorWindowsAgent",
+      "type": "Microsoft.HybridCompute/machines/extensions",
+      "properties": { "provisioningState": "Succeeded" }
+    }
+  ]
+}

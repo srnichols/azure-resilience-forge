@@ -1,0 +1,49 @@
+{
+  "minimal": {
+    "schemaVersion": "1.0.0",
+    "planId": "plan-20261110-0001",
+    "tier": "A",
+    "steps": [
+      { "id": "arc-onboard", "kind": "automated", "runsOn": "host", "precondition": "arc.state is absent or disconnected", "status": "planned", "whatIf": "azcmagent connect with --use-device-code on the host" },
+      { "id": "connectivity-validate", "kind": "automated", "runsOn": "host", "precondition": "arc.state is connected", "status": "skip-satisfied", "whatIf": "azcmagent check on the host" }
+    ]
+  },
+  "full": {
+    "schemaVersion": "1.0.0",
+    "planId": "plan-20261110-0002",
+    "tier": "A",
+    "options": {
+      "authMethod": "device-code",
+      "resourceGroup": "rg-connect",
+      "location": "westus",
+      "gatewayName": "gw-connect",
+      "machineName": "host-01",
+      "keyVaultName": "kv-connect",
+      "credentialSecretName": "vault-credential",
+      "encryptionSecretName": "mars-encryption",
+      "installerPath": "C:\\Install\\MARSAgentInstaller.exe",
+      "installerSigner": "CN=Synthetic Signer"
+    },
+    "steps": [
+      { "id": "provider-register", "kind": "manual-guided", "runsOn": "control", "precondition": "not-registered: Microsoft.HybridCompute", "status": "planned", "whatIf": "Register Microsoft.HybridCompute in the subscription (manual)" },
+      { "id": "arc-onboard", "kind": "automated", "runsOn": "host", "precondition": "arc.state is absent or disconnected", "status": "planned", "whatIf": "azcmagent connect with --use-device-code on the host" },
+      { "id": "arc-gateway-create", "kind": "automated", "runsOn": "control", "precondition": "required endpoints are blocked", "status": "planned", "whatIf": "Create the Arc gateway resource and wait for a terminal state" },
+      { "id": "arc-gateway-attach", "kind": "automated", "runsOn": "control", "precondition": "the machine is connected and the gateway exists", "status": "planned", "whatIf": "Attach the connected machine to the Arc gateway" },
+      { "id": "connectivity-validate", "kind": "automated", "runsOn": "host", "precondition": "an Arc step ran", "status": "planned", "whatIf": "azcmagent check on the host" },
+      { "id": "mars-install", "kind": "automated", "runsOn": "host", "precondition": "Windows, not Server Core, no MARS agent", "status": "planned", "whatIf": "Run the installer from the supplied path after checking its signer" },
+      { "id": "mars-register", "kind": "automated", "runsOn": "host", "precondition": "the MARS agent is installed and not registered", "status": "planned", "whatIf": "Store a generated passphrase in Key Vault, then register with the vault" },
+      { "id": "mars-encrypt", "kind": "manual-guided", "runsOn": "host", "precondition": "mars-register is done", "status": "planned", "whatIf": "The owner types the portal-generated Security PIN at a masked prompt; nothing is stored" },
+      { "id": "mars-policy", "kind": "manual-guided", "runsOn": "host", "precondition": "the machine is registered", "status": "planned", "whatIf": "Configure the backup policy (manual)" },
+      { "id": "mabs-protect", "kind": "manual-guided", "runsOn": "host", "precondition": "a Hyper-V or VMware source", "status": "planned", "whatIf": "Optional: add a protection group on the MABS server (manual)" },
+      { "id": "defender-review", "kind": "manual-guided", "runsOn": "control", "precondition": "Defender for Servers is not enabled", "status": "planned", "whatIf": "Review the Defender for Servers plan (manual); nothing enables it" }
+    ]
+  },
+  "blocked-step": {
+    "schemaVersion": "1.0.0",
+    "planId": "plan-20261110-0003",
+    "tier": "A",
+    "steps": [
+      { "id": "mars-install", "kind": "automated", "runsOn": "host", "precondition": "blocked: customer-config: installerSigner is not set", "status": "blocked", "whatIf": "Run the installer from the supplied path after checking its signer" }
+    ]
+  }
+}

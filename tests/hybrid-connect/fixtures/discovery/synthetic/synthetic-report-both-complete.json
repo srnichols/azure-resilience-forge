@@ -1,0 +1,49 @@
+{
+  "schemaVersion": "2.0.0",
+  "generatedAt": "2026-11-10T09:05:00Z",
+  "host": {
+    "os": "windows",
+    "osVersion": "10.0.20348",
+    "architecture": "x64",
+    "role": "server",
+    "hypervisor": "vmware",
+    "isServerCore": false
+  },
+  "arc": {
+    "state": "connected",
+    "agentVersion": "1.68.0.0",
+    "gatewayId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example/providers/Microsoft.HybridCompute/gateways/gateway-example",
+    "resourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example/providers/Microsoft.HybridCompute/machines/host-example"
+  },
+  "connectivity": {
+    "checks": [
+      { "id": "endpoint-management-azure-com", "state": "pass", "reason": "" },
+      { "id": "endpoint-gateway-set", "state": "pass", "reason": "" },
+      { "id": "provider-microsoft-hybridcompute", "state": "pass", "reason": "" },
+      { "id": "provider-microsoft-scvmm", "state": "fail", "reason": "not-registered" },
+      { "id": "network-expressroute", "state": "not-applicable", "reason": "none-found" },
+      { "id": "network-vpn", "state": "pass", "reason": "" },
+      { "id": "vault-protection", "state": "pass", "reason": "" }
+    ]
+  },
+  "backup": {
+    "mars": {
+      "installed": true,
+      "version": "2.0.9249.0",
+      "registered": true,
+      "vaultId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example/providers/Microsoft.RecoveryServices/vaults/vault-example",
+      "lastBackupAt": "2026-11-09T02:00:00Z"
+    },
+    "mabs": { "installed": null, "version": null }
+  },
+  "defender": { "state": "enabled" },
+  "sources": [
+    { "kind": "windows-volume", "name": "D:", "fileSystem": "refs" },
+    { "kind": "nfs-export", "name": "export-example", "protocol": "nfs4" }
+  ],
+  "limits": [
+    { "id": "arc-sql-not-vaulted" },
+    { "id": "azure-local-mabs-route" }
+  ],
+  "coverage": { "state": "complete", "reason": null, "scope": "both" }
+}

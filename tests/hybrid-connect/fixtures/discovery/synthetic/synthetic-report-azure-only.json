@@ -1,0 +1,33 @@
+{
+  "schemaVersion": "2.0.0",
+  "generatedAt": "2026-11-10T09:10:00Z",
+  "host": {
+    "os": null,
+    "osVersion": null,
+    "architecture": null,
+    "role": null,
+    "hypervisor": null,
+    "isServerCore": null
+  },
+  "arc": {
+    "state": "disconnected",
+    "agentVersion": "1.68.0.0",
+    "gatewayId": null,
+    "resourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example/providers/Microsoft.HybridCompute/machines/host-example"
+  },
+  "connectivity": {
+    "checks": [
+      { "id": "provider-microsoft-hybridcompute", "state": "pass", "reason": "" },
+      { "id": "provider-microsoft-recoveryservices", "state": "unavailable", "reason": "role" },
+      { "id": "vault-protection", "state": "unavailable", "reason": "role" }
+    ]
+  },
+  "backup": {
+    "mars": { "installed": null, "version": null, "registered": null, "vaultId": null, "lastBackupAt": null },
+    "mabs": { "installed": null, "version": null }
+  },
+  "defender": { "state": "not-enabled" },
+  "sources": [],
+  "limits": [ { "id": "scvmm-onboarding-ended" } ],
+  "coverage": { "state": "partial", "reason": "customer-config", "scope": "azure" }
+}

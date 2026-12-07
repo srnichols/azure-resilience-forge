@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "2.0.0",
+  "generatedAt": "2026-11-10T09:15:00Z",
+  "host": {
+    "os": "linux",
+    "osVersion": "6.8.0",
+    "architecture": "arm64",
+    "role": "unknown",
+    "hypervisor": "none",
+    "isServerCore": null
+  },
+  "arc": { "state": "absent", "agentVersion": null, "gatewayId": null, "resourceId": null },
+  "connectivity": {
+    "checks": [
+      { "id": "probe-mars", "state": "unavailable", "reason": "engine-error" }
+    ]
+  },
+  "backup": {
+    "mars": { "installed": null, "version": null, "registered": null, "vaultId": null, "lastBackupAt": null },
+    "mabs": { "installed": null, "version": null }
+  },
+  "defender": { "state": "unknown" },
+  "sources": [ { "kind": "unknown", "name": "mount-example" } ],
+  "limits": [],
+  "coverage": { "state": "partial", "reason": "customer-config", "scope": "host" }
+}
