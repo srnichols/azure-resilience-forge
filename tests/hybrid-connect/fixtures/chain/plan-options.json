@@ -1,0 +1,10 @@
+{
+  "description": "Synthetic options passed by the chain test and generator to New-ConnectInstallPlan: no secret is present, and the subscription and tenant are intentionally omitted so that arc-onboard is blocked in the plan, which shows both statuses that a builder writes.",
+  "planId": "chain-plan-0001",
+  "options": {
+    "authMethod": "device-code",
+    "resourceGroup": "rg-connect",
+    "location": "westus",
+    "machineName": "host-01"
+  }
+}

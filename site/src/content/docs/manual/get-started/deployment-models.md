@@ -29,6 +29,10 @@ Typical characteristics:
 - The target subscription can use your existing Azure Landing Zone policies and monitoring.
 - A Recovery Twin can be persistent, while Validation Twins can be ephemeral for drills.
 
+### Hybrid connect
+
+Arc Gateway and hybrid discovery provide a read path for an operator to inspect an on-premises source, and they are built and tested offline, not yet validated live. `Install-ForgeConnect.ps1 -PlanPath <file> -WhatIf` produces only a reviewed-plan operator preview: applying it requires the approved plan hash, and no plan or test installs a host automatically. Arc Gateway onboarding, MARS registration, MABS setup and restore are explicit operator or restore actions, never automatic side effects of a deployment model.
+
 Prepare these inputs:
 
 | Input | Example |

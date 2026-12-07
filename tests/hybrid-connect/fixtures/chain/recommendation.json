@@ -1,0 +1,50 @@
+{
+  "tier": "A",
+  "partnerRequired": false,
+  "steps": [
+    {
+      "id": "arc-onboard",
+      "kind": "automated",
+      "runsOn": "host",
+      "why": "Azure Arc is not installed or not connected on this machine, so Azure cannot see or manage it.",
+      "prerequisite": "An interactive sign-in at the machine (device code or Azure CLI) with a role that may onboard Arc-enabled servers; no secret is stored.",
+      "maturity": "ga"
+    },
+    {
+      "id": "connectivity-validate",
+      "kind": "automated",
+      "runsOn": "host",
+      "why": "After Arc is onboarded or attached to a gateway, check that the machine reaches every endpoint that it needs.",
+      "prerequisite": "The Arc agent is installed on the machine.",
+      "maturity": "ga"
+    },
+    {
+      "id": "defender-review",
+      "kind": "manual-guided",
+      "runsOn": "control",
+      "why": "Microsoft Defender for Servers is not enabled for this machine. Review the plan in Microsoft Defender for Cloud; Forge never enables it.",
+      "prerequisite": "A role that can read the Defender for Cloud plans of the subscription.",
+      "maturity": "ga"
+    }
+  ],
+  "optional": [],
+  "findings": [
+    {
+      "id": "discovery-incomplete",
+      "severity": "low",
+      "title": "The discovery report is incomplete, so nothing was recommended from the sections that are listed.",
+      "remediation": "Run discovery again with both halves (the host and Azure), then give this tool the new report.",
+      "sections": [
+        "host",
+        "connectivity",
+        "backup"
+      ]
+    },
+    {
+      "id": "scvmm-onboarding-ended",
+      "severity": "info",
+      "title": "Arc-enabled System Center Virtual Machine Manager accepts no new onboardings after October 2026.",
+      "remediation": "Use Azure Arc-enabled servers for these machines (step arc-onboard)."
+    }
+  ]
+}

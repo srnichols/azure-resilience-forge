@@ -1,0 +1,46 @@
+{
+  "planId": "chain-plan-0001",
+  "checks": [
+    {
+      "id": "arc-connected",
+      "state": "pass",
+      "reason": ""
+    },
+    {
+      "id": "arc-gateway",
+      "state": "not-applicable",
+      "reason": "not-in-plan"
+    },
+    {
+      "id": "endpoints",
+      "state": "pass",
+      "reason": ""
+    },
+    {
+      "id": "mars-installed",
+      "state": "not-applicable",
+      "reason": "not-in-plan"
+    },
+    {
+      "id": "mars-registered",
+      "state": "not-applicable",
+      "reason": "not-in-plan"
+    },
+    {
+      "id": "passphrase-secret",
+      "state": "not-applicable",
+      "reason": "not-in-plan"
+    },
+    {
+      "id": "mars-policy",
+      "state": "not-applicable",
+      "reason": "not-in-plan"
+    },
+    {
+      "id": "defender-state",
+      "state": "unavailable",
+      "reason": "manual-steps"
+    }
+  ],
+  "overall": "partial"
+}

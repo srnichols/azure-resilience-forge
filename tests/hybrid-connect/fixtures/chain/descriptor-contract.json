@@ -1,0 +1,41 @@
+{
+  "description": "The public invariants of the eight hybrid-connect descriptors. This synthetic fixture is read only by the offline coherence suite.",
+  "cellTypes": ["validation-twin", "recovery-twin-ephemeral", "recovery-twin-persistent", "forensic", "analytics"],
+  "modules": [
+    { "id": "connect-discovery", "stage": "protect", "class": "operator-tool", "script": "connect-discovery.ps1",
+      "reasonSources": ["src/scripts/dr-pipeline/stage-modules/protect/connect-discovery.ps1", "src/scripts/dr-pipeline/lib/ConnectDiscovery.psm1"] },
+    { "id": "connect-recommend", "stage": "protect", "class": "operator-tool", "script": "connect-recommend.ps1",
+      "reasonSources": ["src/scripts/dr-pipeline/stage-modules/protect/connect-recommend.ps1", "src/scripts/dr-pipeline/lib/ConnectRecommend.psm1"] },
+    { "id": "connect-install", "stage": "protect", "class": "operator-tool", "script": "Install-ForgeConnect.ps1",
+      "reasonSources": [] },
+    { "id": "egress-cost-model", "stage": "protect", "class": "cost-reporter", "script": "egress-cost-model.ps1",
+      "reasonSources": ["src/scripts/dr-pipeline/stage-modules/protect/egress-cost-model.ps1", "src/scripts/dr-pipeline/lib/EgressCostModel.psm1"] },
+    { "id": "file-sync-ingest", "stage": "protect", "class": "protection-posture", "script": "file-sync-ingest.ps1",
+      "reasonSources": ["src/scripts/dr-pipeline/stage-modules/protect/file-sync-ingest.ps1", "src/scripts/dr-pipeline/lib/IngestPath.psm1"] },
+    { "id": "storage-mover-ingest", "stage": "protect", "class": "protection-posture", "script": "storage-mover-ingest.ps1",
+      "reasonSources": ["src/scripts/dr-pipeline/stage-modules/protect/storage-mover-ingest.ps1", "src/scripts/dr-pipeline/lib/IngestPath.psm1"] },
+    { "id": "mars-restore", "stage": "restore", "class": "restore-provider", "script": "mars-restore.ps1", "reasonHashtableKey": true,
+      "reasonSources": ["src/scripts/dr-pipeline/stage-modules/restore/mars-restore.ps1", "src/scripts/dr-pipeline/lib/MarsRestore.psm1"] },
+    { "id": "mabs-restore", "stage": "restore", "class": "restore-provider", "script": "mabs-restore.ps1", "reasonHashtableKey": true,
+      "reasonSources": ["src/scripts/dr-pipeline/stage-modules/restore/mabs-restore.ps1"] }
+  ],
+  "sharedContractReasons": [
+    "restore-host", "mars-registration", "passphrase", "credential-unavailable", "manual-steps",
+    "cmk-vault", "agent-offline", "no-ingest-run", "rate-missing", "mabs-version"
+  ],
+  "extraTokens": [
+    { "module": "connect-discovery", "word": "truncated" },
+    { "module": "mars-restore", "word": "backup-provider" },
+    { "module": "mabs-restore", "word": "backup-provider" },
+    { "module": "connect-install", "word": "not-in-plan" },
+    { "module": "connect-install", "word": "not-connected" },
+    { "module": "connect-install", "word": "endpoint-unreachable" },
+    { "module": "connect-install", "word": "gateway-missing" },
+    { "module": "connect-install", "word": "gateway-failed" },
+    { "module": "connect-install", "word": "gateway-not-ready" },
+    { "module": "connect-install", "word": "provisioning-failed" },
+    { "module": "connect-install", "word": "not-installed" },
+    { "module": "connect-install", "word": "not-registered" },
+    { "module": "connect-install", "word": "unsupported-host" }
+  ]
+}

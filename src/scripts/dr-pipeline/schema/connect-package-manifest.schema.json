@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/srnichols/azure-resilience-forge/main/src/scripts/dr-pipeline/schema/connect-package-manifest.schema.json",
+  "title": "Forge Connect package manifest",
+  "description": "The manifest of a Forge Connect install package: the SHA-256 and size of every package file except the manifest, when the package expires, and where the credential is held. The credential has no member here: credentialRef names the Key Vault secret version and its expiry, and nothing else. The manifest has no schemaVersion member. Every object is closed. The closing anchors of the patterns are (?![\\s\\S]) and not $, because $ also matches before a final line feed.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["packageId", "createdAt", "expiresAt", "files", "credentialRef"],
+  "properties": {
+    "packageId": {
+      "type": "string",
+      "description": "pkg-, the UTC time of the build as 14 digits, a dash and four hex digits.",
+      "pattern": "^pkg-[0-9]{14}-[0-9a-f]{4}(?![\\s\\S])"
+    },
+    "createdAt": { "$ref": "#/$defs/timestamp" },
+    "expiresAt": {
+      "$ref": "#/$defs/timestamp",
+      "description": "When the package stops being usable: at most 72 hours after createdAt. The vault side holds the same time as exp of the secret, which Key Vault does not enforce; Revoke-ForgeConnectToken does."
+    },
+    "files": {
+      "type": "array",
+      "description": "The exact package closure: README, install plan and the 15 source files.",
+      "minItems": 17,
+      "maxItems": 17,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/file" }
+    },
+    "credentialRef": { "$ref": "#/$defs/credentialRef" }
+  },
+  "$defs": {
+    "timestamp": {
+      "type": "string",
+      "description": "An instant in UTC: the letter Z, no offset.",
+      "format": "date-time",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z(?![\\s\\S])"
+    },
+    "file": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "sha256", "size"],
+      "properties": {
+        "path": {
+          "type": "string",
+          "description": "A relative path with forward slashes and no dot segment.",
+          "maxLength": 200,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*(/[A-Za-z0-9][A-Za-z0-9._-]*)*(?![\\s\\S])"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}(?![\\s\\S])"
+        },
+        "size": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10485760
+        }
+      }
+    },
+    "credentialRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["secretUri", "expiresAt"],
+      "properties": {
+        "secretUri": {
+          "type": "string",
+          "description": "The id of one version of the secret: https://<vault>.vault.azure.net/secrets/<name>/<32 hex digits>. It holds no value.",
+          "pattern": "^https://[A-Za-z][A-Za-z0-9-]{1,22}[A-Za-z0-9]\\.vault\\.azure\\.net/secrets/[A-Za-z0-9-]{1,127}/[0-9A-Fa-f]{32}(?![\\s\\S])"
+        },
+        "expiresAt": { "$ref": "#/$defs/timestamp" }
+      }
+    }
+  }
+}

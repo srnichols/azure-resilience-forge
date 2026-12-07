@@ -98,8 +98,9 @@ Describe 'preflight plan safety: the parser keeps the action surface explicit' {
     }
 
     It 'pins the direct az call inventory, which the safety review has to inspect explicitly' {
-        $script:DirectAz | Should -HaveCount 8 -Because 'a new direct az call in the pipeline must get an explicit preflight-safety review'
+        $script:DirectAz | Should -HaveCount 9 -Because 'a new direct az call in the pipeline must get an explicit preflight-safety review'
         @($script:DirectAz | Where-Object { $_.File -ceq 'lib/ConnectInstall.psm1' -and $_.Owner -ceq 'Get-ConnectSignedInSubscription' }) | Should -HaveCount 1
+        @($script:DirectAz | Where-Object { $_.File -ceq 'lib/ConnectPackage.psm1' -and $_.Owner -ceq 'Get-ConnectPackageSubscription' }) | Should -HaveCount 1
     }
 
     It 'pins the explicit non-GET door call inventory, including variable methods and the wrappers they call' {
@@ -110,9 +111,10 @@ Describe 'preflight plan safety: the parser keeps the action surface explicit' {
     }
 
     It 'pins every splatted wrapper call because its action cannot be read from the call site' {
-        $script:UnresolvedDoor | Should -HaveCount 14 -Because 'a new splatted wrapper call needs a review of its assigned action table'
+        $script:UnresolvedDoor | Should -HaveCount 15 -Because 'a new splatted wrapper call needs a review of its assigned action table'
         @($script:UnresolvedDoor | Where-Object { $_.File -ceq 'lib/ConnectInstall.psm1' -and $_.Owner -ceq 'Invoke-ConnectRest' -and $_.Callee -ceq 'Invoke-ScanAzRest' -and $_.Splat -ceq 'arguments' }) | Should -HaveCount 1
         @($script:UnresolvedDoor | Where-Object { $_.File -ceq 'lib/IngestPath.psm1' -and $_.Owner -ceq 'Invoke-IngestGet' -and $_.Callee -ceq 'Invoke-ScanAzRest' -and $_.Splat -ceq 'arguments' }) | Should -HaveCount 1
+        @($script:UnresolvedDoor | Where-Object { $_.File -ceq 'lib/ConnectPackage.psm1' -and $_.Owner -ceq 'Invoke-ConnectPackageRest' -and $_.Callee -ceq 'Invoke-ScanAzRest' -and $_.Splat -ceq 'arguments' }) | Should -HaveCount 1
     }
 
     It 'pins direct HTTP and process commands that can bypass the Azure wrapper' {
