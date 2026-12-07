@@ -1,0 +1,256 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/srnichols/azure-resilience-forge/main/src/scripts/dr-pipeline/schema/connect-discovery-report.schema.json",
+  "title": "Forge Connect discovery report 2.0",
+  "description": "ConnectDiscoveryReport 2.0: the closed shape of read-only discovery for one machine. A host half from Get-ForgeHostDiscovery.ps1 or Invoke-ConnectHostProbe and an Azure half from Invoke-ConnectAzureProbe are merged by Merge-ConnectDiscoveryReport; arc is one object, never a list of machines. Every object is closed, so a member that this schema does not list, including an unknown partner member, is refused at any depth. A member that a half could not read is null and never a guess (an Azure-only report has a host of nulls, and a host that has no MABS server has mabs.installed null, never a confident false). The closing anchors of the patterns are (?![\\s\\S]) and not $, because $ also matches before a final line feed. connectivity.checks[] is the one list of checks: endpoint-<name> for each endpoint that azcmagent check tested and endpoint-gateway-set for the gateway set, provider-<namespace> for a resource provider that the Azure half read (fail with the reason not-registered for a NotRegistered provider: a provider that is not registered is a finding and never an error), network-expressroute and network-vpn for the circuits and connections that Resource Graph listed, vault-protection for whether a vault protects the machine, and probe-<name> for a probe that could not answer (unavailable with a reason token; probe-mabs can also be not-applicable with none-found on a host with no MABS server service, and mabs.installed stays null because a miss does not prove that there is no server). Only an unavailable check lowers coverage: a failed check is an answer. coverage.scope names the halves that contributed: host, azure or both; a host-only report without Azure is partial with customer-config, and a report is complete only when both halves contributed and no check is unavailable. Text members are bounded and refuse the shapes that Test-ConnectSecretFree finds (a JWT, an account key, a SAS signature, a private key block, or a base64 run of 200 characters or more); the module checks the whole report with Test-ConnectSecretFree as well.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "generatedAt", "host", "arc", "connectivity", "backup", "defender", "sources", "limits", "coverage"],
+  "properties": {
+    "schemaVersion": {
+      "const": "2.0.0"
+    },
+    "generatedAt": {
+      "$ref": "#/$defs/timestamp"
+    },
+    "host": {
+      "$ref": "#/$defs/host"
+    },
+    "arc": {
+      "$ref": "#/$defs/arc"
+    },
+    "connectivity": {
+      "$ref": "#/$defs/connectivity"
+    },
+    "backup": {
+      "$ref": "#/$defs/backup"
+    },
+    "defender": {
+      "$ref": "#/$defs/defender"
+    },
+    "sources": {
+      "type": "array",
+      "description": "What the host can ingest from: its local volumes, SMB shares and NFS exports.",
+      "maxItems": 500,
+      "items": { "$ref": "#/$defs/source" }
+    },
+    "limits": {
+      "type": "array",
+      "description": "The documented limits that apply to this subscription or machine, each once.",
+      "maxItems": 10,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/limit" }
+    },
+    "coverage": {
+      "$ref": "#/$defs/coverage"
+    }
+  },
+  "$defs": {
+    "timestamp": {
+      "type": "string",
+      "description": "An instant in UTC: the letter Z, no offset.",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,7})?Z(?![\\s\\S])"
+    },
+    "nullableTimestamp": {
+      "anyOf": [
+        { "type": "null" },
+        { "$ref": "#/$defs/timestamp" }
+      ]
+    },
+    "token": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{0,63}(?![\\s\\S])"
+    },
+    "text": {
+      "type": "string",
+      "maxLength": 200,
+      "not": { "pattern": "eyJ[A-Za-z0-9_-]{5,}\\.[A-Za-z0-9_-]{5,}\\.|AccountKey=|(^|[^A-Za-z0-9])sig=[A-Za-z0-9%+/_-]{20,}|PRIVATE KEY|[A-Za-z0-9+/]{200,}" }
+    },
+    "nullableText": {
+      "anyOf": [
+        { "type": "null" },
+        { "$ref": "#/$defs/text" }
+      ]
+    },
+    "nullableBoolean": {
+      "type": ["boolean", "null"]
+    },
+    "resourceId": {
+      "type": "string",
+      "description": "An Azure Resource Manager resource id.",
+      "maxLength": 600,
+      "pattern": "^/subscriptions/[A-Za-z0-9-]{1,64}/resourceGroups/[A-Za-z0-9._()-]{1,90}/providers/[A-Za-z0-9.]{1,100}/[A-Za-z0-9._/-]{1,600}(?![\\s\\S])",
+      "not": { "pattern": "eyJ[A-Za-z0-9_-]{5,}\\.[A-Za-z0-9_-]{5,}\\.|[A-Za-z0-9]{200,}" }
+    },
+    "nullableResourceId": {
+      "anyOf": [
+        { "type": "null" },
+        { "$ref": "#/$defs/resourceId" }
+      ]
+    },
+    "host": {
+      "type": "object",
+      "description": "The machine that discovery ran on, as the host half read it. Every member is null when no host half contributed.",
+      "additionalProperties": false,
+      "required": ["os", "osVersion", "architecture", "role", "hypervisor", "isServerCore"],
+      "properties": {
+        "os": {
+          "enum": ["windows", "linux", "macos", null],
+          "description": "The operating system family; the version is osVersion."
+        },
+        "osVersion": { "$ref": "#/$defs/nullableText" },
+        "architecture": {
+          "anyOf": [
+            { "type": "null" },
+            { "type": "string", "pattern": "^[a-z0-9][a-z0-9_-]{0,15}(?![\\s\\S])" }
+          ]
+        },
+        "role": {
+          "$ref": "#/$defs/nullableText",
+          "description": "An open string that no rule reads: workstation, server, domain-controller or unknown."
+        },
+        "hypervisor": {
+          "enum": ["hyper-v", "vmware", "none", "unknown", null],
+          "description": "The hypervisor that the machine runs on as a guest; none for a physical machine."
+        },
+        "isServerCore": { "$ref": "#/$defs/nullableBoolean" }
+      }
+    },
+    "arc": {
+      "type": "object",
+      "description": "The Azure Arc-enabled server of this one machine.",
+      "additionalProperties": false,
+      "required": ["state", "agentVersion", "gatewayId", "resourceId"],
+      "properties": {
+        "state": { "enum": ["connected", "disconnected", "absent", null] },
+        "agentVersion": { "$ref": "#/$defs/nullableText" },
+        "gatewayId": { "$ref": "#/$defs/nullableResourceId" },
+        "resourceId": { "$ref": "#/$defs/nullableResourceId" }
+      }
+    },
+    "connectivity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["checks"],
+      "properties": {
+        "checks": {
+          "type": "array",
+          "maxItems": 200,
+          "items": { "$ref": "#/$defs/check" }
+        }
+      }
+    },
+    "check": {
+      "type": "object",
+      "description": "One check row, the shape of New-ConnectCheck: the state is never defaulted and the reason is a string, the empty string when none.",
+      "additionalProperties": false,
+      "required": ["id", "state", "reason"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]{0,99}(?![\\s\\S])"
+        },
+        "state": { "enum": ["pass", "fail", "unavailable", "not-applicable"] },
+        "reason": { "$ref": "#/$defs/text" }
+      },
+      "if": {
+        "properties": { "state": { "const": "unavailable" } },
+        "required": ["state"]
+      },
+      "then": {
+        "properties": { "reason": { "$ref": "#/$defs/token" } }
+      }
+    },
+    "backup": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mars", "mabs"],
+      "properties": {
+        "mars": {
+          "type": "object",
+          "description": "The Microsoft Azure Recovery Services agent. A member that nothing could read is null.",
+          "additionalProperties": false,
+          "required": ["installed", "version", "registered", "vaultId", "lastBackupAt"],
+          "properties": {
+            "installed": { "$ref": "#/$defs/nullableBoolean" },
+            "version": { "$ref": "#/$defs/nullableText" },
+            "registered": { "$ref": "#/$defs/nullableBoolean" },
+            "vaultId": { "$ref": "#/$defs/nullableResourceId" },
+            "lastBackupAt": { "$ref": "#/$defs/nullableTimestamp" }
+          }
+        },
+        "mabs": {
+          "type": "object",
+          "description": "Microsoft Azure Backup Server. installed is true on a hit of a server service and null otherwise: a miss is never a confident false.",
+          "additionalProperties": false,
+          "required": ["installed", "version"],
+          "properties": {
+            "installed": { "$ref": "#/$defs/nullableBoolean" },
+            "version": { "$ref": "#/$defs/nullableText" }
+          }
+        }
+      }
+    },
+    "defender": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state"],
+      "properties": {
+        "state": { "enum": ["enabled", "not-enabled", "unknown"] }
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "name"],
+      "properties": {
+        "kind": { "enum": ["smb-share", "nfs-export", "windows-volume", "s3-bucket", "unknown"] },
+        "name": {
+          "allOf": [
+            { "$ref": "#/$defs/text" },
+            { "minLength": 1 }
+          ]
+        },
+        "protocol": { "enum": ["smb1", "smb2", "smb3", "nfs3", "nfs4"] },
+        "fileSystem": { "enum": ["ntfs", "refs", "fat", "other"] }
+      }
+    },
+    "limit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id"],
+      "properties": {
+        "id": { "enum": ["scvmm-onboarding-ended", "arc-sql-not-vaulted", "azure-local-mabs-route"] }
+      }
+    },
+    "coverage": {
+      "type": "object",
+      "description": "complete only when both halves contributed and no check is unavailable; every other state carries a reason that is a token.",
+      "additionalProperties": false,
+      "required": ["state", "reason", "scope"],
+      "properties": {
+        "state": { "enum": ["complete", "partial", "skipped", "unavailable", "not-applicable"] },
+        "reason": {
+          "anyOf": [
+            { "type": "null" },
+            { "$ref": "#/$defs/token" }
+          ]
+        },
+        "scope": { "enum": ["host", "azure", "both"] }
+      },
+      "if": {
+        "properties": { "state": { "const": "complete" } },
+        "required": ["state"]
+      },
+      "then": {
+        "properties": {
+          "reason": { "type": "null" },
+          "scope": { "const": "both" }
+        }
+      },
+      "else": {
+        "properties": { "reason": { "$ref": "#/$defs/token" } }
+      }
+    }
+  }
+}
