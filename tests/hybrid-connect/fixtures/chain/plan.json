@@ -1,0 +1,37 @@
+{
+  "schemaVersion": "1.0.0",
+  "planId": "chain-plan-0001",
+  "tier": "A",
+  "options": {
+    "authMethod": "device-code",
+    "resourceGroup": "rg-connect",
+    "location": "westus",
+    "machineName": "host-01"
+  },
+  "steps": [
+    {
+      "id": "arc-onboard",
+      "kind": "automated",
+      "runsOn": "host",
+      "precondition": "blocked: customer-config: not set: subscriptionId, tenantId",
+      "status": "blocked",
+      "whatIf": "azcmagent connect on the host with a device code or the Azure CLI sign-in of the host; no secret is stored"
+    },
+    {
+      "id": "connectivity-validate",
+      "kind": "automated",
+      "runsOn": "host",
+      "precondition": "The Arc agent is installed on the machine.",
+      "status": "planned",
+      "whatIf": "azcmagent check on the host: every required endpoint must be reachable"
+    },
+    {
+      "id": "defender-review",
+      "kind": "manual-guided",
+      "runsOn": "control",
+      "precondition": "A role that can read the Defender for Cloud plans of the subscription.",
+      "status": "planned",
+      "whatIf": "Review the Defender for Servers plan in the portal (manual); nothing here enables it"
+    }
+  ]
+}
