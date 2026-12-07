@@ -103,17 +103,21 @@ Describe 'preflight plan safety: the parser keeps the action surface explicit' {
     }
 
     It 'pins the explicit non-GET door call inventory, including variable methods and the wrappers they call' {
-        $script:NonGetDoor | Should -HaveCount 48 -Because 'a new PUT, POST, PATCH, DELETE, or variable method must get an explicit preflight-safety review'
+        $script:NonGetDoor | Should -HaveCount 50 -Because 'a new PUT, POST, PATCH, DELETE, or variable method must get an explicit preflight-safety review'
         @($script:NonGetDoor | Where-Object { $_.File -ceq 'stage-modules/restore/azure-backup-blob.ps1' -and $_.Owner -ceq 'Get-OperationalRange' -and $_.Method -ceq 'POST' }) | Should -HaveCount 1
+        @($script:NonGetDoor | Where-Object { $_.File -ceq 'lib/MarsRestore.psm1' -and $_.Owner -ceq 'Invoke-ConnectHostScript' -and $_.Callee -ceq 'Invoke-ScanAzRest' -and $_.Method -ceq 'POST' }) | Should -HaveCount 1
+        @($script:NonGetDoor | Where-Object { $_.File -ceq 'stage-modules/restore/mars-restore.ps1' -and $_.Owner -ceq '<script>' -and $_.Callee -ceq 'Invoke-ScanAzRest' -and $_.Method -ceq 'PUT' }) | Should -HaveCount 1
     }
 
     It 'pins every splatted wrapper call because its action cannot be read from the call site' {
-        $script:UnresolvedDoor | Should -HaveCount 13 -Because 'a new splatted wrapper call needs a review of its assigned action table'
+        $script:UnresolvedDoor | Should -HaveCount 14 -Because 'a new splatted wrapper call needs a review of its assigned action table'
         @($script:UnresolvedDoor | Where-Object { $_.File -ceq 'lib/ConnectInstall.psm1' -and $_.Owner -ceq 'Invoke-ConnectRest' -and $_.Callee -ceq 'Invoke-ScanAzRest' -and $_.Splat -ceq 'arguments' }) | Should -HaveCount 1
+        @($script:UnresolvedDoor | Where-Object { $_.File -ceq 'lib/IngestPath.psm1' -and $_.Owner -ceq 'Invoke-IngestGet' -and $_.Callee -ceq 'Invoke-ScanAzRest' -and $_.Splat -ceq 'arguments' }) | Should -HaveCount 1
     }
 
     It 'pins direct HTTP and process commands that can bypass the Azure wrapper' {
-        $script:DirectNetwork | Should -HaveCount 1 -Because 'a new direct network or process command must be reviewed for plan-preflight reachability'
+        $script:DirectNetwork | Should -HaveCount 3 -Because 'a new direct network or process command must be reviewed for plan-preflight reachability'
+        @($script:DirectNetwork | Where-Object { $_.File -ceq 'lib/MarsHostRestore.ps1' -and $_.Owner -ceq 'Get-ConnectPassphrase' -and $_.Callee -ceq 'Invoke-RestMethod' }) | Should -HaveCount 2
     }
 
     It 'marks a plan preflight as plan and leaves real orchestrator contexts unmarked' {
