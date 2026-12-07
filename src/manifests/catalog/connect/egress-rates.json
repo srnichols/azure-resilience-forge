@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "1.0",
+  "currency": "USD",
+  "rates": [
+    { "region": "westus", "direction": "in", "tierMinimumGb": 0, "rateUsdPerGb": 0, "source": "documented", "asOf": "2026-11-10", "sourceUrl": "https://prices.azure.com/api/retail/prices" },
+    { "region": "westus", "direction": "out", "tierMinimumGb": 0, "rateUsdPerGb": 0, "source": "documented", "asOf": "2026-11-10", "sourceUrl": "https://prices.azure.com/api/retail/prices" },
+    { "region": "westus", "direction": "out", "tierMinimumGb": 100, "rateUsdPerGb": 0.087, "source": "documented", "asOf": "2026-11-10", "sourceUrl": "https://prices.azure.com/api/retail/prices" },
+    { "region": "westus", "direction": "out", "tierMinimumGb": 10335, "rateUsdPerGb": 0.083, "source": "documented", "asOf": "2026-11-10", "sourceUrl": "https://prices.azure.com/api/retail/prices" },
+    { "region": "westus", "direction": "out", "tierMinimumGb": 51295, "rateUsdPerGb": 0.07, "source": "documented", "asOf": "2026-11-10", "sourceUrl": "https://prices.azure.com/api/retail/prices" },
+    { "region": "westus", "direction": "out", "tierMinimumGb": 153695, "rateUsdPerGb": 0.05, "source": "documented", "asOf": "2026-11-10", "sourceUrl": "https://prices.azure.com/api/retail/prices" },
+    { "region": "westus", "direction": "out", "tierMinimumGb": 512095, "rateUsdPerGb": 0.05, "source": "documented", "asOf": "2026-11-10", "sourceUrl": "https://prices.azure.com/api/retail/prices" },
+    { "region": "westus", "direction": "inter-region", "tierMinimumGb": 0, "rateUsdPerGb": 0.02, "source": "documented", "asOf": "2026-11-10", "sourceUrl": "https://prices.azure.com/api/retail/prices" },
+    { "region": "westus", "direction": "inter-az", "tierMinimumGb": 0, "rateUsdPerGb": 0.01, "source": "documented", "asOf": "2026-11-10", "sourceUrl": "https://prices.azure.com/api/retail/prices" }
+  ]
+}
