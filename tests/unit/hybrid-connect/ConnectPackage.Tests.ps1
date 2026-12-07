@@ -697,37 +697,25 @@ Describe 'Test-ForgeConnectPackage' {
     }
 
     It 'reports <Case> as manifest-schema failure instead of throwing' -ForEach @(
-        @{
-            Case = 'a timestamp that has a schema-shaped but impossible calendar value'
-            Mutate = { param($manifest) $manifest['createdAt'] = '2026-99-99T99:99:99Z' }
-        }
-        @{
-            Case = 'an expiry lifetime of zero hours'
-            Mutate = {
-                param($manifest)
-                $manifest['createdAt'] = $manifest['expiresAt']
-            }
-        }
-        @{
-            Case = 'an expiry lifetime above 72 hours'
-            Mutate = {
-                param($manifest)
+        @{ Case = 'a timestamp that has a schema-shaped but impossible calendar value'; Kind = 'invalid-calendar' }
+        @{ Case = 'an expiry lifetime of zero hours'; Kind = 'zero-lifetime' }
+        @{ Case = 'an expiry lifetime above 72 hours'; Kind = 'long-lifetime' }
+        @{ Case = 'a credential expiry that differs from the package expiry'; Kind = 'credential-mismatch' }
+    ) {
+        $file = Join-Path $script:Out 'package-manifest.json'
+        $manifest = Get-Content -LiteralPath $file -Raw | ConvertFrom-Json -AsHashtable
+        switch ($Kind) {
+            'invalid-calendar' { $manifest['createdAt'] = '2026-99-99T99:99:99Z' }
+            'zero-lifetime' { $manifest['createdAt'] = $manifest['expiresAt'] }
+            'long-lifetime' {
                 $expires = [DateTimeOffset](([datetime]$manifest['expiresAt']).ToUniversalTime())
                 $manifest['createdAt'] = $expires.AddHours(-73).ToUniversalTime().ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", [System.Globalization.CultureInfo]::InvariantCulture)
             }
-        }
-        @{
-            Case = 'a credential expiry that differs from the package expiry'
-            Mutate = {
-                param($manifest)
+            'credential-mismatch' {
                 $expires = [DateTimeOffset](([datetime]$manifest['expiresAt']).ToUniversalTime())
                 $manifest['credentialRef']['expiresAt'] = $expires.AddHours(-1).ToUniversalTime().ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", [System.Globalization.CultureInfo]::InvariantCulture)
             }
         }
-    ) {
-        $file = Join-Path $script:Out 'package-manifest.json'
-        $manifest = Get-Content -LiteralPath $file -Raw | ConvertFrom-Json -AsHashtable
-        & $Mutate $manifest
         [System.IO.File]::WriteAllText($file, (ConvertTo-Json -InputObject $manifest -Depth 6), [System.Text.UTF8Encoding]::new($false))
 
         $failure = $null
